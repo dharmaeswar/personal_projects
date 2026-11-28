@@ -1,0 +1,13 @@
+region,night_band,n,fraud_cases,fraud_rate,avg_payout,avg_implied_speed_kmh
+East,day (<20% night),1562,22,0.0141,127.74,17.7
+East,mixed (20-50% night),1967,21,0.0107,124.92,18.3
+East,night-heavy (>50% night),238,5,0.021,124.68,16.9
+North,day (<20% night),1561,16,0.0102,127.95,17.1
+North,mixed (20-50% night),1961,21,0.0107,130.61,17.8
+North,night-heavy (>50% night),254,6,0.0236,122.41,16.5
+South,day (<20% night),1584,20,0.0126,126.41,17.4
+South,mixed (20-50% night),1984,27,0.0136,123.98,17.8
+South,night-heavy (>50% night),222,2,0.009,120.47,17.7
+West,day (<20% night),1549,16,0.0103,128.9,17.5
+West,mixed (20-50% night),1878,19,0.0101,124.52,17.4
+West,night-heavy (>50% night),240,4,0.0167,127.33,15.4

@@ -77,6 +77,18 @@ institution.
   baseline; A/B lift +2.48pp (p=0.0118) with the approval guardrail
   breached — conversion-only targeting pulled in more marginal
   members, so offers are ranked by conversion x approval probability.
+- **Delivery-driver fraud-signal analytics** (new, Nov 2026): seeded
+  synthetic driver activity for a Spark Driver-style delivery
+  platform — behavioral signals (delivery velocity, night share,
+  cancellations), geolocation signals (GPS jump, implied travel
+  speed, impossible travel above 150 km/h) and metadata signals
+  (device changes, shared devices, account age); data-quality
+  profiling (missing values, duplicates, invalid ranges), cleansing
+  with an auditable fix count, and rule validation; EDA of fraud
+  rate by signal bucket; and a BI-ready summary table (fraud rate by
+  region and night band) for Tableau / Power BI. Seeded run: 15,000
+  drivers, 1.19% fraud; impossible travel 3.60% fraud vs 1.17%
+  plausible, shared device 4.12% vs 1.01% own device.
 
 ## How to run
 
@@ -86,6 +98,14 @@ python run_validation.py
 ```
 
 This prints the validation report and writes it to `validation_report.txt`.
+
+```bash
+python run_driver_signals.py
+```
+
+This prints the driver fraud-signal report and writes it to
+`driver_fraud_signals_report.txt`, plus the BI summary CSV
+`driver_fraud_signals_bi_summary.csv`.
 
 ## Tests
 
@@ -120,6 +140,14 @@ PYTHONPATH=. python -m pytest -q
   Platt-calibrated approval model with certainty split, next-best-offer
   ranking (NDCG@3 vs popularity baseline), A/B readout with Welch
   t-test, bootstrap CI and approval-rate guardrail
+- `fraud_validation/driver_fraud_signals.py` — delivery-driver
+  fraud-signal analytics: seeded driver-activity generator,
+  data-quality profiling / cleansing / validation, fraud rate by
+  signal bucket (behavioral, geolocation, metadata), BI summary
+  table by region and night band, report section builder
 - `fraud_validation/report.py` — plain-text validation report writer
 - `run_validation.py` — CLI entry point
+- `run_driver_signals.py` — CLI entry point for the driver
+  fraud-signal analytics (writes `driver_fraud_signals_report.txt`
+  and `driver_fraud_signals_bi_summary.csv`)
 - `tests/` — pytest test suite

@@ -1,0 +1,66 @@
+DRIVER FRAUD-SIGNAL ANALYTICS
+Spark Driver-style delivery platform — behavioral,
+geolocation and metadata fraud signals
+========================================================================
+
+All data is synthetic and seeded (seed 42). No real driver,
+delivery, or platform data is used.
+
+Records received: 15,000. Records after cleansing: 15,000.
+
+Data-quality profiling (before cleansing)
+------------------------------------------------------------------------
+Duplicate rows: 0; negative payouts: 0; night share out of range: 0; negative speeds: 0.
+No missing values in any column.
+
+Cleansing fixes applied
+------------------------------------------------------------------------
+- duplicate_rows_dropped: 0
+- missing_driver_id_dropped: 0
+- negative_payout_dropped: 0
+- night_share_clipped: 0
+
+Validation after cleansing (violations per rule)
+------------------------------------------------------------------------
+- payout_amount_positive: 0 of 15000
+- night_share_in_[0,1]: 0 of 15000
+- implied_speed_below_1000_kmh: 0 of 15000
+- deliveries_24h_at_most_200: 0 of 15000
+- account_age_non_negative: 0 of 15000
+- device_changes_at_most_31: 0 of 15000
+- driver_id_unique: 0 of 15000
+
+Exploratory analysis — fraud rate by signal bucket
+------------------------------------------------------------------------
+- impossible_travel / impossible travel (>150 km/h): n=139, fraud 5 (3.60%)
+- impossible_travel / plausible travel: n=14,861, fraud 174 (1.17%)
+- shared_device / device shared across accounts: n=897, fraud 37 (4.12%)
+- shared_device / own device: n=14,103, fraud 142 (1.01%)
+- device_changes_30d / 0 changes: n=10,006, fraud 116 (1.16%)
+- device_changes_30d / 1-2 changes: n=4,861, fraud 56 (1.15%)
+- device_changes_30d / 3+ changes: n=133, fraud 7 (5.26%)
+- night_share / day (<20% night): n=6,256, fraud 74 (1.18%)
+- night_share / mixed (20-50% night): n=7,790, fraud 88 (1.13%)
+- night_share / night-heavy (>50% night): n=954, fraud 17 (1.78%)
+- deliveries_24h / <=10 / day: n=2,610, fraud 33 (1.26%)
+- deliveries_24h / 11-25 / day: n=12,359, fraud 146 (1.18%)
+- deliveries_24h / >25 / day: n=31, fraud 0 (0.00%)
+- account_age_days / <30 days: n=1,021, fraud 17 (1.67%)
+- account_age_days / 30-180 days: n=4,318, fraud 42 (0.97%)
+- account_age_days / >180 days: n=9,661, fraud 120 (1.24%)
+
+BI summary — fraud rate by region and night band
+------------------------------------------------------------------------
+Region  Night band                    n   Fraud    Rate
+East    day (<20% night)          1,562      22   1.41%
+East    mixed (20-50% night)      1,967      21   1.07%
+East    night-heavy (>50% night)    238       5   2.10%
+North   day (<20% night)          1,561      16   1.02%
+North   mixed (20-50% night)      1,961      21   1.07%
+North   night-heavy (>50% night)    254       6   2.36%
+South   day (<20% night)          1,584      20   1.26%
+South   mixed (20-50% night)      1,984      27   1.36%
+South   night-heavy (>50% night)    222       2   0.90%
+West    day (<20% night)          1,549      16   1.03%
+West    mixed (20-50% night)      1,878      19   1.01%
+West    night-heavy (>50% night)    240       4   1.67%

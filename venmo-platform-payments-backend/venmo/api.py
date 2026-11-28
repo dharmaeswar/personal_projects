@@ -1,0 +1,132 @@
+"""HTTP API for the payments platform, in the shape of a Flask/Django
+REST service. Implemented on the standard library only (no Flask
+installed here), with the routing factored into a pure `handle()` so
+tests can call it without opening a socket.
+
+Routes:
+  GET  /health
+  POST /v1/users                      {display_name, email, phone}
+  POST /v1/users/{id}/verify          {documents: [...]}
+  POST /v1/users/{id}/fund            {amount}
+  GET  /v1/users/{id}/balance
+  POST /v1/payments                  {sender, recipient, amount, note, idempotency_key}
+  GET  /v1/payments/{id}
+  POST /v1/requests                  {requester, payer, amount, note}
+  POST /v1/requests/{id}/approve     {idempotency_key}
+  POST /v1/requests/{id}/decline
+  POST /v1/payments/{id}/refund
+"""
+from __future__ import annotations
+
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from .payments import PaymentService
+
+
+def _payment_view(p) -> dict:
+    return {"payment_id": p.payment_id, "sender": p.sender,
+            "recipient": p.recipient, "amount": str(p.amount),
+            "note": p.note, "status": p.status, "review": p.review,
+            "created_at": p.created_at}
+
+
+def _request_view(r) -> dict:
+    return {"request_id": r.request_id, "requester": r.requester,
+            "payer": r.payer, "amount": str(r.amount), "note": r.note,
+            "status": r.status}
+
+
+class Api:
+    def __init__(self, service: PaymentService | None = None) -> None:
+        self.service = service or PaymentService()
+
+    def handle(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+        body = body or {}
+        parts = [p for p in path.split("/") if p]
+        try:
+            if method == "GET" and parts == ["health"]:
+                return 200, {"status": "ok"}
+            if method == "POST" and parts == ["v1", "users"]:
+                user = self.service.identities.register(
+                    body["display_name"], body["email"], body["phone"])
+                return 201, {"user_id": user.user_id, "display_name": user.display_name,
+                             "email": user.email, "level": user.level}
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "users"] \
+                    and parts[3] == "verify":
+                user = self.service.identities.verify(parts[2], body.get("documents", []))
+                return 200, {"user_id": user.user_id, "level": user.level}
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "users"] \
+                    and parts[3] == "fund":
+                entry = self.service.ledger.fund(parts[2], body["amount"], "api-fund")
+                self.service._invalidate_balance(parts[2])
+                return 200, {"user_id": parts[2], "balance": str(self.service.balance(parts[2])),
+                             "entry_id": entry.entry_id}
+            if method == "GET" and len(parts) == 4 and parts[:2] == ["v1", "users"] \
+                    and parts[3] == "balance":
+                return 200, {"user_id": parts[2],
+                             "balance": str(self.service.balance(parts[2]))}
+            if method == "POST" and parts == ["v1", "payments"]:
+                payment = self.service.send(
+                    body["sender"], body["recipient"], body["amount"],
+                    note=body.get("note", ""),
+                    idempotency_key=body.get("idempotency_key"))
+                return 201, _payment_view(payment)
+            if method == "GET" and len(parts) == 3 and parts[:2] == ["v1", "payments"]:
+                payment = self.service.payments[parts[2]]
+                return 200, _payment_view(payment)
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "payments"] \
+                    and parts[3] == "refund":
+                payment = self.service.refund(parts[2])
+                return 200, _payment_view(payment)
+            if method == "POST" and parts == ["v1", "requests"]:
+                req = self.service.request_money(
+                    body["requester"], body["payer"], body["amount"],
+                    note=body.get("note", ""))
+                return 201, _request_view(req)
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "requests"] \
+                    and parts[3] == "approve":
+                payment = self.service.approve_request(
+                    parts[2], idempotency_key=body.get("idempotency_key"))
+                return 200, _payment_view(payment)
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "requests"] \
+                    and parts[3] == "decline":
+                req = self.service.decline_request(parts[2])
+                return 200, _request_view(req)
+            return 404, {"error": f"no route for {method} {path}"}
+        except (KeyError, ValueError) as exc:
+            return 400, {"error": str(exc)}
+
+    def serve(self, host: str = "127.0.0.1", port: int = 8080) -> None:
+        api = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def _dispatch(self, method: str) -> None:
+                length = int(self.headers.get("Content-Length") or 0)
+                raw = self.rfile.read(length) if length else b"{}"
+                try:
+                    body = json.loads(raw or b"{}")
+                except json.JSONDecodeError:
+                    body = {}
+                status, payload = api.handle(method, self.path, body)
+                data = json.dumps(payload).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_GET(self) -> None:
+                self._dispatch("GET")
+
+            def do_POST(self) -> None:
+                self._dispatch("POST")
+
+            def log_message(self, *args) -> None:  # keep stdout clean
+                pass
+
+        ThreadingHTTPServer((host, port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    Api().serve()

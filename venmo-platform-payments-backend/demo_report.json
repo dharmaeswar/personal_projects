@@ -1,0 +1,47 @@
+{
+  "users": {
+    "alice": "usr_000001",
+    "bob": "usr_000002",
+    "alice_level": "verified"
+  },
+  "balances": {
+    "alice": "880.00",
+    "bob": "170.00"
+  },
+  "payments": {
+    "first_send": "pay_000001",
+    "idempotent_replay_same_id": true,
+    "request_approved_then_refunded": "pay_000003"
+  },
+  "blocked_payment_error": "payment blocked by compliance: ['payee on blocked list']",
+  "events": {
+    "payment.created": 2,
+    "payment.completed": 2,
+    "payment.failed": 1,
+    "consumed_by_demo_group": 2,
+    "dead_letter": 0
+  },
+  "cache": {
+    "hits": 1,
+    "misses": 5,
+    "hit_rate": 0.17
+  },
+  "ledger_invariant_holds": true,
+  "audit_chain_valid": true,
+  "observability": {
+    "counters": {
+      "payments.completed": 2,
+      "payments.idempotent_replay": 1,
+      "payments.refunded": 1,
+      "payments.failed": 1
+    },
+    "latencies": {
+      "payments.send_ms": {
+        "count": 3,
+        "mean_ms": 0.1,
+        "max_ms": 0.16
+      }
+    },
+    "log_lines": 1
+  }
+}

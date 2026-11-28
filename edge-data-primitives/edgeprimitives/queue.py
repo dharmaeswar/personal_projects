@@ -19,9 +19,15 @@ class QueueError(Exception):
 class MessageQueue:
     """A durable FIFO-ish queue with leasing, retries, and a dead-letter queue."""
 
-    def __init__(self, path: str | Path = ":memory:", max_attempts: int = 3):
+    def __init__(self, path: str | Path = ":memory:", max_attempts: int = 3,
+                 retry_base_s: float = 0.0, retry_max_s: float = 60.0):
         self.path = str(path)
         self.max_attempts = max_attempts
+        # Retry backoff: a retried message hides for retry_base_s * 2**(attempts-1),
+        # capped at retry_max_s, so a failing consumer does not hammer the queue.
+        # retry_base_s=0 keeps the original immediate-retry behaviour.
+        self.retry_base_s = retry_base_s
+        self.retry_max_s = retry_max_s
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
@@ -84,7 +90,11 @@ class MessageQueue:
         self.conn.commit()
 
     def nack(self, message_id: int, reason: str) -> str:
-        """Fail a leased message: retry later, or dead-letter after max attempts."""
+        """Fail a leased message: retry later, or dead-letter after max attempts.
+
+        Retries hide for an exponential backoff delay (retry_base_s * 2**(attempts-1),
+        capped at retry_max_s) so a poison message cannot spin the consumer.
+        """
         row = self.conn.execute(
             "SELECT body, attempts FROM messages WHERE id = ?", (message_id,)
         ).fetchone()
@@ -100,9 +110,10 @@ class MessageQueue:
             self.conn.execute("DELETE FROM messages WHERE id = ?", (message_id,))
             self.conn.commit()
             return "dead-lettered"
+        delay = min(self.retry_max_s, self.retry_base_s * (2 ** (attempts - 1)))
         self.conn.execute(
             "UPDATE messages SET attempts = ?, visible_at = ? WHERE id = ?",
-            (attempts, time.time(), message_id),
+            (attempts, time.time() + delay, message_id),
         )
         self.conn.commit()
         return "retried"

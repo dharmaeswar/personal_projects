@@ -1,0 +1,46 @@
+Insurance Data Product GraphRAG — run report
+Docs accepted: 8/8; quarantined: 0
+Graph: 14 entities, 25 triples, 21 predicates, sources: annuity-fixed-indexed, annuity-rider-glwb, annuity-variable-income, data-product-contracts, group-protection-disability, life-term-20, retirement-401k-plan
+
+Sample questions:
+Q: What is the cap rate on the Horizon Fixed Indexed Annuity?
+  Entities: Horizon Fixed Indexed Annuity
+  - Guaranteed Lifetime Withdrawal Benefit available_only_on Horizon Fixed Indexed Annuity [annuity-fixed-indexed]
+  - Guaranteed Lifetime Withdrawal Benefit has_rider_fee 0.95 [annuity-rider-glwb]
+  - Horizon Fixed Indexed Annuity has_cap_rate 5.25 [annuity-fixed-indexed]
+  - Horizon Fixed Indexed Annuity has_floor_rate 0 [annuity-fixed-indexed]
+  Citations: annuity-fixed-indexed, annuity-fixed-indexed#chunk-0, annuity-rider-glwb, annuity-rider-glwb#chunk-4, annuity-variable-income#chunk-3
+Q: Which rider is available only on the Horizon Fixed Indexed Annuity and what is its annual fee?
+  Entities: Horizon Fixed Indexed Annuity
+  - Guaranteed Lifetime Withdrawal Benefit available_only_on Horizon Fixed Indexed Annuity [annuity-fixed-indexed]
+  - Guaranteed Lifetime Withdrawal Benefit has_rider_fee 0.95 [annuity-rider-glwb]
+  - Horizon Fixed Indexed Annuity has_cap_rate 5.25 [annuity-fixed-indexed]
+  - Horizon Fixed Indexed Annuity has_floor_rate 0 [annuity-fixed-indexed]
+  Citations: annuity-fixed-indexed, annuity-fixed-indexed#chunk-0, annuity-fixed-indexed#chunk-3, annuity-rider-glwb, annuity-rider-glwb#chunk-4
+Q: What withdrawal percentage applies at age 70 under the Guaranteed Lifetime Withdrawal Benefit rider?
+  Entities: Guaranteed Lifetime Withdrawal Benefit
+  - Guaranteed Lifetime Withdrawal Benefit available_only_on Horizon Fixed Indexed Annuity [annuity-fixed-indexed]
+  - Guaranteed Lifetime Withdrawal Benefit has_rider_fee 0.95 [annuity-rider-glwb]
+  - Horizon Fixed Indexed Annuity has_cap_rate 5.25 [annuity-fixed-indexed]
+  - Horizon Fixed Indexed Annuity has_floor_rate 0 [annuity-fixed-indexed]
+  Citations: annuity-fixed-indexed, annuity-fixed-indexed#chunk-3, annuity-rider-glwb, annuity-rider-glwb#chunk-0, annuity-variable-income#chunk-0
+Q: What is the employer match formula for the retirement plan?
+  Entities: Retirement Plan
+  - Data Product Contract has_freshness_sla_claims 4 [data-product-contracts]
+  - Data Product Contract has_freshness_sla_product_master 24 [data-product-contracts]
+  - Life Claim governed_by Data Product Contract [data-product-contracts]
+  - Retirement Plan governed_by Data Product Contract [data-product-contracts]
+  Citations: data-product-contracts, retirement-401k-plan, retirement-401k-plan#chunk-0, retirement-401k-plan#chunk-1
+Q: What is the surrender charge on the Mars Colony annuity?
+  REFUSED: No evidence covers 'Mars Colony': it is not a known product in the graph and no retrieved passage mentions it; refusing rather than inventing an answer.
+
+Approach evaluation (8 representative questions, seeded corpus)
+approach recall precision  refuses-unknown
+graph     0.750     0.396             True
+vector    1.000     0.688             True
+rules     0.875     0.625             True
+hybrid    1.000     0.562             True
+- graph: Graph only: precise entity facts, misses questions with no named entity.
+- vector: Vector only: good text match, no relationship reasoning, weaker on multi-hop questions.
+- rules: Rules only: keyword match on entity names; brittle, no ranking.
+- hybrid: GraphRAG hybrid: graph walk plus vector retrieval, reranked, grounded with citations.

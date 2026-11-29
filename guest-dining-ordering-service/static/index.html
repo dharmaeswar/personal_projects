@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toast Local demo — Guest Dining</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 0.5rem 0; }
+  button { margin-left: 0.5rem; }
+  #status { font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Guest Dining — order from a local restaurant</h1>
+<p>Demo web client for the guest dining service. It calls the same REST API a
+mobile app would use: browse menus, build a cart, place an order, track it.</p>
+
+<h2>Restaurants</h2>
+<div id="restaurants">Loading…</div>
+
+<h2>Menu</h2>
+<div id="menu">Pick a restaurant above.</div>
+
+<h2>Your cart</h2>
+<div id="cart">Your cart is empty.</div>
+<label>Name <input id="guest_name" value="Alex Guest"></label>
+<label>Address <input id="address" value="1 Main St, Buffalo, NY"></label>
+<button onclick="placeOrder()">Place order</button>
+
+<h2>Order status</h2>
+<div id="order">No order placed yet.</div>
+
+<script>
+let cartId = null, restaurantId = null, orderId = null;
+const money = c => "$" + (c / 100).toFixed(2);
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.status);
+  return data;
+}
+async function loadRestaurants() {
+  const list = await api("/api/restaurants");
+  document.getElementById("restaurants").innerHTML = list.map(r =>
+    `<div class="card"><b>${r.name}</b> — ${r.cuisine} · ★${r.rating} · ~${r.delivery_minutes} min
+     <button onclick="loadMenu('${r.id}')">See menu</button></div>`).join("");
+}
+async function loadMenu(id) {
+  restaurantId = id;
+  const cart = await api("/api/carts", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({restaurant_id: id})});
+  cartId = cart.id;
+  const items = await api(`/api/restaurants/${id}/menu`);
+  document.getElementById("menu").innerHTML = items.map(i =>
+    `<div class="card"><b>${i.name}</b> — ${money(i.price_cents)} · ${i.description}
+     ${i.available ? `<button onclick="addItem('${i.id}')">Add</button>` : "<i>unavailable</i>"}</div>`).join("");
+  renderCart();
+}
+async function addItem(itemId) {
+  await api(`/api/carts/${cartId}/items`, {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({item_id: itemId, quantity: 1})});
+  renderCart();
+}
+async function renderCart() {
+  if (!cartId) return;
+  const c = await api(`/api/carts/${cartId}`);
+  document.getElementById("cart").innerHTML = c.lines.length
+    ? c.lines.map(l => `${l.quantity} × ${l.name} — ${money(l.line_total_cents)}`).join("<br>")
+      + `<br>Subtotal ${money(c.subtotal_cents)} · Tax ${money(c.tax_cents)} · <b>Total ${money(c.total_cents)}</b>`
+    : "Your cart is empty.";
+}
+async function placeOrder() {
+  const order = await api("/api/orders", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({cart_id: cartId,
+      guest_name: document.getElementById("guest_name").value,
+      address: document.getElementById("address").value})});
+  orderId = order.id;
+  document.getElementById("order").innerHTML =
+    `Order <b>${order.id}</b> — <span id="status">${order.status}</span> — total ${money(order.total_cents)}
+     <button onclick="refreshOrder()">Refresh status</button>`;
+}
+async function refreshOrder() {
+  const o = await api(`/api/orders/${orderId}`);
+  document.getElementById("status").textContent = o.status;
+}
+loadRestaurants();
+</script>
+</body>
+</html>

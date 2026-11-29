@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package intuitive.connectivity.v1;
+
+option go_package = "intuitive.com/connectivity/v1";
+
+// DeviceConnectivity is the service contract for the backend services
+// that connect Intuitive surgical systems in the field with cloud and
+// enterprise platforms. REST (see service.py) and gRPC expose the same
+// operations; the .proto is the versioned contract of record.
+service DeviceConnectivity {
+  // Register a surgical system and return its device record.
+  rpc RegisterDevice(RegisterDeviceRequest) returns (Device);
+  // Return the active configuration for a device (latest version).
+  rpc GetDeviceConfig(GetDeviceConfigRequest) returns (DeviceConfig);
+  // Store a new configuration version for a device.
+  rpc UpdateDeviceConfig(UpdateDeviceConfigRequest) returns (DeviceConfig);
+  // Stream telemetry samples from a device (client-streaming).
+  rpc StreamTelemetry(stream TelemetrySample) returns (IngestSummary);
+  // Stream log entries from a device (client-streaming).
+  rpc StreamLogs(stream LogEntry) returns (IngestSummary);
+  // Enqueue a command for delivery to a device (bidirectional delivery).
+  rpc SendCommand(SendCommandRequest) returns (Command);
+  // List commands still pending acknowledgement for a device.
+  rpc ListPendingCommands(ListPendingCommandsRequest) returns (CommandList);
+  // Acknowledge a delivered command.
+  rpc AckCommand(AckCommandRequest) returns (AckCommandResponse);
+}
+
+message Device {
+  string device_id = 1;
+  string model = 2;
+  string site = 3;
+  string status = 4;
+}
+
+message RegisterDeviceRequest {
+  string device_id = 1;
+  string model = 2;
+  string site = 3;
+}
+
+message DeviceConfig {
+  string device_id = 1;
+  int32 version = 2;
+  string config_json = 3;
+}
+
+message GetDeviceConfigRequest {
+  string device_id = 1;
+  int32 version = 2;  // 0 = latest
+}
+
+message UpdateDeviceConfigRequest {
+  string device_id = 1;
+  string config_json = 2;
+}
+
+message TelemetrySample {
+  string device_id = 1;
+  string metric = 2;
+  double value = 3;
+  int64 recorded_at = 4;
+  string idempotency_key = 5;
+}
+
+message LogEntry {
+  string device_id = 1;
+  string level = 2;
+  string message = 3;
+  int64 logged_at = 4;
+}
+
+message IngestSummary {
+  int32 inserted = 1;
+  int32 duplicates_skipped = 2;
+}
+
+message Command {
+  int64 id = 1;
+  string device_id = 2;
+  string command = 3;
+  string payload_json = 4;
+  string status = 5;
+}
+
+message SendCommandRequest {
+  string device_id = 1;
+  string command = 2;
+  string payload_json = 3;
+}
+
+message ListPendingCommandsRequest {
+  string device_id = 1;
+}
+
+message CommandList {
+  repeated Command commands = 1;
+}
+
+message AckCommandRequest {
+  int64 command_id = 1;
+  string device_id = 2;
+}
+
+message AckCommandResponse {
+  bool acked = 1;
+}

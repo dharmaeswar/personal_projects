@@ -1,0 +1,144 @@
+{
+  "cluster": "demo-ai-cluster",
+  "nodes": 8,
+  "total_gpus": 64,
+  "failed_gpus": 1,
+  "available_gpus": 47,
+  "verdict": "fail",
+  "checks": [
+    {
+      "name": "node-readiness:gpu-node-01",
+      "verdict": "pass",
+      "detail": "gpu-node-01 ready: 8 GPUs, state idle, disk 60% free"
+    },
+    {
+      "name": "node-readiness:gpu-node-02",
+      "verdict": "pass",
+      "detail": "gpu-node-02 ready: 8 GPUs, state idle, disk 60% free"
+    },
+    {
+      "name": "node-readiness:gpu-node-03",
+      "verdict": "pass",
+      "detail": "gpu-node-03 ready: 8 GPUs, state allocated, disk 60% free"
+    },
+    {
+      "name": "node-readiness:gpu-node-04",
+      "verdict": "fail",
+      "detail": "gpu-node-04: 1 of 8 GPU(s) failed (indexes [7]); 1 GPU(s) over temperature (max 91C)"
+    },
+    {
+      "name": "node-readiness:gpu-node-05",
+      "verdict": "warn",
+      "detail": "gpu-node-05: disk nearly full (8% free)"
+    },
+    {
+      "name": "node-readiness:gpu-node-06",
+      "verdict": "fail",
+      "detail": "gpu-node-06: node is down; heartbeat stale (320s ago)"
+    },
+    {
+      "name": "node-readiness:gpu-node-07",
+      "verdict": "warn",
+      "detail": "gpu-node-07: node is drained for maintenance"
+    },
+    {
+      "name": "node-readiness:gpu-node-08",
+      "verdict": "warn",
+      "detail": "gpu-node-08: services down: node_exporter"
+    },
+    {
+      "name": "scheduler-health",
+      "verdict": "pass",
+      "detail": "scheduler responsive (18 ms), 3 running, 4 pending jobs"
+    },
+    {
+      "name": "gpu-availability",
+      "verdict": "warn",
+      "detail": "1 of 64 GPUs failed (1.6%), 47 GPUs available"
+    },
+    {
+      "name": "cluster-services",
+      "verdict": "warn",
+      "detail": "1 service(s) down: gpu-node-08:node_exporter"
+    }
+  ],
+  "blocking_reasons": [
+    "gpu-node-04: 1 of 8 GPU(s) failed (indexes [7]); 1 GPU(s) over temperature (max 91C)",
+    "gpu-node-06: node is down; heartbeat stale (320s ago)"
+  ],
+  "alerts": [
+    {
+      "rule": "GpuTemperatureHigh",
+      "severity": "warning",
+      "summary": "1 GPU(s) above 80C (worst 91C)",
+      "nodes": [
+        "gpu-node-04"
+      ]
+    },
+    {
+      "rule": "GpuErrorsDetected",
+      "severity": "critical",
+      "summary": "1 GPU(s) reporting errors",
+      "nodes": [
+        "gpu-node-04"
+      ]
+    },
+    {
+      "rule": "NodeDiskSpaceLow",
+      "severity": "warning",
+      "summary": "1 node(s) with disk below 15% free",
+      "nodes": [
+        "gpu-node-05"
+      ]
+    },
+    {
+      "rule": "NodeDown",
+      "severity": "critical",
+      "summary": "1 node(s) down or unreachable",
+      "nodes": [
+        "gpu-node-06"
+      ]
+    }
+  ],
+  "diagnosis": {
+    "category": "infrastructure",
+    "summary": "Infrastructure fault: 2 readiness check(s) failing \u2014 gpu-node-04: 1 of 8 GPU(s) failed (indexes [7]); 1 GPU(s) over temperature (max 91C); gpu-node-06: node is down; heartbeat stale (320s ago)",
+    "actions": [
+      {
+        "action": "Take gpu-node-04 out of the validation pool, inspect its logs and GPU state, then re-run readiness checks",
+        "owner": "infra team",
+        "priority": "now"
+      },
+      {
+        "action": "Take gpu-node-06 out of the validation pool, inspect its logs and GPU state, then re-run readiness checks",
+        "owner": "infra team",
+        "priority": "now"
+      },
+      {
+        "action": "Watch warning node-readiness:gpu-node-05: gpu-node-05: disk nearly full (8% free)",
+        "owner": "infra team",
+        "priority": "soon"
+      },
+      {
+        "action": "Watch warning node-readiness:gpu-node-07: gpu-node-07: node is drained for maintenance",
+        "owner": "infra team",
+        "priority": "soon"
+      },
+      {
+        "action": "Watch warning node-readiness:gpu-node-08: gpu-node-08: services down: node_exporter",
+        "owner": "infra team",
+        "priority": "soon"
+      },
+      {
+        "action": "Watch warning gpu-availability: 1 of 64 GPUs failed (1.6%), 47 GPUs available",
+        "owner": "infra team",
+        "priority": "soon"
+      },
+      {
+        "action": "Watch warning cluster-services: 1 service(s) down: gpu-node-08:node_exporter",
+        "owner": "infra team",
+        "priority": "soon"
+      }
+    ]
+  }
+}

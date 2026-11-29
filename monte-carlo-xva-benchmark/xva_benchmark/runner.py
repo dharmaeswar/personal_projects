@@ -26,6 +26,7 @@ from .exposure import ExposureProfile, compute_exposure
 from .portfolio import (default_portfolio, portfolio_values,
                         position_from_dict, position_to_dict)
 from .simulation import simulate_gbm, time_grid
+from .stressed import StressedConfig, run_stressed_asset, stressed_summary
 from .xva import xva_ladder, xva_totals
 
 
@@ -60,8 +61,14 @@ def _run_asset_class(payload: dict) -> dict:
 
 
 def run_benchmark_suite(sim_cfg: SimulationConfig | None = None,
-                        xva_cfg: XVAConfig | None = None) -> dict:
-    """Run the full benchmark: simulation, exposure, XVA, independent checks."""
+                        xva_cfg: XVAConfig | None = None,
+                        stressed_cfg: StressedConfig | None = None) -> dict:
+    """Run the full benchmark: simulation, exposure, XVA, independent checks.
+
+    With ``stressed_cfg`` given, each asset class is re-simulated under the
+    stressed calibration (same RNG stream) and a baseline-vs-stressed
+    comparison is added under the ``"stressed"`` key.
+    """
     sim_cfg = sim_cfg or SimulationConfig()
     xva_cfg = xva_cfg or XVAConfig()
     assets = default_asset_classes()
@@ -112,7 +119,7 @@ def run_benchmark_suite(sim_cfg: SimulationConfig | None = None,
 
     checks = run_benchmarks(assets, portfolio, sim_cfg, xva_cfg)
 
-    return {
+    results = {
         "config": config_to_dict(sim_cfg, xva_cfg, assets),
         "assets": {r["asset"]: r for r in asset_results},
         "totals": totals,
@@ -120,6 +127,22 @@ def run_benchmark_suite(sim_cfg: SimulationConfig | None = None,
         "benchmarks": [c.to_dict() for c in checks],
         "all_benchmarks_passed": bool(all(c.passed for c in checks)),
     }
+    if stressed_cfg is not None:
+        stressed_results = {}
+        for payload in payloads:
+            stressed_results[payload["asset"]["name"]] = run_stressed_asset(
+                payload["asset"], sim_cfg, xva_cfg, stressed_cfg,
+                payload["positions"], payload["seed"])
+        results["stressed"] = {
+            "config": {
+                "volatility_multiplier": stressed_cfg.volatility_multiplier,
+                "hazard_rate_multiplier": stressed_cfg.hazard_rate_multiplier,
+                "pfe_quantile": stressed_cfg.pfe_quantile,
+            },
+            "assets": stressed_results,
+            "comparison": stressed_summary(results["assets"], stressed_results),
+        }
+    return results
 
 
 def _print_report(results: dict) -> None:
@@ -154,6 +177,17 @@ def _print_report(results: dict) -> None:
               f"reference={check['reference']:>12,.4f}  "
               f"rel. error={check['relative_error']:.3%}")
     print(f"\nAll benchmarks passed: {results['all_benchmarks_passed']}")
+    if "stressed" in results:
+        cfg = results["stressed"]["config"]
+        print("\nStressed exposure (vol x"
+              f"{cfg['volatility_multiplier']}, hazard x"
+              f"{cfg['hazard_rate_multiplier']}, "
+              f"PFE {cfg['pfe_quantile']:.0%}):")
+        for row in results["stressed"]["comparison"]:
+            print(f"  {row['asset']:<14} EPE {row['baseline_epe']:>12,.2f} -> "
+                  f"{row['stressed_epe']:>12,.2f}  (x{row['epe_uplift']:.2f})  "
+                  f"CVA {row['baseline_cva']:>10,.2f} -> "
+                  f"{row['stressed_cva']:>10,.2f}  (x{row['cva_uplift']:.2f})")
 
 
 def _write_outputs(results: dict, outdir: str) -> None:
@@ -170,6 +204,11 @@ def _write_outputs(results: dict, outdir: str) -> None:
         for row in results["ladder"]:
             writer.writerow({k: row[k] for k in fieldnames})
     print(f"\nWrote {json_path} and {csv_path}")
+    if "stressed" in results:
+        stressed_path = os.path.join(outdir, "stressed_exposure.json")
+        with open(stressed_path, "w", encoding="utf-8") as fh:
+            json.dump(results["stressed"], fh, indent=2)
+        print(f"Wrote {stressed_path}")
 
 
 def main(argv=None) -> int:
@@ -185,6 +224,9 @@ def main(argv=None) -> int:
     parser.add_argument("--funding-spread", type=float, default=0.015)
     parser.add_argument("--serial", action="store_true",
                         help="disable parallel execution")
+    parser.add_argument("--stressed", action="store_true",
+                        help="also run the stressed-exposure calibration "
+                             "(vol x1.5, hazard x2.0, PFE 99%%)")
     parser.add_argument("--outdir", default="output")
     args = parser.parse_args(argv)
 
@@ -194,7 +236,9 @@ def main(argv=None) -> int:
     xva_cfg = XVAConfig(tolerance=args.tolerance,
                         hazard_rate=args.hazard_rate,
                         funding_spread=args.funding_spread)
-    results = run_benchmark_suite(sim_cfg, xva_cfg)
+    results = run_benchmark_suite(
+        sim_cfg, xva_cfg,
+        stressed_cfg=StressedConfig() if args.stressed else None)
     _print_report(results)
     _write_outputs(results, args.outdir)
     return 0 if results["all_benchmarks_passed"] else 1

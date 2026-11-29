@@ -45,6 +45,13 @@ when they agree.
    `concurrent.futures.ProcessPoolExecutor` (joblib is an interchangeable
    alternative for the same fan-out pattern). Per-asset RNG streams are
    spawned from the master seed, so serial and parallel runs are identical.
+8. **Stressed exposure** (`xva_benchmark/stressed.py`, `--stressed`) — each
+   netting set is re-simulated with the same random draws but stressed
+   parameters (volatility x1.5, hazard rate x2.0, PFE at the 99% tail), and
+   baseline vs stressed EE / PFE / EPE / CVA are compared as uplift ratios,
+   so a reviewer can see exactly how much headroom the stressed
+   calibration adds. Run with `python run_benchmark.py --stressed`; the
+   comparison is printed and written to `output/stressed_exposure.json`.
 
 ## Quick start
 
@@ -104,9 +111,12 @@ xva_benchmark/
     benchmark.py    independent closed-form benchmark checks
     cma.py          building-block / Bayesian CMAs, private-market NAV
                     projection with calls and distributions, VaR / CVaR
+    stressed.py     stressed exposure: re-simulation under stressed vol /
+                    hazard / PFE tail, baseline-vs-stressed uplifts
     runner.py       parallel orchestration, reporting, CLI
 tests/              pytest suite (pricing, simulation, exposure, XVA,
-                    benchmarks, CMAs and stochastic projection)
+                    benchmarks, CMAs, stochastic projection, stressed
+                    exposure)
 METHODS.md          methodology, assumptions and limitations (SR 11-7 style)
 ```
 

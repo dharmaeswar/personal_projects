@@ -63,7 +63,21 @@ Discounted exposure `E(t) = exp(-r t) * max(V(t), 0)`, then
 Outputs are reported as a cumulative ladder at 1–5 year horizons, per
 asset class and in total.
 
-### 2.5 Parallel execution
+### 2.5 Stressed exposure
+
+A stressed run re-simulates each netting set with the same random draws
+(the same RNG stream, so the comparison is clean) but stressed
+parameters: volatility x1.5, hazard rate x2.0, and PFE read at the 99%
+tail instead of 97.5%. Baseline and stressed EE / PFE / EPE / CVA are
+compared as uplift ratios per asset class (`--stressed`; see
+`output/stressed_exposure.json`). The stress is a calibration choice,
+not a market forecast: it shows how much headroom the stressed
+methodology adds over the baseline, which is the quantity a
+counterparty-risk team reviews when it refreshes a stressed-exposure
+methodology. The same independence assumptions apply (no wrong-way
+risk); a stressed run does not model exposure/default correlation.
+
+### 2.6 Parallel execution
 
 Asset-class simulations are independent work items executed with
 `concurrent.futures.ProcessPoolExecutor` (a serial fallback is available

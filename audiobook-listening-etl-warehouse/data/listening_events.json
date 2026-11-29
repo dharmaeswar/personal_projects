@@ -1,0 +1,282 @@
+[
+ {
+  "event_id": "E001",
+  "member_id": "M001",
+  "title_id": "T001",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 1800,
+  "device": "ios",
+  "event_ts": "2026-11-27T08:00:00"
+ },
+ {
+  "event_id": "E002",
+  "member_id": "M001",
+  "title_id": "T001",
+  "event_type": "pause",
+  "position_seconds": 1800,
+  "listened_seconds": 0,
+  "device": "ios",
+  "event_ts": "2026-11-27T08:30:00"
+ },
+ {
+  "event_id": "E003",
+  "member_id": "M001",
+  "title_id": "T001",
+  "event_type": "resume",
+  "position_seconds": 1800,
+  "listened_seconds": 2400,
+  "device": "ios",
+  "event_ts": "2026-11-27T08:35:00"
+ },
+ {
+  "event_id": "E004",
+  "member_id": "M001",
+  "title_id": "T001",
+  "event_type": "seek",
+  "position_seconds": 4200,
+  "listened_seconds": 600,
+  "device": "ios",
+  "event_ts": "2026-11-27T09:15:00"
+ },
+ {
+  "event_id": "E005",
+  "member_id": "M001",
+  "title_id": "T001",
+  "event_type": "finish",
+  "position_seconds": 32400,
+  "listened_seconds": 600,
+  "device": "ios",
+  "event_ts": "2026-11-27T09:25:00"
+ },
+ {
+  "event_id": "E006",
+  "member_id": "M001",
+  "title_id": "T001",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 1500,
+  "device": "web",
+  "event_ts": "2026-11-27T20:00:00"
+ },
+ {
+  "event_id": "E007",
+  "member_id": "M001",
+  "title_id": "T001",
+  "event_type": "pause",
+  "position_seconds": 1500,
+  "listened_seconds": 0,
+  "device": "web",
+  "event_ts": "2026-11-27T20:25:00"
+ },
+ {
+  "event_id": "E008",
+  "member_id": "M002",
+  "title_id": "T002",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 3600,
+  "device": "android",
+  "event_ts": "2026-11-27T10:00:00"
+ },
+ {
+  "event_id": "E009",
+  "member_id": "M002",
+  "title_id": "T002",
+  "event_type": "resume",
+  "position_seconds": 3600,
+  "listened_seconds": 3600,
+  "device": "android",
+  "event_ts": "2026-11-27T10:30:00"
+ },
+ {
+  "event_id": "E010",
+  "member_id": "M002",
+  "title_id": "T002",
+  "event_type": "finish",
+  "position_seconds": 28800,
+  "listened_seconds": 1800,
+  "device": "android",
+  "event_ts": "2026-11-27T11:30:00"
+ },
+ {
+  "event_id": "E011",
+  "member_id": "M003",
+  "title_id": "T003",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 2700,
+  "device": "alexa",
+  "event_ts": "2026-11-27T07:00:00"
+ },
+ {
+  "event_id": "E012",
+  "member_id": "M003",
+  "title_id": "T003",
+  "event_type": "pause",
+  "position_seconds": 2700,
+  "listened_seconds": 0,
+  "device": "alexa",
+  "event_ts": "2026-11-27T07:20:00"
+ },
+ {
+  "event_id": "E013",
+  "member_id": "M003",
+  "title_id": "T003",
+  "event_type": "play",
+  "position_seconds": 2700,
+  "listened_seconds": 1800,
+  "device": "alexa",
+  "event_ts": "2026-11-27T18:00:00"
+ },
+ {
+  "event_id": "E014",
+  "member_id": "M003",
+  "title_id": "T003",
+  "event_type": "error",
+  "position_seconds": 4500,
+  "listened_seconds": 0,
+  "device": "alexa",
+  "event_ts": "2026-11-27T18:30:00"
+ },
+ {
+  "event_id": "E015",
+  "member_id": "M004",
+  "title_id": "T004",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 3000,
+  "device": "car",
+  "event_ts": "2026-11-28T09:00:00"
+ },
+ {
+  "event_id": "E016",
+  "member_id": "M004",
+  "title_id": "T004",
+  "event_type": "finish",
+  "position_seconds": 25200,
+  "listened_seconds": 1200,
+  "device": "car",
+  "event_ts": "2026-11-28T09:50:00"
+ },
+ {
+  "event_id": "E017",
+  "member_id": "M004",
+  "title_id": "T005",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 2400,
+  "device": "ios",
+  "event_ts": "2026-11-28T14:00:00"
+ },
+ {
+  "event_id": "E018",
+  "member_id": "M004",
+  "title_id": "T005",
+  "event_type": "pause",
+  "position_seconds": 2400,
+  "listened_seconds": 0,
+  "device": "ios",
+  "event_ts": "2026-11-28T14:40:00"
+ },
+ {
+  "event_id": "E019",
+  "member_id": "M005",
+  "title_id": "T006",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 4200,
+  "device": "web",
+  "event_ts": "2026-11-28T11:00:00"
+ },
+ {
+  "event_id": "E020",
+  "member_id": "M005",
+  "title_id": "T006",
+  "event_type": "resume",
+  "position_seconds": 4200,
+  "listened_seconds": 3600,
+  "device": "web",
+  "event_ts": "2026-11-28T11:50:00"
+ },
+ {
+  "event_id": "E021",
+  "member_id": "M005",
+  "title_id": "T006",
+  "event_type": "finish",
+  "position_seconds": 30600,
+  "listened_seconds": 900,
+  "device": "web",
+  "event_ts": "2026-11-28T12:40:00"
+ },
+ {
+  "event_id": "E022",
+  "member_id": "M002",
+  "title_id": "T001",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 1800,
+  "device": "android",
+  "event_ts": "2026-11-28T16:00:00"
+ },
+ {
+  "event_id": "E023",
+  "member_id": "M002",
+  "title_id": "T001",
+  "event_type": "pause",
+  "position_seconds": 1800,
+  "listened_seconds": 0,
+  "device": "android",
+  "event_ts": "2026-11-28T16:30:00"
+ },
+ {
+  "event_id": "E024",
+  "member_id": "M003",
+  "title_id": "T002",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 3000,
+  "device": "ios",
+  "event_ts": "2026-11-28T08:00:00"
+ },
+ {
+  "event_id": "E025",
+  "member_id": "M003",
+  "title_id": "T002",
+  "event_type": "finish",
+  "position_seconds": 28800,
+  "listened_seconds": 1500,
+  "device": "ios",
+  "event_ts": "2026-11-28T08:40:00"
+ },
+ {
+  "event_id": "E001",
+  "member_id": "M001",
+  "title_id": "T001",
+  "event_type": "play",
+  "position_seconds": 0,
+  "listened_seconds": 1800,
+  "device": "ios",
+  "event_ts": "2026-11-27T08:00:00"
+ },
+ {
+  "event_id": "E026",
+  "member_id": "M001",
+  "title_id": "T002",
+  "event_type": "play",
+  "position_seconds": -50,
+  "listened_seconds": 600,
+  "device": "ios",
+  "event_ts": "2026-11-28T10:00:00"
+ },
+ {
+  "event_id": "E027",
+  "member_id": "M002",
+  "title_id": "T003",
+  "event_type": "rewind",
+  "position_seconds": 500,
+  "listened_seconds": 300,
+  "device": "web",
+  "event_ts": "2026-11-28T12:00:00"
+ }
+]

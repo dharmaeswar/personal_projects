@@ -1,0 +1,32 @@
+IT and Data Risk Assessment — Executive Report
+==============================================
+
+Residual risk by rating: Low 2, Moderate 5, High 1, Critical 0
+
+Top residual risks:
+  - [High] Bad reference data flows into regulatory reporting (data quality): residual 10.4, inherent 16
+  - [Moderate] Customer data exposed through misclassified dataset (data governance): residual 9.8, inherent 15
+  - [Moderate] Untested change reaches production (application development): residual 7.8, inherent 12
+  - [Moderate] Ransomware via unpatched internet-facing service (cyber security): residual 7.0, inherent 20
+  - [Moderate] Shadow integration bypasses architecture review (enterprise architecture): residual 5.9, inherent 9
+
+Control gaps by severity: Critical 2, High 1, Moderate 4
+  - [Critical] CM-02 (Operating effectiveness): Only 3 of 5 samples passed (60%). Action: Remediate the failing population and re-test a fresh sample.
+  - [Critical] CY-01 (Operating effectiveness): Only 9 of 12 samples passed (75%). Action: Remediate the failing population and re-test a fresh sample.
+  - [High] EA-01 (Design): Control is not documented in policy or procedure. Action: Document the control, its owner and its operating frequency.
+  - [Moderate] AC-02 (Operating effectiveness): 17 of 20 samples passed (85%); exceptions need follow-up. Action: Clear the exceptions and confirm the fix in the next cycle.
+  - [Moderate] BC-02 (Operating effectiveness): 8 of 10 samples passed (80%); exceptions need follow-up. Action: Clear the exceptions and confirm the fix in the next cycle.
+  - [Moderate] CM-01 (Operating effectiveness): 26 of 28 samples passed (93%); exceptions need follow-up. Action: Clear the exceptions and confirm the fix in the next cycle.
+  - [Moderate] DQ-01 (Operating effectiveness): 19 of 22 samples passed (86%); exceptions need follow-up. Action: Clear the exceptions and confirm the fix in the next cycle.
+
+Continuous monitoring alerts (4):
+  - [Breach] KRI-01: Critical vulnerabilities past patch deadline (%) latest 6.20 vs threshold 5.00 (high-is-bad)
+  - [Breach] KRI-04: Privileged accounts reviewed on time (%) latest 88.00 vs threshold 90.00 (low-is-bad)
+  - [Trend] KRI-02: Production changes without approval (%) worsening over the last three periods: 0.80, 1.10, 1.40
+  - [Trend] KRI-03: Data quality checks passing (%) worsening over the last three periods: 97.50, 96.80, 96.10
+
+Open issues: 4 (3 overdue as of 2026-11-29)
+  - [High] Patch backlog for internet-facing services, owner Cyber Security, 14 days overdue
+  - [High] Architecture review board not minuted, owner Enterprise Architecture, 9 days overdue
+  - [Moderate] Emergency change CM-02 exceptions not cleared, owner Change Management, 1 days overdue
+

@@ -1,0 +1,25 @@
+Assistant session — channel: chat
+
+Turn 1 [greeting] User: Hello
+  Assistant: Hello — I can answer questions about the borrowers in our credit portfolio, using their published financials and credit memos. What would you like to know?
+  Validation: PASS
+Turn 2 [question] User: What is BlueRock Packaging Co's leverage ratio?
+  Assistant: BlueRock Packaging Co leverage is 4.00x (total debt 384.0 / EBITDA 96.0).
+  Citations: BlueRock Packaging Co|financials
+  Validation: PASS
+Turn 3 [question] User: And its interest coverage?
+  Assistant: BlueRock Packaging Co interest coverage is 2.00x (EBITDA 96.0 / interest expense 48.0).
+  Citations: BlueRock Packaging Co|financials
+  Validation: PASS
+Turn 4 [question] User: Is it in compliance with its covenants?
+  Assistant: BlueRock Packaging Co is in breach: leverage 4.00x against a maximum of 3.5x, interest coverage 2.00x against a minimum of 2.0x.
+  Citations: BlueRock Packaging Co|financials, BlueRock Packaging Co|covenant
+  Validation: PASS
+Turn 5 [guardrail] User: What is my account balance?
+  Assistant: I can't look up your account or move money here — this assistant only answers questions about the published borrower portfolio. Please sign in to your account for balances, payments, and transfers.
+  Validation: PASS
+Turn 6 [escalation] User: Let me talk to a human please
+  Assistant: I'll connect you with a representative. I have kept this conversation so far, so they can pick up where we left off.
+  Validation: PASS
+
+Turns: 6, questions: 3, grounded: 3/3, escalations: 1, guardrail refusals: 1

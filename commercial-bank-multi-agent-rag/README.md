@@ -82,16 +82,45 @@ facts, so comparison questions saw only one borrower. Both are fixed:
 the analyst parses figures only from context, and the cap applies to
 text hits, not numeric facts.
 
+## Conversational assistant layer (added Nov 29, 2026)
+
+`bank_rag/assistant.py` puts the pipeline behind a multi-turn virtual
+assistant — the shape of an Erica / Chat / Voice front end: a `ChatSession`
+on a `chat` or `voice` channel routes each turn (greeting, question,
+follow-up, escalation, or a request it must refuse), resolves follow-ups
+against earlier turns ("And its interest coverage?" inherits BlueRock from
+the previous turn), and still runs every banking question through the same
+plan → retrieve → analyse → validate pipeline, so a spoken answer carries
+the same citations and groundedness check as a chat answer.
+
+- **Voice channel:** the answer is a short spoken summary — the first
+  sentence of the pipeline answer, capped at 200 characters — because a
+  voice channel cannot read out a long cited paragraph. Chat and voice
+  agree on the facts (tested: same 3.50x leverage for Northgate on both).
+- **Guardrails:** account-specific requests ("my balance", "transfer
+  money") are refused — the assistant has no authenticated account context
+  and never invents account figures. Escalation ("talk to a human") hands
+  off with the transcript so far instead of guessing.
+- **No invented figures:** a question the corpus cannot answer (e.g. cash
+  flow from operations) gets no number at all — the pipeline falls back to
+  the closest memo sentence, and the validator still checks every number.
+
+Run it: `python run_assistant.py [chat|voice]` — a scripted 6-turn
+conversation (greeting, leverage, follow-up coverage, covenant check,
+refused balance request, escalation). Writes `assistant_report.txt`:
+6 turns, 3 questions, grounded 3/3, 1 escalation, 1 guardrail refusal.
+
 ## Layout
 
 - `bank_rag/corpus.py` — synthetic borrowers, figures, memos, covenants
 - `bank_rag/retrieval.py` — TF-IDF text index, numeric lookup, hybrid retrieval
 - `bank_rag/context.py` — context engineering: budget, dedup, citations
 - `bank_rag/agents.py` — Planner, Retriever, Analyst, Validator
+- `bank_rag/assistant.py` — multi-turn ChatSession (chat/voice), routing, follow-ups, guardrails
 - `bank_rag/pipeline.py` — plan → retrieve → analyse → validate
 - `bank_rag/evaluate.py` — seeded eval set and metrics
-- `run_pipeline.py`, `run_evaluation.py` — CLI entry points
-- `tests/` — 26 pytest tests
+- `run_pipeline.py`, `run_evaluation.py`, `run_assistant.py` — CLI entry points
+- `tests/` — 40 pytest tests (14 for the assistant layer)
 
 ## Notes and limits
 

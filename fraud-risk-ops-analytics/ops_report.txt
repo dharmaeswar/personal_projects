@@ -1,0 +1,32 @@
+Fraud & Risk Operations Analytics — report
+As of 2026-10-29 | policy change 2026-09-15
+Cases analysed: 2268
+
+Validation checks passed: True
+
+Root cause:
+  Overall fraud rate: 62.4%
+  Fraud loss: $492,882.97
+  Top pattern: card_testing ($186,383.99 loss, 82.5% fraud rate)
+  Top channel: card_not_present
+
+Operations:
+  SLA attainment: 63.8% (821 breaches of 2268)
+  Throughput: 25.2 cases/day, 2.1 per handler/day
+  Open backlog: 48 cases, 12 overdue
+  Dispute rate: 11.5%
+
+Policy impact (pre vs post):
+  Fraud rate moved -5.35pp; loss moved $-21,546.21
+  DiD fraud-rate estimate (CNP treated vs all other channels control): -0.2560
+  Guardrails passed: 3/3
+
+Alerts fired: 2
+  [critical] sla_attainment = 0.638 (threshold 0.85)
+  [warning] fraud_rate = 0.6235 (threshold 0.55)
+
+Triage (LLM-agent-style assistant, human-review gate on):
+  Cases scored: 2268
+  Human review required: 1917
+  Auto-close low risk: 351
+  Routed to senior analyst: 28

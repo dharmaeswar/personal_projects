@@ -1,0 +1,412 @@
+{
+  "alerts_fired": [
+    {
+      "direction": "below",
+      "metric": "sla_attainment",
+      "severity": "critical",
+      "threshold": 0.85,
+      "value": 0.638
+    },
+    {
+      "direction": "above",
+      "metric": "fraud_rate",
+      "severity": "warning",
+      "threshold": 0.55,
+      "value": 0.6235
+    }
+  ],
+  "as_of": "2026-10-29",
+  "cases": 2268,
+  "dashboard_spec": {
+    "panels": [
+      {
+        "alert_threshold": null,
+        "group_by": "pattern",
+        "id": "panel_1",
+        "metric": "fraud_rate",
+        "title": "Fraud rate by pattern",
+        "window_days": 30
+      },
+      {
+        "alert_threshold": null,
+        "group_by": "channel",
+        "id": "panel_2",
+        "metric": "fraud_loss_usd",
+        "title": "Fraud loss by channel",
+        "window_days": 30
+      },
+      {
+        "alert_threshold": null,
+        "group_by": "queue",
+        "id": "panel_3",
+        "metric": "sla_attainment",
+        "title": "SLA attainment by queue",
+        "window_days": 30
+      },
+      {
+        "alert_threshold": null,
+        "group_by": "aging_bucket",
+        "id": "panel_4",
+        "metric": "open_cases",
+        "title": "Open backlog aging",
+        "window_days": 30
+      },
+      {
+        "alert_threshold": null,
+        "group_by": null,
+        "id": "panel_5",
+        "metric": "cases_per_day",
+        "title": "Cases per day",
+        "window_days": 30
+      },
+      {
+        "alert_threshold": null,
+        "group_by": null,
+        "id": "panel_6",
+        "metric": "dispute_rate",
+        "title": "Dispute rate",
+        "window_days": 30
+      }
+    ],
+    "title": "Fraud & Risk Operations",
+    "version": 1
+  },
+  "emerging_patterns": [
+    {
+      "baseline_share": 0.3204,
+      "direction": "fading",
+      "pattern": "card_testing",
+      "recent_share": 0.2418,
+      "share_shift": -0.0786
+    }
+  ],
+  "ops": {
+    "backlog": {
+      "aging_buckets": {
+        "0-8h": 22,
+        "24-72h": 16,
+        "72h+": 10,
+        "8-24h": 0
+      },
+      "as_of": "2026-10-29",
+      "open_cases": 48,
+      "overdue": 12
+    },
+    "disputes": {
+      "by_outcome": [
+        {
+          "cases": 1414,
+          "dispute_rate": 0.0573,
+          "disputes": 81,
+          "outcome": "confirmed_fraud"
+        },
+        {
+          "cases": 224,
+          "dispute_rate": 0.1741,
+          "disputes": 39,
+          "outcome": "inconclusive"
+        },
+        {
+          "cases": 630,
+          "dispute_rate": 0.2222,
+          "disputes": 140,
+          "outcome": "legitimate"
+        }
+      ],
+      "cases": 2268,
+      "dispute_rate": 0.1146,
+      "disputes": 260
+    },
+    "sla": {
+      "attainment": 0.638,
+      "breaches": 821,
+      "cases": 2268,
+      "within_sla": 1447
+    },
+    "sla_by_queue": [
+      {
+        "attainment": 0.1564,
+        "breaches": 329,
+        "cases": 390,
+        "median_hours_to_resolve": 19.2,
+        "queue": "high_risk",
+        "sla_hours": 8
+      },
+      {
+        "attainment": 0.6089,
+        "breaches": 377,
+        "cases": 964,
+        "median_hours_to_resolve": 19.5,
+        "queue": "fraud_review",
+        "sla_hours": 24
+      },
+      {
+        "attainment": 0.8215,
+        "breaches": 93,
+        "cases": 521,
+        "median_hours_to_resolve": 20.3,
+        "queue": "standard",
+        "sla_hours": 48
+      },
+      {
+        "attainment": 0.944,
+        "breaches": 22,
+        "cases": 393,
+        "median_hours_to_resolve": 19.4,
+        "queue": "disputes",
+        "sla_hours": 72
+      }
+    ],
+    "throughput": {
+      "cases": 2268,
+      "cases_per_day": 25.2,
+      "days": 90,
+      "handlers": 12,
+      "per_handler_per_day": 2.1,
+      "queue_mix": {
+        "disputes": 393,
+        "fraud_review": 964,
+        "high_risk": 390,
+        "standard": 521
+      }
+    }
+  },
+  "policy_change_date": "2026-09-15",
+  "policy_did_fraud_rate": {
+    "control_change": 0.0438,
+    "control_post": 0.6886,
+    "control_pre": 0.6448,
+    "did_estimate": -0.256,
+    "metric": "fraud_rate",
+    "treated_change": -0.2122,
+    "treated_post": 0.4452,
+    "treated_pre": 0.6574
+  },
+  "policy_guardrails": [
+    {
+      "check": "sample_size",
+      "detail": "pre n=1164, post n=1104",
+      "passed": true
+    },
+    {
+      "check": "fraud_loss_not_worse",
+      "detail": "loss moved -21546.21 USD",
+      "passed": true
+    },
+    {
+      "check": "dispute_rate_not_worse",
+      "detail": "dispute rate moved -0.10pp (11.5% -> 11.4%)",
+      "passed": true
+    }
+  ],
+  "policy_impact": {
+    "delta": {
+      "cases": -60,
+      "false_positive_rate_pp": 5.53,
+      "fraud_loss_usd": -21546.21,
+      "fraud_rate_pp": -5.35
+    },
+    "post": {
+      "avg_amount_usd": 360.45,
+      "cases": 1104,
+      "confirmed": 658,
+      "false_positive_rate": 0.3062,
+      "fraud_loss_usd": 235668.38,
+      "fraud_rate": 0.596
+    },
+    "pre": {
+      "avg_amount_usd": 336.66,
+      "cases": 1164,
+      "confirmed": 756,
+      "false_positive_rate": 0.2509,
+      "fraud_loss_usd": 257214.59,
+      "fraud_rate": 0.6495
+    }
+  },
+  "root_cause": {
+    "cases": 2268,
+    "channel_rows": [
+      {
+        "avg_amount_usd": 325.23,
+        "cases": 852,
+        "confirmed": 471,
+        "fraud_loss_usd": 157778.92,
+        "fraud_rate": 0.5528,
+        "share": 0.3757,
+        "value": "card_not_present"
+      },
+      {
+        "avg_amount_usd": 386.98,
+        "cases": 418,
+        "confirmed": 291,
+        "fraud_loss_usd": 114214.79,
+        "fraud_rate": 0.6962,
+        "share": 0.1843,
+        "value": "mobile_app"
+      },
+      {
+        "avg_amount_usd": 342.49,
+        "cases": 465,
+        "confirmed": 303,
+        "fraud_loss_usd": 102624.0,
+        "fraud_rate": 0.6516,
+        "share": 0.205,
+        "value": "online_banking"
+      },
+      {
+        "avg_amount_usd": 373.55,
+        "cases": 399,
+        "confirmed": 262,
+        "fraud_loss_usd": 91659.52,
+        "fraud_rate": 0.6566,
+        "share": 0.1759,
+        "value": "card_present"
+      },
+      {
+        "avg_amount_usd": 318.25,
+        "cases": 134,
+        "confirmed": 87,
+        "fraud_loss_usd": 26605.74,
+        "fraud_rate": 0.6493,
+        "share": 0.0591,
+        "value": "branch"
+      }
+    ],
+    "fraud_loss_usd": 492882.97,
+    "fraud_rate": 0.6235,
+    "pattern_rows": [
+      {
+        "avg_amount_usd": 367.12,
+        "cases": 640,
+        "confirmed": 528,
+        "fraud_loss_usd": 186383.99,
+        "fraud_rate": 0.825,
+        "share": 0.2822,
+        "value": "card_testing"
+      },
+      {
+        "avg_amount_usd": 363.01,
+        "cases": 520,
+        "confirmed": 371,
+        "fraud_loss_usd": 135316.08,
+        "fraud_rate": 0.7135,
+        "share": 0.2293,
+        "value": "account_takeover"
+      },
+      {
+        "avg_amount_usd": 370.67,
+        "cases": 275,
+        "confirmed": 167,
+        "fraud_loss_usd": 62271.82,
+        "fraud_rate": 0.6073,
+        "share": 0.1213,
+        "value": "synthetic_identity"
+      },
+      {
+        "avg_amount_usd": 321.77,
+        "cases": 323,
+        "confirmed": 143,
+        "fraud_loss_usd": 45099.66,
+        "fraud_rate": 0.4427,
+        "share": 0.1424,
+        "value": "first_party_fraud"
+      },
+      {
+        "avg_amount_usd": 320.42,
+        "cases": 229,
+        "confirmed": 128,
+        "fraud_loss_usd": 37508.05,
+        "fraud_rate": 0.559,
+        "share": 0.101,
+        "value": "mule_account"
+      },
+      {
+        "avg_amount_usd": 309.05,
+        "cases": 281,
+        "confirmed": 77,
+        "fraud_loss_usd": 26303.37,
+        "fraud_rate": 0.274,
+        "share": 0.1239,
+        "value": "friendly_fraud"
+      }
+    ],
+    "top_channel": "card_not_present",
+    "top_pattern": "card_testing",
+    "top_pattern_fraud_rate": 0.825,
+    "top_pattern_loss_usd": 186383.99
+  },
+  "top_patterns": [
+    {
+      "avg_amount_usd": 367.12,
+      "cases": 640,
+      "confirmed": 528,
+      "fraud_loss_usd": 186383.99,
+      "fraud_rate": 0.825,
+      "share": 0.2822,
+      "top_channel": "card_not_present",
+      "top_channel_share": 0.2984,
+      "value": "card_testing"
+    },
+    {
+      "avg_amount_usd": 363.01,
+      "cases": 520,
+      "confirmed": 371,
+      "fraud_loss_usd": 135316.08,
+      "fraud_rate": 0.7135,
+      "share": 0.2293,
+      "top_channel": "card_not_present",
+      "top_channel_share": 0.3615,
+      "value": "account_takeover"
+    },
+    {
+      "avg_amount_usd": 370.67,
+      "cases": 275,
+      "confirmed": 167,
+      "fraud_loss_usd": 62271.82,
+      "fraud_rate": 0.6073,
+      "share": 0.1213,
+      "top_channel": "card_not_present",
+      "top_channel_share": 0.4036,
+      "value": "synthetic_identity"
+    }
+  ],
+  "triage": {
+    "auto_close_low_risk": 351,
+    "cases_scored": 2268,
+    "human_review_required": 1917,
+    "route_to_senior_analyst": 28
+  },
+  "validation_checks": [
+    {
+      "check": "no_duplicate_case_ids",
+      "detail": "all case ids unique",
+      "passed": true
+    },
+    {
+      "check": "no_missing_key_fields",
+      "detail": "0 cases missing product/channel/pattern/queue",
+      "passed": true
+    },
+    {
+      "check": "amounts_positive",
+      "detail": "0 cases with amount <= 0",
+      "passed": true
+    },
+    {
+      "check": "sla_matches_queue_target",
+      "detail": "0 cases with SLA not matching queue target",
+      "passed": true
+    },
+    {
+      "check": "resolution_hours_non_negative",
+      "detail": "0 cases with negative resolution time",
+      "passed": true
+    },
+    {
+      "check": "valid_outcome_and_era",
+      "detail": "0 cases with invalid outcome or era",
+      "passed": true
+    }
+  ],
+  "validation_passed": true
+}

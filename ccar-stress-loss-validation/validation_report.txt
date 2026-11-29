@@ -114,11 +114,146 @@ reasonableness (severely adverse must exceed baseline every quarter).
 ======================================================================
 11. SCORING EXECUTION OPTIMIZATION
    Rows scored: 1250
-   Row-wise scoring:      1481.7 rows/sec (unoptimized baseline)
-   Single batch:       1811263.5 rows/sec
-   Chunk size   250:     381799.1 rows/sec
-   Chunk size   500:     618636.7 rows/sec
-   Chunk size  1000:     864142.9 rows/sec
-   Best chunk size: 1000 (864142.9 rows/sec, 583.2x vs row-wise)
+   Row-wise scoring:       722.4 rows/sec (unoptimized baseline)
+   Single batch:       1488664.1 rows/sec
+   Chunk size   250:     291966.8 rows/sec
+   Chunk size   500:     480429.0 rows/sec
+   Chunk size  1000:     712681.2 rows/sec
+   Best chunk size: 1000 (712681.2 rows/sec, 986.5x vs row-wise)
    Chunked scores match batch scores: yes
+======================================================================
+RETAIL CREDIT-LOSS FORECASTING MODEL VALIDATION (CCAR / CECL)
+----------------------------------------------------------------------
+Validates the retail loss forecaster on credit-card, auto and
+mortgage segments: outcomes analysis per segment, vintage loss
+curves by months-on-book, CECL lifetime-loss coverage, and
+unemployment sensitivity per segment.
+
+[PASS] segment_outcome_analysis: credit_card: MAE 0.3423 vs benchmark 0.4145 (bias +0.0041, hit 0.01); auto: MAE 0.1503 vs benchmark 0.1761 (bias -0.0055, hit 0.02); mortgage: MAE 0.0244 vs benchmark 0.0270 (bias -0.0028, hit 0.81)
+[PASS] vintage_loss_curves: card loss peaks in months-on-book 13-24; mortgage lowest in every bucket: True; card curve: 1-6=0.4934, 13-24=0.5564, 25-36=0.5038, 37-60=0.4709, 7-12=0.5450
+[PASS] cecl_lifetime_coverage: credit_card: forecast 1.5135 vs realised 1.5269 (coverage 0.991); auto: forecast 0.4424 vs realised 0.4358 (coverage 1.015); mortgage: forecast 0.1316 vs realised 0.1499 (coverage 0.878)
+[PASS] segment_unemployment_sensitivity: loss-rate slope per 1pp unemployment: card 0.0606, auto 0.0270, mortgage 0.0018; monotone in every segment: True
+======================================================================
+INDEPENDENT VALIDATION — RETAIL CREDIT-LOSS FORECASTING MODEL
+Validates the retail loss forecaster the way the Retail Credit Loss
+Forecasting Model Validation team would: conceptual soundness,
+assumption reasonableness, data reliability, performance metrics,
+implementation testing, benchmarking, sensitivity and outcome
+analysis, and monitoring effectiveness. Findings carry a severity
+rating and an escalation action.
+
+Findings: 45 pass, 0 observations, 1 findings, 0 material findings.
+
+Conceptual soundness (forecast must move the right way, others held at median):
+  credit_card  fico_score         0.7028 -> 0.4152 (down, expected down) PASS
+  credit_card  ltv                0.4121 -> 0.6447 (up, expected up) PASS
+  credit_card  unemployment_rate  0.3486 -> 0.8258 (up, expected up) PASS
+  auto         fico_score         0.2103 -> 0.0603 (down, expected down) PASS
+  auto         ltv                0.0595 -> 0.1589 (up, expected up) PASS
+  auto         unemployment_rate  0.0690 -> 0.2880 (up, expected up) PASS
+  mortgage     fico_score         0.0295 -> 0.0064 (down, expected down) PASS
+  mortgage     ltv                0.0063 -> 0.0200 (up, expected up) PASS
+  mortgage     unemployment_rate  0.0095 -> 0.0243 (up, expected up) PASS
+
+Assumption reasonableness (coefficient sign vs economic prior):
+  credit_card  unemployment_rate  coef +0.834 sign + (expected +) PASS
+  credit_card  gdp_growth         coef -0.292 sign - (expected -) PASS
+  credit_card  hpi_growth         coef -0.262 sign - (expected -) PASS
+  credit_card  ltv                coef +0.313 sign + (expected +) PASS
+  credit_card  fico_score         coef -0.358 sign - (expected -) PASS
+  auto         unemployment_rate  coef +0.437 sign + (expected +) PASS
+  auto         gdp_growth         coef -0.328 sign - (expected -) PASS
+  auto         hpi_growth         coef -0.239 sign - (expected -) PASS
+  auto         ltv                coef +0.299 sign + (expected +) PASS
+  auto         fico_score         coef -0.399 sign - (expected -) PASS
+  mortgage     unemployment_rate  coef +0.203 sign + (expected +) PASS
+  mortgage     gdp_growth         coef +0.013 sign + (expected -) FAIL
+  mortgage     hpi_growth         coef -0.328 sign - (expected -) PASS
+  mortgage     ltv                coef +0.434 sign + (expected +) PASS
+  mortgage     fico_score         coef -0.443 sign - (expected -) PASS
+
+Data reliability:
+  missing_values                        0 issues PASS
+  duplicate_loan_ids                    0 issues PASS
+  fico_out_of_range_300_850             0 issues PASS
+  ltv_out_of_range_0_150                0 issues PASS
+  months_on_book_negative               0 issues PASS
+  negative_loan_balance                 0 issues PASS
+  loss_rate_out_of_range_0_1            0 issues PASS
+
+Performance metrics per segment (hit rate within +/-2pp):
+  credit_card  n=  896 bias +0.0041 MAE 0.3423 RMSE 0.3870 hit 0.6%
+  auto         n=  736 bias -0.0055 MAE 0.1503 RMSE 0.2037 hit 1.9%
+  mortgage     n=  868 bias -0.0028 MAE 0.0244 RMSE 0.0640 hit 81.2%
+
+Implementation testing: independent re-implementation of the scoring pipeline max abs diff 1.11e-16 (tolerance 0.05) PASS
+  Diagnostic: mean abs diff vs the known data-generating process 0.0106 (fitted model vs true process, informational)
+
+Benchmarking (MAE per segment):
+  credit_card  champion 0.3423 challenger 0.3807 benchmark 0.4123 champion beats benchmark
+  auto         champion 0.1503 challenger 0.1515 benchmark 0.1763 champion beats benchmark
+  mortgage     champion 0.0244 challenger 0.0493 benchmark 0.0259 champion beats benchmark
+
+Sensitivity analysis (forecast uplift in bps):
+  unemployment_rate +2         0.2223 -> 0.2921 (+698 bps) PASS
+  gdp_growth -2                0.2223 -> 0.2574 (+351 bps) PASS
+  hpi_growth -10               0.2223 -> 0.2856 (+632 bps) PASS
+  credit_spread +100           0.2223 -> 0.2483 (+260 bps) PASS
+
+Model monitoring (PSI vs training reference):
+  gdp_growth         drift +50 bps PSI 0.002 stable
+  unemployment_rate  drift +224 bps PSI 0.000 stable
+  hpi_growth         drift -647 bps PSI 0.002 stable
+  credit_spread      drift -5852 bps PSI 0.002 stable
+  ltv                drift -1584 bps PSI 0.002 stable
+  fico_score         drift +157 bps PSI 0.002 stable
+  months_on_book     drift -2499 bps PSI 0.002 stable
+
+Findings log:
+  [Pass] Conceptual soundness: credit_card: fico_score moves down as expected — None
+  [Pass] Conceptual soundness: credit_card: ltv moves up as expected — None
+  [Pass] Conceptual soundness: credit_card: unemployment_rate moves up as expected — None
+  [Pass] Conceptual soundness: auto: fico_score moves down as expected — None
+  [Pass] Conceptual soundness: auto: ltv moves up as expected — None
+  [Pass] Conceptual soundness: auto: unemployment_rate moves up as expected — None
+  [Pass] Conceptual soundness: mortgage: fico_score moves down as expected — None
+  [Pass] Conceptual soundness: mortgage: ltv moves up as expected — None
+  [Pass] Conceptual soundness: mortgage: unemployment_rate moves up as expected — None
+  [Pass] Assumption reasonableness: credit_card: unemployment_rate sign + matches prior — None
+  [Pass] Assumption reasonableness: credit_card: gdp_growth sign - matches prior — None
+  [Pass] Assumption reasonableness: credit_card: hpi_growth sign - matches prior — None
+  [Pass] Assumption reasonableness: credit_card: ltv sign + matches prior — None
+  [Pass] Assumption reasonableness: credit_card: fico_score sign - matches prior — None
+  [Pass] Assumption reasonableness: auto: unemployment_rate sign + matches prior — None
+  [Pass] Assumption reasonableness: auto: gdp_growth sign - matches prior — None
+  [Pass] Assumption reasonableness: auto: hpi_growth sign - matches prior — None
+  [Pass] Assumption reasonableness: auto: ltv sign + matches prior — None
+  [Pass] Assumption reasonableness: auto: fico_score sign - matches prior — None
+  [Pass] Assumption reasonableness: mortgage: unemployment_rate sign + matches prior — None
+  [Finding] Assumption reasonableness: mortgage: gdp_growth sign +, expected - — Escalate to model owner; check for collinearity or data error
+  [Pass] Assumption reasonableness: mortgage: hpi_growth sign - matches prior — None
+  [Pass] Assumption reasonableness: mortgage: ltv sign + matches prior — None
+  [Pass] Assumption reasonableness: mortgage: fico_score sign - matches prior — None
+  [Pass] Data reliability: missing_values: 0 issues — None
+  [Pass] Data reliability: duplicate_loan_ids: 0 issues — None
+  [Pass] Data reliability: fico_out_of_range_300_850: 0 issues — None
+  [Pass] Data reliability: ltv_out_of_range_0_150: 0 issues — None
+  [Pass] Data reliability: months_on_book_negative: 0 issues — None
+  [Pass] Data reliability: negative_loan_balance: 0 issues — None
+  [Pass] Data reliability: loss_rate_out_of_range_0_1: 0 issues — None
+  [Pass] Implementation testing: Independent replication max diff 0.0000 within 0.05 — None
+  [Pass] Benchmarking: credit_card: champion MAE 0.3423 beats benchmark 0.4123 — None
+  [Pass] Benchmarking: auto: champion MAE 0.1503 beats benchmark 0.1763 — None
+  [Pass] Benchmarking: mortgage: champion MAE 0.0244 beats benchmark 0.0259 — None
+  [Pass] Sensitivity analysis: unemployment_rate +2: forecast moves up (+698 bps) — None
+  [Pass] Sensitivity analysis: gdp_growth -2: forecast moves up (+351 bps) — None
+  [Pass] Sensitivity analysis: hpi_growth -10: forecast moves up (+632 bps) — None
+  [Pass] Sensitivity analysis: credit_spread +100: forecast moves up (+260 bps) — None
+  [Pass] Model monitoring: gdp_growth: PSI 0.002 stable — None
+  [Pass] Model monitoring: unemployment_rate: PSI 0.000 stable — None
+  [Pass] Model monitoring: hpi_growth: PSI 0.002 stable — None
+  [Pass] Model monitoring: credit_spread: PSI 0.002 stable — None
+  [Pass] Model monitoring: ltv: PSI 0.002 stable — None
+  [Pass] Model monitoring: fico_score: PSI 0.002 stable — None
+  [Pass] Model monitoring: months_on_book: PSI 0.002 stable — None
 ======================================================================

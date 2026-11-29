@@ -30,6 +30,22 @@ data is used, and nothing here is a claim about any real institution.
   expansion/recession regime, coefficient stability across origination
   vintages, and scenario reasonableness (severely adverse beats baseline
   every quarter).
+- **Retail credit-loss forecasting validation** (new, Nov 2026): credit-card,
+  auto and mortgage segments — outcomes analysis per segment, vintage loss
+  curves by months-on-book (card losses peak at 13–24 months), CECL
+  lifetime-loss coverage per segment, and unemployment sensitivity per
+  segment (card steepest, mortgage shallowest).
+- **Independent validation of the retail credit-loss forecasting model**
+  (new, Nov 2026): conceptual soundness (monotonicity of forecasts vs
+  FICO, LTV and unemployment), assumption reasonableness (coefficient
+  signs vs economic priors), data reliability (missing, duplicate and
+  out-of-range checks), performance metrics per segment, implementation
+  testing (independent re-implementation of the scoring pipeline),
+  benchmarking (champion vs challenger vs benchmark), macro sensitivity
+  (unemployment +2pp, GDP -2pp, HPI -10%, spread +100bp), monitoring
+  effectiveness (PSI per input), and a findings log with severity ratings
+  and escalation actions. One honest finding: the mortgage GDP coefficient
+  is near zero with the wrong sign, flagged for the model owner.
 - **Scoring execution optimization** (new, Nov 2026): row-wise vs
   single-batch vs chunked scoring benchmark for the champion loss
   forecaster, with measured rows/second and the fastest chunk size;
@@ -78,6 +94,13 @@ PYTHONPATH=. python -m pytest -q
 - `ccar_validation/optimize.py` — scoring execution optimization:
   row-wise vs batch vs chunked scoring, measured throughput, best chunk
   size, score-equality check
+- `ccar_validation/retail.py` — retail credit-loss forecasting validation:
+  credit-card / auto / mortgage segments, vintage loss curves, CECL
+  lifetime-loss coverage, unemployment sensitivity per segment
+- `ccar_validation/independent.py` — independent validation of the retail
+  credit-loss forecaster: conceptual soundness, assumption signs, data
+  reliability, performance metrics, implementation replication,
+  benchmarking, macro sensitivity, monitoring effectiveness, findings log
 - `ccar_validation/models.py` — champion / challenger / benchmark models
 - `ccar_validation/backtest.py` — outcomes analysis metrics
 - `ccar_validation/scenarios.py` — CCAR-style scenario paths and forecasts

@@ -26,6 +26,12 @@ from ccar_validation.monitoring import drift_report
 from ccar_validation.optimize import benchmark_scoring, build_optimization_section
 from ccar_validation.prepayment import build_prepayment_section, generate_prepayment_pool
 from ccar_validation.report import build_report, write_report
+from ccar_validation.independent import build_independent_section
+from ccar_validation.retail import (
+    RetailChampionModel,
+    build_retail_section,
+    generate_retail_portfolio,
+)
 from ccar_validation.scenarios import compare_scenarios
 
 
@@ -80,6 +86,26 @@ def run_validation(output: str = "validation_report.txt") -> str:
     # fastest chunk size, verifying chunked scores match batch scores.
     benchmark = benchmark_scoring(models["champion"], test)
     report = report.rstrip("\n") + "\n" + build_optimization_section(benchmark) + "\n" + "=" * 70 + "\n"
+
+    # 12. Retail credit-loss forecasting validation (new module, Nov 2026):
+    # credit-card / auto / mortgage segments, vintage loss curves, CECL
+    # lifetime-loss coverage, and unemployment sensitivity per segment.
+    retail_portfolio = generate_retail_portfolio()
+    retail_train, retail_test = train_test_split(retail_portfolio)
+    retail_model = RetailChampionModel().fit(retail_train)
+    report = report.rstrip("\n") + "\n" + build_retail_section(
+        retail_model, retail_train, retail_test, retail_portfolio
+    ) + "\n" + "=" * 70 + "\n"
+
+    # 13. Independent validation of the retail credit-loss forecasting model
+    # (new module, Nov 2026): conceptual soundness, assumption
+    # reasonableness, data reliability, performance metrics, implementation
+    # testing, benchmarking, sensitivity and outcome analysis, monitoring
+    # effectiveness, and a findings log with severity ratings.
+    retail_current = generate_retail_portfolio(seed=123)
+    report = report.rstrip("\n") + "\n" + build_independent_section(
+        retail_model, retail_train, retail_test, retail_train, retail_current
+    ) + "\n" + "=" * 70 + "\n"
     write_report(report, output)
     return report
 

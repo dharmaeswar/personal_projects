@@ -1,0 +1,46 @@
+SEMANTIC LAYER REPORT
+
+catalog valid: yes (6 metrics)
+
+total_revenue [daily] owner=data-engineering source=daily_revenue measure=sum
+  lineage: metric:total_revenue -> table:daily_revenue -> table:silver_orders -> table:bronze_orders
+  sql: SELECT category, region, SUM(total_revenue) AS total_revenue FROM daily_revenue GROUP BY category, region ORDER BY total_revenue DESC
+  rows: 16 groups
+    category=Grocery, region=West: 12976.51
+    category=Electronics, region=Northeast: 11938.18
+    category=Electronics, region=South: 11446.54
+
+avg_order_value [daily] owner=data-engineering source=daily_revenue measure=ratio
+  lineage: metric:avg_order_value -> table:daily_revenue -> table:silver_orders -> table:bronze_orders
+  sql: SELECT category, region, SUM(total_revenue) / NULLIF(SUM(order_count), 0) AS avg_order_value FROM daily_revenue GROUP BY category, region ORDER BY avg_order_value DESC
+  rows: 16 groups
+    category=Electronics, region=Northeast: 1085.29
+    category=Home, region=Northeast: 876.61
+    category=Grocery, region=Northeast: 808.47
+
+order_count [daily] owner=data-engineering source=daily_revenue measure=sum
+  lineage: metric:order_count -> table:daily_revenue -> table:silver_orders -> table:bronze_orders
+  sql: SELECT category, region, SUM(order_count) AS order_count FROM daily_revenue GROUP BY category, region ORDER BY order_count DESC
+  rows: 16 groups
+    category=Electronics, region=South: 20
+    category=Grocery, region=West: 20
+    category=Electronics, region=Midwest: 18
+
+category_revenue_share [daily] owner=analytics source=daily_revenue measure=share
+  lineage: metric:category_revenue_share -> table:daily_revenue -> table:silver_orders -> table:bronze_orders
+  sql: SELECT category, SUM(total_revenue) / NULLIF(SUM(total_revenue) OVER (), 0) AS category_revenue_share FROM daily_revenue GROUP BY category ORDER BY category_revenue_share DESC
+  rows: 4 groups
+    category=Electronics: 0.351
+    category=Grocery: 0.3021
+    category=Apparel: 0.2278
+
+repeat_customer_rate [all-time] owner=analytics source=silver_orders measure=ratio
+  lineage: metric:repeat_customer_rate -> table:silver_orders -> table:bronze_orders
+  sql: SELECT COUNT(*) FILTER (WHERE order_count > 1) * 1.0 / NULLIF(COUNT(*), 0) AS repeat_customer_rate FROM (SELECT customer_id, COUNT(order_id) AS order_count FROM silver_orders GROUP BY customer_id) customer_orders
+  value: 1.0
+
+avg_units_per_order [all-time] owner=data-engineering source=silver_orders measure=mean
+  lineage: metric:avg_units_per_order -> table:silver_orders -> table:bronze_orders
+  sql: SELECT AVG(quantity) AS avg_units_per_order FROM silver_orders ORDER BY avg_units_per_order DESC
+  value: 5.06
+

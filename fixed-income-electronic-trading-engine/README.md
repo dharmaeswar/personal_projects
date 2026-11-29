@@ -48,6 +48,31 @@ in the language the author uses daily.
 - **Instruments** (`fi_trading/instruments.py`) — seeded desk universe:
   US Treasuries (2Y/5Y/10Y/30Y), SOFR 3M swap, Brazil 5Y local bond,
   with tick-size validation and accrued-interest math.
+- **FIX protocol** (`fi_trading/fix.py`) — FIX 4.4 NewOrderSingle (35=D),
+  ExecutionReport (35=8) and OrderCancelRequest (35=F) with BodyLength
+  and CheckSum computed per spec; a `FIXSession` tracks outgoing and
+  incoming sequence numbers and raises on a checksum failure or a
+  sequence gap instead of silently skipping a missed fill.
+- **Pre-trade checks** (`fi_trading/pretrade.py`) — the gate every order
+  passes before the book or a venue: duplicate client order id,
+  restricted symbols, quantity and notional caps, and a price collar
+  against the arrival mid. A rejected order is never sent and its id
+  is not recorded, so a corrected resubmission can reuse it.
+- **Execution quality** (`fi_trading/execution_quality.py`) — slippage
+  against the arrival mid (signed so positive is always worse for the
+  trader), breach alerts above a threshold, fill rate, and a per-algo
+  ranking (TWAP / VWAP / LIMIT) so the router can pick the best algo
+  for the next slice.
+
+Extended Nov 29, 2026 for the TIAA (Nuveen) — Trade Engineer,
+Brooklyn Direct Indexing application (Req R260600509): the JD's
+execution services, FIX venue integration, pre/post-trade checks,
+order generation and algo selection map onto the three new modules
+above; the existing order book, OMS/STP and reconciliation-adjacent
+surveillance cover the rest of the workflow. C# and Rust are the JD's
+production languages and are gaps in the author's record — this
+project demonstrates the trading-domain logic in Python, the language
+the author uses daily.
 
 ## Demo result (seed 7)
 
@@ -64,20 +89,26 @@ python run_demo.py
   average VWAP slippage 0.0 bps.
 - Surveillance: 3 findings — FAT_FINGER_PRICE (110.00 vs reference
   97.50, 1282.1 bps), STALE_QUOTE (UST-2Y, 12000 ms), SELF_TRADE.
+- FIX + pre-trade: order C-100 passes the gate, is sent as
+  NewOrderSingle (35=D, seq 1), and the ExecutionReport comes back
+  filled (OrdStatus 2, 20 of 20 filled).
+- Execution quality: 3 fills, average slippage 5.47 bps, 1 breach
+  above the 10 bps threshold (LIMIT fill at 10.26 bps), best algo TWAP.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt   # pytest only; runtime is stdlib
-python -m pytest tests -q         # 45 tests, all passing
+python -m pytest tests -q         # 66 tests, all passing
 python run_demo.py
 ```
 
 ## Files
 
 - `fi_trading/` — `instruments.py`, `market_data.py`, `order_book.py`,
-  `rfq.py`, `oms.py`, `execution.py`, `surveillance.py`, `__init__.py`
-- `tests/` — 8 test modules, 45 tests
+  `rfq.py`, `oms.py`, `execution.py`, `surveillance.py`, `fix.py`,
+  `pretrade.py`, `execution_quality.py`, `__init__.py`
+- `tests/` — 11 test modules, 66 tests
 - `README.md`, `requirements.txt`, `run_demo.py`
 
 ## Honest limits
@@ -91,3 +122,7 @@ python run_demo.py
   author's record — see the application package NOTES.md.
 - No live venue connectivity (Bloomberg, Tradeweb, BrokerTec) — the
   engine models the workflows those venues use, on synthetic data.
+- FIX is modelled in Python on synthetic messages, not a live venue
+  session, and no Rust code is included: Rust and production FIX
+  connectivity are gaps in the author's record — see the TIAA
+  application package NOTES.md.

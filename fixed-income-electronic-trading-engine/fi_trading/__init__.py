@@ -17,6 +17,9 @@ from .rfq import RFQ, DealerQuote, RFQWorkflow
 from .oms import OMS, OMSOrder, OrderState
 from .execution import ExecutionAnalytics, Fill
 from .surveillance import Surveillance
+from .fix import FIXSession, execution_report, new_order_single, parse_message
+from .pretrade import OrderRequest, PreTradeChecks, PreTradeLimits
+from .execution_quality import ExecutionQuality, QualityFill
 
 __all__ = [
     "FixedIncomeInstrument",
@@ -33,4 +36,13 @@ __all__ = [
     "OrderState",
     "ExecutionAnalytics",
     "Surveillance",
+    "FIXSession",
+    "new_order_single",
+    "execution_report",
+    "parse_message",
+    "OrderRequest",
+    "PreTradeChecks",
+    "PreTradeLimits",
+    "ExecutionQuality",
+    "QualityFill",
 ]

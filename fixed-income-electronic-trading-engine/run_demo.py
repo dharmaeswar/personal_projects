@@ -1,5 +1,6 @@
 """End-to-end demo: price streaming -> RFQ -> order book -> OMS/STP ->
-execution analytics -> surveillance. Prints a short report.
+execution analytics -> surveillance -> FIX + pre-trade checks ->
+execution quality. Prints a short report.
 """
 
 import json
@@ -9,16 +10,23 @@ from fi_trading import (
     DESK_UNIVERSE,
     DealerQuote,
     ExecutionAnalytics,
+    ExecutionQuality,
+    FIXSession,
     Fill,
     OMS,
     OMSOrder,
     Order,
     OrderBook,
+    OrderRequest,
+    PreTradeChecks,
     PriceFeed,
+    QualityFill,
     Quote,
     RFQ,
     RFQWorkflow,
     Surveillance,
+    execution_report,
+    parse_message,
 )
 
 
@@ -87,6 +95,36 @@ def run_demo(seed: int = 7) -> dict:
     findings += surv.check_quote_stale("UST-2Y", quote_age_ms=12_000)
     findings += surv.check_self_trade("SG-FI-001", "SG-FI-001", "T0001")
     report["findings"] = [f"{f.rule} [{f.severity}] {f.detail}" for f in findings]
+
+    # 7. Pre-trade checks + FIX: the order passes the gate, is sent to
+    # the venue as a NewOrderSingle, and the ExecutionReport comes back.
+    checks = PreTradeChecks()
+    request = OrderRequest("C-100", "UST-10Y", "BUY", 20, 97.52)
+    approved, reasons = checks.approve(request, mids["UST-10Y"])
+    session = FIXSession()
+    wire = session.send_new_order("C-100", "UST-10Y", "1", 20, 97.52)
+    reply = execution_report(
+        1, "O-100", "E-100", "2", "2", "C-100", "UST-10Y", "1",
+        20, 20, 97.52, 20, 0,
+    )
+    received = session.receive(reply)
+    report["fix"] = {
+        "pre_trade_approved": approved,
+        "pre_trade_reasons": reasons,
+        "sent_msg_type": parse_message(wire)[35],
+        "execution_report_status": received[39],
+        "fills": received[14],
+    }
+
+    # 8. Execution quality: slippage vs arrival mid, breach alert, algo rank.
+    quality = ExecutionQuality(alert_threshold_bps=10.0)
+    quality.add_fill(QualityFill("UST-10Y", "BUY", 97.52, 10,
+                                 mids["UST-10Y"], "TWAP"))
+    quality.add_fill(QualityFill("UST-10Y", "BUY", 97.54, 10,
+                                 mids["UST-10Y"], "VWAP"))
+    quality.add_fill(QualityFill("UST-10Y", "BUY", 97.60, 10,
+                                 mids["UST-10Y"], "LIMIT"))
+    report["execution_quality"] = quality.summary()
     return report
 
 

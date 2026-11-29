@@ -1,0 +1,107 @@
+{
+  "fleet_summary": {
+    "unprovisioned": 0,
+    "provisioning": 0,
+    "enrolled": 0,
+    "in_service": 10,
+    "draining": 0,
+    "remediating": 0,
+    "quarantined": 0,
+    "decommissioned": 0
+  },
+  "rollout": {
+    "target_version": "ubuntu-24.04.1",
+    "completed": false,
+    "stopped_reason": "batch 0 failed health gate for 1/1 nodes; rollout stopped, failed nodes rolled back",
+    "upgraded_total": 0,
+    "failed_total": 1,
+    "rolled_back_total": 1,
+    "batches": [
+      {
+        "batch_index": 0,
+        "upgraded": [],
+        "failed": [
+          "eda-node-01"
+        ],
+        "rolled_back": [
+          "eda-node-01"
+        ]
+      }
+    ]
+  },
+  "remediated": [
+    {
+      "node": "eda-node-03",
+      "fault": "GPU reporting 4 errors",
+      "steps": 3
+    },
+    {
+      "node": "eda-node-07",
+      "fault": "disk free space 8.0 GB below 20 GB limit",
+      "steps": 2
+    }
+  ],
+  "alerts_firing": [],
+  "nodes": [
+    {
+      "node_id": "eda-node-01",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    },
+    {
+      "node_id": "eda-node-02",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    },
+    {
+      "node_id": "eda-node-03",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    },
+    {
+      "node_id": "eda-node-04",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    },
+    {
+      "node_id": "eda-node-05",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    },
+    {
+      "node_id": "eda-node-06",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    },
+    {
+      "node_id": "eda-node-07",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    },
+    {
+      "node_id": "eda-node-08",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    },
+    {
+      "node_id": "eda-node-09",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    },
+    {
+      "node_id": "eda-node-10",
+      "state": "in_service",
+      "os_version": "ubuntu-22.04.3",
+      "scheduler_enrolled": true
+    }
+  ]
+}

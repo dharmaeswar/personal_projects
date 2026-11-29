@@ -1,0 +1,46 @@
+# HELP fleet_nodes_total Nodes in the fleet by lifecycle state
+# TYPE fleet_nodes_total gauge
+fleet_nodes_total{state="unprovisioned"} 0
+fleet_nodes_total{state="provisioning"} 0
+fleet_nodes_total{state="enrolled"} 0
+fleet_nodes_total{state="in_service"} 10
+fleet_nodes_total{state="draining"} 0
+fleet_nodes_total{state="remediating"} 0
+fleet_nodes_total{state="quarantined"} 0
+fleet_nodes_total{state="decommissioned"} 0
+# HELP fleet_node_gpu_errors_total GPU errors reported per node
+# TYPE fleet_node_gpu_errors_total gauge
+# HELP fleet_node_gpu_temp_celsius GPU temperature per node
+# TYPE fleet_node_gpu_temp_celsius gauge
+# HELP fleet_node_heartbeat_age_seconds Seconds since last heartbeat
+# TYPE fleet_node_heartbeat_age_seconds gauge
+fleet_node_gpu_errors_total{node="eda-node-01"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-01"} 59.0
+fleet_node_heartbeat_age_seconds{node="eda-node-01"} 12
+fleet_node_gpu_errors_total{node="eda-node-02"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-02"} 60.0
+fleet_node_heartbeat_age_seconds{node="eda-node-02"} 12
+fleet_node_gpu_errors_total{node="eda-node-03"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-03"} 61.0
+fleet_node_heartbeat_age_seconds{node="eda-node-03"} 12
+fleet_node_gpu_errors_total{node="eda-node-04"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-04"} 62.0
+fleet_node_heartbeat_age_seconds{node="eda-node-04"} 12
+fleet_node_gpu_errors_total{node="eda-node-05"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-05"} 63.0
+fleet_node_heartbeat_age_seconds{node="eda-node-05"} 12
+fleet_node_gpu_errors_total{node="eda-node-06"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-06"} 64.0
+fleet_node_heartbeat_age_seconds{node="eda-node-06"} 12
+fleet_node_gpu_errors_total{node="eda-node-07"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-07"} 65.0
+fleet_node_heartbeat_age_seconds{node="eda-node-07"} 12
+fleet_node_gpu_errors_total{node="eda-node-08"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-08"} 66.0
+fleet_node_heartbeat_age_seconds{node="eda-node-08"} 12
+fleet_node_gpu_errors_total{node="eda-node-09"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-09"} 67.0
+fleet_node_heartbeat_age_seconds{node="eda-node-09"} 12
+fleet_node_gpu_errors_total{node="eda-node-10"} 0
+fleet_node_gpu_temp_celsius{node="eda-node-10"} 68.0
+fleet_node_heartbeat_age_seconds{node="eda-node-10"} 12

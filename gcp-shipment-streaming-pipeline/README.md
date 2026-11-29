@@ -53,6 +53,20 @@ parts are local simulations and declarative manifests written to show how
 the pipeline is built and run. GCP itself is a stated gap in the
 application notes.
 
+## Also used for: Charles Schwab — Data Engineer (Req 2026-125758)
+
+Updated Nov 29, 2026 for the Schwab Customer Analytics Data Engineer
+role. The same GCP streaming stack fits: near-real-time pipelines,
+BigQuery, Airflow, Terraform, and data-quality/governance checks. The
+new module `shipment_stream/customer_interactions.py` adds the Schwab
+side of the platform — omni-channel customer interaction events (web,
+mobile app, branch, call center, email) validated, deduped, and loaded
+into a dimensional model (`dim_customer`, `dim_channel`,
+`fact_customer_interaction` partitioned by `event_date`), the Erwin-style
+dimensional modelling the posting asks for. All interaction data is
+synthetic and seeded, like the shipment data. GCP production experience
+remains a stated gap in the application notes.
+
 ## How to run
 
 ```bash
@@ -83,7 +97,7 @@ dlq_size: 0
 
 ## Tests
 
-47 tests, all passing (`python -m pytest -q`):
+63 tests, all passing (`python -m pytest -q`):
 
 - `test_events.py` — validation rules, parse round-trip, deterministic generator
 - `test_topic.py` — publish/pull/ack, nack redelivery, DLQ after 3 attempts
@@ -92,4 +106,5 @@ dlq_size: 0
 - `test_warehouse.py` — date partitioning, latest-status view + tie-break, backfill replace, schema evolution
 - `test_quality.py` — full suite pass/fail, referential check, duplicate detection, SLI math
 - `test_observability.py` — counters, alert directions, default rule set
+- `test_customer_interactions.py` — channel/type/product validation, dedupe, dimensional load, channel mix
 - `test_end_to_end.py` — full pipeline run, DAG parses, Terraform declares core resources

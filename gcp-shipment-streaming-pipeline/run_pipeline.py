@@ -24,6 +24,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from shipment_stream.cdc import ShipmentMaster  # noqa: E402
 from shipment_stream.events import generate_events, parse_event, validate_event  # noqa: E402
+from shipment_stream.customer_interactions import (  # noqa: E402
+    DimensionalModel,
+    dedupe_interactions,
+    generate_interactions,
+    parse_interaction,
+    validate_interaction,
+)
 from shipment_stream.observability import (  # noqa: E402
     DEFAULT_ALERT_RULES,
     Metrics,
@@ -124,6 +131,23 @@ def run(n_events: int = 200, seed: int = 42, verbose: bool = True) -> dict:
     alerts = evaluate_alerts(metrics, DEFAULT_ALERT_RULES)
     status = warehouse.latest_status()
 
+    # 6. Omni-channel customer interactions: validate, dedupe, and load
+    # into the dimensional model (dim_customer, dim_channel, fact table).
+    raw_interactions = generate_interactions(120)
+    parsed_interactions = []
+    for raw in raw_interactions:
+        if validate_interaction(raw):
+            metrics.inc("invalid_events")
+            continue
+        parsed_interactions.append(parse_interaction(raw))
+    unique_interactions, dup_interactions = dedupe_interactions(
+        parsed_interactions
+    )
+    metrics.inc("duplicate_events", len(dup_interactions))
+    dims = DimensionalModel()
+    dims.load(unique_interactions)
+    metrics.inc("interaction_rows", dims.fact_rows())
+
     summary = {
         "published": len(raw_events),
         "parsed": len(parsed),
@@ -141,6 +165,10 @@ def run(n_events: int = 200, seed: int = 42, verbose: bool = True) -> dict:
         "completeness_pct": round(slis.completeness * 100, 1),
         "alerts": [(a.rule, a.severity, a.value) for a in alerts],
         "dlq_size": len(topic.dlq),
+        "interaction_events": len(raw_interactions),
+        "interaction_rows": dims.fact_rows(),
+        "customers_modelled": len(dims.dim_customer),
+        "channel_mix": dims.channel_mix(),
     }
     if verbose:
         for key, value in summary.items():

@@ -1,0 +1,22 @@
+RISK-ADJUSTMENT SCORING — POINT-IN-TIME HISTORY & RECONCILIATION REPORT
+Members: 40
+Bronze diagnoses: 84 rows; silver: 78 rows (6 quarantined)
+Quarantine reasons: after_disenrollment 1, duplicate_diag_id 1, future_service_date 1, invalid_hcc_code 1, unknown_member 2
+Member dimension (SCD2): 48 rows
+
+GOLD RISK SCORES AS OF 2026-11-29
+Members scored: 34; diagnoses used: 50; total risk score: 45.768
+Reconciliation: silver 50 vs gold 50 (difference 0); weights 28.768 vs 28.768 (difference 0.0)
+
+POINT-IN-TIME SCORES AS OF 2026-06-30
+Members scored: 40; diagnoses used: 47; total risk score: 41.951
+Reconciliation: silver 47 vs gold 47 (difference 0); weights 21.951 vs 21.951 (difference 0.0)
+
+AUDIT LOG (one entry per score run)
+  RA-2026-11-29 as of 2026-11-29: 34 members, 50 diagnoses, total score 45.768
+  RA-2026-06-30 as of 2026-06-30: 40 members, 47 diagnoses, total score 41.951
+
+REST PAYLOAD SHAPE (first 3 scored members)
+  09d3b022a080e2aa MA-HMO: 2 diagnoses, score 0.932
+  14396fa8240c3ee8 MA-PPO: 1 diagnoses, score 1.134
+  145492082caa08de PDP: 4 diagnoses, score 4.331

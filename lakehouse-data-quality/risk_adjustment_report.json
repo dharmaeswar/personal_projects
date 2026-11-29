@@ -1,0 +1,46 @@
+{
+  "members": 40,
+  "bronze_diagnoses": 84,
+  "silver_diagnoses": 78,
+  "quarantined": 6,
+  "quarantine_reasons": {
+    "unknown_member": 2,
+    "future_service_date": 1,
+    "invalid_hcc_code": 1,
+    "duplicate_diag_id": 1,
+    "after_disenrollment": 1
+  },
+  "dim_rows": 48,
+  "reconciliation": {
+    "diagnoses_in_window": 50,
+    "diagnoses_scored": 50,
+    "difference": 0,
+    "expected_weight_sum": 28.768,
+    "scored_weight_sum": 28.768,
+    "weight_difference": 0.0
+  },
+  "pit_reconciliation": {
+    "diagnoses_in_window": 47,
+    "diagnoses_scored": 47,
+    "difference": 0,
+    "expected_weight_sum": 21.951,
+    "scored_weight_sum": 21.951,
+    "weight_difference": 0.0
+  },
+  "audit": [
+    {
+      "run_id": "RA-2026-11-29",
+      "as_of": "2026-11-29",
+      "members_scored": 34,
+      "diagnoses_used": 50,
+      "total_risk_score": 45.768
+    },
+    {
+      "run_id": "RA-2026-06-30",
+      "as_of": "2026-06-30",
+      "members_scored": 40,
+      "diagnoses_used": 47,
+      "total_risk_score": 41.951
+    }
+  ]
+}

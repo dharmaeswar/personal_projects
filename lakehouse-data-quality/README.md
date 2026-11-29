@@ -730,6 +730,98 @@ default string dtype and breaks one older data-forge contract test, and
 pandas 2.1.4 with numpy 1.26 breaks pyarrow; run tests in the project
 `.venv` (`lakehouse-data-quality/.venv/bin/python -m pytest -q`).
 
+## Added Nov 29, 2026 — governed semantic layer (Nike CP&I Senior Data Engineer, R-97148)
+
+Added for a Senior Data Engineer role in Nike's Consumer Product and
+Innovation (CP&I) Data and Analytics Engineering team, whose core work is
+a cross-capability data foundation plus a semantic layer powering Advanced
+Analytics, BI, and AI solutions. One new module, `lakehouse/semantic_layer.py`:
+
+- **Governed metric catalog** — six metrics (`total_revenue`,
+  `avg_order_value`, `order_count`, `category_revenue_share`,
+  `repeat_customer_rate`, `avg_units_per_order`), each with an owner, a
+  grain, a measure (sum / mean / ratio / share), a registered source table
+  and dimensions. Duplicate names are rejected, unknown measures are
+  rejected.
+- **Validation before query** — `validate()` checks every metric's source
+  table and columns exist, the way a semantic model fails validation on a
+  renamed column; a compute against a broken catalog raises with the exact
+  missing table/column.
+- **Generated SQL** — `metric_sql()` generates the SQL a BI tool would run
+  for each metric from its definition (including a window-function share
+  and a subquery for the repeat-customer rate), so BI, analytics, and AI
+  workloads all read the same definition.
+- **Lineage** — every metric traces metric → gold table → silver table →
+  bronze, so a wrong number can be traced to its source.
+- **AI-ready** — metrics feed the same feature pipeline as
+  `lakehouse.delta.build_features`, so GenAI/ML workloads read definitions
+  from one governed place instead of re-defining them.
+
+Run it with `run_semantic_layer.py`; it writes `semantic_layer_report.txt`:
+
+```text
+catalog valid: yes (6 metrics)
+total_revenue: 16 groups, top Grocery/West $12,976.51
+category_revenue_share: Electronics 0.351, Grocery 0.3021, Apparel 0.2278
+repeat_customer_rate: 1.0 (every seeded customer ordered more than once)
+avg_units_per_order: 5.06
+```
+
+Tests: **229 passed, 0 failed** (`.venv/bin/python -m pytest -q`,
+Nov 29, 2026) — 210 earlier tests plus 19 new tests for the semantic
+layer (`tests/test_semantic_layer.py`): registration rules, validation,
+sum/ratio/share/mean computation, lineage, generated SQL, zero-total and
+missing-table failures.
+
+## Added Nov 29, 2026 — risk-adjustment scoring (CVS Health Senior Data Engineer, R1092966)
+
+Added for a Senior Data Engineer role at CVS Health, whose core work is
+Python/Spark/PySpark data engineering on AWS and Databricks for
+risk-adjustment, actuarial and finance workloads: reconciliation,
+point-in-time history and auditability over healthcare data with PHI
+and HIPAA controls. New module `lakehouse/risk_adjustment.py`, runner
+`run_risk_adjustment.py`, tests `tests/test_risk_adjustment.py`.
+
+- **De-identification (PHI handling)** — bronze carries synthetic member
+  identifiers only inside the pipeline. Silver keeps a one-way hashed
+  member key (SHA-256 of member id + salt) and drops names and dates of
+  birth entirely: the minimum-necessary pattern a HIPAA-governed
+  pipeline applies before data leaves the raw layer.
+- **SCD Type 2 member dimension** — 8 of the 40 seeded members change
+  plan mid-year; the dimension closes one row and opens another, so the
+  member's plan on any past date is recoverable.
+- **Point-in-time risk score** — each member enrolled on the as-of date
+  scores 0.500 base plus one illustrative weight per diagnosis category
+  inside a 12-month lookback window. The weights are illustrative demo
+  values, NOT real CMS-HCC coefficients.
+- **Reconciliation + audit log** — gold score totals tie back to the
+  silver diagnoses used in the window (difference 0), and every score
+  run writes an audit entry (run id, as-of date, members scored,
+  diagnoses used, total score).
+- **REST payload shape** — `scores_payload` builds the JSON body a read
+  API would return for the scores (shape only, not a running server).
+
+## Results of the risk-adjustment run (real run, Nov 29, 2026)
+
+```text
+Members: 40
+Bronze diagnoses: 84 rows; silver: 78 rows (6 quarantined)
+Quarantine reasons: after_disenrollment 1, duplicate_diag_id 1,
+  future_service_date 1, invalid_hcc_code 1, unknown_member 2
+Member dimension (SCD2): 48 rows
+Gold risk scores as of 2026-11-29: 34 members, 50 diagnoses, total 45.768
+Reconciliation: silver 50 vs gold 50 (difference 0)
+Point-in-time scores as of 2026-06-30: 40 members, 47 diagnoses, total 41.951
+Reconciliation: silver 47 vs gold 47 (difference 0)
+```
+
+Tests: **239 passed** (`.venv/bin/python -m pytest -q`, Nov 29, 2026) —
+229 earlier tests plus 10 new tests for the risk-adjustment module
+(`tests/test_risk_adjustment.py`): de-identification, quarantine
+reasons, SCD2 windows, hand-computed scoring, lookback exclusion,
+disenrolled-member exclusion, point-in-time counts, exact
+reconciliation, run counts, and the REST payload shape.
+
 ## Honest limits
 
 pandas + Parquet stand in for Delta Lake / Databricks; SQLite stands in

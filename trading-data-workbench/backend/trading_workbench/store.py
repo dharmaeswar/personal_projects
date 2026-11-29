@@ -11,6 +11,8 @@ import sqlite3
 import threading
 from datetime import datetime, timedelta, timezone
 
+from .audit import AuditLog
+
 INSTRUMENTS = [
     {"symbol": "AAPL", "name": "Apple Inc.", "asset_class": "Equity", "currency": "USD", "exchange": "NASDAQ", "base_price": 232.50},
     {"symbol": "MSFT", "name": "Microsoft Corp.", "asset_class": "Equity", "currency": "USD", "exchange": "NASDAQ", "base_price": 428.10},
@@ -53,6 +55,7 @@ class Store:
         self.lock = threading.Lock()
         self.conn = sqlite3.connect(":memory:", check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
+        self.audit = AuditLog()
         self._init_schema()
         self._seed()
 
@@ -147,16 +150,33 @@ class Store:
                     (idempotency_key,),
                 ).fetchone()
                 if row:
+                    self.audit.record("order_replayed", {
+                        "order_id": row["id"], "symbol": symbol,
+                        "side": side, "qty": qty,
+                        "idempotency_key": idempotency_key,
+                    })
                     return dict(row), True
             if self.get_instrument(symbol) is None:
+                self.audit.record("order_rejected", {
+                    "symbol": symbol, "side": side, "qty": qty,
+                    "reason": f"unknown symbol: {symbol}",
+                })
                 raise ValueError(f"unknown symbol: {symbol}")
             quote = self.latest_quote(symbol)
             if quote is None:
+                self.audit.record("order_rejected", {
+                    "symbol": symbol, "side": side, "qty": qty,
+                    "reason": f"no market data for symbol: {symbol}",
+                })
                 raise ValueError(f"no market data for symbol: {symbol}")
             mid = quote["last"]
             if side == "SELL":
                 held = self._position_qty_locked(symbol)
                 if qty > held:
+                    self.audit.record("order_rejected", {
+                        "symbol": symbol, "side": side, "qty": qty,
+                        "reason": f"cannot sell {qty} {symbol}: only {held} held",
+                    })
                     raise ValueError(
                         f"cannot sell {qty} {symbol}: only {held} held"
                     )
@@ -180,6 +200,13 @@ class Store:
             row = self.conn.execute(
                 "SELECT * FROM orders WHERE id = ?", (cur.lastrowid,)
             ).fetchone()
+            self.audit.record("order_placed", {
+                "order_id": row["id"], "symbol": symbol, "side": side,
+                "qty": qty, "order_type": order_type,
+                "limit_price": limit_price, "status": row["status"],
+                "filled_qty": row["filled_qty"],
+                "filled_price": row["filled_price"],
+            })
             return dict(row), False
 
     def _position_qty_locked(self, symbol):

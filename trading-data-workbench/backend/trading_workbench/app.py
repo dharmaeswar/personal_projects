@@ -11,6 +11,7 @@ Endpoints:
     GET  /api/orders/<id>
     GET  /api/positions
     GET  /api/data-quality
+    GET  /api/audit             (append-only order-decision audit trail)
 
 Runs on ThreadingHTTPServer; the store lock serialises order writes so
 concurrent requests cannot oversell a position.
@@ -123,6 +124,12 @@ class Handler(BaseHTTPRequestHandler):
                     "issues": issues,
                 })
             return _json(self, 200, {"report": report})
+
+        if path == "/api/audit":
+            return _json(self, 200, {
+                "entries": STORE.audit.entries(),
+                "chain_ok": STORE.audit.verify(),
+            })
 
         match = re.fullmatch(r"/api/instruments/([A-Za-z]+)", path)
         if match:

@@ -29,6 +29,11 @@ institution.
   `GET /api/data-quality` reports 480 seeded rows with zero issues.
 - **Observability** — `GET /health` and `GET /metrics` (Prometheus-format
   request counts and uptime).
+- **Audit trail** — every order decision (placed, replayed, rejected) is
+  written to an append-only, SHA-256 hash-chained log. `GET /api/audit`
+  returns the entries plus a `chain_ok` flag; editing or deleting an
+  earlier entry breaks the chain, so a reviewer can verify the trail.
+  The log holds order facts only — no account-holder or client data.
 - **Dashboard** — Vue 3 + TypeScript (Vite): instrument table, latest-quote
   panel with spread in basis points, order form with client-side validation,
   positions table with P&L, and the data-quality report.
@@ -58,13 +63,15 @@ npm run dev        # http://127.0.0.1:5173
 
 ## Tests — all passing
 
-Backend: 16 pytest tests (`backend/tests/test_app.py`) — instruments, quote
+Backend: 24 pytest tests (`backend/tests/test_app.py`, `test_audit.py`) — instruments, quote
 ordering and validation, order validation errors, idempotent replay, sell
 coverage, limit-order crossing, position math, data-quality report, metrics,
-unknown routes. Run with:
+unknown routes, plus the audit trail (sequential hash-chained entries,
+tamper and deletion detection, placed/rejected/replayed orders visible over
+the API with a verified chain). Run with:
 
 ```bash
-PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python -m pytest backend/tests -q
+python -m pytest backend/tests -q
 ```
 
 Frontend: 13 Vitest tests (`frontend/src/__tests__/`) — typed API client
@@ -84,6 +91,10 @@ The production build also passes: `cd frontend && npm run build`.
 - The demo store is SQLite in-memory; the Postgres DDL is provided but the
   service has not been run against a real Postgres instance.
 - The dashboard is demo-scale (single page, no auth, no real-time streaming).
+- The audit log is in-memory for the demo service; the hash chain is the
+  mechanism being demonstrated, not a claim of durable storage. It records
+  order decisions only — payload-validation (400) rejections at the HTTP
+  layer are not logged.
 - No Go code is included: Go is listed as an alternative in the job posting,
   and this project covers the Python + TypeScript + Vue 3 path instead.
 - AI/ML integration is not part of this project; the author's LLM and

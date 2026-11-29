@@ -58,7 +58,7 @@ load_state (watermark: last batch, max usage date)
    trend.
 6. **Run report** (`src/run.py`) — prints and saves
    `output/run_report.json` (rows loaded, quarantined, SLA status,
-   per-check pass/fail) and `output/analytics.json`.
+   per-check pass/fail, mart row counts) and `output/analytics.json`.
 7. **MCP tool server** (`src/mcp_server.py`, added Nov 28, 2026) — a
    stdio JSON-RPC 2.0 server exposing the warehouse to AI-native clients
    (Claude Code, Codex, or any MCP client) as five named tools:
@@ -69,6 +69,20 @@ load_state (watermark: last batch, max usage date)
    warehouse or run arbitrary SQL. This is the self-serve layer: an
    analyst or an AI assistant asks for a metric by name and gets the same
    modelled, quality-checked numbers the reports use.
+8. **BI marts** (`src/marts.py`, added Nov 29, 2026 for the New York
+   Life Analytics Engineer role) — the consumption layer a BI tool
+   (Looker / Tableau) reads directly: `mart_service_adoption`
+   (monthly adoption by service + region, 22 rows on the sample run),
+   `mart_cost_by_tier` (cost and usage by tier × account type, with
+   each row's share of total cost — shares sum to 100), and
+   `mart_data_quality` (one row per quality check per run, so a failing
+   check appears on the DQ dashboard instead of staying silent).
+   Every mart reads only from the modelled star schema, never from raw
+   events, and is rebuilt from scratch on each run (idempotent).
+   Grain, columns, and tests are documented dbt-style in
+   `models/models.yml`; the pytest suite checks grain uniqueness,
+   reconciliation of mart totals to the fact table, and that the
+   quality mart matches the checks actually run.
 
 ## How to run
 
@@ -99,6 +113,9 @@ a missing `cost_usd`, and an unknown account).
   on their usage date.
 - All quality checks pass; SLA passes (newest usage date 2026-11-12,
   lag 1 day ≤ 2-day SLA). A run dated 2026-11-15+ would flag SLA FAIL.
+- BI marts build on the sample run: 22 adoption rows, 6 cost-by-tier
+  rows (shares sum to 100), 5 data-quality rows; mart cost totals
+  reconcile exactly to the fact-table totals.
 
 ## Honest limits
 
@@ -115,6 +132,12 @@ a missing `cost_usd`, and an unknown account).
   Type 1. Late-arriving events (usage date before an already-loaded
   newer tier change) resolve to the version in force on that date, but
   out-of-order tier changes are not re-stated historically.
+- A tier change dated the same day its current version started fails
+  the load with a UNIQUE constraint error on
+  (service_code, effective_from): the new version would open on the
+  same date the old version opened. Sample data never triggers this;
+  a real feed would need the change dated the day after the version
+  start (or a loader fix) — flagged here, not hidden.
 - The SLA check measures warehouse freshness (run date vs newest usage
   date), not an upstream pipeline's delivery time.
 
@@ -128,8 +151,10 @@ src/
   quality.py     data-quality + freshness/SLA checks
   analytics.py   reporting SQL
   run.py         end-to-end run + JSON report
+  marts.py       BI-ready marts (adoption, cost by tier, data quality)
   mcp_server.py  MCP tool server (stdio JSON-RPC): 5 tools over the warehouse
-tests/           pytest suite (contracts, SCD2, idempotency, checks, analytics, MCP server)
+models/          models.yml — dbt-style docs + tests for the marts
+tests/           pytest suite (contracts, SCD2, idempotency, checks, analytics, marts, MCP server)
 data/            sample JSON feeds
 output/          warehouse.db, run_report.json, analytics.json (generated)
 ```

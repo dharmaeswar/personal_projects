@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.analytics import run_analytics  # noqa: E402
 from src.loader import load_reference_data, load_usage_events  # noqa: E402
+from src.marts import build_marts  # noqa: E402
 from src.model import init_warehouse  # noqa: E402
 from src.quality import SLA_DAYS, run_all_checks  # noqa: E402
 
@@ -53,6 +54,7 @@ def main() -> int:
     quarantined = ref_quarantined + event_quarantined
     checks = run_all_checks(conn, run_date=args.run_date)
     analytics = run_analytics(conn)
+    marts = build_marts(conn, checks, args.run_date)
 
     sla = next(c for c in checks if c["name"] == "freshness_sla")
     report = {
@@ -67,6 +69,7 @@ def main() -> int:
         "quarantined": quarantined,
         "checks": checks,
         "all_checks_passed": all(c["passed"] for c in checks),
+        "marts": marts,
         "analytics_row_counts": {k: len(v) for k, v in analytics.items()},
     }
     (ROOT / "output" / "run_report.json").write_text(json.dumps(report, indent=2))
@@ -80,6 +83,7 @@ def main() -> int:
     for check in checks:
         print(f"  [{'PASS' if check['passed'] else 'FAIL'}] {check['name']}: {check['details']}")
     print(f"Analytics rows: {report['analytics_row_counts']}")
+    print(f"Marts: {marts}")
     print("Report: output/run_report.json  Analytics: output/analytics.json")
     conn.close()
     return 0 if report["all_checks_passed"] else 1

@@ -1,0 +1,96 @@
+# dbt-style model documentation for the BI marts (src/marts.py).
+# Mirrors a dbt schema.yml: each model states its grain, its columns,
+# and the tests that must hold. The tests are enforced two ways — the
+# PRIMARY KEY / NOT NULL constraints in the DDL, and the pytest suite
+# (tests/test_marts.py) which checks grain uniqueness, reconciliation
+# to the fact table, and that the quality mart matches the checks run.
+# This file is documentation, not executed by dbt: the project runs on
+# local SQLite (see README "Honest limits").
+
+version: 2
+
+models:
+  - name: mart_service_adoption
+    description: >
+      Monthly service adoption by service and region — the mart a BI
+      dashboard reads for "which services drive usage and cost, where".
+      Built only from the modelled star schema, never from raw events.
+    config:
+      materialized: table
+    columns:
+      - name: year
+        description: Calendar year of the usage month.
+        tests: [not_null]
+      - name: month
+        description: Calendar month (1-12) of the usage month.
+        tests:
+          - not_null
+          - accepted_values: {values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+      - name: service_code
+        description: Service identifier; grain key with year, month, tier, region_code.
+        tests: [not_null]
+      - name: tier
+        description: Service tier in force (SCD2 version) on the usage date; part of the grain so a mid-month tier change never merges two price versions.
+        tests:
+          - not_null
+          - accepted_values: {values: ['standard', 'premium']}
+      - name: region_code
+        description: Region identifier; grain key with year, month, service_code, tier.
+        tests: [not_null]
+      - name: active_days
+        description: Number of fact rows (usage days) in the grain.
+        tests: [not_null]
+      - name: distinct_accounts
+        description: Distinct accounts using the service in the region that month.
+        tests: [not_null]
+      - name: total_usage
+        description: Summed usage_qty for the grain; must be >= 0.
+        tests: [not_null]
+      - name: total_cost_usd
+        description: Summed cost_usd for the grain; must be >= 0 and must reconcile to the fact total.
+        tests: [not_null]
+
+  - name: mart_cost_by_tier
+    description: >
+      Cost and usage by pricing tier and account type, with each row's
+      share of total cost — the mart behind a cost-breakdown dashboard.
+    config:
+      materialized: table
+    columns:
+      - name: tier
+        description: Pricing tier; grain key with account_type.
+        tests:
+          - not_null
+          - accepted_values: {values: ['standard', 'premium']}
+      - name: account_type
+        description: Account type; grain key with tier.
+        tests: [not_null]
+      - name: total_cost_usd
+        description: Summed cost_usd for the grain; must be >= 0.
+        tests: [not_null]
+      - name: pct_of_total_cost
+        description: Row's share of total warehouse cost; all rows must sum to 100.
+        tests: [not_null]
+
+  - name: mart_data_quality
+    description: >
+      One row per data-quality check per run (name, pass/fail, details).
+      The mart behind a data-quality dashboard — a failing check appears
+      here as a row with passed = 0, never as a silent gap.
+    config:
+      materialized: table
+    columns:
+      - name: run_date
+        description: Run date (YYYY-MM-DD); grain key with check_name.
+        tests: [not_null]
+      - name: check_name
+        description: Quality check name, matching src/quality.py.
+        tests: [not_null]
+      - name: passed
+        description: 1 = check passed, 0 = failed.
+        tests:
+          - not_null
+          - accepted_values: {values: [0, 1]}
+      - name: details
+        description: Human-readable check outcome (counts, lag, findings).
+        tests: [not_null]

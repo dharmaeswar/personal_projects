@@ -28,6 +28,7 @@ from ccar_validation.prepayment import build_prepayment_section, generate_prepay
 from ccar_validation.report import build_report, write_report
 from ccar_validation.independent import build_independent_section
 from ccar_validation.var_hedging import build_var_hedging_section
+from ccar_validation.underwriting import build_underwriting_section
 from ccar_validation.retail import (
     RetailChampionModel,
     build_retail_section,
@@ -112,6 +113,11 @@ def run_validation(output: str = "validation_report.txt") -> str:
     # historic / parametric / Monte Carlo VaR with Kupiec backtesting,
     # delta-hedging effectiveness, and cash-flow projection validation.
     report = report.rstrip("\n") + "\n" + build_var_hedging_section() + "\n" + "=" * 70 + "\n"
+
+    # 15. Credit underwriting & portfolio-management model validation
+    # (new module, Nov 2026): underwriting scorecard calibration,
+    # portfolio concentration, manual-override review, champion/challenger.
+    report = report.rstrip("\n") + "\n" + build_underwriting_section() + "\n" + "=" * 70 + "\n"
     write_report(report, output)
     return report
 

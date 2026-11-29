@@ -114,12 +114,12 @@ reasonableness (severely adverse must exceed baseline every quarter).
 ======================================================================
 11. SCORING EXECUTION OPTIMIZATION
    Rows scored: 1250
-   Row-wise scoring:       244.5 rows/sec (unoptimized baseline)
-   Single batch:       1436674.3 rows/sec
-   Chunk size   250:     260308.2 rows/sec
-   Chunk size   500:     472325.9 rows/sec
-   Chunk size  1000:     688655.2 rows/sec
-   Best chunk size: 1000 (688655.2 rows/sec, 2816.1x vs row-wise)
+   Row-wise scoring:       890.8 rows/sec (unoptimized baseline)
+   Single batch:       1439107.3 rows/sec
+   Chunk size   250:     285709.6 rows/sec
+   Chunk size   500:     470391.5 rows/sec
+   Chunk size  1000:     695860.1 rows/sec
+   Best chunk size: 1000 (695860.1 rows/sec, 781.2x vs row-wise)
    Chunked scores match batch scores: yes
 ======================================================================
 RETAIL CREDIT-LOSS FORECASTING MODEL VALIDATION (CCAR / CECL)
@@ -279,5 +279,32 @@ Findings log:
    VaR backtest passes the Kupiec test at 5% for both 95% and 99% confidence.
    Delta hedging removes 99.8% of the option P&L variance on simulated paths (daily rebalancing).
    Cash-flow model MAPE is 1.75%; 97% of loans project within 5% of realised cash flow.
+
+======================================================================
+15. CREDIT UNDERWRITING & PORTFOLIO-MANAGEMENT VALIDATION (NEW, NOV 2026)
+   Underwriting scorecard validation (approval model), score-band calibration, portfolio concentration, manual-override review, and champion/challenger comparison on seeded synthetic applications.
+
+   15.1 SCORE-BAND CALIBRATION (APPROVAL MODEL)
+   score_band        n  approval_rate  observed_default  predicted_default  gap
+   (-0.001, 500.0]      63          0.000             0.698              0.724  0.025
+   (500.0, 580.0]      593          0.019             0.536              0.539  0.002
+   (580.0, 640.0]     1318          0.047             0.363              0.359  0.004
+   (640.0, 700.0]     1704          0.455             0.241              0.224  0.017
+   (700.0, 760.0]      965          0.874             0.126              0.132  0.006
+   (760.0, 850.0]      357          0.975             0.095              0.071  0.024
+   Observed default falls monotonically with score band: YES
+   Worst calibration gap: 0.025 (band (-0.001, 500.0]).
+
+   15.2 PORTFOLIO CONCENTRATION (APPROVED LOAN DOLLARS)
+   Approved: 2039 applications, $67,414,761.07; HHI 0.218 (moderately concentrated); largest segment retail (28.6% of dollars).
+
+   15.3 MANUAL-OVERRIDE REVIEW
+   Overrides: 136 of 5000 decisions (2.7%); override approvals default at 0.368 vs 0.139 for all approvals.
+
+   15.4 CHAMPION VS CHALLENGER (AUC ON APPROVED BOOK)
+   Champion AUC: 0.652; challenger AUC: 0.654; challenger better or equal: YES.
+
+   15.5 VALIDATION CONCLUSION
+   Scorecard calibration is monotone across bands; portfolio concentration is moderately concentrated (HHI 0.218); overrides are 2.7% of decisions.
 
 ======================================================================

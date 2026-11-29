@@ -62,6 +62,12 @@ data is used, and nothing here is a claim about any real institution.
   with score-range and batch-MAE validation gates so a broken model version
   can never publish; a versioned model registry with champion / challenger
   promotion gates (MAE gain vs hit-rate loss); and per-stage timings.
+- **Credit underwriting & portfolio-management model validation**
+  (new, Nov 2026): underwriting scorecard validation on 5,000 synthetic
+  applications — score-band calibration (observed default falls
+  monotonically with score), portfolio concentration (HHI on approved loan
+  dollars by industry), manual-override review, and champion/challenger
+  comparison by AUC on the approved book.
 - **Outcomes analysis**: bias, MAE, RMSE, hit rate within a tolerance band,
   and calibration by predicted decile.
 - **Scenario analysis**: baseline vs severely adverse CCAR-style macro paths
@@ -114,6 +120,9 @@ PYTHONPATH=. python -m pytest -q
 - `ccar_validation/var_hedging.py` — VaR engine validation: historic,
   parametric and Monte Carlo VaR, expected shortfall, Kupiec backtest,
   delta-hedging effectiveness, cash-flow projection validation
+- `ccar_validation/underwriting.py` — credit underwriting & portfolio
+  validation: score-band calibration, concentration (HHI), override
+  review, champion/challenger AUC comparison
 - `ccar_validation/report.py` — plain-text validation report writer
 - `run_validation.py` — CLI entry point
 - `tests/` — pytest test suite

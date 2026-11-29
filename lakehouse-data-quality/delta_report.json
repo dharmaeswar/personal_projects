@@ -1,0 +1,104 @@
+{
+  "initial_load": {
+    "version": 1,
+    "rows": 187,
+    "quarantined": 13
+  },
+  "merge_1": {
+    "version": 2,
+    "inserted": 3,
+    "updated": 5,
+    "rows": 190
+  },
+  "merge_2_merge_schema": {
+    "version": 3,
+    "inserted": 0,
+    "updated": 3,
+    "rows": 190
+  },
+  "delete": {
+    "version": 4,
+    "deleted": 1,
+    "rows": 189
+  },
+  "cancelled_order_id": "O00014",
+  "schema_evolution": {
+    "version": 5,
+    "schema_version": 3,
+    "columns": [
+      "order_id",
+      "customer_id",
+      "product_id",
+      "order_date",
+      "quantity",
+      "unit_price",
+      "total_amount",
+      "region",
+      "fulfillment",
+      "channel"
+    ]
+  },
+  "optimize": {
+    "version": 6,
+    "rows": 189
+  },
+  "vacuum": {
+    "retained_from_version": 5,
+    "snapshots_removed": 4
+  },
+  "time_travel": {
+    "v2_rows": 190,
+    "v1_readable": true
+  },
+  "change_data_feed_rows": 207,
+  "cdf_by_type": {
+    "insert": 190,
+    "update_postimage": 8,
+    "update_preimage": 8,
+    "delete": 1
+  },
+  "scd2": {
+    "inserted": 2,
+    "updated": 2,
+    "unchanged": 38
+  },
+  "scd2_dim_rows": 44,
+  "operational_store": {
+    "table": "orders",
+    "rows_upserted": 189,
+    "rows": 189,
+    "lookup_order_id": "O00001",
+    "lookup_found": true
+  },
+  "auto_loader": {
+    "first_pass": {
+      "files_read": 2,
+      "rows": 7,
+      "files": [
+        "orders_2026-11-28.parquet",
+        "orders_2026-11-29.parquet"
+      ]
+    },
+    "second_pass": {
+      "files_read": 0,
+      "rows": 0,
+      "files": []
+    }
+  },
+  "features": {
+    "customers": 40,
+    "columns": [
+      "customer_id",
+      "order_count",
+      "total_spend",
+      "distinct_products",
+      "last_order_date",
+      "avg_order_value",
+      "days_since_last_order",
+      "as_of"
+    ]
+  },
+  "mlflow_run": "customer-order-features",
+  "final_rows": 189,
+  "final_version": 6
+}

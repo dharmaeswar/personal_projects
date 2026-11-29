@@ -1,0 +1,15 @@
+Delta Lake demo (lakehouse-data-quality)
+initial load: version 1, 187 silver rows (13 quarantined)
+MERGE 1: +3 inserted, 5 updated (version 2, 190 rows)
+MERGE 2 (mergeSchema, new column fulfillment): +0 inserted, 3 updated (version 3)
+DELETE: 1 cancelled order O00014 (version 4)
+schema evolution: channel added, schema version 3 (version 5)
+OPTIMIZE: version 6, 189 rows
+VACUUM: 4 old snapshots removed, retained from version 5
+time travel: version 2 reads 190 rows; version 1 readable: True
+Change Data Feed: 207 change rows {'insert': 190, 'update_postimage': 8, 'update_preimage': 8, 'delete': 1}
+SCD Type 2: {'inserted': 2, 'updated': 2, 'unchanged': 38}, dim now 44 rows
+operational store: 189 rows upserted, 189 rows, lookup O00001 found: True
+Auto Loader: first pass 2 files / 7 rows; second pass 0 files / 0 rows
+features: 40 customers, mean avg order value $610.26
+final: 189 rows at version 6

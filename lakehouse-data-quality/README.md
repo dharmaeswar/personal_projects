@@ -664,3 +664,78 @@ validation / forward-engineering (`tests/test_glue_etl.py`,
 is green as of Nov 28, 2026. A fresh clean-state re-run of
 `run_glue_relational.py` on Nov 28 reproduced the Nov 27 numbers
 exactly (600 rows read, 587 loaded, 13 quarantined, $392,482.56).
+
+## Added Nov 29, 2026 — Delta Lake patterns (MERGE, Change Data Feed, SCD Type 2, operational store)
+
+Added for a First American Title — Data Engineer II (Req R059663, Nov 2026)
+role, where the core stack is Azure Databricks with Delta Lake (MERGE and
+upserts, schema evolution, time travel, Change Data Feed, table
+optimization), Lakeflow / Auto Loader incremental ingest, SCD and CDC,
+a low-latency operational store (PostgreSQL / Lakebase), Unity Catalog
+governance, and AI/ML data workloads (feature engineering, MLflow).
+
+- **Delta table** (`lakehouse/delta.py`, `DeltaTable`) — versioned Parquet
+  table with a `_delta_log.json` transaction log and one immutable
+  snapshot per version: `create` (initial load), `merge` (Delta MERGE —
+  matched keys UPDATE, unmatched keys INSERT, with pre/post-images
+  written to the Change Data Feed), `delete`, `evolve_schema`
+  (`mergeSchema` — a new nullable column without rewriting history),
+  `optimize` (compaction, Z-ordered on the key), `vacuum` (drops version
+  snapshots older than the retention window), `read(version=...)` (time
+  travel) and `read_change_feed(start, end)` (CDF by commit version).
+- **SCD Type 2** (`scd2_apply`) — a Type 2 dimension load on
+  `dim_customer`: changed tracked columns close the current row
+  (`valid_to`, `is_current=False`) and open a new current row; new keys
+  insert; unchanged rows are no-ops.
+- **Operational store** (`OperationalStore`) — syncs the current Delta
+  state into a relational store with a primary key, upsert semantics and
+  an index for point lookups, the way the JD's Lakebase / managed
+  PostgreSQL store serves curated data to applications and AI agents.
+  SQLite stands in for PostgreSQL here; no PostgreSQL server is involved.
+- **Auto Loader-style ingest** (`load_new_files`) — reads only landing
+  files the checkpoint has not seen; a second pass reads nothing new.
+- **Feature pipeline** (`build_features`) — per-customer features for ML
+  workloads (order count, total spend, average order value, distinct
+  products, days since last order), with an MLflow-style run record
+  (`record_run` writes a JSON run log, not an MLflow run).
+
+## Results of the Delta Lake run (real run, Nov 29, 2026)
+
+```
+initial load: version 1, 187 silver rows (13 quarantined)
+MERGE 1: +3 inserted, 5 updated (version 2, 190 rows)
+MERGE 2 (mergeSchema, new column fulfillment): +0 inserted, 3 updated (version 3)
+DELETE: 1 cancelled order O00014 (version 4)
+schema evolution: channel added, schema version 3 (version 5)
+OPTIMIZE: version 6, 189 rows
+VACUUM: 4 old snapshots removed, retained from version 5
+time travel: version 2 reads 190 rows; version 1 readable: True
+Change Data Feed: 207 change rows (insert 190, update_preimage 8, update_postimage 8, delete 1)
+SCD Type 2: inserted 2, updated 2, unchanged 38; dim now 44 rows
+operational store: 189 rows upserted, 189 rows, lookup O00001 found: True
+Auto Loader: first pass 2 files / 7 rows; second pass 0 files / 0 rows
+features: 40 customers, mean avg order value $610.26
+final: 189 rows at version 6
+```
+
+Tests: **210 passed, 0 failed** (`python -m pytest -q`, Nov 29, 2026) —
+195 earlier tests plus 15 new tests for Delta MERGE/upserts, schema
+evolution, time travel, Change Data Feed, DELETE, OPTIMIZE/VACUUM, SCD
+Type 2, the operational store, Auto Loader checkpoints, feature
+aggregation and the MLflow-style run record (`tests/test_delta.py`).
+The demo runner (`run_delta.py`) resets its output directory first, so a
+re-run reproduces these numbers exactly. Environment note: the project
+venv uses pandas 2.2.3 + numpy 2 + pyarrow — pandas 3.x changes the
+default string dtype and breaks one older data-forge contract test, and
+pandas 2.1.4 with numpy 1.26 breaks pyarrow; run tests in the project
+`.venv` (`lakehouse-data-quality/.venv/bin/python -m pytest -q`).
+
+## Honest limits
+
+pandas + Parquet stand in for Delta Lake / Databricks; SQLite stands in
+for PostgreSQL / Lakebase. No Databricks runtime, Delta Lake engine,
+Lakebase service, Unity Catalog, or MLflow server is involved, and the
+resume does NOT claim production Delta Lake, Lakebase, Lakeflow, or Unity
+Catalog experience — the project demonstrates the patterns at project
+level, and the Delta Lake depth gap stays flagged in the application
+package notes.

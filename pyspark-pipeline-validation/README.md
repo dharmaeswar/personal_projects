@@ -190,3 +190,37 @@ python -m pytest tests/test_streaming.py -q
 ```
 
 Full suite: `python -m pytest -q` — **30 passed** (Nov 28, 2026).
+
+## Lakehouse module — medallion ingest (Databricks / AWS pattern)
+
+` spark_pipeline/lakehouse.py ` mirrors a Databricks job reading extracts
+from an S3-style landing zone into a medallion lakehouse:
+
+- **Bronze** — two landing extracts appended as-is (day-1 full snapshot of
+  120 transactions + day-2 incremental), each row stamped with its source
+  file and load timestamp.
+- **Silver** — Delta-style `MERGE` upsert on `txn_id`: the row with the
+  newest `updated_at` wins. The day-2 incremental carries 20 inserts,
+  10 updates (5 amount corrections, 5 POSTED -> RETURNED status flips) and
+  3 stale updates with an older `updated_at`, which are counted and ignored.
+- **Gold** — daily aggregates by `txn_date x txn_type`, reconciled to
+  silver (row count and total amount must match exactly).
+- **Manifest** — every run writes a Databricks-Jobs-style `job_manifest.json`
+  (task keys, rows out, durations). The matching Jobs API definition is in
+  `databricks/lakehouse_job.json` (bronze_ingest -> silver_merge -> gold_build).
+
+### Lakehouse results (real run, Nov 29, 2026)
+
+```
+bronze=153 silver=140 gold=24 partitions=6
+merge: inserted=140 updated=10 stale_ignored=3
+reconciliation=PASS
+```
+
+### How to run the lakehouse job
+
+```bash
+pip install -r requirements.txt
+python run_lakehouse_pipeline.py
+python -m pytest tests/test_lakehouse.py -q
+```

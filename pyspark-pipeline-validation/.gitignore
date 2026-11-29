@@ -3,3 +3,4 @@ risk_tables/
 __pycache__/
 *.pyc
 streaming_tables/
+lakehouse_tables/

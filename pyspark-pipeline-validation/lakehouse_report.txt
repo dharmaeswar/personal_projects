@@ -1,0 +1,8 @@
+PySpark Pipeline Validation — lakehouse (medallion) run report
+Bronze rows (both extracts): 153
+Silver rows after MERGE: 140
+Merge: inserted=140 updated=10 stale_ignored=3
+Gold aggregate rows: 24
+Silver partitions (by txn_date): 6
+Silver total amount: $26,975.61
+Reconciliation gold vs silver: PASS

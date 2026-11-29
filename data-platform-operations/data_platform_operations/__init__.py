@@ -1,0 +1,33 @@
+"""Data Platform Operations toolkit.
+
+A portfolio project for a Starbucks Engineer I, Operations Data
+Engineering role. It models the day-to-day work of the Operations team
+inside Data & AI Technology: keep data platforms, pipelines and
+applications healthy, available and trusted.
+
+All data is synthetic and seeded. No real Azure, Databricks, Airflow or
+ServiceNow service is called; the modules mirror how those tools are
+used (ADF/Airflow-style scheduled runs, Databricks-style batch jobs,
+SQL data-quality checks, runbook-driven incident triage) and run fully
+locally with pandas + the standard library.
+"""
+
+from .health import PipelineRun, pipeline_health, sla_breaches
+from .quality import BatchCheck, check_batch, freshness_minutes
+from .incidents import Incident, triage, match_runbook, needs_escalation
+from .automation import remediate, alert_digest
+
+__all__ = [
+    "PipelineRun",
+    "pipeline_health",
+    "sla_breaches",
+    "BatchCheck",
+    "check_batch",
+    "freshness_minutes",
+    "Incident",
+    "triage",
+    "match_runbook",
+    "needs_escalation",
+    "remediate",
+    "alert_digest",
+]

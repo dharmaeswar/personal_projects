@@ -1,0 +1,95 @@
+# Endpoint Fleet Management Platform
+
+A portfolio project for a Senior Client Platform Engineer role: the
+server-side logic of an endpoint-management platform — device
+enrollment across macOS, Windows, Linux, Android and iOS/iPadOS;
+configuration profiles (Wi-Fi, VPN, security controls); staged app
+deployment; OS update / patch compliance; certificate issuance and
+rotation for Wi-Fi and VPN; and a fleet compliance report.
+
+**Demo project. All devices, people, partners, apps and certificates
+are synthetic examples.** Nothing here describes a real company's
+fleet, a real MDM vendor (Jamf, JumpCloud, Hexnode, Iru or any other),
+or a real deployment. It models the platform logic in plain Python
+(standard library only), with no OS-specific code and no real device
+management protocol.
+
+## Skills used
+
+Only skills Dharma has verified: Python, Bash, Linux, SQL, Git,
+PyTest, CI (GitLab CI / Jenkins), Kubernetes, Terraform, EKS, REST
+APIs. This project does **not** claim production MDM, Jamf, JumpCloud,
+Hexnode or Iru experience, and it does not claim macOS/Windows
+endpoint administration at production scale — the JD's endpoint /
+device-management focus is a stretch vs his quant and data-engineering
+profile, and the honest overlap is Python/Bash/PowerShell scripting,
+Linux administration, automation, testing and data pipelines.
+
+## What is inside
+
+- `fleet/devices.py` — device registry: enrollment on the five
+  supported platforms, unenroll/retire, per-platform counts, and
+  partner scoping (a partner organisation only ever sees its own
+  devices).
+- `fleet/profiles.py` — configuration profiles (Wi-Fi, VPN, security,
+  restrictions) with validation of required settings per kind, group
+  assignment, and per-device resolution filtered to the device's
+  platform.
+- `fleet/apps.py` — staged app deployment: deterministic canary slice,
+  install states, retries up to 3 attempts, then failed devices are
+  surfaced instead of retried forever.
+- `fleet/patching.py` — per-platform target OS versions, numeric
+  (segment-wise) version comparison, overdue list worst-first, and a
+  fleet patch-compliance rate.
+- `fleet/certs.py` — Wi-Fi/VPN client certificates: issue (blocks a
+  duplicate live cert), renew, expiring-within-N-days queue, expired
+  list.
+- `fleet/compliance.py` — per-device security-control checks (disk
+  encryption, firewall, OS version, live Wi-Fi/VPN certs) and a fleet
+  report naming every failing device and the exact control that failed.
+- `run_fleet_demo.py` — demo over a synthetic 12-device fleet; writes
+  `fleet_demo_report.json`.
+
+## Demo results
+
+`python3 run_fleet_demo.py` on the synthetic fleet:
+
+- 12 devices enrolled across all 6 platforms (macOS 3, Windows 3,
+  Linux 2, Android 2, iOS 1, iPadOS 1); partner-acme sees only its own
+  3 devices.
+- Canary (25%) of the endpoint-agent rollout: 2 devices installed.
+- Overdue patches: MBP-002 (macOS 14.6 vs 15.0), WIN-102 (Windows
+  10.22 vs 11.23), LIN-202 (Linux 22.04 vs 24.04), AND-302 (Android
+  13.0 vs 14.0) — patch compliance rate 0.667.
+- Certificates expiring within 30 days: 5 (MBP-002 and AND-302 Wi-Fi +
+  VPN, plus WIN-102's expired VPN cert).
+- Fleet compliance: 8 of 12 compliant (67%) — failures are WIN-102
+  (disk encryption off, OS below target, VPN cert expired), LIN-202
+  (firewall off, OS below target), MBP-002 and AND-302 (OS below
+  target).
+
+## Tests
+
+`python3 -m pytest tests/ -q` — 18 tests, all passing:
+
+- Devices: enrollment, duplicate rejection, unsupported platform,
+  unenroll/retire, partner scoping, per-platform counts.
+- Profiles: required-settings validation, per-device filtering by
+  platform and group, unknown-profile assignment rejected.
+- Apps: canary slice, retry limit then exhausted, retry resets a
+  failed install to pending.
+- Patching: numeric version comparison (14.10 > 14.2), overdue list,
+  compliance rate, no-policy platform returns None.
+- Certs: duplicate live cert blocked, renewal, expiry window,
+  expired detection, invalid dates rejected.
+- Compliance: report names each failing control per device.
+
+## Honest limits
+
+- In-memory only, single process, no persistence, no real MDM
+  protocol, no real device enrollment, no real certificate authority.
+- The fleet, partners, apps and certificates are synthetic; the
+  compliance numbers describe the demo fleet, not any real fleet.
+- This project shows the shape of endpoint-platform work (enrollment,
+  profiles, staged rollout, patching, certs, compliance) at demo
+  scale. It does not prove production endpoint-management experience.

@@ -1,0 +1,105 @@
+{
+  "total_enrolled": 12,
+  "count_by_platform": {
+    "macOS": 3,
+    "Windows": 3,
+    "Linux": 2,
+    "Android": 2,
+    "iOS": 1,
+    "iPadOS": 1
+  },
+  "partner_acme_devices": [
+    "AND-301",
+    "AND-302",
+    "IOS-401"
+  ],
+  "profiles_for_mbp001": [
+    "baseline-security",
+    "corp-vpn",
+    "corp-wifi"
+  ],
+  "canary_devices": [
+    "LIN-201",
+    "LIN-202"
+  ],
+  "app_summary": {
+    "pending": 6,
+    "installing": 0,
+    "installed": 2,
+    "failed": 0,
+    "exhausted_retries": 0
+  },
+  "overdue_patch_devices": [
+    {
+      "serial": "WIN-102",
+      "installed": "10.22",
+      "target": "11.23"
+    },
+    {
+      "serial": "LIN-202",
+      "installed": "22.04",
+      "target": "24.04"
+    },
+    {
+      "serial": "MBP-002",
+      "installed": "14.6",
+      "target": "15.0"
+    },
+    {
+      "serial": "AND-302",
+      "installed": "13.0",
+      "target": "14.0"
+    }
+  ],
+  "patch_compliance_rate": 0.667,
+  "certs_expiring_within_30_days": [
+    {
+      "serial": "WIN-102",
+      "kind": "vpn",
+      "days_left": -2
+    },
+    {
+      "serial": "MBP-002",
+      "kind": "wifi",
+      "days_left": 5
+    },
+    {
+      "serial": "MBP-002",
+      "kind": "vpn",
+      "days_left": 5
+    },
+    {
+      "serial": "AND-302",
+      "kind": "wifi",
+      "days_left": 5
+    },
+    {
+      "serial": "AND-302",
+      "kind": "vpn",
+      "days_left": 5
+    }
+  ],
+  "fleet_compliance": {
+    "total_enrolled": 12,
+    "compliant": 8,
+    "non_compliant": 4,
+    "compliance_rate": 0.6666666666666666,
+    "failures": {
+      "MBP-002": [
+        "OS 14.6 below target 15.0"
+      ],
+      "WIN-102": [
+        "disk encryption off",
+        "OS 10.22 below target 11.23",
+        "vpn certificate expired"
+      ],
+      "LIN-202": [
+        "firewall off",
+        "OS 22.04 below target 24.04"
+      ],
+      "AND-302": [
+        "OS 13.0 below target 14.0"
+      ]
+    }
+  }
+}

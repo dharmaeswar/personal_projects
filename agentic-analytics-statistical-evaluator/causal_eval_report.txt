@@ -1,0 +1,32 @@
+Causal offline policy evaluation (seeded synthetic data)
+Logged rows: 500
+
+Logging policy (current agent routing):
+  observed completion rate: 0.566
+
+Target policy (guided agent for complex tasks, quick answer else):
+  IPW value:    0.617
+  Direct value: 0.645
+  Doubly-robust value: 0.631
+  DR improvement over logging: +0.065
+  Bootstrap 95% CI on the improvement: (+0.007, +0.121)
+  Significant improvement: True
+
+Overlap diagnostic:
+  min propensity: 0.274
+  max propensity: 0.728
+  clipped rows: 0
+  effective sample size: 469.2
+  overlap OK: True
+
+Non-deterministic workflow runs (25 repeats, 10% exploration):
+  run mean: 0.626, run std: 0.018
+  runs beating the logging policy: 25/25
+
+Explainability — permutation importance (log-loss rise):
+  task_complexity: 0.0641
+  sessions_30d: 0.0174
+  prior_success: 0.0051
+  tenure_months: 0.0000
+
+Verdict: SHIP — target policy beats the logging policy

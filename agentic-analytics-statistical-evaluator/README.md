@@ -128,6 +128,37 @@ ranker wins clearly: mean NDCG@5 **0.392 vs 0.111** for the baseline
 Welch t = 14.90, p ≈ 0, bootstrap 95% CI (+0.242, +0.318), and coverage
 1.000 vs 0.125. Verdict: **SHIP**.
 
+## Causal offline policy evaluation (added Nov 29, 2026 — Intuit Senior AI Scientist fit)
+
+The Senior role's distinctive work is agentic system evaluation and
+optimization: evaluating a new agent policy before it ships, with
+Causal-ML, evaluation frameworks for non-deterministic workflows, and
+explainable AI. `agentic_stats/causal.py` evaluates a candidate routing
+policy (guided agent for complex tasks, quick answer otherwise) offline,
+from 500 seeded logged rows under the old policy — which routed by
+session volume, not by task difficulty.
+
+- **Estimators** — IPW (known logging propensities), direct method
+  (from-scratch logistic outcome model), and the doubly-robust (AIPW)
+  estimator, with a bootstrap 95% CI on the DR improvement and an
+  overlap diagnostic (propensity clipping at 0.05, effective sample
+  size).
+- **Non-deterministic workflow evaluation** — the policy is run 25
+  times with its exploration noise and re-sampled outcomes, and the
+  run-to-run mean and spread are reported, so the policy is judged on
+  its distribution, not one lucky run.
+- **Explainability** — permutation importance on the fitted outcome
+  model: task complexity is the top driver (log-loss rise 0.0641),
+  then sessions (0.0174); tenure carries no signal (0.0000).
+
+Run it with `python run_causal_eval.py` (writes
+`causal_eval_report.txt`). On the seeded data the target policy wins:
+doubly-robust value **0.631 vs 0.566** for the logging policy
+(IPW 0.617, direct 0.645), improvement +0.065, bootstrap 95% CI
+(+0.007, +0.121), overlap clean (min propensity 0.274, ESS 469.2),
+and 25/25 repeated runs beat the logging policy. Verdict: **SHIP**.
+Tests: 89 pytest tests pass (79 before + 10 new, Nov 29, 2026).
+
 ## What the demo data shows (240 synthetic rows, seed fixed)
 
 | Claim | Analyst says | Validator verdict | Why |
@@ -143,6 +174,9 @@ p-value on the subgroup alone cannot support that claim.
 
 ## Layout
 
+- `agentic_stats/causal.py` — Causal-ML offline policy evaluation:
+  IPW, direct method, doubly-robust estimator, bootstrap CI, overlap
+  diagnostics, repeated-run evaluation, permutation importance (pure stdlib)
 - `agentic_stats/access.py` — Access propensity (logistic regression),
   wallet OLS, Kaplan-Meier survival, attrition chi-square (pure stdlib)
 - `agentic_stats/stats.py` — t-test, chi-square, bootstrap CI, Cohen's d,

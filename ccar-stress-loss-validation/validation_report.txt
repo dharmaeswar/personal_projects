@@ -114,12 +114,12 @@ reasonableness (severely adverse must exceed baseline every quarter).
 ======================================================================
 11. SCORING EXECUTION OPTIMIZATION
    Rows scored: 1250
-   Row-wise scoring:       722.4 rows/sec (unoptimized baseline)
-   Single batch:       1488664.1 rows/sec
-   Chunk size   250:     291966.8 rows/sec
-   Chunk size   500:     480429.0 rows/sec
-   Chunk size  1000:     712681.2 rows/sec
-   Best chunk size: 1000 (712681.2 rows/sec, 986.5x vs row-wise)
+   Row-wise scoring:       244.5 rows/sec (unoptimized baseline)
+   Single batch:       1436674.3 rows/sec
+   Chunk size   250:     260308.2 rows/sec
+   Chunk size   500:     472325.9 rows/sec
+   Chunk size  1000:     688655.2 rows/sec
+   Best chunk size: 1000 (688655.2 rows/sec, 2816.1x vs row-wise)
    Chunked scores match batch scores: yes
 ======================================================================
 RETAIL CREDIT-LOSS FORECASTING MODEL VALIDATION (CCAR / CECL)
@@ -256,4 +256,28 @@ Findings log:
   [Pass] Model monitoring: ltv: PSI 0.002 stable — None
   [Pass] Model monitoring: fico_score: PSI 0.002 stable — None
   [Pass] Model monitoring: months_on_book: PSI 0.002 stable — None
+======================================================================
+14. VAR, HEDGING & CASH-FLOW MODEL VALIDATION (NEW, NOV 2026)
+   VaR engine validation (historic, parametric, Monte Carlo), Kupiec backtesting, delta-hedging effectiveness, and cash-flow projection validation on seeded synthetic data.
+
+   14.1 VaR BY METHOD (EQUAL-WEIGHTED 5-ASSET PORTFOLIO, 500 DAYS)
+   confidence  historic  parametric  monte_carlo  expected_shortfall
+          95%    0.0093      0.0094       0.0096              0.0118
+          99%    0.0133      0.0133       0.0136              0.0152
+
+   14.2 VAR BACKTEST (KUPIEC PROPORTION-OF-FAILURES TEST)
+     95% VaR=0.0093: breaches=25 (expected 25.0), breach rate 0.050, Kupiec LR=0.00, p=1.000 -> PASS at 5%
+     99% VaR=0.0133: breaches=5 (expected 5.0), breach rate 0.010, Kupiec LR=0.00, p=1.000 -> PASS at 5%
+
+   14.3 DELTA-HEDGING EFFECTIVENESS (200 SIMULATED PATHS)
+   Unhedged option P&L std: $1,533.07; hedged P&L std: $64.88; hedge effectiveness: 0.998 (1 - Var(hedged)/Var(unhedged)).
+
+   14.4 CASH-FLOW PROJECTION VALIDATION (1,000-LOAN POOL, 12M)
+   Projected 12m cash flow: $41,371,836.92; realised: $41,343,300.12; MAE per loan: $711.53; MAPE: 1.751%; share of loans within 5% of realised: 0.972.
+
+   14.5 VALIDATION CONCLUSION
+   VaR backtest passes the Kupiec test at 5% for both 95% and 99% confidence.
+   Delta hedging removes 99.8% of the option P&L variance on simulated paths (daily rebalancing).
+   Cash-flow model MAPE is 1.75%; 97% of loans project within 5% of realised cash flow.
+
 ======================================================================

@@ -35,6 +35,12 @@ data is used, and nothing here is a claim about any real institution.
   curves by months-on-book (card losses peak at 13–24 months), CECL
   lifetime-loss coverage per segment, and unemployment sensitivity per
   segment (card steepest, mortgage shallowest).
+- **VaR, hedging & cash-flow model validation** (new, Nov 2026): historic /
+  parametric / Monte Carlo VaR and expected shortfall on a synthetic
+  5-asset-class portfolio (equities, rates, credit, FX, commodities),
+  Kupiec proportion-of-failures backtesting at 95% and 99%, delta-hedging
+  effectiveness on simulated option paths, and cash-flow projection
+  validation for a 1,000-loan amortising pool.
 - **Independent validation of the retail credit-loss forecasting model**
   (new, Nov 2026): conceptual soundness (monotonicity of forecasts vs
   FICO, LTV and unemployment), assumption reasonableness (coefficient
@@ -105,6 +111,9 @@ PYTHONPATH=. python -m pytest -q
 - `ccar_validation/backtest.py` — outcomes analysis metrics
 - `ccar_validation/scenarios.py` — CCAR-style scenario paths and forecasts
 - `ccar_validation/monitoring.py` — drift (bps) and PSI
+- `ccar_validation/var_hedging.py` — VaR engine validation: historic,
+  parametric and Monte Carlo VaR, expected shortfall, Kupiec backtest,
+  delta-hedging effectiveness, cash-flow projection validation
 - `ccar_validation/report.py` — plain-text validation report writer
 - `run_validation.py` — CLI entry point
 - `tests/` — pytest test suite

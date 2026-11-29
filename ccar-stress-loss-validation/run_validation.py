@@ -27,6 +27,7 @@ from ccar_validation.optimize import benchmark_scoring, build_optimization_secti
 from ccar_validation.prepayment import build_prepayment_section, generate_prepayment_pool
 from ccar_validation.report import build_report, write_report
 from ccar_validation.independent import build_independent_section
+from ccar_validation.var_hedging import build_var_hedging_section
 from ccar_validation.retail import (
     RetailChampionModel,
     build_retail_section,
@@ -106,6 +107,11 @@ def run_validation(output: str = "validation_report.txt") -> str:
     report = report.rstrip("\n") + "\n" + build_independent_section(
         retail_model, retail_train, retail_test, retail_train, retail_current
     ) + "\n" + "=" * 70 + "\n"
+
+    # 14. VaR, hedging & cash-flow model validation (new module, Nov 2026):
+    # historic / parametric / Monte Carlo VaR with Kupiec backtesting,
+    # delta-hedging effectiveness, and cash-flow projection validation.
+    report = report.rstrip("\n") + "\n" + build_var_hedging_section() + "\n" + "=" * 70 + "\n"
     write_report(report, output)
     return report
 

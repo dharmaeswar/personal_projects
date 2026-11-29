@@ -1,0 +1,35 @@
+Media Knowledge Layer — pipeline report (seeded synthetic data, 2026-11-29)
+titles=12 rights=7 credits=27
+graph nodes=30 edges=46
+talent resolved=8/8 unmatched=0
+events applied=['E1', 'E2', 'E3', 'E4', 'E6'] quarantined=['E5']
+batch quarantined=0
+quality checks passed=4/5
+  [pass] no duplicate title_ids: 12 titles, 12 unique
+  [pass] required title fields present: all titles complete
+  [fail] rights windows valid (start < end): invalid contracts: ['R07']
+  [pass] rights reference known titles: all contracts linked
+  [pass] freshness: ingested within 24h of 2026-11-29T08:30:00: all rows fresh
+MCP tools: search_titles, get_title_rights, get_talent_titles, ask_knowledge_layer
+Q: drama about a harbor and a ferry business
+  citations=['T001', 'T011'] scores={'T001': 0.5159, 'T011': 0.1555}
+  Based on the catalog:
+  - Harbor Lights (series, drama, 2024): A harbor master and her estranged brother rebuild a family ferry business while a storm season tests the town. Rights: streaming in US 2024-03-01..2027-02-28; broadcast in UK 2024-06-01..2026-05-31. [score 0.5159]
+  - Blue Hour (series, drama, 2025): A lighthouse keeper and a ferry captain trade letters across a strait neither can cross in winter. Rights: no rights on file. [score 0.1555]
+Q: Which titles does Ana Ruiz appear in?
+  citations=['T011', 'T004', 'T009'] scores={'T011': 0.2364, 'T004': 0.2266, 'T009': 0.2218}
+  Based on the catalog:
+  - Blue Hour (series, drama, 2025): A lighthouse keeper and a ferry captain trade letters across a strait neither can cross in winter. Rights: no rights on file. [score 0.2364]
+  - Orbit Dogs (series, comedy, 2025): A retired astronaut runs a shelter for rescue dogs that keep escaping into a decommissioned space center. Rights: no rights on file. [score 0.2266]
+  - Paper Rockets (film, comedy, 2024): Three friends build a rocket from scrap to win a county fair and end up launching a town's hopes with it. Rights: no rights on file. [score 0.2218]
+Q: What streaming rights does Harbor Lights hold in the US?
+  citations=['T001'] scores={'T001': 0.2944}
+  Based on the catalog:
+  - Harbor Lights (series, drama, 2024): A harbor master and her estranged brother rebuild a family ferry business while a storm season tests the town. Rights: streaming in US 2024-03-01..2027-02-28; broadcast in UK 2024-06-01..2026-05-31. [score 0.2944]
+Q: comedy about dogs and a space center
+  citations=['T004'] scores={'T004': 0.5644}
+  Based on the catalog:
+  - Orbit Dogs (series, comedy, 2025): A retired astronaut runs a shelter for rescue dogs that keep escaping into a decommissioned space center. Rights: no rights on file. [score 0.5644]
+Q: What is the plot of a film about quantum time travel?
+  citations=[] scores={}
+  I don't have that in the catalog — no title matched this question.

@@ -78,6 +78,36 @@
 # python run_pipeline.py
 # ```
 #
+# ## Strategic-intelligence signal scanning (new, Nov 2026 — built for a Chubb Senior Analyst, Strategic Intelligence role)
+#
+# The analyst-facing half of the platform: a seeded feed of external signals
+# (VC funding, analyst reports, tech-community chatter, competitor news,
+# filings/disclosures, regulatory notes) is scored, triaged, and turned into
+# a weekly brief and deep dives for AI, Data & Analytics strategy.
+#
+# - `marketintel/signals.py` — `Signal` dataclass with relevance / novelty /
+#   reliability ratings; `score_signal` (weighted 0.4 / 0.3 / 0.3, fully
+#   reproducible); `triage_signals` (route >= 0.70 to technical and strategy
+#   teams, watchlist >= 0.45, the rest logged as noise); `weekly_brief`
+#   (counts by kind and topic plus the top 5 signals); `deep_dive` (dated
+#   timeline, key findings, implications that each name their signal kind,
+#   and open questions for what the feed cannot answer); `scan_coverage`
+#   (kinds, sources and topics covered, routed/noise share);
+#   `signals_to_raw_records` (routed signals become `RawRecord` rows so the
+#   mapper, contract and quality stages handle them like any external source).
+# - `run_intel_scan.py` — CLI entry point, writes `intel_scan_report.json`.
+# - `tests/test_signals.py` — 17 tests.
+#
+# ## Measured results (seeded fictional feed, `intel_scan_report.json`)
+#
+# - 14 signals scanned across all 6 kinds and 4 topics (AI 5, Data 4,
+#   Analytics 3, Insurance 2) from 10 sources.
+# - Triage: 11 routed to strategy teams (routed share 0.786), 2 watchlist,
+#   1 filtered as noise (a low-reliability hype thread, SIG-08).
+# - Top signal: SIG-01, fictional Beacon Analytics Series B for insurance
+#   claims copilots, score 0.875; deep dive on Beacon Analytics / AI covers
+#   2 signals with a dated timeline.
+#
 # ## Honest limits
 #
 # - The "AI" mapper is deterministic and rule-based, not a live LLM call:

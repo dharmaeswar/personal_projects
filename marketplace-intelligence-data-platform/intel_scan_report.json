@@ -1,0 +1,159 @@
+{
+  "week": "2026-W47",
+  "brief": {
+    "week": "2026-W47",
+    "scanned": 14,
+    "routed": 11,
+    "watchlist": 2,
+    "noise": 1,
+    "by_kind": {
+      "vc_funding": 3,
+      "analyst_report": 2,
+      "tech_chatter": 3,
+      "competitor_news": 2,
+      "filing_disclosure": 2,
+      "regulatory": 2
+    },
+    "by_topic": {
+      "AI": 5,
+      "Data": 4,
+      "Analytics": 3,
+      "Insurance": 2
+    },
+    "top_signals": [
+      {
+        "id": "SIG-01",
+        "date": "2026-11-02",
+        "kind": "vc_funding",
+        "company": "Beacon Analytics",
+        "topic": "AI",
+        "headline": "Beacon Analytics raises Series B for insurance claims copilots",
+        "score": 0.875
+      },
+      {
+        "id": "SIG-09",
+        "date": "2026-11-12",
+        "kind": "analyst_report",
+        "company": "Northgate Insurance Group",
+        "topic": "AI",
+        "headline": "Analyst: agentic underwriting pilots move from demo to production",
+        "score": 0.855
+      },
+      {
+        "id": "SIG-06",
+        "date": "2026-11-09",
+        "kind": "regulatory",
+        "company": "Cascade Underwriting",
+        "topic": "Insurance",
+        "headline": "Consultation opens on AI model governance for underwriters",
+        "score": 0.84
+      },
+      {
+        "id": "SIG-04",
+        "date": "2026-11-05",
+        "kind": "competitor_news",
+        "company": "Northgate Insurance Group",
+        "topic": "Analytics",
+        "headline": "Northgate launches real-time catastrophe dashboard for brokers",
+        "score": 0.81
+      },
+      {
+        "id": "SIG-14",
+        "date": "2026-11-19",
+        "kind": "vc_funding",
+        "company": "Helix Software Group",
+        "topic": "Data",
+        "headline": "Helix raises growth round to build an insurance data exchange",
+        "score": 0.81
+      }
+    ],
+    "pulse": "11 of 14 signals routed to strategy teams; 1 filtered as noise."
+  },
+  "coverage": {
+    "signals_scanned": 14,
+    "kinds_covered": 6,
+    "kinds_total": 6,
+    "kinds_missing": [],
+    "sources": [
+      "Community forum",
+      "Engineering blog roundup",
+      "Funding database",
+      "Industry analyst note",
+      "Regulator bulletin",
+      "Regulator consultation",
+      "Regulatory filing feed",
+      "Social thread",
+      "Trade press",
+      "VentureBeat-style wire"
+    ],
+    "topics_covered": [
+      "AI",
+      "Analytics",
+      "Data",
+      "Insurance"
+    ],
+    "routed": 11,
+    "routed_share": 0.786,
+    "noise_share": 0.071
+  },
+  "routed_ids": [
+    "SIG-01",
+    "SIG-09",
+    "SIG-06",
+    "SIG-04",
+    "SIG-14",
+    "SIG-10",
+    "SIG-02",
+    "SIG-07",
+    "SIG-05",
+    "SIG-13",
+    "SIG-11"
+  ],
+  "watchlist_ids": [
+    "SIG-03",
+    "SIG-12"
+  ],
+  "noise_ids": [
+    "SIG-08"
+  ],
+  "deep_dive_beacon_ai": {
+    "company": "Beacon Analytics",
+    "topic": "AI",
+    "signals": 2,
+    "timeline": [
+      {
+        "date": "2026-11-02",
+        "kind": "vc_funding",
+        "source": "VentureBeat-style wire",
+        "headline": "Beacon Analytics raises Series B for insurance claims copilots"
+      },
+      {
+        "date": "2026-11-13",
+        "kind": "competitor_news",
+        "source": "Trade press",
+        "headline": "Beacon ships voice intake for first-notice-of-loss calls"
+      }
+    ],
+    "key_findings": [
+      {
+        "id": "SIG-01",
+        "headline": "Beacon Analytics raises Series B for insurance claims copilots",
+        "score": 0.875
+      },
+      {
+        "id": "SIG-10",
+        "headline": "Beacon ships voice intake for first-notice-of-loss calls",
+        "score": 0.805
+      }
+    ],
+    "implications": [
+      "Funding momentum: capital is flowing into this space \u2014 check whether the funded capability overlaps our roadmap.",
+      "Competitive move: a peer is acting in this space \u2014 assess whether it changes our positioning or timing."
+    ],
+    "open_questions": [
+      "What is the funded / acting company's actual product maturity?",
+      "Does this change any in-flight initiative's priority or timing?",
+      "Which third-party source should we track continuously for this space?"
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: stg_annuity_contracts
+    description: Typed, deduplicated raw annuity contracts from policy_admin.
+    columns:
+      - name: contract_id
+        tests: [unique, not_null]
+      - name: premium_usd
+        tests: [not_null]
+      - name: account_value_usd
+        tests: [not_null]
+      - name: product_type
+        tests:
+          - accepted_values:
+              values: [fixed_annuity, variable_annuity, indexed_annuity]
+
+  - name: int_contract_terms
+    description: Contract terms applied — liquidity status and value band.
+    columns:
+      - name: contract_id
+        tests: [unique, not_null]
+      - name: value_band_check
+        tests:
+          - accepted_values:
+              values: [pass, fail]
+
+  - name: mart_annuity_data_product
+    description: Governed annuity-contracts data product served by the API.
+    columns:
+      - name: contract_id
+        tests: [unique, not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              values: [active, matured]
+      - name: surrender_charge_pct
+        tests: [not_null]

@@ -44,6 +44,41 @@ known size so every estimate can be checked against the truth.
    computed from the same customers, so a leadership review reads the number
    the pipeline produced.
 
+## Added for the Southern Company Customer Analytics Data Scientist role (Nov 29, 2026)
+
+The same customer-behaviour, program-performance and satisfaction questions,
+now delivered the way a Customer Analytics team consumes them:
+
+7. **Databricks-style medallion pipeline** (`customer_success/databricks_pipeline.py`) —
+   bronze validation (bad rows rejected with a reason, never silently dropped;
+   2,400 clean / 0 rejected on the seeded data), silver enrichment (adoption
+   rate, usage lift, tickets per seat, health band), and gold tables a team
+   reads directly: `health_mix`, `program_performance` (both programs with
+   treated/control retention and lift), `satisfaction_by_band` (mean NPS and
+   tickets per band), and `churn_features` (the exact training table the
+   propensity models use). The stage functions are engine-agnostic: on
+   Databricks the rows are Spark DataFrames and `to_spark` registers the gold
+   tables; without PySpark the same code runs on the built-in local engine
+   and says so — the seeded demo runs locally, and no Databricks run is claimed.
+   Gold tables are also written as CSVs to `outputs/`.
+8. **Dashboard** (`customer_success/dashboard.py`) — one self-contained HTML
+   file (`outputs/dashboard.html`, no external assets) combining KPIs, health
+   mix, satisfaction by band, model performance, program performance and
+   next-best-action counts (expansion consult 805, coverage review 494,
+   self-serve nudge 413, save offer 400, training 285, onboarding concierge 3).
+9. **Insight narratives + GenAI handoff** (`customer_success/narrative.py`) —
+   deterministic plain-language sentences built only from computed results
+   (e.g. "401 customers sit in the At-Risk band, where retention is 34.2%
+   versus 76.0% for Healthy customers"), plus `outputs/findings.json`, the
+   structured handoff for a GenAI assistant. No LLM is called here; the
+   prompt to use with the JSON is:
+   > "Draft a one-page stakeholder summary from these computed findings only.
+   > Do not add numbers that are not in the JSON. Flag any finding whose
+   > sample is small or whose effect is not statistically significant."
+   Satisfaction finding the narrative surfaces: mean NPS 7.15 (Healthy) vs
+   3.82 (At-Risk), mean tickets 1.59 vs 3.59 — support load is the clearest
+   satisfaction signal in the data.
+
 ## Results (seeded run — `python run_analysis.py`)
 
 - 2,400 synthetic SMB customers; median time-to-value 11 days; adoption 68.5%.
@@ -57,7 +92,7 @@ known size so every estimate can be checked against the truth.
 
 ```bash
 python run_analysis.py        # full end-to-end run, prints every result above
-python -m pytest tests/ -q    # 15 tests, all passing
+python -m pytest tests/ -q    # 28 tests, all passing
 ```
 
 Python 3.10+ standard library only; pytest is the only dev dependency.

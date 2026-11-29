@@ -3,16 +3,23 @@
 Usage: python run_analysis.py
 Prints every result the README quotes, so the numbers in the README are the
 numbers this script actually produced on the seeded synthetic data.
+Also runs the Databricks-style medallion pipeline (bronze -> silver -> gold),
+writes the gold tables to outputs/, builds the HTML dashboard, and prints
+the plain-language insight narratives.
 """
+import os
+
 from customer_success import data, health, propensity, experiments, kpis
+from customer_success import databricks_pipeline, narrative, dashboard
 from customer_success.next_best_action import next_best_actions
 
 
 def main():
     customers = data.generate()
     scored = health.score_all(customers)
+    kpis_result = kpis.compute_kpis(customers)
     print("== KPIs ==")
-    for key, val in kpis.compute_kpis(customers).items():
+    for key, val in kpis_result.items():
         print(f"  {key}: {val}")
     print("== Health mix ==", health.health_mix(scored))
     print("== Retention by health band ==", health.retention_by_band(scored))
@@ -22,10 +29,12 @@ def main():
     churn_labels = [1 - y for y in churn_labels]  # model churn (1 = churned)
     tr_rows, tr_y, te_rows, te_y = propensity.train_test_split(rows, churn_labels)
     churn_model = propensity.train_logistic(tr_rows, tr_y)
-    print("== Churn model (held-out) ==", propensity.evaluate(churn_model, te_rows, te_y))
+    churn_result = propensity.evaluate(churn_model, te_rows, te_y)
+    print("== Churn model (held-out) ==", churn_result)
     tr_rows, tr_y, te_rows, te_y = propensity.train_test_split(rows, expand_labels)
     expand_model = propensity.train_logistic(tr_rows, tr_y)
-    print("== Expansion model (held-out) ==", propensity.evaluate(expand_model, te_rows, te_y))
+    expand_result = propensity.evaluate(expand_model, te_rows, te_y)
+    print("== Expansion model (held-out) ==", expand_result)
 
     print("== Onboarding A/B (randomized) ==")
     treat = [c for c in customers if c["onboard_treat"]]
@@ -64,10 +73,46 @@ def main():
     print("== Next best action (sample) ==")
     churn_p = propensity.predict_proba(churn_model, rows)
     expand_p = propensity.predict_proba(expand_model, rows)
+    action_counts = {}
+    for c, cp, ep in zip(scored, churn_p, expand_p):
+        top = next_best_actions(c, cp, ep)[0][0]  # action name, not (name, score, reason)
+        action_counts[top] = action_counts.get(top, 0) + 1
     for c, cp, ep in list(zip(scored, churn_p, expand_p))[:3]:
         print(f"  customer {c['customer_id']} [{c['health_band']}, "
               f"churn_p={cp:.2f}, expand_p={ep:.2f}]:",
               next_best_actions(c, cp, ep)[0])
+    print("== Next best action counts ==", action_counts)
+
+    print("== Databricks-style pipeline (bronze -> silver -> gold) ==")
+    out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "outputs")
+    pipe = databricks_pipeline.run_pipeline(customers, out_dir=out_dir)
+    print(f"  engine: {pipe['engine']} (PySpark installed: "
+          f"{databricks_pipeline.spark_available()})")
+    print(f"  bronze: {pipe['bronze_clean']} clean, "
+          f"{pipe['bronze_rejected']} rejected of {pipe['bronze_in']}")
+    print(f"  silver: {pipe['silver_n']} rows")
+    print(f"  gold CSVs: {sorted(pipe['gold_csvs'].values())}")
+
+    results = {
+        "kpis": kpis_result,
+        "health_mix": health.health_mix(scored),
+        "retention_by_band": health.retention_by_band(scored),
+        "churn": churn_result,
+        "expansion": expand_result,
+        "program_performance": pipe["gold_tables"]["program_performance"],
+        "satisfaction_by_band": pipe["gold_tables"]["satisfaction_by_band"],
+        "next_best_action_counts": action_counts,
+    }
+    dash_path = os.path.join(out_dir, "dashboard.html")
+    dashboard.build_dashboard(results, dash_path)
+    print(f"== Dashboard == {dash_path}")
+    print("== Insight narratives (deterministic, no LLM called) ==")
+    for line in narrative.narrative_lines(results):
+        print(f"  - {line}")
+    with open(os.path.join(out_dir, "findings.json"), "w") as f:
+        f.write(narrative.findings_json(results))
+    print("== GenAI handoff == outputs/findings.json "
+          "(paste into a GenAI assistant with the README prompt)")
 
 
 if __name__ == "__main__":

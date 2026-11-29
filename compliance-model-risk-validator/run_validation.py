@@ -63,7 +63,17 @@ def main():
         )
     )
 
-    report = build_report(train, test, later, champion, challenger, benchmark, inventory)
+    report = build_report(
+        train, test, later, champion, challenger, benchmark, inventory,
+        days_since_validation=400,  # AML-TM-01, High tier: 365-day cadence
+        cadence_days=365,
+        conceptual_checks={
+            "methodology_reviewed": True,
+            "assumptions_documented": True,
+            "data_quality_checked": True,
+            "limitations_logged": True,
+        },
+    )
     text = render_text(report)
     print(text)
     with open("validation_report.txt", "w") as f:

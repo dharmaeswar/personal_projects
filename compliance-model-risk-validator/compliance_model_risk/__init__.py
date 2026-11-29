@@ -13,6 +13,12 @@ from .threshold import threshold_table, review_burden
 from .monitoring import psi, mean_drift_pct
 from .fairness import flag_rates_by_group, disparate_impact_ratio, equal_opportunity_gap
 from .governance import ModelInventory, validation_cadence_days
+from .sr117 import (
+    assess_conceptual_soundness,
+    assess_ongoing_monitoring,
+    assess_outcomes,
+    sr117_assessment,
+)
 
 __all__ = [
     "generate_alert_book",
@@ -32,4 +38,8 @@ __all__ = [
     "equal_opportunity_gap",
     "ModelInventory",
     "validation_cadence_days",
+    "assess_conceptual_soundness",
+    "assess_ongoing_monitoring",
+    "assess_outcomes",
+    "sr117_assessment",
 ]

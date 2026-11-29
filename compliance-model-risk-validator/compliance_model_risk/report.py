@@ -11,11 +11,26 @@ from .fairness import (
 )
 from .monitoring import mean_drift_pct, psi
 from .outcomes import calibration_by_decile, decile_capture, outcomes_summary
+from .sr117 import (
+    CONCEPTUAL_CHECKS,
+    assess_conceptual_soundness,
+    assess_ongoing_monitoring,
+    assess_outcomes,
+    sr117_assessment,
+)
 from .threshold import review_burden, threshold_table
 
 
-def build_report(train, test, later, champion, challenger, benchmark, inventory, threshold=0.5):
-    """Assemble the full validation report as a dict."""
+def build_report(train, test, later, champion, challenger, benchmark, inventory, threshold=0.5,
+                 conceptual_checks=None, days_since_validation=0, cadence_days=365):
+    """Assemble the full validation report as a dict.
+
+    ``conceptual_checks`` is the validator's SR 11-7 conceptual
+    soundness attestation (one boolean per item in CONCEPTUAL_CHECKS);
+    it defaults to all four attested. ``days_since_validation`` and
+    ``cadence_days`` describe the validated model's own validation age
+    for the ongoing-monitoring pillar.
+    """
     y_test = test["sar_worthy"].to_numpy()
     scores = {
         "champion": predict_scores(champion, test),
@@ -33,8 +48,25 @@ def build_report(train, test, later, champion, challenger, benchmark, inventory,
         findings.append("PSI at or above 0.25 — material score drift since validation.")
     if outcomes["champion"]["roc_auc"] < outcomes["challenger"]["roc_auc"] - 0.03:
         findings.append("Challenger beats champion ROC-AUC by more than 0.03 — consider challenger promotion.")
+    if conceptual_checks is None:
+        conceptual_checks = {c: True for c in CONCEPTUAL_CHECKS}
+    sr117 = sr117_assessment(
+        assess_conceptual_soundness(conceptual_checks),
+        assess_ongoing_monitoring(
+            psi(scores["champion"], later_scores),
+            mean_drift_pct(scores["champion"], later_scores),
+            days_since_validation,
+            cadence_days,
+        ),
+        assess_outcomes(
+            outcomes["champion"]["roc_auc"],
+            outcomes["champion"]["ks"],
+            outcomes["challenger"]["roc_auc"],
+        ),
+    )
     return {
         "verdict": verdict,
+        "sr117": sr117,
         "threshold": threshold,
         "outcomes": outcomes,
         "decile_capture": decile_capture(y_test, scores["champion"]),
@@ -107,4 +139,12 @@ def render_text(report):
     lines.append("Findings:")
     for f in report["findings"] or ["None — no material findings."]:
         lines.append(f"  - {f}")
+    sr117 = report.get("sr117")
+    if sr117:
+        lines.append("")
+        lines.append(f"SR 11-7 assessment: {sr117['verdict']}")
+        for name, p in sr117["pillars"].items():
+            lines.append(f"  {name}: {p['status']}")
+        for f in sr117["findings"] or ["None — all three pillars pass."]:
+            lines.append(f"  - {f}")
     return "\n".join(lines) + "\n"

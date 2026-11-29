@@ -40,3 +40,9 @@ Governance gaps:
 
 Findings:
   - None — no material findings.
+
+SR 11-7 assessment: CONDITIONAL
+  conceptual_soundness: PASS
+  ongoing_monitoring: CONDITIONAL
+  outcomes_analysis: PASS
+  - ongoing_monitoring: validation overdue for risk tier

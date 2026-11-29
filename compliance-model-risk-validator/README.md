@@ -46,13 +46,18 @@ fairness, and governance.
 - **Validation report** (`report.py`): the full pack — verdict,
   outcomes, decile capture, threshold trade-off, monitoring, fairness,
   governance gaps, and findings.
+- **SR 11-7 assessment** (`sr117.py`, new Nov 2026): scores the three
+  SR 11-7 pillars — conceptual soundness (methodology, assumptions,
+  data quality, limitations), ongoing monitoring (PSI, score drift,
+  validation cadence), outcomes analysis (ROC-AUC / KS floors,
+  challenger comparison) — and rolls them into one verdict.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 PYTHONPATH=. python3 run_validation.py   # prints the report, writes validation_report.txt
-PYTHONPATH=. python3 -m pytest -q        # 23 tests
+PYTHONPATH=. python3 -m pytest -q        # 34 tests (incl. 11 SR 11-7 tests)
 ```
 
 ## Results (seeded demo, 6,000 synthetic transactions)
@@ -70,6 +75,10 @@ PYTHONPATH=. python3 -m pytest -q        # 23 tests
   is overdue for validation with an open high finding while in use, and
   the fair-lending pricing model has no owner.
 - Verdict: **PASS**, no material findings on the alert model itself.
+- SR 11-7 assessment: **CONDITIONAL** — conceptual soundness PASS,
+  outcomes analysis PASS, ongoing monitoring CONDITIONAL because the
+  AML alert model is 400 days past validation against a 365-day
+  High-tier cadence.
 
 ## Why this project is different from the others in the repo
 

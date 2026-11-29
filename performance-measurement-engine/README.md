@@ -11,7 +11,10 @@ Software Engineer (private-capital index calculation) applications
 (performance measurement systems, GIPS-adjacent methods, private
 markets). Extended for the MSCI Senior Associate Software Engineer
 application (Job 2026-6080) with fund multiples, pooled and neutrally
-weighted IRR, and a numerical-rules lint. All fund data is synthetic
+weighted IRR, and a numerical-rules lint. Extended for the TIAA
+(Nuveen) Performance Engineer, Performance Analytics application
+(Req R260800381) with benchmark blending, drifted-allocation and
+custodian reconciliation diagnostics. All fund data is synthetic
 and seeded; nothing here describes a real fund, real NAVs, or real
 GIPS verification work.
 
@@ -81,6 +84,16 @@ GIPS verification work.
 - **Composites** (`perf/composite.py`) — GIPS-adjacent composite
   returns: asset-weighted composite return, equal-weighted return, and
   equal-weighted dispersion across portfolios in a composite.
+- **Benchmark blending and reconciliation diagnostics**
+  (`perf/benchmark_blend.py`) — blended benchmark returns from sleeve
+  weights and component returns, with definition checks (weights must
+  sum to 1); drifted-allocation reports that flag sleeves past a
+  threshold; account-value reconciliation across internal-model and
+  custodian data with ok/review/break severity in basis points;
+  modelled-vs-actual deviation decomposed into a benchmark-definition
+  part, an allocation-drift part and a residual, with an audit-trail
+  finding that names the largest contributor; and data-quality checks
+  for missing or negative values, missing returns and duplicates.
 
 ## Run it
 
@@ -110,4 +123,9 @@ that the lint catches planted violations. The conformance suite adds
 run-pinning checks (same inputs reproduce the same snapshot and
 request hashes; changed inputs change the snapshot) and batch tests
 (values match direct calls, identical snapshots hit the cache, and a
-300-fund x 5-definition smoke run).
+300-fund x 5-definition smoke run). The benchmark-blend suite adds
+hand-computed golden values (60/40 blend of 10% and 4% is 7.6%; a
+1,000 break on 999,000 is 10.01 bps; a 50 bps deviation split 10/30/10
+bps names allocation drift as the largest contributor) and checks for
+bad benchmark definitions, drifted sleeves, reconciliation severity
+and all four data-quality issue kinds.

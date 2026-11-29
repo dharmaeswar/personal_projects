@@ -4,6 +4,7 @@ from perf import (
     Flow, Valuation, time_weighted_return, modified_dietz, irr,
     NavPeriod, roll_forward, reconcile, chain_roll_forward,
     excess_series, FeeTerms, gross_to_net, check_value_neutrality,
+    blend_return, drift_report, reconcile_values, diagnose_deviation,
 )
 
 # A synthetic fund quarter: NAV 1,000,000, a 200,000 call mid-quarter,
@@ -54,6 +55,22 @@ def main():
           % (neutral, details["base_twr"] * 100,
              details["start_boundary_twr"] * 100,
              details["end_boundary_twr"] * 100))
+
+    # Benchmark blending, drift and custodian reconciliation diagnostics.
+    weights = {"equity": 0.6, "bond": 0.4}
+    blended = blend_return(weights, {"equity": 0.10, "bond": 0.04})
+    print("Blended benchmark (60%% equity, 40%% bonds): %.2f%%" % (blended * 100))
+    for row in drift_report(weights, {"equity": 0.65, "bond": 0.35}):
+        print("Drift: %s target %.0f%% actual %.0f%% drift %+.1fpp flagged: %s"
+              % (row["sleeve"], row["target"] * 100, row["actual"] * 100,
+                 row["drift"] * 100, row["flagged"]))
+    for row in reconcile_values({"A": 1_000_000, "B": 500_000},
+                                {"A": 999_000, "B": 500_000}):
+        print("Reconcile %s: break %.2f (%.2f bps) -> %s"
+              % (row["account"], row["break"], row["bps"], row["status"]))
+    diagnosis = diagnose_deviation(blended, 0.081, definition_part=0.001,
+                                   drift_part=0.003)
+    print("Diagnosis: %s" % diagnosis["finding"])
 
 
 if __name__ == "__main__":

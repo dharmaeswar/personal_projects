@@ -22,6 +22,10 @@ from .composite import (
     asset_weighted_return, equal_weighted_return, composite_dispersion,
     composite_summary,
 )
+from .benchmark_blend import (
+    blend_return, check_blend_definition, drift_report, reconcile_values,
+    diagnose_deviation, data_quality_checks,
+)
 
 __all__ = [
     "Flow", "Valuation", "time_weighted_return", "modified_dietz", "irr",
@@ -40,4 +44,6 @@ __all__ = [
     "pooled_irr", "neutral_weights", "neutrally_weighted_irr",
     "check_source", "check_module", "lint_decimal_modules",
     "FundData", "compute_batch",
+    "blend_return", "check_blend_definition", "drift_report",
+    "reconcile_values", "diagnose_deviation", "data_quality_checks",
 ]

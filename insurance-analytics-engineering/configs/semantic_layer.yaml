@@ -1,0 +1,28 @@
+# MetricFlow-style semantic layer: one governed definition per metric.
+# Consumers (BI, AI) read the metric, never raw mart SQL.
+metrics:
+  - name: persistency_rate
+    description: Share of issued policies still in force, across all products and issue years
+    model: mart_persistency
+    expression: SUM(policies_in_force) * 1.0 / SUM(policies_issued)
+    owner: analytics-engineering
+  - name: claims_ratio
+    description: Claims paid divided by premiums collected, across all products
+    model: mart_claims_experience
+    expression: SUM(claims_paid) * 1.0 / SUM(premiums_collected)
+    owner: analytics-engineering
+  - name: premium_in_force
+    description: Total annual premium on in-force policies, across all agents
+    model: mart_agent_production
+    expression: SUM(premium_in_force)
+    owner: analytics-engineering
+  - name: policies_in_force
+    description: Count of policies still in force, across all products and issue years
+    model: mart_persistency
+    expression: SUM(policies_in_force)
+    owner: analytics-engineering
+  - name: avg_claim_amount
+    description: Average paid amount per approved claim, across all products
+    model: mart_claims_experience
+    expression: SUM(claims_paid) * 1.0 / SUM(claims_approved)
+    owner: analytics-engineering

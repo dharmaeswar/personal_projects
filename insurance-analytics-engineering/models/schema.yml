@@ -1,0 +1,187 @@
+# dbt-style project config: sources, models, tests, freshness and PII tags.
+# Parsed by src/yaml_lite.py (stdlib only). Keep the structure simple:
+# nested maps, lists of maps, and flow lists like [unique, not_null].
+version: 2
+sources:
+  - name: raw
+    description: Seeded life-insurance source feeds (synthetic data)
+    tables:
+      - name: policies
+        description: Policy master records, one row per policy version
+        freshness_warn_after_days: 2
+        columns:
+          - name: policy_id
+            tests: [unique, not_null]
+          - name: holder_id
+            tests: [not_null]
+          - name: agent_id
+            tests: [not_null]
+          - name: product
+            tests: [not_null, accepted_values]
+            accepted_values: [Term Life, Whole Life, Universal Life]
+          - name: issue_date
+            tests: [not_null]
+          - name: face_amount
+            tests: [not_null, non_negative]
+          - name: annual_premium
+            tests: [not_null, non_negative]
+          - name: status
+            tests: [not_null, accepted_values]
+            accepted_values: [in_force, lapsed, surrendered, claim_paid]
+          - name: status_date
+          - name: ingested_at
+      - name: premiums
+        description: Monthly premium rows, one row per policy per due month
+        freshness_warn_after_days: 2
+        columns:
+          - name: premium_id
+            tests: [unique, not_null]
+          - name: policy_id
+            tests: [not_null, relationships]
+            relationships_to: stg_policies
+            relationships_field: policy_id
+          - name: due_date
+            tests: [not_null]
+          - name: paid_date
+          - name: amount
+            tests: [not_null, non_negative]
+          - name: status
+            tests: [not_null, accepted_values]
+            accepted_values: [paid, late, missed]
+          - name: ingested_at
+      - name: claims
+        description: Filed claims, one row per claim
+        freshness_warn_after_days: 2
+        columns:
+          - name: claim_id
+            tests: [unique, not_null]
+          - name: policy_id
+            tests: [not_null, relationships]
+            relationships_to: stg_policies
+            relationships_field: policy_id
+          - name: filed_date
+            tests: [not_null]
+          - name: amount
+            tests: [not_null, non_negative]
+          - name: status
+            tests: [not_null, accepted_values]
+            accepted_values: [approved, denied, pending]
+          - name: cause
+          - name: ingested_at
+      - name: holders
+        description: Policyholder reference data (holds PII)
+        freshness_warn_after_days: 30
+        columns:
+          - name: holder_id
+            tests: [unique, not_null]
+          - name: full_name
+            pii: true
+            tests: [not_null]
+          - name: dob
+            pii: true
+            tests: [not_null]
+          - name: ssn_last4
+            pii: true
+            tests: [not_null]
+          - name: state
+      - name: agents
+        description: Agent reference data
+        freshness_warn_after_days: 30
+        columns:
+          - name: agent_id
+            tests: [unique, not_null]
+          - name: agent_name
+            tests: [not_null]
+          - name: region
+            tests: [not_null]
+          - name: hire_date
+models:
+  - name: stg_policies
+    description: Deduplicated policies, latest ingested copy per policy_id
+    owner: analytics-engineering
+    grain: one row per policy_id
+    columns:
+      - name: policy_id
+        tests: [unique, not_null]
+      - name: holder_id
+        tests: [not_null]
+      - name: product
+        tests: [accepted_values]
+        accepted_values: [Term Life, Whole Life, Universal Life]
+      - name: status
+        tests: [accepted_values]
+        accepted_values: [in_force, lapsed, surrendered, claim_paid]
+  - name: stg_premiums
+    description: Deduplicated premiums, one row per premium_id
+    owner: analytics-engineering
+    grain: one row per premium_id
+    columns:
+      - name: premium_id
+        tests: [unique, not_null]
+      - name: policy_id
+        tests: [not_null, relationships]
+        relationships_to: stg_policies
+        relationships_field: policy_id
+      - name: amount
+        tests: [non_negative]
+  - name: stg_claims
+    description: Deduplicated claims, one row per claim_id
+    owner: analytics-engineering
+    grain: one row per claim_id
+    columns:
+      - name: claim_id
+        tests: [unique, not_null]
+      - name: policy_id
+        tests: [not_null, relationships]
+        relationships_to: stg_policies
+        relationships_field: policy_id
+      - name: amount
+        tests: [non_negative]
+  - name: int_policy_monthly
+    description: Policy-month rollup of premiums due and paid (incremental)
+    owner: analytics-engineering
+    grain: one row per policy_id per premium_month
+    columns:
+      - name: policy_id
+        tests: [not_null]
+      - name: premium_month
+        tests: [not_null]
+      - name: amount_due
+        tests: [non_negative]
+      - name: amount_paid
+        tests: [non_negative]
+  - name: mart_persistency
+    description: Persistency by product and issue year
+    owner: analytics-engineering
+    grain: one row per product per issue_year
+    columns:
+      - name: product
+        tests: [not_null]
+      - name: issue_year
+        tests: [not_null]
+      - name: persistency_rate
+        tests: [range_0_1]
+  - name: mart_claims_experience
+    description: Claims experience by product with claims ratio
+    owner: analytics-engineering
+    grain: one row per product
+    columns:
+      - name: product
+        tests: [not_null]
+      - name: claims_paid
+        tests: [non_negative]
+      - name: premiums_collected
+        tests: [non_negative]
+      - name: claims_ratio
+        tests: [range_0_1]
+  - name: mart_agent_production
+    description: Agent production by agent with premium in force
+    owner: analytics-engineering
+    grain: one row per agent_id
+    columns:
+      - name: agent_id
+        tests: [unique, not_null]
+      - name: premium_in_force
+        tests: [non_negative]
+      - name: persistency_rate
+        tests: [range_0_1]

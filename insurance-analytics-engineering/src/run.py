@@ -1,0 +1,200 @@
+"""End-to-end run: seed -> contracts -> models -> tests -> governance
+-> semantic layer -> observability -> CI, then write the reports.
+
+Re-runs are idempotent: the intermediate model is incremental (a second
+run inserts 0 new months) and the marts rebuild deterministically, so a
+second run reproduces the same numbers.
+"""
+
+import json
+import shutil
+import sqlite3
+from datetime import date
+from pathlib import Path
+
+from . import ci as ci_mod
+from . import contracts as contracts_mod
+from . import governance as gov_mod
+from . import models as models_mod
+from . import observability as obs_mod
+from . import quality as quality_mod
+from . import seed as seed_mod
+from . import semantic as semantic_mod
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+RUN_DATE = seed_mod.RUN_DATE
+
+
+def check_and_remediate(conn, project_root):
+    """Self-healing: if the intermediate is behind the newest source
+    month, re-run its incremental load and re-check. Returns a dict
+    describing what happened (usually: nothing to do)."""
+    newest_src = conn.execute(
+        "SELECT MAX(substr(due_date, 1, 7)) FROM src_premiums"
+    ).fetchone()[0]
+    newest_int = conn.execute(
+        "SELECT MAX(premium_month) FROM int_policy_monthly"
+    ).fetchone()[0] if models_mod.table_exists(conn, "int_policy_monthly") else None
+    if newest_int is not None and newest_int >= newest_src:
+        return {"action": "none",
+                "detail": f"intermediate current at {newest_int}"}
+    rows, watermark = models_mod.run_model(conn, project_root,
+                                           "int_policy_monthly")
+    newest_int = conn.execute(
+        "SELECT MAX(premium_month) FROM int_policy_monthly").fetchone()[0]
+    return {"action": "re-ran incremental load",
+            "detail": f"watermark was {watermark}; loaded {rows} new rows; "
+                      f"intermediate now at {newest_int}"}
+
+
+def main():
+    out_dir = PROJECT_ROOT / "output"
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True)
+    db_path = out_dir / "warehouse.db"
+    conn = sqlite3.connect(str(db_path))
+
+    schema = contracts_mod.load_schema(PROJECT_ROOT)
+    data = seed_mod.generate()
+    contracts_mod.create_sources(conn, data)
+    source_rows = {k: len(v) for k, v in data.items()}
+    contract_results = contracts_mod.validate_sources(conn, schema, RUN_DATE)
+
+    model_results = models_mod.run_all(conn, PROJECT_ROOT)
+    test_results = quality_mod.run_tests(conn, schema)
+    quarantined = quality_mod.quarantine_counts(conn, test_results)
+    pii_results = gov_mod.check_pii(
+        conn, schema, contracts_mod.pii_columns(schema))
+    lineage = gov_mod.build_lineage(PROJECT_ROOT)
+    gov_mod.write_catalog(PROJECT_ROOT, schema, lineage,
+                          out_dir / "CATALOG.md")
+
+    metrics = semantic_mod.load_metrics(PROJECT_ROOT)
+    metric_results = semantic_mod.validate_metrics(conn, metrics)
+    monitors = obs_mod.run_monitors(conn, schema, RUN_DATE)
+    remediation = check_and_remediate(conn, PROJECT_ROOT)
+    # The remediation re-run can change the intermediate; rebuild the
+    # marts from it so downstream tables match the remediated state.
+    if remediation["action"] != "none":
+        for name in ("mart_persistency", "mart_claims_experience",
+                     "mart_agent_production"):
+            models_mod.run_model(conn, PROJECT_ROOT, name)
+
+    ci_gates = ci_mod.run_ci_checks(PROJECT_ROOT, schema, metrics, lineage)
+    write_models_doc(PROJECT_ROOT, schema, model_results, test_results,
+                     out_dir / "MODELS.md")
+    write_pr_review(ci_gates, test_results, monitors, remediation,
+                    out_dir / "pr_review.txt")
+
+    report = {
+        "run_date": str(RUN_DATE),
+        "source_rows": source_rows,
+        "contracts": contract_results,
+        "models": model_results,
+        "tests": test_results,
+        "tests_passed": sum(1 for t in test_results if t["status"] == "PASS"),
+        "tests_failed": sum(1 for t in test_results if t["status"] == "FAIL"),
+        "quarantined_by_model": quarantined,
+        "pii": pii_results,
+        "lineage": lineage,
+        "metrics": metric_results,
+        "monitors": monitors,
+        "remediation": remediation,
+        "ci_gates": ci_gates,
+        "ci_passed": sum(1 for g in ci_gates if g["status"] == "PASS"),
+        "ci_failed": sum(1 for g in ci_gates if g["status"] == "FAIL"),
+    }
+    (out_dir / "insurance_analytics_report.json").write_text(
+        json.dumps(report, indent=2), encoding="utf-8")
+    (out_dir / "insurance_analytics_report.txt").write_text(
+        render_text_report(report), encoding="utf-8")
+    conn.close()
+    print(render_text_report(report))
+    return report
+
+
+def write_models_doc(project_root, schema, model_results, test_results,
+                     out_path):
+    lines = ["# Models — Insurance Analytics Engineering", ""]
+    lines.append("Generated by the pipeline run from the SQL in `models/`.")
+    lines.append("")
+    for model in schema.get("models", []):
+        name = model["name"]
+        rows = model_results.get(name, {}).get("rows")
+        fails = [t for t in test_results
+                 if t["model"] == name and t["status"] == "FAIL"]
+        lines.append(f"## {name}")
+        lines.append("")
+        lines.append(f"- Description: {model.get('description', '')}")
+        lines.append(f"- Grain: {model.get('grain', '')}")
+        lines.append(f"- Rows: {rows}")
+        lines.append(f"- Tests failed: {len(fails)}"
+                     + (f" ({', '.join(t['test'] for t in fails)})"
+                        if fails else ""))
+        lines.append("")
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_pr_review(ci_gates, test_results, monitors, remediation, out_path):
+    lines = ["PR REVIEW — insurance-analytics-engineering", ""]
+    lines.append(f"CI gates: {sum(1 for g in ci_gates if g['status'] == 'PASS')}"
+                 f"/{len(ci_gates)} passed")
+    for gate in ci_gates:
+        lines.append(f"  [{gate['status']}] {gate['gate']}: {gate['detail']}")
+    lines.append("")
+    failed_tests = [t for t in test_results if t["status"] == "FAIL"]
+    lines.append(f"Data tests: {len(test_results) - len(failed_tests)}"
+                 f"/{len(test_results)} passed")
+    for t in failed_tests:
+        lines.append(f"  [FAIL] {t['model']}.{t['column']} {t['test']}: "
+                     f"{t['detail']}")
+    lines.append("")
+    for m in monitors:
+        lines.append(f"  [{m['status']}] {m['monitor']}: {m['detail']}")
+    lines.append("")
+    lines.append(f"Self-healing: {remediation['action']} — "
+                 f"{remediation['detail']}")
+    verdict = ("APPROVE" if all(g["status"] == "PASS" for g in ci_gates)
+               else "CHANGES REQUESTED")
+    lines.append("")
+    lines.append(f"Verdict: {verdict}")
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def render_text_report(report):
+    lines = ["INSURANCE ANALYTICS ENGINEERING — RUN REPORT",
+             f"run_date: {report['run_date']}", ""]
+    lines.append("Sources: " + ", ".join(
+        f"{k}={v}" for k, v in report["source_rows"].items()))
+    lines.append("Models:")
+    for name, res in report["models"].items():
+        lines.append(f"  {name}: {res['rows']} rows"
+                     + (f" (watermark {res['watermark']})"
+                        if res.get("watermark") else ""))
+    lines.append(f"Data tests: {report['tests_passed']} passed, "
+                 f"{report['tests_failed']} failed")
+    for t in report["tests"]:
+        if t["status"] == "FAIL":
+            lines.append(f"  [FAIL] {t['model']}.{t['column']} {t['test']}: "
+                         f"{t['detail']}")
+    lines.append("Quarantined (rows caught per model): "
+                 + str(report["quarantined_by_model"]))
+    lines.append("PII: " + "; ".join(
+        f"{p['model']} {p['status']} ({p['detail']})"
+        for p in report["pii"]))
+    lines.append("Metrics:")
+    for m in report["metrics"]:
+        lines.append(f"  {m['metric']}: {m['value']} [{m['status']}]")
+    lines.append("Monitors:")
+    for m in report["monitors"]:
+        lines.append(f"  [{m['status']}] {m['monitor']}: {m['detail']}")
+    lines.append(f"Self-healing: {report['remediation']['action']} — "
+                 f"{report['remediation']['detail']}")
+    lines.append(f"CI gates: {report['ci_passed']} passed, "
+                 f"{report['ci_failed']} failed")
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    main()

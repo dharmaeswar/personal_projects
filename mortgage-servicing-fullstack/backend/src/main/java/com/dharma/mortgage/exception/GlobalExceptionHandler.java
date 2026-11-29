@@ -2,9 +2,12 @@ package com.dharma.mortgage.exception;
 
 import com.dharma.mortgage.dto.ErrorResponse;
 import com.dharma.mortgage.service.ApplicationNotFoundException;
+import com.dharma.mortgage.service.InsufficientPointsException;
 import com.dharma.mortgage.service.InvalidApplicationStateException;
 import com.dharma.mortgage.service.InvalidPaymentException;
+import com.dharma.mortgage.service.InvestorPoolNotFoundException;
 import com.dharma.mortgage.service.LoanNotFoundException;
+import com.dharma.mortgage.service.RewardAccountNotFoundException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +29,25 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> applicationNotFound(ApplicationNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, "Application not found", List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(RewardAccountNotFoundException.class)
+    public ResponseEntity<ErrorResponse> rewardAccountNotFound(
+            RewardAccountNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Reward account not found", List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(InvestorPoolNotFoundException.class)
+    public ResponseEntity<ErrorResponse> investorPoolNotFound(InvestorPoolNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Investor pool not found", List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(InsufficientPointsException.class)
+    public ResponseEntity<ErrorResponse> insufficientPoints(InsufficientPointsException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(new ErrorResponse(422, "Insufficient points", List.of(ex.getMessage())));
     }
 
     @ExceptionHandler(InvalidApplicationStateException.class)

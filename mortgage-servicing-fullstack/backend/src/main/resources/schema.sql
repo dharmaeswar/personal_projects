@@ -46,3 +46,39 @@ CREATE INDEX IF NOT EXISTS idx_loans_delinquency
 
 -- Servicing queue: loans ordered by next payment due (start + months paid).
 CREATE INDEX IF NOT EXISTS idx_loans_start_date ON loans (start_date);
+
+-- Field Rewards: one account per field agent, points earned for completed
+-- field activities and redeemed for rewards. The tier follows lifetime
+-- points, so a redemption never drops the tier.
+CREATE TABLE IF NOT EXISTS reward_accounts (
+    id              UUID PRIMARY KEY,
+    agent_id        TEXT NOT NULL UNIQUE,
+    display_name    TEXT NOT NULL,
+    points_balance  BIGINT NOT NULL DEFAULT 0 CHECK (points_balance >= 0),
+    lifetime_points BIGINT NOT NULL DEFAULT 0 CHECK (lifetime_points >= 0),
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS reward_ledger_entries (
+    id             UUID PRIMARY KEY,
+    account_id     UUID NOT NULL REFERENCES reward_accounts (id),
+    entry_type     TEXT NOT NULL CHECK (entry_type IN ('EARN', 'REDEEM')),
+    points         BIGINT NOT NULL CHECK (points > 0),
+    label          TEXT NOT NULL,
+    balance_after  BIGINT NOT NULL CHECK (balance_after >= 0),
+    idempotency_key TEXT UNIQUE,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Ledger for one account, newest first (GET /api/rewards/accounts/{id}).
+CREATE INDEX IF NOT EXISTS idx_reward_ledger_account_date
+    ON reward_ledger_entries (account_id, created_at DESC);
+
+-- Idempotency replay lookup (POST /api/rewards/accounts/{id}/earn with a key).
+CREATE INDEX IF NOT EXISTS idx_reward_ledger_idempotency_key
+    ON reward_ledger_entries (idempotency_key) WHERE idempotency_key IS NOT NULL;
+
+-- Rewards summary: accounts grouped by tier (GET /api/rewards/summary).
+CREATE INDEX IF NOT EXISTS idx_reward_accounts_lifetime
+    ON reward_accounts (lifetime_points);
+

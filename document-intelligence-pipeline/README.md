@@ -1,0 +1,93 @@
+# Document Intelligence Pipeline
+
+A production-shaped document understanding pipeline: visually rich
+documents (PDF-style pages of layout blocks) become machine-readable
+structured facts, tables and a searchable index — with evaluation,
+versioning and a serving API around the whole lifecycle.
+
+Built as a portfolio project for the **S&P Global / Kensho — Machine
+Learning Engineer II, Document Intelligence (Req 332921)** application.
+All documents are synthetic and seeded. No real company filings,
+invoices or reports are used, and nothing here is a claim about any real
+system.
+
+## The problem
+
+Financial documents are visually rich: titles, headings, tables,
+figures and footnotes arranged on a page, not plain text. Turning them
+into machine-readable data means solving layout (what is each region?),
+extraction (which facts, with what confidence?) and retrieval (find the
+right document fast) — then running all of it as a versioned,
+evaluated, production pipeline instead of a one-off script.
+
+## What it does
+
+- **Layout segmentation** (`docintel/layout.py`) — the detection stage:
+  every visual block is labeled title / heading / paragraph / table /
+  figure caption / footer with a confidence, and blocks are returned in
+  reading order. A learned detector (ViT / DETR-style) plugs into the
+  same `detect_blocks` interface and returns the same labeled boxes.
+- **Field extraction** (`docintel/extraction.py`) — company, ticker,
+  report date, revenue, net income, EPS and period, each with a
+  confidence and its source block. Tables are the authoritative source
+  for money fields. Extraction never invents a value: a field with no
+  match is reported missing, and low-confidence fields go to review.
+- **Retrieval** (`docintel/retrieval.py`) — a TF-IDF index over the
+  extracted machine-readable text, ranked by cosine similarity.
+- **Evaluation** (`docintel/evaluation.py`) — per-field precision /
+  recall / F1 against seeded ground truth, plus retrieval precision@k.
+  Every miss is named (wrong / missing field), not hidden in a number.
+- **Versioned registry** (`docintel/registry.py`) — pipeline versions
+  with config, metrics and stage (staging → production → archived);
+  explicit promotion and rollback, one production version at a time.
+- **Orchestration** (`docintel/service.py`) — ingest → layout →
+  extract → index for a whole batch, with a throughput report and a
+  quarantine queue: documents below the confidence threshold (0.80)
+  are flagged for review instead of being trusted or dropped silently.
+- **Serving API** (`docintel/api.py`) — standard-library HTTP service:
+  `GET /documents`, `GET /documents/<id>`, `GET /search?q=`,
+  `GET /metrics`.
+
+## Run it
+
+```bash
+python run_demo.py
+```
+
+Standard library only — no installs. Tests:
+
+```bash
+python -m pytest tests/ -q
+```
+
+## Layout
+
+```
+docintel/
+  documents.py    seeded synthetic documents (pages of layout blocks)
+  layout.py       layout segmentation / detection stage
+  extraction.py   field + table extraction with confidences
+  retrieval.py    TF-IDF index over extracted text
+  evaluation.py   extraction F1 + retrieval precision@k
+  registry.py     versioned pipeline registry, promote / rollback
+  service.py      batch orchestration + quarantine queue
+  api.py          stdlib HTTP serving API
+run_demo.py       end-to-end demo: generate -> process -> report
+tests/            pytest suite
+```
+
+## Honest limits
+
+The layout detector is a deterministic rule-based stand-in that reads
+the same features a learned detector would (bounding box, font size,
+bold, position, text shape) — it is not a trained ViT or DETR model,
+and no PyTorch, Transformers or HuggingFace code runs here. The
+documents are seeded synthetic pages, not real PDFs or scanned images,
+so there is no OCR, no image preprocessing and no billion-page scale
+in this demo; the pipeline measures pages/sec on the synthetic batch
+instead. The project demonstrates the exact pipeline shape the role
+asks for — layout detection, extraction with confidence, retrieval,
+evaluation, versioning, quarantine and serving — with each stage's
+interface ready for the real model to plug in. The resume does NOT
+claim production computer-vision, NLP or PDF-processing experience;
+those are listed as gaps in the application package.

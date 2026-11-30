@@ -77,6 +77,24 @@ seeded random generator so every run is reproducible.
   as `unscheduled`, never silently dropped. Every completed trial is
   logged to the experiment tracker, and the winning model can be
   registered straight into the model registry.
+- **LLM serving** (`ml_platform/llm_serving.py`) — added
+  Nov 30, 2026 for the Etsy Senior Machine Learning Infrastructure
+  Engineer role (ML Enablement): the serving layer for open-source LLMs
+  that classic-ML `serving.py` does not cover. An LLM is deployed as a
+  weights + KV-cache reservation on GPU memory — weights size from
+  parameter count and dtype, KV cache from the transformer shape
+  (layers x hidden size) — and deployments are admitted only when they
+  fit a fixed GPU-memory budget. Generation is simulated
+  deterministically (word-count token estimate, hash-seeded
+  pseudo-completions) with a documented latency model: time-to-first-token
+  from prefill, decode time growing with batch size and model size.
+  Requests route to production or deterministically to a canary version
+  by request id; `batch_generate` groups requests up to the max batch
+  size; `autoscale` adds or removes replicas on p95 latency against an
+  SLO (and holds when no GPU memory is free); `tune_batch_size` picks
+  the highest-throughput batch size whose latency stays inside the SLO
+  and says so plainly when no batch size can meet it. No real weights
+  are loaded and no real GPU is used.
 - **Evaluation pipeline** (`ml_platform/eval_pipeline.py`): queues and
   runs evaluation jobs for a model version against a named dataset,
   fingerprints each dataset (content hash) so runs are comparable only on
@@ -167,6 +185,7 @@ ml-training-serving-platform/
     decisioning.py          # next-best-action decisioning + outcome tracking
     evaluation.py           # experiment log, promotion gate, retrieval eval (P@k / MRR)
     tuning.py               # grid/random search spaces, successive-halving sweeps, scheduler admission
+    llm_serving.py          # open-source LLM serving: GPU-memory admission, batching, canary, autoscale, batch tuning
     eval_pipeline.py        # evaluation job queue, dataset fingerprints, reproducibility manifests
     market_data_pipeline.py # order-book ingestion, featurization, time-ordered train/eval
     monitoring.py           # per-version latency/error tracking, rolling percentiles, SLO alerts
@@ -181,6 +200,7 @@ ml-training-serving-platform/
     test_decisioning.py
     test_evaluation.py
     test_tuning.py          # search expansion, halving rounds, logging, scheduler quotas, registry hand-off
+    test_llm_serving.py     # weights/KV sizing, memory admission, deterministic generation, canary, batching, autoscale, tuning
     test_eval_pipeline.py
     test_market_data_pipeline.py
     test_monitoring.py

@@ -37,3 +37,4 @@ python3 run_demo.py
 - Thresholds (85C GPU temperature, 60 s heartbeat, 10% disk free) are demo defaults, not vendor guidance.
 - The Prometheus output is text in the exposition format; nothing scrapes it and no Alertmanager receives the alerts.
 - The runbook is generated text, not an operational procedure used on a real cluster.
+- The incident queue, filesystem/fabric checks, and maintenance planner are local models of operational workflows: no real ticketing system, Lustre/GPFS filesystem, RDMA fabric, or scheduler is driven, and the project does not claim production HPC operations experience. The acknowledge-SLA "steps" are demo clock ticks, not minutes.

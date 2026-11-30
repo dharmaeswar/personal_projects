@@ -140,5 +140,54 @@
         "priority": "soon"
       }
     ]
+  },
+  "filesystem_check": {
+    "name": "filesystem:scratch",
+    "verdict": "pass",
+    "detail": "scratch healthy (12 ms metadata latency, 20.0 GiB/s)"
+  },
+  "interconnect_check": {
+    "name": "interconnect:fabric-a",
+    "verdict": "pass",
+    "detail": "fabric-a healthy (31/32 links up)"
+  },
+  "incidents": [
+    {
+      "id": "INC-001",
+      "title": "node-readiness:gpu-node-04: gpu-node-04: 1 of 8 GPU(s) failed (indexes [7]); 1 GPU(s) over temperature (max 91C)",
+      "severity": "high",
+      "status": "triaging",
+      "node": "gpu-node-04"
+    },
+    {
+      "id": "INC-002",
+      "title": "node-readiness:gpu-node-06: gpu-node-06: node is down; heartbeat stale (320s ago)",
+      "severity": "critical",
+      "status": "triaging",
+      "node": "gpu-node-06"
+    }
+  ],
+  "maintenance_window": {
+    "day": "Friday",
+    "start_hour": 18,
+    "duration_hours": 4,
+    "allowed": true,
+    "drain_plan": [
+      {
+        "node": "gpu-node-03",
+        "action": "drain-jobs-first",
+        "reason": "2 running job(s) must drain first"
+      },
+      {
+        "node": "gpu-node-07",
+        "action": "skip",
+        "reason": "already drained \u2014 no drain needed"
+      },
+      {
+        "node": "gpu-node-06",
+        "action": "skip",
+        "reason": "already down \u2014 no drain needed"
+      }
+    ]
   }
 }

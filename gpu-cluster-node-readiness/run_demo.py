@@ -20,15 +20,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from cluster_readiness import (  # noqa: E402
     ClusterSnapshot,
+    FilesystemState,
     GpuState,
+    IncidentQueue,
+    InterconnectState,
+    MaintenanceWindow,
     NodeState,
     SchedulerState,
     blocking_reasons,
+    check_filesystem,
+    check_interconnect,
     cluster_verdict,
     diagnose_failure,
     evaluate_alerts,
     export_prometheus_metrics,
+    plan_drain,
     render_runbook,
+    render_window_plan,
     run_readiness_checks,
 )
 
@@ -81,6 +89,22 @@ def main() -> int:
         snapshot, results, job_failed=True,
         job_error_message="",
     )
+    # Front-line ops: failing checks open incidents, and the Friday
+    # evening maintenance window gets a drain plan.
+    queue = IncidentQueue()
+    incidents = queue.failing_checks_to_incidents(results, reporter="on-call")
+    for incident in incidents:
+        incident.transition("triaging", step=1)
+    filesystem = FilesystemState("scratch", metadata_latency_ms=12.0)
+    fabric = InterconnectState("fabric-a", links_up=31, links_total=32)
+    fs_result = check_filesystem(filesystem)
+    fabric_result = check_interconnect(fabric)
+    window = MaintenanceWindow(
+        "Friday", 18, 4,
+        nodes=["gpu-node-07", "gpu-node-03", "gpu-node-06"],
+        description="Firmware and OS patch rollout",
+    )
+    drain_steps = plan_drain(snapshot, window)
     report = {
         "cluster": snapshot.name,
         "nodes": snapshot.node_count,
@@ -107,6 +131,28 @@ def main() -> int:
                 for a in diagnosis.actions
             ],
         },
+        "filesystem_check": {
+            "name": fs_result.name, "verdict": fs_result.verdict,
+            "detail": fs_result.detail,
+        },
+        "interconnect_check": {
+            "name": fabric_result.name, "verdict": fabric_result.verdict,
+            "detail": fabric_result.detail,
+        },
+        "incidents": [
+            {"id": i.id, "title": i.title, "severity": i.severity,
+             "status": i.status, "node": i.node}
+            for i in incidents
+        ],
+        "maintenance_window": {
+            "day": window.day, "start_hour": window.start_hour,
+            "duration_hours": window.duration_hours,
+            "allowed": window.is_allowed(),
+            "drain_plan": [
+                {"node": s.node, "action": s.action, "reason": s.reason}
+                for s in drain_steps
+            ],
+        },
     }
     out_path = Path(__file__).resolve().parent / "readiness_demo_report.json"
     out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -122,6 +168,12 @@ def main() -> int:
         print(f"  - [{alert.severity}] {alert.rule}: {alert.summary}")
     print("Diagnosis:")
     print(render_runbook(diagnosis))
+    print(f"Filesystem check: {fs_result.verdict} — {fs_result.detail}")
+    print(f"Interconnect check: {fabric_result.verdict} — {fabric_result.detail}")
+    print(f"Incidents opened from failing checks: {len(incidents)}")
+    for incident in incidents:
+        print(f"  - {incident.id} [{incident.severity}] {incident.title}")
+    print(render_window_plan(window, drain_steps))
     print(f"Full report: {out_path}")
     print("Prometheus metrics sample:")
     for line in metrics.splitlines()[:8]:

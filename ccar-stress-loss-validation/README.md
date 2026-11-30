@@ -35,6 +35,14 @@ data is used, and nothing here is a claim about any real institution.
   curves by months-on-book (card losses peak at 13–24 months), CECL
   lifetime-loss coverage per segment, and unemployment sensitivity per
   segment (card steepest, mortgage shallowest).
+- **Wholesale & small-business credit-loss forecasting validation**
+  (new, Nov 2026): C&I, CRE and small-business segments — risk rating
+  scorecard rank ordering (Gini per segment) and calibration by rating
+  grade (exact binomial test per grade, so low-default grades with
+  expected defaults below 1 are judged fairly instead of failing a
+  fixed ratio band by construction), rating-migration stability (PSI),
+  outcome analysis per segment, CECL lifetime-loss coverage, and
+  unemployment sensitivity per segment (small business steepest).
 - **VaR, hedging & cash-flow model validation** (new, Nov 2026): historic /
   parametric / Monte Carlo VaR and expected shortfall on a synthetic
   5-asset-class portfolio (equities, rates, credit, FX, commodities),
@@ -113,6 +121,11 @@ PYTHONPATH=. python -m pytest -q
   credit-loss forecaster: conceptual soundness, assumption signs, data
   reliability, performance metrics, implementation replication,
   benchmarking, macro sensitivity, monitoring effectiveness, findings log
+- `ccar_validation/wholesale.py` — wholesale & small-business credit-loss
+  forecasting validation: C&I / CRE / small-business segments, risk rating
+  scorecard Gini and calibration by grade (exact binomial test),
+  rating-migration stability, outcome analysis, CECL lifetime-loss
+  coverage, unemployment sensitivity per segment
 - `ccar_validation/models.py` — champion / challenger / benchmark models
 - `ccar_validation/backtest.py` — outcomes analysis metrics
 - `ccar_validation/scenarios.py` — CCAR-style scenario paths and forecasts

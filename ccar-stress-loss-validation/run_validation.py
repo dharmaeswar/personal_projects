@@ -35,6 +35,11 @@ from ccar_validation.retail import (
     generate_retail_portfolio,
 )
 from ccar_validation.scenarios import compare_scenarios
+from ccar_validation.wholesale import (
+    WholesaleChampionModel,
+    build_wholesale_section,
+    generate_wholesale_portfolio,
+)
 
 
 def run_validation(output: str = "validation_report.txt") -> str:
@@ -118,6 +123,21 @@ def run_validation(output: str = "validation_report.txt") -> str:
     # (new module, Nov 2026): underwriting scorecard calibration,
     # portfolio concentration, manual-override review, champion/challenger.
     report = report.rstrip("\n") + "\n" + build_underwriting_section() + "\n" + "=" * 70 + "\n"
+
+    # 16. Wholesale & small-business credit-loss forecasting validation
+    # (new module, Nov 2026): C&I / CRE / small-business segments, risk
+    # rating scorecard rank ordering (Gini) and calibration by grade
+    # (exact binomial test per grade), rating-migration stability,
+    # outcome analysis per segment, CECL lifetime-loss coverage, and
+    # unemployment sensitivity per segment.
+    wholesale_portfolio = generate_wholesale_portfolio()
+    wholesale_train, wholesale_test = train_test_split(wholesale_portfolio)
+    wholesale_model = WholesaleChampionModel().fit(wholesale_train)
+    wholesale_current = generate_wholesale_portfolio(seed=123)
+    report = report.rstrip("\n") + "\n" + build_wholesale_section(
+        wholesale_model, wholesale_train, wholesale_test,
+        wholesale_portfolio, wholesale_current,
+    ) + "\n" + "=" * 70 + "\n"
     write_report(report, output)
     return report
 

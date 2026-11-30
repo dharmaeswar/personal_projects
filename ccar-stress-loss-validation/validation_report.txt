@@ -114,12 +114,12 @@ reasonableness (severely adverse must exceed baseline every quarter).
 ======================================================================
 11. SCORING EXECUTION OPTIMIZATION
    Rows scored: 1250
-   Row-wise scoring:       890.8 rows/sec (unoptimized baseline)
-   Single batch:       1439107.3 rows/sec
-   Chunk size   250:     285709.6 rows/sec
-   Chunk size   500:     470391.5 rows/sec
-   Chunk size  1000:     695860.1 rows/sec
-   Best chunk size: 1000 (695860.1 rows/sec, 781.2x vs row-wise)
+   Row-wise scoring:       994.2 rows/sec (unoptimized baseline)
+   Single batch:       1435450.1 rows/sec
+   Chunk size   250:     285665.1 rows/sec
+   Chunk size   500:     479504.1 rows/sec
+   Chunk size  1000:     713552.6 rows/sec
+   Best chunk size: 1000 (713552.6 rows/sec, 717.7x vs row-wise)
    Chunked scores match batch scores: yes
 ======================================================================
 RETAIL CREDIT-LOSS FORECASTING MODEL VALIDATION (CCAR / CECL)
@@ -307,4 +307,20 @@ Findings log:
    15.5 VALIDATION CONCLUSION
    Scorecard calibration is monotone across bands; portfolio concentration is moderately concentrated (HHI 0.218); overrides are 2.7% of decisions.
 
+======================================================================
+WHOLESALE & SMALL-BUSINESS CREDIT-LOSS FORECASTING MODEL VALIDATION (CCAR / CECL)
+----------------------------------------------------------------------
+Validates the wholesale loss forecaster on C&I, CRE and small-business
+segments: risk rating scorecard rank ordering (Gini) and calibration by
+rating grade, rating-migration stability, outcomes analysis per segment,
+CECL lifetime-loss coverage, and unemployment sensitivity per segment.
+
+[PASS] scorecard_rank_ordering_gini: C&I: Gini 0.887 (n=824, defaults=22); CRE: Gini 0.620 (n=573, defaults=13); Small Business: Gini 0.678 (n=603, defaults=34)
+[PASS] scorecard_calibration_by_grade: grade 2: predicted PD 0.0010 vs observed 0.0000 (n=75, defaults=0, binomial p=1.000); grade 3: predicted PD 0.0024 vs observed 0.0000 (n=166, defaults=0, binomial p=1.000); grade 4: predicted PD 0.0052 vs observed 0.0000 (n=311, defaults=0, binomial p=0.419); grade 5: predicted PD 0.0103 vs observed 0.0094 (n=425, defaults=4, binomial p=1.000); grade 6: predicted PD 0.0239 vs observed 0.0297 (n=404, defaults=12, binomial p=0.413); grade 7: predicted PD 0.0467 vs observed 0.0256 (n=273, defaults=7, binomial p=0.113); grade 8: predicted PD 0.0902 vs observed 0.0833 (n=168, defaults=14, binomial p=0.893); grade 9: predicted PD 0.1763 vs observed 0.1923 (n=104, defaults=20, binomial p=0.699); grade 10: predicted PD 0.2899 vs observed 0.2553 (n=47, defaults=12, binomial p=0.748)
+[PASS] rating_grade_monotonicity: mean predicted PD by grade: 2=0.0010, 3=0.0024, 4=0.0052, 5=0.0103, 6=0.0239, 7=0.0467, 8=0.0902, 9=0.1763, 10=0.2899
+[PASS] rating_migration_stability: rating-grade PSI 0.0020; grades 1-4 share 0.300 -> 0.304; grades 9-10 share 0.073 -> 0.072
+[PASS] data_reliability: 0 issues across missing values, duplicate loan ids, out-of-range rating grades, leverage and DSCR
+[PASS] segment_outcome_analysis: C&I: MAE 0.0199 vs benchmark 0.0242 (bias -0.0021, hit 0.84); CRE: MAE 0.0141 vs benchmark 0.0164 (bias -0.0032, hit 0.91); Small Business: MAE 0.0591 vs benchmark 0.0637 (bias +0.0069, hit 0.58)
+[PASS] cecl_lifetime_coverage: C&I: forecast 0.0466 vs realised 0.0533 (coverage 0.875); CRE: forecast 0.0505 vs realised 0.0464 (coverage 1.088); Small Business: forecast 0.2161 vs realised 0.1811 (coverage 1.193)
+[PASS] segment_unemployment_sensitivity: loss-rate slope per 1pp unemployment: small business 0.0145, C&I 0.0010, CRE 0.0004; monotone in every segment: True
 ======================================================================

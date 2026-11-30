@@ -1,0 +1,1 @@
+"""Wind generation forecasting package."""

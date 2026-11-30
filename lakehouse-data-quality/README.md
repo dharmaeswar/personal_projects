@@ -815,12 +815,47 @@ Point-in-time scores as of 2026-06-30: 40 members, 47 diagnoses, total 41.951
 Reconciliation: silver 47 vs gold 47 (difference 0)
 ```
 
-Tests: **239 passed** (`.venv/bin/python -m pytest -q`, Nov 29, 2026) —
-229 earlier tests plus 10 new tests for the risk-adjustment module
-(`tests/test_risk_adjustment.py`): de-identification, quarantine
-reasons, SCD2 windows, hand-computed scoring, lookback exclusion,
-disenrolled-member exclusion, point-in-time counts, exact
-reconciliation, run counts, and the REST payload shape.
+Tests: **270 passed** (`.venv/bin/python -m pytest -q`, Nov 30, 2026) —
+259 earlier tests plus 11 new tests for the retention module
+(`tests/test_retention.py`): policy lookup, keep/archive decisions,
+cutoff boundary, legal hold, archive files + audit log, idempotent
+re-runs, empty frames, invalid policy, and the real bronze/gold run.
+
+## Added Nov 30, 2026 — retention & archival (Starbucks Data Engineer sr, Req 481079590281)
+
+The JD asks for data governance and retention practices on top of the
+pipelines, so the lakehouse now has written retention policies per table
+(`lakehouse/retention.py`):
+
+- **bronze/orders — 90 days.** Raw data is short-lived; it can always be
+  re-ingested from source.
+- **silver/orders — 365 days.** Curated data lives a year.
+- **silver/quarantine — 30 days.** Bad rows are kept long enough to
+  investigate, then archived.
+- **gold/daily_revenue — 2,555 days (7 years).** Aggregates are the record
+  of reporting, so they live longest.
+
+Partitions older than the policy are archived to cold storage (one Parquet
+file per partition date under `lakehouse_tables/archive/<table>/`) before
+they leave the live table — nothing is deleted without an archived copy.
+A legal hold on a row key keeps that row's whole partition live, however
+old it is. Every archive decision is appended to
+`lakehouse_tables/archive/<table>/_retention_audit.json`, and re-running
+the same as-of run does not duplicate audit entries. A shell health check
+(`scripts/retention_check.sh`) runs the pipeline and verifies the report,
+using the project's venv interpreter (pandas + pyarrow live there).
+
+## Results of the retention run (real run, Nov 30, 2026)
+
+```text
+As of: 2026-11-30 (latest order date)
+Legal hold: order O00175 (order_date 2026-01-03)
+bronze/orders — retention 90 days: 146 partitions (113 archived, 33 kept); 149 rows archived, 51 kept live
+silver/orders — retention 365 days: 140 partitions (0 archived, 140 kept); 0 rows archived, 187 kept live
+silver/quarantine — retention 30 days: 13 partitions (12 archived, 1 kept); 12 rows archived, 1 kept live
+gold/daily_revenue — retention 2555 days: 140 partitions (0 archived, 140 kept); 0 rows archived, 185 kept live
+TOTAL: 161 rows archived to cold storage, 424 rows kept live
+```
 
 ## Honest limits
 

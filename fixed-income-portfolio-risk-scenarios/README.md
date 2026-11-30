@@ -1,0 +1,67 @@
+# Fixed-Income Portfolio Risk & Scenario Analysis Engine
+
+A portfolio-level fixed-income risk engine built in Python (standard
+library only) for an Investment Solutions team: it prices a multi-sector
+bond book off a bootstrapped yield curve and reports portfolio risk,
+yield-curve and credit-spread scenario P&L, historical VaR / expected
+shortfall, and a stress-loss capital view. It was built for Franklin
+Templeton's Software Engineer role in Pasadena (Req 867658): production-
+grade fixed-income risk solutions for customized client needs, covering
+portfolio risk, scenario analysis and regulatory capital, in Python, SQL
+and Linux.
+
+**All market data is synthetic and seeded in code.** No real issuer,
+CUSIP, position or market data appears anywhere, and nothing here was
+used in production or by any real company.
+
+## What it does
+
+| Module | JD item |
+|---|---|
+| `fi_risk/curves.py` | **Yield curve** — bootstraps zero rates from par yields, discount factors, parallel / steepener / flattener / twist shifts, half-open key-rate buckets |
+| `fi_risk/bonds.py` | **Pricing & risk** — semiannual bond pricing off the curve plus spread, yield-to-maturity, effective duration/convexity by repricing, DV01, key-rate durations |
+| `fi_risk/portfolio.py` | **Book** — loads the portfolio from CSV (SQL-style tabular source), market value, value-weighted duration/DV01, sector breakdown |
+| `fi_risk/scenarios.py` | **Scenario analysis** — 8 named scenarios: parallel ±100bp, steepener, flattener, credit spreads +50/+100bp, MBS prepayment surge, combined rates-down/spreads-wide |
+| `fi_risk/var.py` | **VaR & capital** — seeded 1-day historical VaR 95/99 and expected shortfall from DV01-implied P&L volatility; stress-loss capital requirement with concentration add-on |
+| `fi_risk/report.py` | **Reporting** — plain-text and JSON risk reports for the business team |
+
+## How it differs from the other projects in this repo
+
+- `municipal-bond-pricing-risk` prices single municipal bonds (OAS, yield-to-worst, relative value) — instrument pricing, not portfolio risk.
+- `term-structure-mbs-valuation` values single MBS pass-throughs with a Hull-White model — instrument valuation, not scenario analysis across a book.
+- `pricing-risk-analytics-library` is a general derivatives pricing library (Black-Scholes, PDE, Monte Carlo) — pricing maths, not a portfolio risk system.
+- `risk-reporting-automation` automates a daily risk-reporting workflow (ingest, limit checks, sign-off) — reporting operations, not risk analytics.
+
+This project has a different idea and problem statement: portfolio-level
+risk for an investment-solutions book — one engine that prices the whole
+book, runs the scenario set the business asks for, and turns the worst
+losses into a capital number.
+
+## Run
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q tests/   # 22 tests
+python run_risk.py            # text report on the seeded $90.6mm book
+python run_risk.py --json     # JSON report
+python run_risk.py --out risk_report.txt
+```
+
+## Demo result
+
+`python run_risk.py` on the seeded 20-bond book (6 Treasuries, 6
+investment-grade corporates, 4 agency MBS, 4 municipals):
+
+- Market value $90,599,017; portfolio duration 9.10 years; DV01 $82,425 per 1bp
+- Key-rate durations: 0–2y 0.23, 2–5y 1.14, 5–10y 3.69, 10–30y 4.04 years
+- Worst scenario: Parallel +100bp, -$7,649,869 (-8.44%); credit spreads +100bp, -$3,708,181 (-4.09%)
+- 1-day VaR 95% $752,395, VaR 99% $1,141,629, expected shortfall 99% $1,373,799
+- Capital requirement $11,358,049 (worst rate loss + spread stress loss, no concentration add-on); capital held at 5% of market value covers 0.40x — the report shows the shortfall plainly rather than hiding it
+
+## Honesty notes
+
+- The capital view is an **internal stress-loss view**, not a regulatory filing calculation: the requirement is the worst scenario loss plus the credit-spread stress loss, with a concentration add-on. No Basel/regulatory weights are claimed.
+- The VaR history is seeded and deterministic; the daily P&L volatility is derived from the book's own DV01 and a stated 6bp daily yield-move assumption.
+- The MBS prepayment surge shortens pass-through effective life by 25% and widens MBS spreads 75bp — a stated modelling choice, not a prepayment model fit to real data.
+- The portfolio is loaded from CSV; the SQL in this author's record (complex SQL/PL/SQL at AMDOCS, SQL automation at Community Dreams Foundation) is the verified database work — this project uses a tabular file source, not a live database.
+- No Aladdin experience is claimed: Aladdin is a preferred qualification in the posting and a gap in the record (see the application NOTES.md).

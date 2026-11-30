@@ -1,0 +1,8 @@
+{
+  "entities": 3,
+  "findings": 3,
+  "errors": 0,
+  "tables": 3,
+  "dataclasses": 3,
+  "query": "SELECT detection_id, severity FROM Detection WHERE severity = %(severity)s"
+}

@@ -1,0 +1,28 @@
+# Falcon-style telemetry model for the SDMF demo.
+# Entities mirror the SDMF Core problem: a principal data model with a
+# metadata catalog, a query language, and generated code behind it.
+
+model FalconTelemetry version 1.0.0
+
+entity Host {
+  host_id: string pk;
+  hostname: string required;
+  os: enum[linux, windows, macos] required;
+  sensor_version: string;
+}
+
+entity Detection {
+  detection_id: string pk;
+  host: ref Host required;
+  severity: enum[low, medium, high, critical] required;
+  technique: string;
+  detected_at: datetime required;
+}
+
+entity SensorEvent {
+  event_id: string pk;
+  host: ref Host required;
+  event_type: enum[process, file, network, registry] required;
+  occurred_at: datetime required;
+  process_name: string;
+}

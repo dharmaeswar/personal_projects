@@ -110,6 +110,28 @@ seeded random generator so every run is reproducible.
   recent window, and checks SLOs (p95 latency threshold, max error rate)
   — every breach is recorded as an alert with the observed value, so an
   operator or an automated rollback can act on it.
+- **AI Runtime Services** (`ml_platform/runtime_services.py`) — added
+  Nov 30, 2026 for the Visa Associate Data Engineer, AI Studio role
+  (REF090692W): the layer that turns the serving platform into an AI
+  operating system. A self-service **runtime console** registers model
+  and agent deployments and moves them one stage at a time
+  (dev -> staging -> production, retire from any stage); a **release
+  manager** runs staged canary releases that complete only with explicit
+  approval and abort back to the previous version; **governance
+  guardrails** run inside the serving path — a grounding check blocks
+  agent outputs whose claimed numbers have no cited source (a
+  hallucination), a z-score check flags anomalous served values, and a
+  PSI drift check flags shifted features — and every decision is written
+  to an audit log; a **real-time event stream** with windowed aggregates
+  and a **batch feature job** that recomputes the same aggregates from
+  the full event log, with `reconcile` comparing the two views so a
+  streaming bug shows up as a mismatch instead of shipping wrong
+  features. The guardrails are deterministic rule-based checks; a live
+  LLM judge plugs into the same interfaces. Demo:
+  `python3 run_runtime_services_demo.py` — console promotion, a 20%
+  canary release, a guarded serve (gate allowed), a blocked hallucinated
+  claim, and a stream/batch reconcile that matches (5 events, mean
+  107.0 on both sides).
 
 ## Layout
 
@@ -120,6 +142,7 @@ ml-training-serving-platform/
   run_demo.py               # end-to-end demo: train -> register -> serve -> canary -> rollback
   run_agent_demo.py         # agentic demo: validate -> package -> promote with approval
   run_market_data_demo.py   # market-data demo: ingest -> featurize -> train -> gate
+  run_runtime_services_demo.py  # AI Runtime Services demo: console -> release -> guarded serve -> reconcile
   ml_platform/
     __init__.py
     data.py                 # synthetic dataset generation
@@ -133,6 +156,7 @@ ml-training-serving-platform/
     market_data_pipeline.py # order-book ingestion, featurization, time-ordered train/eval
     monitoring.py           # per-version latency/error tracking, rolling percentiles, SLO alerts
     agent_runtime.py        # MCP-style tool registry, portable model packaging, agent runtime
+    runtime_services.py     # runtime console, release manager, serving-path guardrails, real-time + batch
   tests/
     test_data.py
     test_training.py
@@ -146,6 +170,7 @@ ml-training-serving-platform/
     test_monitoring.py
     test_agent_runtime.py   # packaging, tool registry, agent tasks, guardrails
     test_distributed_training.py
+    test_runtime_services.py  # console, releases, guardrails, stream/batch reconcile
 ```
 
 ## Run it
@@ -154,6 +179,7 @@ ml-training-serving-platform/
 python3 run_demo.py            # full end-to-end demo (incl. decisioning)
 python3 run_agent_demo.py      # agentic demo: validate -> package -> promote
 python3 run_market_data_demo.py  # market-data demo: ingest -> featurize -> train -> gate
+python3 run_runtime_services_demo.py  # AI Runtime Services demo: console -> release -> guarded serve -> reconcile
 python3 -m pytest -q           # test suite
 ```
 

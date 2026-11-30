@@ -149,5 +149,38 @@
       "blocked_releases": 0,
       "unreviewed_auto_merges": 0
     }
+  },
+  "developer_feedback": {
+    "total_feedback": 6,
+    "acceptance_rate": 0.667,
+    "outcome_counts": {
+      "accepted": 4,
+      "edited": 1,
+      "rejected": 1
+    },
+    "average_rating": 3.83,
+    "acceptance_rate_by_stage": {
+      "codegen": 0.667,
+      "release": 1.0,
+      "review": 1.0,
+      "testgen": 0.0
+    },
+    "lessons_learned": [
+      {
+        "tag": "clean-patch",
+        "occurrences": 2,
+        "stages": [
+          "codegen"
+        ]
+      },
+      {
+        "tag": "needs-test",
+        "occurrences": 2,
+        "stages": [
+          "codegen",
+          "testgen"
+        ]
+      }
+    ]
   }
 }

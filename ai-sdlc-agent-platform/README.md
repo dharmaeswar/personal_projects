@@ -33,6 +33,7 @@ and graded by benchmarks on real-world tasks instead of by intuition.
   bug detection, review quality and latency against known expected answers;
   A/B comparison with per-kind deltas and a verdict; Pareto-frontier
   tracking over (cost, quality) points.
+- **Developer feedback loop** (`sdlc_agents/feedback.py`) — after each stage an engineer records whether the agent's output was accepted, edited or rejected, with a 1–5 rating and short tags. The log rolls up into an acceptance rate per stage and a lessons-learned list: a tag becomes team guidance only when it recurs. `run_demo.py` seeds 6 demo feedback records; the roll-up lands in `sdlc_report.json` and `DASHBOARD.md`.
 - **Observability** (`sdlc_agents/observability.py`) — every run lands in
   SQLite; the dashboard reports pass rate by stage, spend by model, blocked
   releases, and unreviewed auto-merges (0 by design — the release gate
@@ -42,7 +43,7 @@ and graded by benchmarks on real-world tasks instead of by intuition.
 
 ```bash
 pip install -r requirements.txt   # pytest only
-python -m pytest -q               # 38 tests
+python -m pytest -q               # 49 tests
 python run_demo.py                # seeded run; writes sdlc_report.json + DASHBOARD.md
 ```
 
@@ -55,6 +56,16 @@ python run_demo.py                # seeded run; writes sdlc_report.json + DASHBO
   A/B vs a generic baseline: delta +0.667, verdict "candidate wins".
 - Pareto frontier over (cost, quality): (0.02, 0.55), (0.10, 0.82), (0.35, 0.93).
 - Dashboard: 12 stage runs, 100% pass rate, 0 blocked releases.
+- Developer feedback (6 seeded demo records): 67% acceptance rate, average rating 3.83 / 5; lessons learned — `clean-patch` (2x, codegen), `needs-test` (2x, codegen + testgen).
+
+## Why this fits Rocket Servicing Tech — Software Engineer I (R-083877)
+
+Updated Nov 30, 2026 for Rocket's Servicing Tech role, which builds AI-enabled developer tooling and agentic systems for the servicing platform teams. The JD's work maps onto this platform feature by feature:
+
+- **AI-assisted engineering workflows** — the four stage agents (CodeGen, Review, TestGen, Release) carry a ticket through code generation, review, testing and release under a release gate.
+- **AI integrations (Copilot / Claude Code / Cursor)** — the feedback loop records which coding assistant produced each stage's output and whether the engineer accepted, edited or rejected it, so tooling choices are graded on evidence, not preference.
+- **Context engineering (prompt management, knowledge packaging, evaluation)** — the context graph packages file/function/test/ticket knowledge for grounding; the benchmark suites are the evaluation framework, grading agent work against known answers with A/B verdicts.
+- **AI in CI/CD, testing and developer feedback loops** — the release gate blocks a failed stage, the observability store records every run, and the feedback loop turns recurring engineer verdicts into documented lessons learned for team adoption.
 
 One real bug found and fixed by the tests: the codegen snippet for the
 bare-except fix was an `except` clause with no `try`, so the generated patch

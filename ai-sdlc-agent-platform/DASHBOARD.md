@@ -15,3 +15,18 @@
 - sdlc-small: $0.1350
 - sdlc-standard: $2.5200
 - sdlc-strong: $8.6400
+
+## Developer feedback
+
+- Feedback records: 6 (acceptance rate 67%)
+- Average rating: 3.83 / 5
+
+### Acceptance rate by stage
+- codegen: 67%
+- release: 100%
+- review: 100%
+- testgen: 0%
+
+### Lessons learned (recurring tags)
+- clean-patch — seen 2x (codegen)
+- needs-test — seen 2x (codegen, testgen)

@@ -63,6 +63,20 @@ seeded random generator so every run is reproducible.
   improvement plus metric floors); and evaluates a keyword ranker for
   the search / knowledge-discovery use case with precision@k and mean
   reciprocal rank over a synthetic docs-and-queries corpus.
+- **Hyperparameter tuning** (`ml_platform/tuning.py`) — added
+  Nov 30, 2026 for the Point72 ML Infrastructure Engineer role
+  (Greenhouse 8945315002): the sweep layer that sits on top of training.
+  Search spaces expand deterministically (full grid, or seeded random
+  sampling when the grid is too large); successive halving gives every
+  trial a small epoch budget first and promotes only the top `1/eta`
+  fraction by validation AUC to larger budgets, so weak trials stop
+  early instead of burning the full budget. Trials run through the
+  platform's own `train` / `evaluate` functions; when a simulated
+  cluster scheduler is supplied, each trial is admitted as a job under
+  the tenant GPU quota and trials that cannot be admitted are reported
+  as `unscheduled`, never silently dropped. Every completed trial is
+  logged to the experiment tracker, and the winning model can be
+  registered straight into the model registry.
 - **Evaluation pipeline** (`ml_platform/eval_pipeline.py`): queues and
   runs evaluation jobs for a model version against a named dataset,
   fingerprints each dataset (content hash) so runs are comparable only on
@@ -152,6 +166,7 @@ ml-training-serving-platform/
     backfill.py             # offline batch re-scoring
     decisioning.py          # next-best-action decisioning + outcome tracking
     evaluation.py           # experiment log, promotion gate, retrieval eval (P@k / MRR)
+    tuning.py               # grid/random search spaces, successive-halving sweeps, scheduler admission
     eval_pipeline.py        # evaluation job queue, dataset fingerprints, reproducibility manifests
     market_data_pipeline.py # order-book ingestion, featurization, time-ordered train/eval
     monitoring.py           # per-version latency/error tracking, rolling percentiles, SLO alerts
@@ -165,6 +180,7 @@ ml-training-serving-platform/
     test_backfill.py
     test_decisioning.py
     test_evaluation.py
+    test_tuning.py          # search expansion, halving rounds, logging, scheduler quotas, registry hand-off
     test_eval_pipeline.py
     test_market_data_pipeline.py
     test_monitoring.py

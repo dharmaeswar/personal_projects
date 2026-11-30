@@ -1,0 +1,16 @@
+# dbt-style model declarations (staging -> intermediate -> marts).
+# Each model lists its refs; run order is int_opportunity_enriched,
+# mart_pipeline, mart_revenue, mart_product_usage.
+models:
+  - name: int_opportunity_enriched
+    description: One enriched row per current opportunity, with account segment and industry joined from the current dim_account version.
+    refs: [dim_opportunity, dim_account]
+  - name: mart_pipeline
+    description: Pipeline by stage (count, total and average amount) for the GTM dashboard.
+    refs: [int_opportunity_enriched]
+  - name: mart_revenue
+    description: Revenue by month (total, invoice count, paying accounts) for the Finance dashboard.
+    refs: [fact_revenue]
+  - name: mart_product_usage
+    description: Product usage by account and event type (tokens, event count) for the Product dashboard.
+    refs: [fact_product_usage, dim_account]

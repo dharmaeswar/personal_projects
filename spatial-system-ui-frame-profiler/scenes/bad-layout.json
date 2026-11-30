@@ -1,0 +1,1 @@
+{"name":"bad-layout","panels":[{"centre":[0.0,0.0,-0.3],"height_m":0.6,"id":"too-close","width_m":1.0,"yaw_deg":0.0},{"centre":[0.0,0.0,-1.5],"height_m":0.6,"id":"overlap-a","width_m":1.0,"yaw_deg":0.0},{"centre":[0.4,0.0,-1.5],"height_m":0.6,"id":"overlap-b","width_m":1.0,"yaw_deg":0.0}]}

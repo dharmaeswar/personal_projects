@@ -1,0 +1,1 @@
+{"name":"home-view","panels":[{"centre":[0.0,0.0,-1.5],"height_m":0.7,"id":"home","width_m":1.2,"yaw_deg":0.0},{"centre":[-1.2,-0.15,-1.5],"height_m":0.5,"id":"control-centre","width_m":0.5,"yaw_deg":0.0},{"centre":[1.2,0.1,-1.6],"height_m":0.6,"id":"notifications","width_m":0.5,"yaw_deg":-10.0}]}

@@ -1,0 +1,2 @@
+# no runtime dependencies — standard library only
+pytest>=8.0

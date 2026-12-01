@@ -21,6 +21,37 @@ credentials exist. The adapters are deterministic stand-ins that record what
 swaps an adapter for one that speaks the vendor API behind the same
 interface. Python standard library only (pytest is the only dev dependency).
 
+## Update for Home Depot — Software Engineer, Req 198670 (Dec 1, 2026)
+
+The Home Depot posting is a Workday / HR-technology SRE role: Workday
+integrations, Workday Extend, production support, observability, automation,
+and Site Reliability Engineering practices. A new SRE layer
+(`bizhub/sre.py`, 17 tests in `tests/test_sre.py`) was added for it:
+
+- **Per-integration SLOs with error budgets** — target success rate over a
+  run window, budget remaining, availability, and p95 latency.
+- **Multi-window burn-rate alerting** — fast burn (10x over 1 hour) pages
+  on-call; slower burn (2x over 6 hours) opens a ticket.
+- **Incident triage** — SEV1/SEV2/SEV3 classification, runbooks per incident
+  type (sync outage, duplicate delivery, stale data, auth failure,
+  downstream timeout), lifecycle (detected → triaged → mitigating →
+  resolved → closed), and SLA timers (30 / 120 / 1440 minutes).
+- **Resilience / destructive checks** — run against the real sync engine:
+  duplicate delivery is skipped with one write, a missing source record
+  fails loudly into the dead-letter queue, an unknown flow is rejected
+  before any write, and the engine stays healthy after a failure.
+- **Change-management gate** — a change ships only with a reviewed config
+  diff, a rollback plan naming a previous version, canary stages starting
+  at 5% or less and ending at 100%, error budget left, and no open SEV1.
+- **Reliability dashboard rollup** — per-flow SLO health, open incidents by
+  severity, SLA breaches, and sync counters for dashboards and alerting.
+
+Honest limits: this project does **not** claim Workday or Workday Extend
+experience — the Workday adapter is a stand-in, and no real Workday API is
+called. It also does not claim Prometheus, Grafana, or OpenTelemetry
+production use; the observability here is in-process spans, counters, and
+summaries that mirror those tools' shapes.
+
 ## What it does
 
 - **Business-system adapters** (`bizhub/systems.py`) — Workday, Greenhouse,
@@ -49,6 +80,11 @@ interface. Python standard library only (pytest is the only dev dependency).
 - **Observability** (`bizhub/observability.py`) — traced spans with latency and
   outcome plus counters and a health summary (spans, error rate, sync runs,
   retries, dead-lettered items, compliance denials, pending approvals).
+- **SRE layer** (`bizhub/sre.py`, added Dec 1, 2026 for Home Depot Req 198670)
+  — per-integration SLOs with error budgets, multi-window burn-rate
+  alerting, incident triage with runbooks and SLA timers, resilience checks
+  against the real sync engine, a change-management gate, and a reliability
+  dashboard rollup.
 
 ## Run it
 
@@ -64,4 +100,7 @@ manager approval; invoice `INV-3002` ($8,500) auto-approves while `INV-3001`
 ($42,000) routes to a finance approver; the invoice sync closes the matching
 Salesforce opportunity as closed-won; build-vs-buy recommends configuring
 for travel approvals; the health summary shows 0 failed spans and 0
-dead-lettered records.
+dead-lettered records. The SRE demo then records a hire-to-provision SLO,
+evaluates burn rate, opens and triages a sync-outage incident, runs the
+four resilience checks, evaluates a change gate, and prints the reliability
+dashboard rollup.

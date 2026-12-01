@@ -1,0 +1,91 @@
+# MCP Core Tool Platform
+
+A working implementation of the **Model Context Protocol (MCP) core** — the
+protocol layer that lets AI agents discover and call tools, read resources,
+and use prompts through one typed, versioned, access-controlled interface.
+
+Built as a portfolio project for the **GitHub — Software Engineer II, MCP
+Core** role (Req 7070): the team builds and operates the MCP Platform that
+enables AI agents to securely and efficiently access the right tools, data,
+and context at GitHub. This project implements the protocol itself, not a
+single integration: JSON-RPC 2.0 framing, the initialize handshake with
+capability negotiation, a versioned tool registry with JSON Schema
+validation, scope-based authorization with deny-by-default, resource and
+prompt primitives, session management, audit logging, and health metrics —
+plus a stdio transport so a real MCP client can talk to it.
+
+All tools, resources, and data here are synthetic and seeded in memory. No
+network calls, no model calls, no credentials, no real GitHub data. Python
+standard library only at runtime; pytest for tests.
+
+## What it does
+
+- **JSON-RPC 2.0 framing** (`mcp_core/jsonrpc.py`) — requests, responses,
+  notifications, and batch messages, with the standard error codes
+  (-32700 parse, -32600 invalid request, -32601 method not found,
+  -32602 invalid params, -32603 internal). Malformed frames are rejected
+  with the right code, never answered with a crash.
+- **Lifecycle handshake** (`mcp_core/protocol.py`) — `initialize` negotiates
+  the protocol version from the versions both sides support and exchanges
+  client/server capabilities; the server refuses every other method until
+  the client sends `notifications/initialized`. `ping` proves liveness;
+  `shutdown`/`notifications/exit` close a session cleanly.
+- **Tool registry** (`mcp_core/tools.py`) — tools carry a name, description,
+  JSON Schema input contract, required scopes, and a version. `tools/list`
+  returns the contract; `tools/call` validates arguments against the schema
+  before any handler runs, so a bad call fails fast with a typed error.
+  A newer tool version keeps the old one working (deprecation, not breakage).
+- **Schema validation** (`mcp_core/schema.py`) — a small JSON Schema
+  validator: types, required fields, nested properties, enums, numeric
+  bounds, string length, arrays, and `additionalProperties: false`. Unknown
+  fields and wrong types are reported by field name.
+- **Resources and prompts** (`mcp_core/resources.py`, `mcp_core/prompts.py`)
+  — `resources/list` / `resources/read` serve versioned content behind URI
+  templates (`repo://{owner}/{repo}/README`), and `prompts/list` /
+  `prompts/get` render prompt templates with validated arguments, so agents
+  get context through the same typed surface as tools.
+- **Authorization** (`mcp_core/authz.py`) — every tool call is checked
+  against the caller's scopes before it runs. Deny-by-default: a call with
+  no matching allow rule is denied, and every decision — allow or deny —
+  is written to the audit log with caller, tool, scopes, and reason.
+- **Server** (`mcp_core/server.py`) — `MCPServer` dispatches every method,
+  owns session state, records per-method latency and error counts, and
+  exposes a health snapshot (methods served, error rate, slowest method)
+  for on-call triage. One server instance serves many sessions; sessions
+  never share state.
+- **Transports** (`mcp_core/transport.py`) — a stdio transport
+  (newline-delimited JSON, the standard MCP local transport) and an
+  in-memory transport used by the tests, so the same server code runs
+  under both.
+- **Demo tools** (`mcp_core/demo_tools.py`) — three synthetic tools over
+  seeded in-memory data: `repo_search` (search a small repo index),
+  `issue_create` (open an issue in a seeded repo), and `file_read` (read a
+  seeded file). They exist to exercise the protocol end to end; nothing
+  here touches a real repository.
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+python -m pytest tests/ -q
+python run_demo.py
+echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"demo","version":"1.0"}}}' | python run_server.py
+```
+
+## Layout
+
+```
+mcp_core/
+  jsonrpc.py    JSON-RPC 2.0 messages and error codes
+  protocol.py   initialize handshake, capability negotiation, lifecycle
+  schema.py     JSON Schema validation (subset)
+  tools.py      versioned tool registry
+  resources.py  resource registry with URI templates
+  prompts.py    prompt registry with argument validation
+  authz.py      scope-based authorization, audit decisions
+  server.py     MCPServer dispatch, sessions, metrics, health
+  transport.py  stdio + in-memory transports
+  demo_tools.py synthetic demo tools over seeded data
+  cli.py        demo CLI
+tests/          54 tests across the protocol, registry, authz, and server
+```

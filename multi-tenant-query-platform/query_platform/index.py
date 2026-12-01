@@ -64,6 +64,10 @@ class InvertedIndex:
         for (name, val) in self._doc_fields.pop(key, set()):
             self._field_index[(tenant, collection, name, val)].discard(doc_id)
 
+    def docs_for_term(self, tenant: str, collection: str, term: str) -> set[str]:
+        """Posting list for one term (OR candidate set for ranked search)."""
+        return set(self._postings.get((tenant, collection, term.lower()), set()))
+
     def search_terms(self, tenant: str, collection: str, terms: list[str]) -> set[str]:
         """AND over terms: docs containing every term."""
         result: set[str] | None = None

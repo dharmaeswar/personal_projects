@@ -46,6 +46,43 @@ tenant isolation), so it was extended rather than rebuilt:
   1.216ms / P95 29.053ms, write P50 0.056ms / P95 20.490ms — local-model
   numbers from this in-memory platform, not production benchmarks.
 
+## Update — OpenAI, Software Engineer, Space Foundations — Search & Databases (Dec 1, 2026)
+
+This project was extended for the **OpenAI — Software Engineer, Space
+Foundations — Search & Databases** application (Ashby job
+f3f3ba4c-cc37-44fe-a8b1-5aa4553c3092, Seattle, WA). The role is search
+over the files and information people and AI agents work with in
+Space: make search faster and more accurate, diagnose latency and
+accuracy issues with the Habitat team, and measure the impact of
+changes. The existing core already models that shape (inverted index,
+full-text search, tenant isolation, P50/P95 latency measurement), so
+it was extended rather than rebuilt:
+
+- **Ranked file search** (`query_platform/ranking.py`) — BM25 ranking
+  over the inverted index: term frequency saturated by document
+  length, IDF from the posting lists, title tokens weighted 3x, and an
+  optional freshness weight for recently updated files. Candidates
+  come from the union of the query terms' posting lists, so a file
+  matching two of three terms still ranks; `candidate_limit` prunes
+  the scored set to the N files matching the most terms — the
+  latency-vs-accuracy knob.
+- **Search-quality harness** (`query_platform/search_quality.py`) —
+  graded relevance judgments, precision@k / recall@k / nDCG@k, and a
+  `tradeoff_experiment` that runs the same judged queries with a full
+  and with pruned candidate sets, timing every query with the same
+  `LatencyRecorder` the load harness uses, and reporting mean nDCG@k
+  next to P50/P95 latency — the honest answer to "did this change
+  make search faster, and what did it cost in accuracy?"
+- **Space demo** (`run_space_search_demo.py`) — seeds 120 synthetic
+  Space files (docs, notes, sheets), runs ranked queries, and prints
+  the tradeoff table. Seeded run Dec 1, 2026: mean nDCG@10 0.985,
+  mean recall@10 1.0; full candidate set P50 0.119ms / P95 0.132ms —
+  local-model numbers from this in-memory platform, not production
+  benchmarks.
+- `InvertedIndex.docs_for_term` added as the public posting-list
+  accessor the ranker uses; the AND search path in `query.py` is
+  unchanged.
+
 ## What is inside
 
 ```
@@ -60,8 +97,11 @@ query_platform/
                 concurrency, write-ahead log with replay
   perf.py       Latency recorder (P50/P95/max) + concurrent load harness
   boundaries.py WriteService (only writer) / ReadService (read-only) split
+  ranking.py    BM25 ranked file search (title boost, freshness, candidate pruning)
+  search_quality.py  Graded judgments, P@k / R@k / nDCG@k, latency-vs-accuracy experiment
 run_demo.py     End-to-end demo: two tenants, schemas, ingest, queries, aggregations
 run_perf.py     Collections Infra perf demo: seed 2,000 rows, 800-op mixed load
+run_space_search_demo.py  Space search demo: 120 files, ranked queries, tradeoff table
 tests/          Pytest suite covering every module
 ```
 
@@ -70,6 +110,7 @@ tests/          Pytest suite covering every module
 ```bash
 python3 run_demo.py
 python3 run_perf.py
+python3 run_space_search_demo.py
 python3 -m pytest -q
 ```
 
@@ -99,5 +140,8 @@ svc.query("acme", "contracts", {
 
 - In-memory store and index (JSON snapshot only); no BigTable/Elasticsearch/Spark, no Kubernetes, no Istio — the deployment and scaling layers the real role operates are modeled as module boundaries, not run here.
 - Single-process, single-node: no sharding, replication, or distributed consistency; the "distributed systems" work is the idempotent-ingest and versioning design, not a cluster.
-- Search is token AND over lowercased alphanumeric terms; no ranking, stemming, or fuzzy matching.
+- Search is token AND over lowercased alphanumeric terms in the base
+  query engine; the new `ranking.py` adds BM25 ranking with OR
+  candidates, title boost, and optional freshness — still no stemming
+  or fuzzy matching.
 - Demonstrated on a handful of seeded documents, not at production scale.

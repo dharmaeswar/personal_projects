@@ -81,7 +81,7 @@ data platform for a retailer.
 
 ```bash
 python run_pipeline.py work        # full end-to-end run
-python -m pytest tests -q          # 13 tests
+python -m pytest tests -q          # 14 tests
 ```
 
 The run writes `work/warehouse.db`, `work/output/validation.json`,

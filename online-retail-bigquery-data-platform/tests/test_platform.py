@@ -65,10 +65,26 @@ def test_quarantine_catches_planted_defects(warehouse):
         "SELECT COUNT(*) FROM quarantine_clicks").fetchone()[0] == 5
 
 
-def test_streaming_watermark_drops_late_events(warehouse):
+def test_streaming_watermark_routes_late_events(warehouse):
     _, _, stream = warehouse
     assert stream["late"] == 12
     assert stream["accepted"] == 6005
+
+
+def test_late_events_retained_not_dropped(warehouse):
+    conn, _, stream = warehouse
+    late_rows = conn.execute("SELECT event_id FROM late_clicks").fetchall()
+    assert len(late_rows) == 12
+    late_ids = {r[0] for r in late_rows}
+    accepted = conn.execute(
+        "SELECT COUNT(*) FROM silver_clicks_stream").fetchone()[0]
+    deduped = conn.execute(
+        "SELECT COUNT(*) FROM stg_clicks_deduped").fetchone()[0]
+    assert accepted + len(late_rows) == deduped == 6017
+    in_silver = conn.execute(
+        "SELECT COUNT(*) FROM silver_clicks_stream WHERE event_id IN (%s)"
+        % ",".join("?" * len(late_ids)), list(late_ids)).fetchone()[0]
+    assert in_silver == 0
 
 
 def test_silver_orders_stitched_and_clean(warehouse):

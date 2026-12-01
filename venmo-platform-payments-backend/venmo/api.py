@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from .auth import ApiKeyAuth, AuthError
 from .payments import PaymentService
 
 
@@ -38,15 +39,33 @@ def _request_view(r) -> dict:
 
 
 class Api:
-    def __init__(self, service: PaymentService | None = None) -> None:
+    def __init__(self, service: PaymentService | None = None,
+                 auth: ApiKeyAuth | None = None) -> None:
         self.service = service or PaymentService()
+        # Auth is optional: without it every route is open (the original
+        # behaviour, used by the demo and the older tests). With it,
+        # /health stays public, GET routes need the "read" scope and
+        # POST routes need "write", and each call spends one rate-limit
+        # token from the caller's key.
+        self.auth = auth
 
-    def handle(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+    def handle(self, method: str, path: str, body: dict | None = None,
+               headers: dict | None = None) -> tuple[int, dict]:
         body = body or {}
         parts = [p for p in path.split("/") if p]
         try:
             if method == "GET" and parts == ["health"]:
                 return 200, {"status": "ok"}
+            if self.auth is not None:
+                scope = "read" if method == "GET" else "write"
+                try:
+                    self.auth.authorize(headers, scope)
+                except AuthError as exc:
+                    payload = {"error": str(exc)}
+                    if getattr(exc, "retry_after_seconds", None) is not None:
+                        payload["retry_after_seconds"] = round(
+                            exc.retry_after_seconds, 2)
+                    return exc.status, payload
             if method == "POST" and parts == ["v1", "users"]:
                 user = self.service.identities.register(
                     body["display_name"], body["email"], body["phone"])
@@ -108,7 +127,8 @@ class Api:
                     body = json.loads(raw or b"{}")
                 except json.JSONDecodeError:
                     body = {}
-                status, payload = api.handle(method, self.path, body)
+                status, payload = api.handle(method, self.path, body,
+                                             dict(self.headers))
                 data = json.dumps(payload).encode()
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")

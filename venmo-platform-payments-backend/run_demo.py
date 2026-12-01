@@ -5,6 +5,7 @@ Usage: python3 run_demo.py
 """
 import json
 
+from venmo.analytics import product_summary
 from venmo.payments import PaymentService
 
 
@@ -58,6 +59,7 @@ def main() -> None:
                   "hit_rate": round(svc.cache.hit_rate(), 2)},
         "ledger_invariant_holds": svc.ledger.check_invariant(),
         "audit_chain_valid": svc.compliance.verify_chain(),
+        "analytics": product_summary(svc),
         "observability": svc.obs.summary(),
     }
     print(json.dumps(report, indent=2))

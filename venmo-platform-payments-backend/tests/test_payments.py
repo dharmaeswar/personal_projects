@@ -54,15 +54,23 @@ def test_send_enforces_monthly_limit_after_verification(svc):
     # two days so they count toward the monthly window but not today's
     # daily window. A $6,000 send then stays inside the $10,000 daily
     # limit but breaches the $60,000 monthly limit.
+    # NOTE (Dec 1, 2026 fix): the monthly window is the calendar month,
+    # so "two days ago" leaves the month on the 1st/2nd and the test
+    # failed on those days. Freeze "now" to a mid-month date so the
+    # backdate always lands inside the same calendar month.
     from datetime import datetime, timedelta, timezone
-    service.ledger.transfer(alice, bob, "55000.00", "seed-month-volume")
-    backdated = (datetime.now(timezone.utc) - timedelta(days=2)).replace(
-        hour=0, minute=0, second=0, microsecond=0).isoformat()
-    for entry in service.ledger.entries:
-        if entry.reference == "seed-month-volume":
-            entry.created_at = backdated
-    with pytest.raises(ValueError, match="monthly limit"):
-        service.send(alice, bob, "6000.00", idempotency_key="k-5")
+    from unittest import mock
+    frozen_now = datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc)
+    with mock.patch("venmo.payments.datetime") as mock_dt:
+        mock_dt.now.return_value = frozen_now
+        service.ledger.transfer(alice, bob, "55000.00", "seed-month-volume")
+        backdated = (frozen_now - timedelta(days=2)).replace(
+            hour=0, minute=0, second=0, microsecond=0).isoformat()
+        for entry in service.ledger.entries:
+            if entry.reference == "seed-month-volume":
+                entry.created_at = backdated
+        with pytest.raises(ValueError, match="monthly limit"):
+            service.send(alice, bob, "6000.00", idempotency_key="k-5")
 
 
 def test_send_blocks_blocked_payee(svc):

@@ -1,0 +1,27 @@
+# CI for the payments platform service: run the full pytest suite on
+# every push and pull request.
+#
+# NOTE: this file lives inside the project subfolder as the service's
+# CI template. GitHub Actions only picks up workflows at the repository
+# root, so when this service is deployed as its own repository this
+# file is copied to .github/workflows/ci.yml at that repo's root.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Run demo
+        run: python run_demo.py

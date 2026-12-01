@@ -8,7 +8,12 @@ screening with a hash-chained audit trail, a REST API, and Terraform
 infrastructure as code for the AWS stack.
 
 Built as the role project for the **PayPal — Senior Software Engineer,
-Venmo Platform (Req R0137289, San Jose CA)** role.
+Venmo Platform (Req R0137289, San Jose CA)** role. Updated Dec 1, 2026
+for the **Clera — Product Engineer (Software Engineer)** role (Ashby
+17e6d532-8c3f-47b7-9504-67664a25efe0): API authentication with scoped
+keys and per-key rate limiting, SQL product analytics, a PostgreSQL
+schema, and a CI workflow — the JD's stated needs the first version
+did not cover.
 
 All data is synthetic. No real payments move, no real KYC is performed,
 no broker, cache server, or cloud resource is contacted. The Terraform
@@ -42,7 +47,29 @@ in `iac/` is declarative only and has never been applied.
   funding, balances, payments, requests, and refunds. Standard library
   only (no Flask installed here); the routing is factored into a pure
   `handle()` so tests call it without a socket. `python3 -m venmo.api`
-  serves it on 127.0.0.1:8080.
+  serves it on 127.0.0.1:8080. Pass an `ApiKeyAuth` to `Api(...)` to
+  enforce authentication: `/health` stays public, GET routes need the
+  `read` scope, POST routes need `write`, and each call spends one
+  rate-limit token (401 unknown key, 403 wrong scope, 429 over budget).
+- **Auth** (`venmo/auth.py`, added Dec 1, 2026) — in-memory API keys
+  with scopes and per-key token-bucket rate limiting (injectable clock
+  so tests advance time without sleeping). Keys are random hex strings
+  held in memory; there is no password hashing, OAuth, or persistence,
+  and none is claimed.
+- **Analytics** (`venmo/analytics.py`, added Dec 1, 2026) — product
+  and system performance over the payment store: daily volume, payment
+  outcomes and refund rate, the money-request funnel, top senders, and
+  the compliance review-flag rate. Each function documents the
+  PostgreSQL query it mirrors.
+- **Schema** (`schema.sql`, added Dec 1, 2026) — PostgreSQL DDL for
+  users, ledger entries, payments, money requests, platform events,
+  and the audit trail, with the indexes the analytics queries use.
+  Declarative only; never applied to a real database.
+- **CI** (`.github/workflows/ci.yml`, added Dec 1, 2026) — runs pytest
+  and the demo on every push and pull request. It is the service's CI
+  template: GitHub Actions only reads workflows at the repository
+  root, so it is copied to `.github/workflows/` at the root when this
+  service is deployed as its own repository.
 - **Observability** (`venmo/observability.py`) — counters, latency
   samples, structured logs, and a summary view.
 - **IaC** (`iac/`) — Terraform for AWS: VPC, ECS Fargate API service,
@@ -53,7 +80,7 @@ in `iac/` is declarative only and has never been applied.
 
 ```bash
 pip install -r requirements.txt   # pytest only (dev)
-python3 -m pytest -q              # 46 tests
+python3 -m pytest -q              # 57 tests
 python3 run_demo.py               # end-to-end demo, writes demo_report.json
 python3 -m venmo.api              # serve the API on 127.0.0.1:8080
 terraform -chdir=iac init         # validates the IaC (plan needs AWS creds)
@@ -67,6 +94,9 @@ moves no money twice. Bob requests $25, Alice approves, the payment is
 refunded. A send to a blocked test payee is refused by compliance.
 Final balances: Alice $880.00, Bob $170.00. Ledger invariant holds,
 audit chain verifies, 3 payment events consumed by the demo group.
+The demo report now also includes a product-analytics snapshot
+(`analytics` in `demo_report.json`): 1 completed payment of $120.00
+that day, 1 refunded, request funnel 1/1 converted, no review flags.
 
 ## Honest limits
 

@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dlp-inspection-engine
+  labels:
+    app: dlp-inspection-engine
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: dlp-inspection-engine
+  template:
+    metadata:
+      labels:
+        app: dlp-inspection-engine
+    spec:
+      containers:
+        - name: engine
+          # Image is a placeholder: build the image from the Dockerfile
+          # in this repo before applying. No image is published here.
+          image: dlp-inspection-engine:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DLP_FAIL_MODE
+              value: "fail-open"
+            - name: DLP_MAX_BODY_BYTES
+              value: "5242880"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5

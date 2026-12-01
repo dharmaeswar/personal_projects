@@ -32,9 +32,17 @@ release is promoted:
   `?limit=&offset=`, plus `/trades/<id>`.
 
 ```bash
-PYTHONPATH=. pytest -q          # 34 tests: API suite + volume + contract + qaops unit tests
+PYTHONPATH=. pytest -q          # 47 tests: API suite + volume + contract + qaops + ai_testing
 python3 run_gate.py             # health checks + suite + JSON gate report, exit 0 on PASS
 ```
+
+## AI-driven testing (`ai_testing/` + `tests/test_ai_testing.py`)
+
+Deterministic, stdlib-only helpers that mirror AI-assisted SDET workflows — no model call, each with tests and a plain-text report for CI:
+
+- `ai_testing/self_healing.py` — self-healing locators: an ordered fallback chain (id, then CSS, then text) so a renamed element heals instead of failing, and the healing is logged; a `StubDriver` stands in for a real Selenium WebDriver in tests (plug a real driver in with a one-method adapter). `find_with_timeout` retries the chain while an element loads late.
+- `ai_testing/anomaly.py` — predictive insights from run history: flags flaky tests (mixed pass/fail), duration drift (recent mean 1.5x the earlier mean), and predicted failures (failure rate ≥ 0.5 over the last 3 runs).
+- `ai_testing/generator.py` — automated test generation: turns a JSON API spec (endpoints, expected status, keys, response contract) into runnable pytest source, so new endpoints get status, key and contract coverage without hand-written boilerplate.
 
 ## Run
 

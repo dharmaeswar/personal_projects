@@ -1,0 +1,7 @@
+config {"type": "table", "tags": ["gold", "customers"], "assertions": {"uniqueKey": ["customer_id"], "nonNull": ["customer_id"]}}
+SELECT c.customer_id, c.state, c.channel,
+       COUNT(o.order_id) AS lifetime_orders,
+       COALESCE(SUM(o.order_total), 0) AS lifetime_value
+FROM bronze_customers c
+LEFT JOIN silver_orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id

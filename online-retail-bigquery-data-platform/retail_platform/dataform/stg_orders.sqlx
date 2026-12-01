@@ -1,0 +1,7 @@
+config {"type": "table", "tags": ["silver", "orders"], "assertions": {"uniqueKey": ["order_id"], "nonNull": ["customer_id", "order_date"]}}
+SELECT order_id, customer_id, product_id, quantity, unit_price,
+       quantity * unit_price AS order_total, order_ts,
+       substr(order_ts, 1, 10) AS order_date, channel, store_id, status
+FROM stg_orders_deduped
+WHERE CAST(quantity AS INTEGER) > 0
+  AND order_id NOT IN (SELECT order_id FROM quarantine_orders)

@@ -1,0 +1,7 @@
+Molecular Discovery GNN Agent — evaluation (seeded data)
+Split: train 44 / val 14 / test 14
+Per-seed GNN test accuracy: 0.929, 0.500, 0.786
+
+GNN ensemble: accuracy 0.786, ROC-AUC 0.725, TP 3 TN 8 FP 2 FN 1
+Baseline:     accuracy 0.643, ROC-AUC 0.725, TP 0 TN 9 FP 1 FN 4
+GNN beats the descriptor baseline on accuracy (0.786 vs 0.643).

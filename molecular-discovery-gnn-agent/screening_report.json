@@ -1,0 +1,120 @@
+{
+ "status": "RELEASED after human approval",
+ "plan": {
+  "question": "Rank virtual candidates by predicted potency",
+  "n_candidates": 12,
+  "acceptance_bar": 0.6
+ },
+ "test_metrics": {
+  "n": 14,
+  "positives": 4,
+  "accuracy": 0.786,
+  "roc_auc": 0.725,
+  "tp": 3,
+  "tn": 8,
+  "fp": 2,
+  "fn": 1,
+  "mean_predicted_prob": 0.381,
+  "observed_rate": 0.286
+ },
+ "checks": {
+  "test_accuracy_at_bar": true,
+  "test_auc_reported": true,
+  "calibration_gap_small": true
+ },
+ "top_candidates": [
+  {
+   "smiles": "CC(=O)Nc1ccncc1C",
+   "note": "methyl pyridyl acetamide",
+   "mean_prob": 0.909,
+   "std_prob": 0.058
+  },
+  {
+   "smiles": "Fc1ccc(NC(C)=O)cc1C",
+   "note": "fluoro methyl acetanilide",
+   "mean_prob": 0.902,
+   "std_prob": 0.051
+  },
+  {
+   "smiles": "CC(=O)Nc1ccccc1C",
+   "note": "ortho-methyl acetanilide",
+   "mean_prob": 0.901,
+   "std_prob": 0.05
+  }
+ ],
+ "claims_kept": [
+  "Test accuracy 0.786 on 14 held-out molecules",
+  "Test ROC-AUC 0.725",
+  "Top candidate CC(=O)Nc1ccncc1C scores mean probability 0.909"
+ ],
+ "claims_rejected": [],
+ "tool_calls": [
+  {
+   "agent": "planner",
+   "tool": "write_plan",
+   "args": {
+    "question": "Rank virtual candidates by predicted potency"
+   },
+   "outcome": "plan with acceptance bar 0.6"
+  },
+  {
+   "agent": "modeler",
+   "tool": "train_gnn",
+   "args": {
+    "n_train": 44,
+    "seed": 0
+   },
+   "outcome": "final train loss 0.2465"
+  },
+  {
+   "agent": "modeler",
+   "tool": "train_gnn",
+   "args": {
+    "n_train": 44,
+    "seed": 1
+   },
+   "outcome": "final train loss 0.2251"
+  },
+  {
+   "agent": "modeler",
+   "tool": "train_gnn",
+   "args": {
+    "n_train": 44,
+    "seed": 2
+   },
+   "outcome": "final train loss 0.2246"
+  },
+  {
+   "agent": "validator",
+   "tool": "check_metrics",
+   "args": {
+    "bar": 0.6
+   },
+   "outcome": "passed"
+  },
+  {
+   "agent": "reviewer",
+   "tool": "check_claim",
+   "args": {
+    "claim": "Test accuracy 0.786 on 14 held-out molec"
+   },
+   "outcome": "kept"
+  },
+  {
+   "agent": "reviewer",
+   "tool": "check_claim",
+   "args": {
+    "claim": "Test ROC-AUC 0.725"
+   },
+   "outcome": "kept"
+  },
+  {
+   "agent": "reviewer",
+   "tool": "check_claim",
+   "args": {
+    "claim": "Top candidate CC(=O)Nc1ccncc1C scores me"
+   },
+   "outcome": "kept"
+  }
+ ]
+}

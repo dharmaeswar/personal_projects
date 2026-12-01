@@ -1,0 +1,28 @@
+Molecular Discovery GNN Agent — screening report
+Status: RELEASED after human approval
+
+Library: 72 seeded molecules (21 potent)
+Split: train 44 / val 14 / test 14
+Final train loss (seed 0): 0.2465
+Test: accuracy 0.786, ROC-AUC 0.725, TP 3 TN 8 FP 2 FN 1
+Acceptance bar 0.60: PASSED {'test_accuracy_at_bar': True, 'test_auc_reported': True, 'calibration_gap_small': True}
+
+Top 3 virtual candidates (mean prob over 3 seeds):
+  CC(=O)Nc1ccncc1C (methyl pyridyl acetamide): 0.909 +/- 0.058
+  Fc1ccc(NC(C)=O)cc1C (fluoro methyl acetanilide): 0.902 +/- 0.051
+  CC(=O)Nc1ccccc1C (ortho-methyl acetanilide): 0.901 +/- 0.050
+
+Reviewer: 3 claims kept, 0 rejected
+  KEPT: Test accuracy 0.786 on 14 held-out molecules
+  KEPT: Test ROC-AUC 0.725
+  KEPT: Top candidate CC(=O)Nc1ccncc1C scores mean probability 0.909
+
+Tool calls traced: 8
+  [planner] write_plan({'question': 'Rank virtual candidates by predicted potency'}) -> plan with acceptance bar 0.6
+  [modeler] train_gnn({'n_train': 44, 'seed': 0}) -> final train loss 0.2465
+  [modeler] train_gnn({'n_train': 44, 'seed': 1}) -> final train loss 0.2251
+  [modeler] train_gnn({'n_train': 44, 'seed': 2}) -> final train loss 0.2246
+  [validator] check_metrics({'bar': 0.6}) -> passed
+  [reviewer] check_claim({'claim': 'Test accuracy 0.786 on 14 held-out molec'}) -> kept
+  [reviewer] check_claim({'claim': 'Test ROC-AUC 0.725'}) -> kept
+  [reviewer] check_claim({'claim': 'Top candidate CC(=O)Nc1ccncc1C scores me'}) -> kept

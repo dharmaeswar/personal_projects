@@ -4,7 +4,9 @@ IFRS 9 / CECL expected credit loss (ECL) validation toolkit in pure Python
 (standard library only, plus pytest for tests). Built for the Barclays
 Quantitative Analyst — Risk Modeler role: it covers the full workflow in
 that job description — staging, ECL calculation, back-testing,
-benchmarking, monitoring and SR 11-7-style documentation.
+benchmarking, monitoring and SR 11-7-style documentation. A wholesale
+rating-model validation module was added later for bank model-validation
+roles covering internal rating systems (Citi Model Validator, AVP).
 
 ## What it does
 
@@ -21,14 +23,24 @@ benchmarking, monitoring and SR 11-7-style documentation.
 - **Monitoring** — stage mix, coverage, top-10 ECL concentration, with breach
   flags (Stage 2 share > 20%, Stage 3 share > 5%, coverage breach,
   top-10 ECL share > 50%).
+- **Wholesale rating validation** (`rating_model.py`) — a 10-grade master
+  scale with calibrated PDs, validated against realised defaults:
+  discriminatory power (accuracy ratio / Gini from the CAP curve),
+  per-grade calibration with binomial z-tests and traffic lights,
+  rating migration matrix and grade-distribution PSI for stability, and
+  exposure concentration (top-10 share, HHI). The default simulation
+  stresses the weakest grades, so calibration has a real finding to report.
 
 ## Files
 
 - `ecl_model.py` — staging, ECL, back-test, benchmark, monitoring.
 - `portfolio.py` — deterministic synthetic loan portfolio (seeded) and
   realised-loss simulation.
+- `rating_model.py` — wholesale obligor portfolio, master scale, rating
+  validation (discrimination, calibration, migration, PSI, concentration).
 - `run_validation.py` — entry script; prints and writes `validation_report.txt`.
 - `tests/test_ecl.py` — 36 pytest tests.
+- `tests/test_rating.py` — 15 pytest tests.
 
 ## Run
 
@@ -47,10 +59,22 @@ python3 -m pytest tests/ -q
 - Monitoring flags: Stage 3 share 5.8% above the 5% limit; coverage at the
   lower bound.
 
+## Example output (300 wholesale obligors, seeds 123 / 99)
+
+- 17 realised defaults; accuracy ratio 0.83 (AUC 0.92) — the grades rank
+  defaulters well.
+- Grade distribution PSI 0.014 (stable); migration 75.3% unchanged,
+  12.3% upgraded, 12.3% downgraded, no multi-notch moves.
+- Calibration finding, reported as found: **grade 8 is RED** — observed
+  default rate 25.0% vs calibrated PD 10.0% (z = +2.00, under-predicted),
+  grade 9 AMBER. Rating verdict: **FAIL** on that one flag.
+- Top-10 exposure share 6.7% — no concentration flag.
+
 ## Honest scope
 
-The portfolio and realised losses are synthetic and seeded for
+The portfolios and realised losses/defaults are synthetic and seeded for
 reproducibility — this is a validation-methods demo, not production credit
 data. No IFRS 9 / CECL production experience is claimed: the toolkit shows
-the methods (staging rules, ECL arithmetic, back-test and benchmark design)
-applied end to end with tests.
+the methods (staging rules, ECL arithmetic, back-test and benchmark design,
+rating calibration and discrimination testing) applied end to end with
+tests.

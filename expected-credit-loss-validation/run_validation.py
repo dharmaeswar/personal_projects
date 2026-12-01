@@ -1,4 +1,4 @@
-"""Run the full ECL validation: staging, ECL, back-test, benchmark, monitoring.
+"""Run the full validation: ECL staging/back-test plus rating validation.
 
 Usage:  python3 run_validation.py
 Writes validation_report.txt next to this script and prints a summary.
@@ -17,6 +17,11 @@ from ecl_model import (
     portfolio_ecl,
 )
 from portfolio import generate_portfolio, simulate_realised_losses
+from rating_model import (
+    generate_wholesale_portfolio,
+    rating_validation_report,
+    simulate_defaults,
+)
 
 
 def main():
@@ -67,6 +72,40 @@ def main():
     for flag in monitor["flags"]:
         lines.append(f"    - {flag}")
     if not monitor["flags"]:
+        lines.append("    - none")
+    lines.append("")
+
+    obligors = generate_wholesale_portfolio(n=300, seed=123)
+    ob_defaults = simulate_defaults(obligors, seed=99)
+    rating = rating_validation_report(obligors, ob_defaults)
+    mig = rating["migration"]
+    lines += [
+        "WHOLESALE RATING MODEL VALIDATION",
+        "=================================",
+        "",
+        f"Obligors: {rating['obligors']}, realised defaults: {rating['defaults']}",
+        f"Accuracy ratio (Gini):   {rating['accuracy_ratio']:.2f} "
+        f"(AUC {rating['auc']:.2f})",
+        f"Grade distribution PSI:  {rating['psi']:.3f}",
+        f"Top-10 exposure share:   {rating['concentration']['top10_share']:.1%}",
+        f"Migration: unchanged {mig['unchanged_share']:.1%}, "
+        f"upgraded {mig['upgraded_share']:.1%}, "
+        f"downgraded {mig['downgraded_share']:.1%}, "
+        f"multi-notch {mig['multi_notch_share']:.1%}",
+        "",
+        "Calibration by grade (predicted PD vs observed default rate):",
+    ]
+    for row in rating["calibration"]:
+        lines.append(
+            f"  Grade {row['grade']:>2}: n={row['obligors']:>3}, "
+            f"PD {row['predicted_pd']:.2%}, observed "
+            f"{row['observed_rate']:.2%}, z={row['z_score']:+.2f}, "
+            f"{row['light']}"
+        )
+    lines += ["", f"Rating verdict: {rating['verdict']}", "Flags:"]
+    for flag in rating["flags"]:
+        lines.append(f"    - {flag}")
+    if not rating["flags"]:
         lines.append("    - none")
     lines.append("")
 

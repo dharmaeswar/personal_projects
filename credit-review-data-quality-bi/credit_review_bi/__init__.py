@@ -19,5 +19,9 @@ from .data import build_dataset
 from .quality import run_quality_checks
 from .governance import Catalog, AccessGovernor
 from .metrics import build_dashboard
+from .profiling import profile_table, key_candidates
+from .mapping import LOAN_MAPPINGS, apply_mappings, reconcile
 
-__all__ = ["build_dataset", "run_quality_checks", "Catalog", "AccessGovernor", "build_dashboard"]
+__all__ = ["build_dataset", "run_quality_checks", "Catalog", "AccessGovernor",
+           "build_dashboard", "profile_table", "key_candidates",
+           "LOAN_MAPPINGS", "apply_mappings", "reconcile"]

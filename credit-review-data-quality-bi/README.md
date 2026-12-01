@@ -64,5 +64,11 @@ only test dependency.
 - `credit_review_bi/quality.py` — quality checks, score, lineage, definitions
 - `credit_review_bi/governance.py` — metadata catalog, access governor
 - `credit_review_bi/metrics.py` — dashboard metrics and text report
+- `credit_review_bi/profiling.py` — dataset profiling: structure, formats,
+  distributions, key candidates and plain-language anomaly notes
+- `credit_review_bi/mapping.py` — source-to-target mapping specifications
+  (field-level rules, defaults, exception handling), their execution, and
+  row-count / amount reconciliation between source and target
 - `run_bi.py` — entry script (report + CSV)
-- `tests/` — pytest suite (data, quality, metrics, governance)
+- `tests/` — pytest suite (data, quality, metrics, governance, profiling,
+  mapping)

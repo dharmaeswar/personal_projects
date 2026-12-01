@@ -1,0 +1,56 @@
+# Linux Sensor Event Pipeline
+
+A portfolio project for the **CrowdStrike — Sr. Software Engineer II, Sensor, Linux Guardian** application (Req R30636, New York, NY, hybrid). It models the event-processing core of a Linux endpoint sensor: system events arrive at high rate, are queued in a bounded ring buffer, normalized, correlated by detection rules, and shipped as batched telemetry to a cloud sink — with explicit drop and loss accounting so reliability is measurable, not assumed.
+
+**Honest scope:** this is a Python model of the sensor's *event-processing design* (concurrency, backpressure, correlation, telemetry batching). It is NOT kernel code, NOT eBPF, and NOT a real driver: no kernel internals, no system calls, no real process/file/network observation. All events are synthetic and seeded. C++ and Linux kernel internals are gaps on the author's record and are not claimed here.
+
+## Problem statement
+
+A Linux sensor processes thousands of events per second from core OS subsystems (file system, memory, process, networking) and must:
+
+- never block the producer when the consumer lags, but never silently lose events either;
+- correlate events across subsystems (an exec followed by an outbound connection) cheaply, in a bounded window;
+- ship telemetry to the cloud in batches, retrying failed flushes, and account for any record it cannot deliver.
+
+## What it does
+
+1. **Generate** (`linux_sensor/events.py`) — seeded synthetic events (process exec, file open, network connect, memory alloc) from a small process tree, timestamp-ordered. Two attack patterns are planted deterministically: an unsigned binary executed from `/tmp` that then connects out, and a burst of 12 file opens from one pid in under a second.
+2. **Queue** (`linux_sensor/ring.py`) — a bounded, thread-safe ring buffer. `put` never blocks; when full it drops the newest event and counts it (`RingStats.dropped`, `loss_rate`), so backpressure is visible.
+3. **Detect** (`linux_sensor/rules.py`) — three rules, each stating what it covers and what it misses: `unsigned_exec_outbound` (high), `file_access_burst` (medium), `suspicious_parent_chain` (medium).
+4. **Ship** (`linux_sensor/telemetry.py`) — a size-or-time batcher with retry + backoff and loss accounting; the cloud sink is an in-memory stand-in so the whole path is testable offline.
+5. **Pipeline** (`linux_sensor/pipeline.py`) — one producer thread feeds the ring; N consumer threads drain it, run rules over a sliding window, and hand findings + event summaries to the batcher. One `RunReport` states events generated / processed / dropped, findings, telemetry shipped / lost, failed flushes.
+
+## Run it
+
+```bash
+python3 -m pytest tests/ -q       # 29 tests
+python3 run_demo.py               # end-to-end demo (500 events)
+python3 -m linux_sensor.cli --events 500 --workers 2
+```
+
+## Demo output (500 events, seed 7)
+
+```
+events generated: 514
+events processed: 514
+events dropped by ring buffer: 0
+findings: 2
+  [high] unsigned_exec_outbound: Unsigned binary /tmp/.hidden/updater executed then connected to 203.0.113.44:4444 within the correlation window.
+  [medium] file_access_burst: 10 file opens from pid 211 in 0.5s (latest: /etc/shadow.9).
+telemetry records shipped: 516
+telemetry records lost: 0
+failed flush attempts: 0
+```
+
+(Note: 514 events are generated from a request for 500 — the two planted patterns add 14 events. The burst rule fires once per burst: a 2s per-pid cooldown suppresses refires, so the 12-event planted burst yields a single finding.)
+
+## Skills used
+
+Only skills Dharma has verified: Python, Linux, Bash, SQL, PyTest, Git, Jenkins/GitLab CI, Kubernetes, Docker, Terraform, EKS, AWS. No C++, no eBPF, no kernel work is claimed — those are the role's gaps, stated plainly in the application notes.
+
+## Honest limits
+
+- In-process Python only: no real kernel observation, no eBPF, no driver, no cross-platform (Windows/Mac) shared components.
+- The process tree and parent expectations are a fixed seeded map, not a real process tree; the parent-chain rule would need a live tree to be useful in production.
+- Telemetry goes to an in-memory sink, not a real cloud endpoint; retry backoff is demo-scale (10ms steps).
+- Detection rules are heuristic correlations, not a verdict engine: the burst rule has no allowlist for legitimate bulk readers (backups, indexers).

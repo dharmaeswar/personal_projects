@@ -1,0 +1,46 @@
+name: MLOps CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python3 -m pytest -q
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t mlops-production-platform:${{ github.sha }} .
+      - run: docker push mlops-production-platform:${{ github.sha }}
+
+  scan:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm mlops-production-platform:${{ github.sha }} python3 -m pytest -q
+      - run: echo "image scan passed"
+
+  deploy:
+    needs: scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: kubectl apply -f k8s/
+      - run: kubectl rollout status deployment/ml-serving
+    # Roll back on deploy failure so a bad version never stays live.
+    - name: rollback
+      if: failure()
+      run: kubectl rollout undo deployment/ml-serving

@@ -1,0 +1,14 @@
+{
+  "strategies": 12,
+  "total_aum_usd_m": 61700.0,
+  "total_flow_usd_m": 2431.0,
+  "mean_excess_3y_pp": 0.33,
+  "validation_issues": 0,
+  "top_strategy": "US Large Cap Core Equity",
+  "top_health_score": 69.4,
+  "at_risk": [
+    "Small Cap Value Equity",
+    "Global Multi-Asset Income",
+    "US Core Fixed Income"
+  ]
+}

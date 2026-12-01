@@ -47,6 +47,30 @@ any real company's systems.
   and escalates in 5 minutes; sev4 becomes a ticket). The
   keep-the-lights-on checklist generator fills in a service's own
   availability, error budget, incidents, and last policy decision.
+- **Health endpoint** (`deployment_guardrails/health_server.py`)
+  — stdlib-only HTTP service exposing `/health` (fleet evaluation
+  summary: services checked, deployable, blocked, guardrail
+  violations, average safety score) and `/ready` (200 when the
+  service registry loads). Read-only: probing it never writes to
+  the audit log. Run it with
+  `python -m deployment_guardrails.health_server --port 8080`.
+- **Container image** (`Dockerfile`) — multi-stage build on
+  `python:3.12-slim`, non-root user (uid 10001), `HEALTHCHECK`
+  against `/health`, serves the health endpoint on port 8080.
+- **Kubernetes manifests** (`k8s/`) — Deployment (3 replicas,
+  readiness probe on `/ready`, liveness probe on `/health`,
+  resource limits 2 CPU / 4096Mi, inside the platform's own caps),
+  ClusterIP Service (internal only, port 8080), and a
+  HorizontalPodAutoscaler (3–9 replicas on 70% CPU).
+- **Terraform module** (`terraform/main.tf`) — AWS infrastructure
+  for the service: ECR repository (immutable tags, scan on push),
+  ECS cluster (Container Insights on), Fargate task definition and
+  service with a deployment circuit breaker and automatic rollback,
+  task execution IAM role, CloudWatch log group, and a security
+  group that allows port 8080 only from inside the VPC
+  (`assign_public_ip = false`). Subnets are looked up from the
+  default VPC at plan time, not hard-coded. Demo template only: no
+  real AWS account is contacted and no state backend is configured.
 - **Fleet report** (`deployment_guardrails/report.py`) — one text
   report for the whole fleet, with violations per service and the
   checklist for the riskiest service.
@@ -84,9 +108,10 @@ log in `fleet_data/guardrails.db` (4 decisions recorded, 1 rejection).
 ## How to run
 
 ```bash
-pip install -r requirements.txt   # pytest only; everything else is stdlib
+pip install -r requirements.txt   # pytest + pyyaml (tests only); runtime is stdlib
 python3 run_platform.py           # demo: guardrails, fleet scores, audit log, report
-python3 -m pytest -q              # 18 tests
+python3 -m pytest -q              # 29 tests (18 platform + 11 deployment artifacts)
+python3 -m deployment_guardrails.health_server --port 8080   # /health, /ready
 ```
 
 ## Layout
@@ -99,9 +124,13 @@ deployment_guardrails/
   audit.py       SQLite audit log of deployment decisions
   oncall.py      alert routing + keep-the-lights-on checklists
   report.py      fleet text report generator
+  health_server.py  stdlib HTTP service: /health and /ready endpoints
 run_platform.py  runner: registry -> guardrails -> fleet -> audit -> report
 services.json    demo fleet definitions (templates + reliability numbers)
-tests/           18 pytest tests
+Dockerfile       container image (non-root, HEALTHCHECK on /health)
+k8s/             Deployment (3 replicas, probes, limits), Service, HPA
+terraform/       AWS IaC: ECR, ECS cluster/service, IAM, logs, security group
+tests/           29 pytest tests (platform, IaC, health endpoints)
 ```
 
 ## Honest limits
@@ -116,5 +145,13 @@ tests/           18 pytest tests
   it records what this platform ran, not what any team shipped.
 - Alert routing is a static severity table, not a live paging
   integration; no alert is actually sent anywhere.
-- No Kubernetes, AWS, or MySQL is used or claimed here; the
-  platform runs entirely on local Python and SQLite.
+- No Kubernetes cluster, AWS account, or container runtime is
+  contacted here; the manifests and Terraform are validated by
+  tests that parse the real files (YAML for Kubernetes, HCL for
+  Terraform — the HCL parses cleanly), not by applying them, and
+  the service has never run on a real cluster.
+- Spinnaker is not modelled or claimed: the guardrails, canary
+  stages, and rollback policy are the platform's own Python
+  implementation of the same ideas, not a Spinnaker deployment.
+- The health endpoint is a demo service; it does not serve real
+  deployment traffic and the audit log stays local SQLite.

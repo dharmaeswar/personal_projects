@@ -1,0 +1,17 @@
+# ClusterIP Service fronting the guardrails platform pods.
+# Internal-only: only other platform services call the guardrails
+# API, so there is no public ingress here.
+apiVersion: v1
+kind: Service
+metadata:
+  name: deployment-guardrails
+  labels:
+    app: deployment-guardrails
+spec:
+  type: ClusterIP
+  selector:
+    app: deployment-guardrails
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

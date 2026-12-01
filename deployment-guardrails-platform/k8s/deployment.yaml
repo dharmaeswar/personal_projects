@@ -1,0 +1,51 @@
+# Kubernetes Deployment for the guardrails platform service.
+# 3 replicas; readiness and liveness probes hit the /ready and /health
+# endpoints the service itself exposes. Resource limits stay inside
+# the platform's own guardrails (max 4 CPU cores, max 8192 MB) — see
+# deployment_guardrails/policies.py MAX_CPU_CORES / MAX_MEMORY_MB.
+# The image is the one built by the Dockerfile at the repo root.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-guardrails
+  labels:
+    app: deployment-guardrails
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: deployment-guardrails
+  template:
+    metadata:
+      labels:
+        app: deployment-guardrails
+    spec:
+      containers:
+        - name: guardrails
+          image: deployment-guardrails:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: GUARDRAILS_CONFIG
+              value: /app/services.json
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "512Mi"
+            limits:
+              cpu: "2"
+              memory: "4096Mi"

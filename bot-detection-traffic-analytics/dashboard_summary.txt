@@ -1,0 +1,30 @@
+BOT DETECTION — DAILY SUMMARY
+Accounts scored: 500 (train 300, test 200)
+Operating threshold: 0.926 (F1-calibrated on train)
+
+Test set: precision 1.000 | recall 0.959 | F1 0.979 | ROC-AUC 1.000
+False-positive rate: 0.000 (TP=70 FP=0 TN=127 FN=3)
+Legit automation wrongly flagged: 0 of 25
+
+Per-segment F1:
+  fake_account       n=24   precision 1.000 recall 0.917 f1 0.957 (FP 0)
+  human              n=102  precision 0.000 recall 0.000 f1 0.000 (FP 0)
+  legit_automation   n=25   precision 0.000 recall 0.000 f1 0.000 (FP 0)
+  metric_inflation   n=19   precision 1.000 recall 0.947 f1 0.973 (FP 0)
+  scraper            n=30   precision 1.000 recall 1.000 f1 1.000 (FP 0)
+
+Coordinated clusters found: 26, flagged: 22
+  cluster size 10, mean anomaly 4.597, members: acct-0002, acct-0086, acct-0128, acct-0143, acct-0169, acct-0176
+  cluster size 12, mean anomaly 4.593, members: acct-0029, acct-0077, acct-0163, acct-0289, acct-0304, acct-0339
+  cluster size 9, mean anomaly 4.194, members: acct-0000, acct-0005, acct-0058, acct-0060, acct-0085, acct-0157
+  cluster size 7, mean anomaly 4.042, members: acct-0024, acct-0204, acct-0211, acct-0300, acct-0427, acct-0438
+  cluster size 9, mean anomaly 3.719, members: acct-0184, acct-0247, acct-0253, acct-0255, acct-0269, acct-0278
+
+Threshold sweep (test set):
+  t=0.2 precision 0.986 recall 1.000 f1 0.993 FPR 0.008 flagged 74
+  t=0.3 precision 1.000 recall 1.000 f1 1.000 FPR 0.000 flagged 73
+  t=0.4 precision 1.000 recall 1.000 f1 1.000 FPR 0.000 flagged 73
+  t=0.5 precision 1.000 recall 1.000 f1 1.000 FPR 0.000 flagged 73
+  t=0.6 precision 1.000 recall 1.000 f1 1.000 FPR 0.000 flagged 73
+  t=0.7 precision 1.000 recall 1.000 f1 1.000 FPR 0.000 flagged 73
+  t=0.8 precision 1.000 recall 1.000 f1 1.000 FPR 0.000 flagged 73

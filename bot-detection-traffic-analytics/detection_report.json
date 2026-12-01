@@ -1,0 +1,2047 @@
+{
+  "seed": 42,
+  "n_accounts": 500,
+  "n_train": 300,
+  "n_test": 200,
+  "threshold": 0.926,
+  "evaluation": {
+    "threshold": 0.926,
+    "confusion_matrix": {
+      "tp": 70,
+      "fp": 0,
+      "tn": 127,
+      "fn": 3
+    },
+    "precision": 1.0,
+    "recall": 0.959,
+    "f1": 0.979,
+    "roc_auc": 1.0,
+    "false_positive_rate": 0.0,
+    "per_segment": {
+      "fake_account": {
+        "n": 24,
+        "precision": 1.0,
+        "recall": 0.917,
+        "f1": 0.957,
+        "false_positives": 0
+      },
+      "human": {
+        "n": 102,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positives": 0
+      },
+      "legit_automation": {
+        "n": 25,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positives": 0
+      },
+      "metric_inflation": {
+        "n": 19,
+        "precision": 1.0,
+        "recall": 0.947,
+        "f1": 0.973,
+        "false_positives": 0
+      },
+      "scraper": {
+        "n": 30,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positives": 0
+      }
+    },
+    "threshold_sweep": [
+      {
+        "threshold": 0.2,
+        "precision": 0.986,
+        "recall": 1.0,
+        "f1": 0.993,
+        "false_positive_rate": 0.008,
+        "flagged": 74
+      },
+      {
+        "threshold": 0.3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "flagged": 73
+      },
+      {
+        "threshold": 0.4,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "flagged": 73
+      },
+      {
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "flagged": 73
+      },
+      {
+        "threshold": 0.6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "flagged": 73
+      },
+      {
+        "threshold": 0.7,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "flagged": 73
+      },
+      {
+        "threshold": 0.8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "flagged": 73
+      }
+    ]
+  },
+  "flagged_clusters": [
+    {
+      "members": [
+        "acct-0002",
+        "acct-0086",
+        "acct-0128",
+        "acct-0143",
+        "acct-0169",
+        "acct-0176",
+        "acct-0239",
+        "acct-0250",
+        "acct-0323",
+        "acct-0363"
+      ],
+      "size": 10,
+      "mean_anomaly_score": 4.597
+    },
+    {
+      "members": [
+        "acct-0029",
+        "acct-0077",
+        "acct-0163",
+        "acct-0289",
+        "acct-0304",
+        "acct-0339",
+        "acct-0392",
+        "acct-0399",
+        "acct-0410",
+        "acct-0448",
+        "acct-0459",
+        "acct-0482"
+      ],
+      "size": 12,
+      "mean_anomaly_score": 4.593
+    },
+    {
+      "members": [
+        "acct-0000",
+        "acct-0005",
+        "acct-0058",
+        "acct-0060",
+        "acct-0085",
+        "acct-0157",
+        "acct-0284",
+        "acct-0319",
+        "acct-0478"
+      ],
+      "size": 9,
+      "mean_anomaly_score": 4.194
+    },
+    {
+      "members": [
+        "acct-0024",
+        "acct-0204",
+        "acct-0211",
+        "acct-0300",
+        "acct-0427",
+        "acct-0438",
+        "acct-0455"
+      ],
+      "size": 7,
+      "mean_anomaly_score": 4.042
+    },
+    {
+      "members": [
+        "acct-0184",
+        "acct-0247",
+        "acct-0253",
+        "acct-0255",
+        "acct-0269",
+        "acct-0278",
+        "acct-0279",
+        "acct-0326",
+        "acct-0456"
+      ],
+      "size": 9,
+      "mean_anomaly_score": 3.719
+    },
+    {
+      "members": [
+        "acct-0084",
+        "acct-0153",
+        "acct-0256",
+        "acct-0389"
+      ],
+      "size": 4,
+      "mean_anomaly_score": 3.536
+    },
+    {
+      "members": [
+        "acct-0014",
+        "acct-0030",
+        "acct-0042",
+        "acct-0134",
+        "acct-0177",
+        "acct-0180",
+        "acct-0195",
+        "acct-0222",
+        "acct-0230",
+        "acct-0245",
+        "acct-0260",
+        "acct-0262",
+        "acct-0418",
+        "acct-0467"
+      ],
+      "size": 14,
+      "mean_anomaly_score": 3.494
+    },
+    {
+      "members": [
+        "acct-0007",
+        "acct-0018",
+        "acct-0050",
+        "acct-0120",
+        "acct-0126",
+        "acct-0185",
+        "acct-0196",
+        "acct-0249",
+        "acct-0274",
+        "acct-0280",
+        "acct-0294",
+        "acct-0350"
+      ],
+      "size": 12,
+      "mean_anomaly_score": 3.317
+    },
+    {
+      "members": [
+        "acct-0054",
+        "acct-0061",
+        "acct-0231",
+        "acct-0343",
+        "acct-0387",
+        "acct-0396",
+        "acct-0416",
+        "acct-0458"
+      ],
+      "size": 8,
+      "mean_anomaly_score": 3.297
+    },
+    {
+      "members": [
+        "acct-0129",
+        "acct-0240",
+        "acct-0265",
+        "acct-0352",
+        "acct-0354",
+        "acct-0445"
+      ],
+      "size": 6,
+      "mean_anomaly_score": 3.206
+    },
+    {
+      "members": [
+        "acct-0008",
+        "acct-0021",
+        "acct-0073",
+        "acct-0148",
+        "acct-0190",
+        "acct-0202",
+        "acct-0316",
+        "acct-0434"
+      ],
+      "size": 8,
+      "mean_anomaly_score": 3.175
+    },
+    {
+      "members": [
+        "acct-0040",
+        "acct-0045",
+        "acct-0056",
+        "acct-0087",
+        "acct-0167",
+        "acct-0243",
+        "acct-0347",
+        "acct-0349",
+        "acct-0495"
+      ],
+      "size": 9,
+      "mean_anomaly_score": 3.138
+    },
+    {
+      "members": [
+        "acct-0063",
+        "acct-0067",
+        "acct-0179",
+        "acct-0206",
+        "acct-0409",
+        "acct-0454"
+      ],
+      "size": 6,
+      "mean_anomaly_score": 3.13
+    },
+    {
+      "members": [
+        "acct-0047",
+        "acct-0065",
+        "acct-0074",
+        "acct-0194",
+        "acct-0229",
+        "acct-0369",
+        "acct-0391",
+        "acct-0481",
+        "acct-0496"
+      ],
+      "size": 9,
+      "mean_anomaly_score": 3.129
+    },
+    {
+      "members": [
+        "acct-0164",
+        "acct-0223",
+        "acct-0233",
+        "acct-0293",
+        "acct-0314",
+        "acct-0372",
+        "acct-0433"
+      ],
+      "size": 7,
+      "mean_anomaly_score": 3.075
+    },
+    {
+      "members": [
+        "acct-0095",
+        "acct-0162",
+        "acct-0248",
+        "acct-0318",
+        "acct-0423",
+        "acct-0462",
+        "acct-0487"
+      ],
+      "size": 7,
+      "mean_anomaly_score": 3.051
+    },
+    {
+      "members": [
+        "acct-0037",
+        "acct-0135",
+        "acct-0141",
+        "acct-0171",
+        "acct-0191",
+        "acct-0328",
+        "acct-0368",
+        "acct-0428",
+        "acct-0469",
+        "acct-0474"
+      ],
+      "size": 10,
+      "mean_anomaly_score": 3.023
+    },
+    {
+      "members": [
+        "acct-0123",
+        "acct-0125",
+        "acct-0150",
+        "acct-0224",
+        "acct-0234",
+        "acct-0267",
+        "acct-0290",
+        "acct-0311",
+        "acct-0322",
+        "acct-0329",
+        "acct-0357",
+        "acct-0371",
+        "acct-0383",
+        "acct-0490"
+      ],
+      "size": 14,
+      "mean_anomaly_score": 2.964
+    },
+    {
+      "members": [
+        "acct-0006",
+        "acct-0227",
+        "acct-0236",
+        "acct-0263",
+        "acct-0400"
+      ],
+      "size": 5,
+      "mean_anomaly_score": 2.916
+    },
+    {
+      "members": [
+        "acct-0020",
+        "acct-0066",
+        "acct-0094",
+        "acct-0170",
+        "acct-0215",
+        "acct-0334",
+        "acct-0385",
+        "acct-0419",
+        "acct-0457"
+      ],
+      "size": 9,
+      "mean_anomaly_score": 2.553
+    },
+    {
+      "members": [
+        "acct-0022",
+        "acct-0081",
+        "acct-0102",
+        "acct-0155",
+        "acct-0287",
+        "acct-0332",
+        "acct-0374"
+      ],
+      "size": 7,
+      "mean_anomaly_score": 2.541
+    },
+    {
+      "members": [
+        "acct-0012",
+        "acct-0013",
+        "acct-0089",
+        "acct-0142",
+        "acct-0306",
+        "acct-0330",
+        "acct-0360",
+        "acct-0375"
+      ],
+      "size": 8,
+      "mean_anomaly_score": 2.43
+    }
+  ],
+  "n_clusters_found": 26,
+  "false_positive_watch": {
+    "legit_automation_flagged": 0,
+    "legit_automation_total": 25
+  },
+  "decisions": [
+    {
+      "account_id": "acct-0300",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 2.475,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0301",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 2.943,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0302",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 1.34,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0303",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 1.69,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0304",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 7.822,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0305",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 2.148,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0306",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 2.125,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0307",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 2.322,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0308",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.019,
+      "anomaly_score": 4.181,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0309",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 8.022,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0310",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.221,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0311",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 1.9,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0312",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.004,
+      "anomaly_score": 2.96,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0313",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.752,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0314",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.885,
+      "anomaly_score": 2.366,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0315",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.022,
+      "anomaly_score": 2.552,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0316",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 0.997,
+      "anomaly_score": 2.768,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0317",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.028,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0318",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 3.226,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0319",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 6.344,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0320",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.66,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0321",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 3.105,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0322",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.958,
+      "anomaly_score": 1.499,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0323",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 6.444,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0324",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.386,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0325",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.02,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0326",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 5.97,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0327",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.5,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0328",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 4.214,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0329",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 5.723,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0330",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 2.906,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0331",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.53,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0332",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.997,
+      "anomaly_score": 2.627,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0333",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.005,
+      "anomaly_score": 1.305,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0334",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.986,
+      "anomaly_score": 1.722,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0335",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.004,
+      "anomaly_score": 3.021,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0336",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 0.769,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0337",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.029,
+      "anomaly_score": 1.266,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0338",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.006,
+      "anomaly_score": 1.309,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0339",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.993,
+      "anomaly_score": 5.137,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0340",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 1.192,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0341",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.004,
+      "anomaly_score": 4.198,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0342",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 5.95,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0343",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 4.332,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0344",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 0.979,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0345",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 1.903,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0346",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.458,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0347",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 3.304,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0348",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 1.567,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0349",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 2.346,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0350",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 2.476,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0351",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.503,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0352",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.93,
+      "anomaly_score": 1.676,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0353",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 2.632,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0354",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 1.993,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0355",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 3.549,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0356",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.569,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0357",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 4.303,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0358",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.007,
+      "anomaly_score": 1.455,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0359",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 5.763,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0360",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 3.557,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0361",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.004,
+      "anomaly_score": 2.387,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0362",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 2.039,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0363",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 2.502,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0364",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 2.338,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0365",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.008,
+      "anomaly_score": 5.408,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0366",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.006,
+      "anomaly_score": 0.948,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0367",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.214,
+      "anomaly_score": 1.832,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0368",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 3.392,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0369",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 3.262,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0370",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.399,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0371",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 2.372,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0372",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.973,
+      "anomaly_score": 1.596,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0373",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.004,
+      "anomaly_score": 2.276,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0374",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 2.022,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0375",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.821,
+      "anomaly_score": 1.967,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0376",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 4.13,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0377",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 0.823,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0378",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 7.997,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0379",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 4.194,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0380",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.007,
+      "anomaly_score": 2.866,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0381",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.009,
+      "anomaly_score": 1.091,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0382",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 3.881,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0383",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.991,
+      "anomaly_score": 1.817,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0384",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.013,
+      "anomaly_score": 4.464,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0385",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 5.247,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0386",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.507,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0387",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.983,
+      "anomaly_score": 3.887,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0388",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.006,
+      "anomaly_score": 1.019,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0389",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 5.354,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0390",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 1.045,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0391",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 3.633,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0392",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 5.802,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0393",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 0.858,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0394",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 3.553,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0395",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 2.836,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0396",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 3.807,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0397",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 5.705,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0398",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 7.86,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0399",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 5.627,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0400",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 2.817,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0401",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 2.862,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0402",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 0.62,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0403",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.012,
+      "anomaly_score": 2.578,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0404",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.781,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0405",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.285,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0406",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.006,
+      "anomaly_score": 3.221,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0407",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 0.784,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0408",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 17.476,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0409",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 2.252,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0410",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 3.672,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0411",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 6.851,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0412",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 2.36,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0413",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 0.757,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0414",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.004,
+      "anomaly_score": 0.852,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0415",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 2.098,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0416",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 2.259,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0417",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 7.737,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0418",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.991,
+      "anomaly_score": 2.428,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0419",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.997,
+      "anomaly_score": 1.98,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0420",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 3.464,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0421",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 2.387,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0422",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.389,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0423",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 4.784,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0424",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.65,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0425",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.004,
+      "anomaly_score": 2.974,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0426",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 1.562,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0427",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 6.477,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0428",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 5.674,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0429",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.059,
+      "anomaly_score": 2.862,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0430",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.812,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0431",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.316,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0432",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.008,
+      "anomaly_score": 1.326,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0433",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.995,
+      "anomaly_score": 1.922,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0434",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 0.998,
+      "anomaly_score": 5.924,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0435",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.005,
+      "anomaly_score": 1.089,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0436",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 8.307,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0437",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 7.846,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0438",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 4.072,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0439",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.007,
+      "anomaly_score": 0.79,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0440",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.004,
+      "anomaly_score": 3.317,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0441",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 8.022,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0442",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 5.766,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0443",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 0.923,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0444",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 3.526,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0445",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 4.503,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0446",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 7.591,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0447",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.825,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0448",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.997,
+      "anomaly_score": 1.696,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0449",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.389,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0450",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 1.146,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0451",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.088,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0452",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.024,
+      "anomaly_score": 1.942,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0453",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.479,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0454",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.984,
+      "anomaly_score": 2.271,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0455",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 4.037,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0456",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.984,
+      "anomaly_score": 1.685,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0457",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 0.994,
+      "anomaly_score": 3.007,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0458",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 3.791,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0459",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 5.311,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0460",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 2.101,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0461",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 0.792,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0462",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.996,
+      "anomaly_score": 2.614,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0463",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.221,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0464",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.022,
+      "anomaly_score": 2.27,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0465",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 0.828,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0466",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.01,
+      "anomaly_score": 5.442,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0467",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 4.849,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0468",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 0.897,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0469",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.995,
+      "anomaly_score": 2.129,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0470",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 1.408,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0471",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 2.437,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0472",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.008,
+      "anomaly_score": 2.327,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0473",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.859,
+      "anomaly_score": 1.228,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0474",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.991,
+      "anomaly_score": 2.915,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0475",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 0.974,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0476",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 0.755,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0477",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 0.999,
+      "anomaly_score": 2.169,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0478",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 5.592,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0479",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.319,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0480",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.013,
+      "anomaly_score": 7.944,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0481",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.996,
+      "anomaly_score": 1.869,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0482",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 5.888,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0483",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.006,
+      "anomaly_score": 1.481,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0484",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 7.824,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0485",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 0.98,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0486",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.913,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0487",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 0.996,
+      "anomaly_score": 1.996,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0488",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.001,
+      "anomaly_score": 6.519,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0489",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 0.628,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0490",
+      "segment": "fake_account",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 2.378,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0491",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 3.509,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0492",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.004,
+      "anomaly_score": 2.902,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0493",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.003,
+      "anomaly_score": 3.644,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0494",
+      "segment": "legit_automation",
+      "label": 0,
+      "probability": 0.005,
+      "anomaly_score": 2.826,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0495",
+      "segment": "metric_inflation",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 2.133,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0496",
+      "segment": "scraper",
+      "label": 1,
+      "probability": 1.0,
+      "anomaly_score": 3.994,
+      "flagged": true
+    },
+    {
+      "account_id": "acct-0497",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.0,
+      "anomaly_score": 1.314,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0498",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 1.282,
+      "flagged": false
+    },
+    {
+      "account_id": "acct-0499",
+      "segment": "human",
+      "label": 0,
+      "probability": 0.002,
+      "anomaly_score": 3.365,
+      "flagged": false
+    }
+  ]
+}

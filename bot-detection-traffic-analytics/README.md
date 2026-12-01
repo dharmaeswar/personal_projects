@@ -1,0 +1,117 @@
+# Bot Detection: Traffic Analytics
+
+Detection pipelines for platform abuse — fake-account waves, large-scale
+scraping, and metric inflation (downloads/likes) — built the way a
+Trust & Safety data engineer would build them: feature extraction from
+traffic, account and behavioural data; robust anomaly scoring;
+graph-based clustering of coordinated activity; a supervised classifier
+calibrated on the precision/recall trade-off; and a feedback loop with
+per-segment evaluation, false-positive monitoring and a dashboard.
+
+Built as a portfolio project for a Senior Software/Data Engineer, Bot
+Detection application (detection pipelines on large-scale traffic and
+activity data, anomaly detection, clustering of coordinated activity,
+graph-based approaches, supervised classifiers, dashboards, alerting).
+
+## What it does
+
+1. **Feature extraction** (`botdetect/features.py`) — per-account
+   features from requests, sessions, endpoints, error rate, user-agent
+   and IP diversity, account age, download/like velocity, night share
+   and API share; plus the identity signals (IP subnet, user-agent,
+   creation day) used for clustering.
+2. **Anomaly scoring** (`botdetect/anomaly.py`) — median/MAD robust
+   z-scores per feature, so a bot wave cannot drag the baseline the way
+   a mean/std baseline would; combined score is the mean of the
+   strongest few z-scores, with top contributors listed per account.
+3. **Coordinated-activity clustering** (`botdetect/clustering.py`) —
+   graph-based: two accounts link only when they share BOTH an IP
+   subnet AND an identical user-agent AND were created within 7 days.
+   Requiring the pair matters — a shared user-agent alone chains the
+   whole population into one component, and a shared subnet alone can
+   just be NAT. Connected components (union-find) are the candidate
+   waves; a cluster is flagged when it is large and bot-like on average.
+4. **Supervised classifier** (`botdetect/classifier.py`) — logistic
+   regression written from scratch (stdlib only): standardisation,
+   batch gradient descent, and a decision threshold calibrated by
+   maximising F1 on the training split.
+5. **Evaluation** (`botdetect/evaluation.py`) — confusion matrix,
+   precision/recall/F1, ROC-AUC, false-positive rate, per-segment
+   slices (a win on scrapers must not hide a failure on fake accounts),
+   and a threshold sweep table.
+6. **Pipeline** (`botdetect/pipeline.py`) — seeded synthetic data
+   (500 accounts: humans, scrapers, fake-account waves,
+   metric-inflation bots, and legitimate automation such as CI and
+   research crawlers — the false-positive trap), train/test split,
+   full detection flow, SQLite store for dashboard queries, JSON
+   report and plain-text dashboard summary.
+
+## How to run
+
+```bash
+pip install -r requirements.txt   # pytest only
+python -m pytest -q               # 44 tests
+python run_detection.py           # writes detection_report.json + detection_results.db + dashboard_summary.txt
+```
+
+## Results from a real run
+
+Seeded synthetic dataset, 500 accounts (300 train / 200 test).
+Operating threshold 0.926, calibrated by F1 on the training split:
+
+| Metric (test set) | Value |
+|---|---|
+| Precision | 1.000 |
+| Recall | 0.959 |
+| F1 | 0.979 |
+| ROC-AUC | 1.000 |
+| False-positive rate | 0.000 |
+| Confusion matrix | TP=70, FP=0, TN=127, FN=3 |
+
+Per-segment F1: scraper 1.000, metric inflation 0.973, fake account
+0.957. Legitimate automation wrongly flagged: 0 of 25 — velocity
+alone does not condemn CI and research crawlers. Coordinated
+clusters: 26 found, 22 flagged (sizes 3–12, mean anomaly 2.8–4.6).
+
+Threshold sweep (test set): at t=0.2 recall reaches 1.000 but one
+legitimate account is flagged (precision 0.986, FPR 0.008); at
+t=0.3–0.8 precision stays 1.000 with recall 1.000 on the sweep grid —
+the operating point is a judgement call about how much review burden
+each extra caught bot is worth, not a number the sweep picks alone.
+
+## Honest limits
+
+- **All data is synthetic and seeded.** No real platform, users,
+  traffic, or abuse campaigns are involved, and nothing here is a
+  claim about any employer's systems or about the author's work
+  history; it is a self-contained demo built from scratch.
+- **The classes are separable by design.** Precision 1.000 on a
+  synthetic test set says the generator's bot behaviour is distinct
+  from its human behaviour — on real traffic the same pipeline would
+  face adaptive attackers, spoofed signals and far messier overlap.
+  The 3 missed bots (all fake accounts with near-human behaviour) are
+  the realistic part: the hardest bots are the ones that look human.
+- **The classifier is a from-scratch logistic regression**, not a
+  production model: no streaming detection, no online learning, no
+  adversarial-robustness measurement of individual features as
+  attackers adapt — those are the next steps, not claims made here.
+- **Clustering is deliberately narrow**: subnet + user-agent +
+  creation window. Real coordinated activity also hides behind
+  residential proxies, rotating clients and staggered creation, which
+  this rule would miss.
+- **Evaluation is on a held-out split of the same synthetic
+  distribution**, not on live traffic with delayed labels.
+
+## Project layout
+
+```
+botdetect/
+  features.py     per-account feature extraction + identity signals
+  anomaly.py      median/MAD robust z-scores, combined score
+  clustering.py   union-find coordinated-activity clusters
+  classifier.py   from-scratch logistic regression + F1 threshold calibration
+  evaluation.py   confusion matrix / P-R / F1 / ROC-AUC / segments / sweep
+  pipeline.py     seeded synthetic data + end-to-end run + dashboard text
+run_detection.py  CLI entry point
+tests/            44 pytest tests
+```

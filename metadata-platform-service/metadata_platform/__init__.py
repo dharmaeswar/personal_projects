@@ -1,0 +1,1 @@
+"""Metadata Platform Service package."""

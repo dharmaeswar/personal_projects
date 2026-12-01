@@ -8,6 +8,13 @@ in control.
 Built as the role project for the **Chewy — Software Engineer I, AI Supply
 Chain Operations** application (Req R30985-1, Bellevue, WA).
 
+Updated Dec 1, 2026 for the **Cardinal Health — Sr Data Analyst, Sourcing
+Solutions & Commercial Intelligence** application (Job 20191535, Dublin,
+OH): added the EDI 852/867 supplier sales and inventory reporting module
+(`ai_ops/edi_reporting.py`) for supplier data and analytics programs, with
+data-quality validation, reconciliation against internal inventory, and
+per-supplier scorecards. The original Chewy modules are unchanged.
+
 **Demo project. Synthetic data only.** No real Chewy system, warehouse,
 order, or employee data is involved. All SKUs, runbooks, inventory numbers,
 and eval tasks are seeded demo data. No network calls and no real model
@@ -49,6 +56,16 @@ representative tasks so bad answers are caught before operators trust them.
   numeric accuracy (recomputed from the data), and safe abstention when the
   question is unanswerable. Per-task pass/fail plus a summary report, so
   inaccurate or unexpected results are visible and fixable.
+- **EDI 852/867 supplier reporting** (`ai_ops/edi_reporting.py`) — parses
+  supplier EDI 852 (Product Activity Data: sales and on-hand quantities)
+  and EDI 867 (Product Transfer and Resale Report) transmissions in a
+  simplified segment format, validates them (duplicate control numbers,
+  unknown products, missing or negative quantities, stale reporting
+  dates, products a supplier is not registered to report), reconciles
+  supplier-reported on-hand stock against internal inventory with a 10%
+  variance flag, and builds a per-supplier scorecard (units sold, units
+  resold, reported on-hand, weeks of supply, reconciliation flags). Seeded
+  with synthetic healthcare-distribution products and suppliers.
 - **Service + UI** (`ai_ops/service.py`) — a standard-library HTTP API
   (`/ask`, `/workflows`, `/eval`, `/health`) and a small browser dashboard
   at `/` that calls the API: ask a question, see sources, draft and approve
@@ -57,7 +74,7 @@ representative tasks so bad answers are caught before operators trust them.
 ## Run it
 
 ```bash
-python3 run_demo.py        # knowledge + analytics + workflow + eval, printed
+python3 run_demo.py        # knowledge + analytics + EDI reporting + workflow + eval, printed
 python3 run_service.py     # serves the API + dashboard on http://localhost:8080
 python3 -m pytest tests/ -q
 ```
@@ -68,6 +85,7 @@ python3 -m pytest tests/ -q
 ai_ops/
   knowledge.py    runbook store + retrieval + grounded answers
   analytics.py    seeded inventory data + computed answers
+  edi_reporting.py  EDI 852/867 parsing, validation, reconciliation, scorecards
   workflows.py    draft/approve/reject tasks + audit log + idempotency
   evaluate.py     representative-task eval harness
   service.py      stdlib HTTP API + dashboard

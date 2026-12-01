@@ -1,6 +1,7 @@
 """End-to-end demo: knowledge, analytics, workflow draft + approval, eval."""
 
 from ai_ops.analytics import answer as analytics_answer
+from ai_ops.edi_reporting import demo_report
 from ai_ops.evaluate import run_eval
 from ai_ops.knowledge import answer as knowledge_answer
 from ai_ops.workflows import WorkflowStore, draft_reorders
@@ -33,6 +34,21 @@ def main():
         approved = store.review(tasks[0]["id"], approve=True, reviewer="operator-demo")
         print(f"Human approved {approved['id']}; the rest stay drafts until reviewed.")
         print(f"Audit log: {store.audit}")
+
+    print("\n== EDI 852/867 supplier reporting ==")
+    edi = demo_report()
+    print(f"Parsed {len(edi['records_852'])} 852 activity records and "
+          f"{len(edi['records_867'])} 867 transfer records.")
+    print(f"Validation issues: {len(edi['issues'])}.")
+    for row in edi["reconciliation"]:
+        print(f"  {row['product']} at {row['dc']}: reported {row.get('qty_on_hand')} "
+              f"vs internal {row.get('internal_on_hand')} "
+              f"(variance {row['variance']}, flagged={row['flagged']})")
+    for card in edi["scorecard"]:
+        print(f"  {card['supplier']}: sold {card['units_sold']}, resold "
+              f"{card['units_resold']}, on hand {card['reported_on_hand']}, "
+              f"{card['weeks_of_supply']} weeks of supply, "
+              f"{card['reconciliation_flags']} reconciliation flags")
 
     print("\n== AI evaluation (representative tasks) ==")
     report = run_eval()

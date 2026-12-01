@@ -29,6 +29,13 @@ and profiling and tuning frame rate, latency, power, and thermals.
   the scene throttles.
 - **End-to-end pipeline** (`spatial_ui/pipeline.py`) — load a scene JSON,
   validate it, run a gaze hit-test, profile it, and emit a JSON report.
+- **Animation** (`spatial_ui/animation.py`) — spring-physics panel
+  transitions (damped harmonic oscillator: underdamped springs overshoot
+  and ring, critically damped settle without overshoot) sampled at the
+  90 Hz render rate, plus a cubic ease curve and a gaze / pinch / voice
+  gesture state machine with illegal transitions rejected. A 180 N/m,
+  damping 0.7 spring settles in 0.522 s with 4.6% overshoot; damping 1.0
+  settles in 0.556 s with no overshoot.
 
 ## Run it
 
@@ -36,6 +43,7 @@ and profiling and tuning frame rate, latency, power, and thermals.
 pip install -r requirements.txt   # pytest only; the library is stdlib-only
 python -m pytest -q
 python run_demo.py scenes/home-view.json 0 0 -1.5
+python -c "from spatial_ui.animation import SpringConfig, settle_time, max_overshoot; c = SpringConfig(damping_ratio=0.7); print(settle_time(c), max_overshoot(c))"
 ```
 
 ## Demo results
@@ -69,9 +77,11 @@ overlapping panels) is correctly reported as not shippable, with
 
 ## Tests
 
-32 tests (`tests/test_spatial_ui.py`), covering geometry, layout rules,
+44 tests (`tests/test_spatial_ui.py`), covering geometry, layout rules,
 hit-testing (including occlusion and dwell selection), profiler math and
-determinism, and the end-to-end report. All pass.
+determinism, spring animation (overshoot, settle time, easing), the
+gesture state machine (valid flows and illegal transitions), and the
+end-to-end report. All pass.
 hit-testing (including occlusion and dwell selection), profiler math and
 determinism, and the end-to-end report. All pass.
 
@@ -80,5 +90,7 @@ determinism, and the end-to-end report. All pass.
 This is a Python simulation of spatial-UI engineering problems, not a
 visionOS app: it does not use Swift, SwiftUI, RealityKit, or ARKit, and
 it runs no headset hardware. It models the same constraints the role
-works with — layout ergonomics, gaze interaction, and the 90 Hz frame
-budget — with deterministic, testable code.
+works with — layout ergonomics, gaze interaction, spring animation,
+and the 90 Hz frame budget — with deterministic, testable code. The
+gesture state machine models eye/hand/voice input as state transitions;
+it does not read real eye-tracking or hand-tracking hardware.

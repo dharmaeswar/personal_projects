@@ -234,3 +234,110 @@ def test_bad_scene_report_is_not_shippable():
 def test_report_is_json_serializable():
     report = run(os.path.join(SCENES, "home-view.json"), frames=10)
     assert json.loads(json.dumps(report)) == report
+
+
+# --- animation: spring physics ---
+
+from spatial_ui.animation import (
+    GestureStateMachine,
+    SpringConfig,
+    ease_in_out_cubic,
+    max_overshoot,
+    sample_transition,
+    settle_time,
+    spring_progress,
+)
+
+
+def test_spring_starts_at_zero_and_settles_at_one():
+    cfg = SpringConfig(stiffness=180.0, damping_ratio=0.7)
+    assert spring_progress(0.0, cfg) == 0.0
+    assert spring_progress(5.0, cfg) == pytest.approx(1.0, abs=1e-3)
+
+
+def test_underdamped_spring_overshoots_and_rings():
+    cfg = SpringConfig(stiffness=180.0, damping_ratio=0.3)
+    assert max_overshoot(cfg) > 0.05
+    samples = sample_transition(cfg, duration_s=1.0)
+    assert len(samples) == 91  # 90 Hz + the t=0 sample
+    assert samples[0][1] == 0.0
+
+
+def test_critically_damped_spring_never_overshoots():
+    cfg = SpringConfig(stiffness=180.0, damping_ratio=1.0)
+    assert max_overshoot(cfg) == 0.0
+    progress = [p for _, p in sample_transition(cfg, duration_s=2.0)]
+    assert all(progress[i] <= progress[i + 1] for i in range(len(progress) - 1))
+
+
+def test_overdamped_spring_settles_slower_than_critical():
+    critical = SpringConfig(stiffness=180.0, damping_ratio=1.0)
+    over = SpringConfig(stiffness=180.0, damping_ratio=2.0)
+    assert settle_time(over) > settle_time(critical)
+
+
+def test_settle_time_is_finite_and_positive():
+    cfg = SpringConfig(stiffness=180.0, damping_ratio=0.7)
+    t = settle_time(cfg)
+    assert 0.0 < t < 5.0
+
+
+def test_invalid_spring_config_rejected():
+    with pytest.raises(ValueError):
+        SpringConfig(stiffness=0.0, damping_ratio=0.7)
+    with pytest.raises(ValueError):
+        SpringConfig(stiffness=180.0, damping_ratio=0.0)
+    with pytest.raises(ValueError):
+        spring_progress(-0.1, SpringConfig())
+
+
+def test_ease_in_out_cubic_endpoints_and_midpoint():
+    assert ease_in_out_cubic(0.0) == 0.0
+    assert ease_in_out_cubic(1.0) == 1.0
+    assert ease_in_out_cubic(0.5) == pytest.approx(0.5)
+    assert ease_in_out_cubic(0.25) < 0.25  # slow start
+    assert ease_in_out_cubic(0.75) > 0.75  # fast finish
+    with pytest.raises(ValueError):
+        ease_in_out_cubic(1.5)
+
+
+# --- animation: gesture state machine ---
+
+def test_gaze_pinch_select_flow():
+    m = GestureStateMachine()
+    assert m.send("gaze_enter") == "gaze_hover"
+    assert m.send("pinch_start") == "pinch_ready"
+    assert m.send("pinch_end") == "selected"
+    assert m.history == ["idle", "gaze_hover", "pinch_ready", "selected"]
+
+
+def test_voice_can_confirm_without_gaze():
+    m = GestureStateMachine()
+    assert m.send("voice_confirm") == "selected"
+    assert m.send("dismiss") == "dismissed"
+    assert m.send("gaze_enter") == "gaze_hover"
+
+
+def test_pinch_cancel_returns_to_hover():
+    m = GestureStateMachine()
+    m.send("gaze_enter")
+    m.send("pinch_start")
+    assert m.send("pinch_cancel") == "gaze_hover"
+
+
+def test_illegal_gesture_transitions_rejected():
+    m = GestureStateMachine()
+    with pytest.raises(ValueError):
+        m.send("pinch_start")  # no gaze hover yet
+    m.send("gaze_enter")
+    with pytest.raises(ValueError):
+        m.send("dismiss")  # nothing selected yet
+    assert m.state == "gaze_hover"
+
+
+def test_gaze_timeout_returns_to_idle():
+    m = GestureStateMachine()
+    m.send("gaze_enter")
+    assert m.send("timeout") == "idle"
+    m.reset()
+    assert m.state == "idle" and m.history == ["idle"]

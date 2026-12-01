@@ -1,0 +1,188 @@
+openapi: 3.0.3
+info:
+  title: Event Intelligence API
+  version: 1.0.0
+  description: |
+    REST contract for the real-time event intelligence service. The same
+    surface is defined as a gRPC service in event_intel/telemetry.proto.
+    Versioning follows the additive-only rule in event_intel/apiversion.py:
+    fields are added, never removed or renumbered.
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: Service is up, with store counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  events:
+                    type: integer
+                  alerts:
+                    type: integer
+                  duplicates_dropped:
+                    type: integer
+  /metrics:
+    get:
+      summary: Prometheus-style metrics text
+      operationId: metrics
+      security: []
+      responses:
+        '200':
+          description: Per-endpoint counts, error totals, p95 latency, lag and counters.
+          content:
+            text/plain:
+              schema:
+                type: string
+  /v1/events:
+    post:
+      summary: Ingest one event signal
+      operationId: ingestEvent
+      security:
+        - bearerAuth: [events:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IngestEventRequest'
+      responses:
+        '200':
+          description: Event stored (or recognised as a duplicate).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IngestEventResponse'
+        '400':
+          description: Missing fields or invalid values.
+        '401':
+          description: Missing, expired, or wrong-scope token.
+  /v1/alerts:
+    get:
+      summary: List alerts by minimum severity
+      operationId: listAlerts
+      security:
+        - bearerAuth: [alerts:read]
+      parameters:
+        - name: min_severity
+          in: query
+          schema:
+            type: number
+            default: 0
+      responses:
+        '200':
+          description: Alerts sorted by severity descending.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alerts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Alert'
+        '400':
+          description: min_severity is not a number.
+        '401':
+          description: Missing, expired, or wrong-scope token.
+  /v1/alerts/{alertId}:
+    get:
+      summary: Fetch one alert by id
+      operationId: getAlert
+      security:
+        - bearerAuth: [alerts:read]
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The alert.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Alert'
+        '400':
+          description: alert id is not an integer.
+        '401':
+          description: Missing, expired, or wrong-scope token.
+        '404':
+          description: Alert not found.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Bearer token with OAuth2-style scopes (events:write, alerts:read),
+        as minted by event_intel.auth.mint_token.
+  schemas:
+    IngestEventRequest:
+      type: object
+      required: [source_id, event_type, text]
+      properties:
+        source_id:
+          type: string
+        event_type:
+          type: string
+        text:
+          type: string
+        reliability:
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 0.5
+        keyword_severity:
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 0.5
+        corroborations:
+          type: integer
+          default: 0
+        age_seconds:
+          type: number
+          default: 0
+    IngestEventResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [stored, duplicate]
+        event_id:
+          type: integer
+        alert_id:
+          type: integer
+          nullable: true
+        fingerprint:
+          type: string
+    Alert:
+      type: object
+      properties:
+        alert_id:
+          type: integer
+        severity:
+          type: number
+        band:
+          type: string
+        event_id:
+          type: integer
+        source_id:
+          type: string
+        event_type:
+          type: string
+        text:
+          type: string

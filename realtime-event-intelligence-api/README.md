@@ -41,7 +41,8 @@ describes a real platform or a real threat posture.
   scored events into tumbling windows.
 - **API** (`event_intel/api.py`) — a small HTTP service (stdlib only):
   `POST /v1/events` ingests one signal, `GET /v1/alerts` lists alerts,
-  `GET /v1/alerts/{id}` fetches one, `GET /health` is the liveness check.
+  `GET /v1/alerts/{id}` fetches one, `GET /health` is the liveness check,
+  `GET /metrics` serves Prometheus-style metrics text (no auth, internal scrape).
 
 ## Streaming at scale (new, Nov 2026 — for the Zscaler Senior SDE, Data & APIs application)
 
@@ -76,6 +77,30 @@ dominating. Cost constants are illustrative planning numbers, not
 measured cloud prices, and the detectors are statistical/rules-based
 stand-ins — no production ML model is claimed.
 
+## Batch pipelines & API-first contracts (new, Nov 2026 — for the Zscaler SDE, Data & APIs junior application)
+
+- **Batch pipeline** (`event_intel/batch.py`) — the Spark-style batch counterpart to the streaming windows: per-source, per-hour rollups over stored telemetry (event count, mean/max severity, alert count, critical count) with a SQL GROUP BY over the events table, plus a backfill that recomputes a time window. Rollups are keyed by (source_id, hour_start), so re-running a backfill replaces rows instead of double counting.
+- **gRPC contract** (`event_intel/telemetry.proto`) — `TelemetryService` with `IngestEvent`, `ListAlerts`, `GetAlert`, and server-streaming `StreamEvents`, mirroring the REST surface. It is the contract only: no gRPC server is implemented (the service runs on the stdlib HTTP server), so a code generator would produce the server stubs from this definition.
+- **OpenAPI contract** (`openapi.yaml`) — OpenAPI 3 contract for the whole REST API (health, ingest, list/get alerts) with the bearer-token scopes, matching the implemented endpoints.
+- **Tests** (`tests/test_batch.py`) — 8 tests: grouping by source/hour, window bounds (start inclusive, end exclusive), idempotent backfill, empty and reversed windows, upsert replacement, source filtering.
+
+```bash
+python run_batch_demo.py   # backfill + rollups over two seeded hours
+```
+
+Demo results: 6 seeded events across 2 sources and 2 hours produce 4 rollups; re-running the backfill writes the same 4 rows (no double counting); edge-1 hour 1 has 3 events, mean severity 54.7, max 82, 2 alerts, 1 critical.
+
+## Observability & on-call (new, Dec 2026 — for the Zscaler SDE, Data & APIs junior application)
+
+- **Metrics** (`event_intel/observability.py`) — the operating layer for the service: per-endpoint request counts, error rates and p50/p95/max latency (samples capped at the latest 1,000 per endpoint), consumer-lag tracking, event-ingested and DLQ counters, all recorded under one lock so the threaded HTTP server can record safely.
+- **Scrape endpoint** (`GET /metrics` in `event_intel/api.py`) — every request is timed and counted, then exposed as Prometheus-style text (`event_intel_http_requests_total`, `event_intel_http_latency_p95_ms`, `event_intel_consumer_lag_ms`, and the ingest/DLQ counters). No auth, like `/health`: it is an internal scrape endpoint, not a customer API.
+- **Incident summary** — `Metrics.incident_summary()` turns the numbers into one plain-language triage paragraph: total requests, the endpoint with the highest error rate, the slowest endpoint by p95, and current consumer lag, so an on-call responder starts from the worst problem instead of raw counters.
+- **Tests** (`tests/test_observability.py`) — 10 tests: percentile math, error-rate and latency math, lag/counter tracking, Prometheus text shape, incident-summary wording, lossless recording from 4 threads (1,000 requests), and the live `/metrics` endpoint (counts reflect real requests, no auth required).
+
+## Honest limits
+
+All event data is synthetic and seeded; nothing describes real Zscaler telemetry, customers, or threats. The detectors are statistical/rules-based stand-ins — no production ML model is claimed. The cost constants are illustrative planning numbers, not measured cloud prices. The stream is in-memory and single-process, not Kafka/Spark/Flink at TB+/day scale; the gRPC service is a .proto contract, not a running server; there is no Azure/GCP deployment and no Kubernetes setup. Metrics live in process memory and reset on restart — there is no metrics persistence, alerting rule, or dashboard. The AI-SDLC fluency in the JD is a workflow claim, not something this codebase proves.
+
 ## Run it
 
 ```bash
@@ -103,4 +128,5 @@ python -m pytest tests/ -q
 77 tests cover the stream offsets, the scoring bands and decay, dedupe
 counts, the SQL store, token expiry and scopes, and the API endpoints
 (including unauthenticated and wrong-scope rejections), plus the new
-anomaly detectors, backpressure/cost model, and API versioning.
+anomaly detectors, backpressure/cost model, API versioning, the
+batch rollups/backfill, and the observability metrics (95 tests total).

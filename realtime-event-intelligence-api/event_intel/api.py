@@ -2,6 +2,7 @@
 
 Endpoints:
 - GET  /health            liveness check, no auth
+- GET  /metrics           Prometheus-style metrics text, no auth (internal scrape)
 - POST /v1/events         ingest one signal (scope events:write)
 - GET  /v1/alerts         list alerts, ?min_severity=N (scope alerts:read)
 - GET  /v1/alerts/{id}    fetch one alert (scope alerts:read)
@@ -15,15 +16,19 @@ Signal body for POST /v1/events:
 from __future__ import annotations
 
 import json
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from .auth import AuthError, TokenStore, bearer_from_header
+from .observability import Metrics
 from .scoring import WATCH_THRESHOLD, band, score_event
 from .store import EventStore
 
 
-def make_handler(store: EventStore, tokens: TokenStore):
+def make_handler(store: EventStore, tokens: TokenStore, metrics: Metrics | None = None):
+    metrics = metrics or Metrics()
+
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -37,6 +42,24 @@ def make_handler(store: EventStore, tokens: TokenStore):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            metrics.record_request(
+                getattr(self, "_endpoint", "unknown"),
+                status,
+                (time.monotonic() - getattr(self, "_started", time.monotonic())) * 1000,
+            )
+
+        def _send_text(self, status: int, text: str) -> None:
+            body = text.encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "text/plain; version=0.0.4")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            metrics.record_request(
+                getattr(self, "_endpoint", "unknown"),
+                status,
+                (time.monotonic() - getattr(self, "_started", time.monotonic())) * 1000,
+            )
 
         def _require_scope(self, scope: str) -> bool:
             try:
@@ -58,9 +81,17 @@ def make_handler(store: EventStore, tokens: TokenStore):
                 return None
 
         def do_GET(self):
+            self._started = time.monotonic()
             parsed = urlparse(self.path)
+            path = parsed.path
+            if path.startswith("/v1/alerts/") and path.rsplit("/", 1)[-1].isdigit():
+                path = "/v1/alerts/{id}"
+            self._endpoint = f"GET {path}"
             if parsed.path == "/health":
                 self._send(200, {"status": "ok", **store.counts()})
+                return
+            if parsed.path == "/metrics":
+                self._send_text(200, metrics.render_text())
                 return
             if parsed.path == "/v1/alerts":
                 if not self._require_scope("alerts:read"):
@@ -90,7 +121,9 @@ def make_handler(store: EventStore, tokens: TokenStore):
             self._send(404, {"error": "not found"})
 
         def do_POST(self):
+            self._started = time.monotonic()
             parsed = urlparse(self.path)
+            self._endpoint = f"POST {parsed.path}"
             if parsed.path != "/v1/events":
                 self._send(404, {"error": "not found"})
                 return
@@ -135,6 +168,7 @@ def run(port: int = 8000, store: EventStore | None = None, tokens: TokenStore | 
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(store, tokens))
     print(f"listening on http://127.0.0.1:{port}")
     print("health: GET /health (no auth)")
+    print("metrics: GET /metrics (no auth)")
     print("demo read token:", tokens.mint_token(["alerts:read"]))
     print("demo write token:", tokens.mint_token(["events:write"]))
     server.serve_forever()

@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package telemetry.v1;
+
+// TelemetryService is the gRPC contract for the event intelligence
+// service — the same surface the REST API exposes in openapi.yaml.
+// This file is the contract only: no gRPC server is implemented here
+// (the service runs on the stdlib HTTP server in api.py), so a code
+// generator (protoc / grpcio-tools) would produce the server stubs from
+// this definition. The versioned REST contracts in apiversion.py apply
+// the same additive-only evolution rule to this service: fields are
+// added, never removed or renumbered.
+service TelemetryService {
+  // Ingest one event signal; returns the stored event and any alert raised.
+  rpc IngestEvent(IngestEventRequest) returns (IngestEventResponse);
+  // List alerts, optionally filtered by minimum severity.
+  rpc ListAlerts(ListAlertsRequest) returns (ListAlertsResponse);
+  // Fetch one alert by id.
+  rpc GetAlert(GetAlertRequest) returns (Alert);
+  // Server-streaming: live event signals as they are ingested.
+  rpc StreamEvents(StreamEventsRequest) returns (stream Event);
+}
+
+message Event {
+  int64 id = 1;
+  string source_id = 2;
+  string event_type = 3;
+  string text = 4;
+  double score = 5;
+  string band = 6;
+  // Epoch seconds when the event was received.
+  double received_at = 7;
+}
+
+message Alert {
+  int64 id = 1;
+  int64 event_id = 2;
+  double severity = 3;
+  string band = 4;
+  string source_id = 5;
+  string event_type = 6;
+  string text = 7;
+}
+
+message IngestEventRequest {
+  string source_id = 1;
+  string event_type = 2;
+  string text = 3;
+  // 0-1: how reliable the source is.
+  double reliability = 4;
+  // 0-1: severity implied by the event text.
+  double keyword_severity = 5;
+  int32 corroborations = 6;
+  double age_seconds = 7;
+}
+
+message IngestEventResponse {
+  string status = 1; // "stored" or "duplicate"
+  int64 event_id = 2;
+  int64 alert_id = 3; // 0 when no alert was raised
+  string fingerprint = 4;
+}
+
+message ListAlertsRequest {
+  double min_severity = 1;
+}
+
+message ListAlertsResponse {
+  repeated Alert alerts = 1;
+}
+
+message GetAlertRequest {
+  int64 alert_id = 1;
+}
+
+message StreamEventsRequest {
+  // Empty string streams every source; a source id filters to one source.
+  string source_id = 1;
+}

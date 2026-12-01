@@ -1,0 +1,33 @@
+HCM Ontology Grounding — Demo
+
+Q: Who is Diego Alvarez's manager?
+Ontology facts injected: 4
+  Fact: Diego Alvarez holds the role Software Engineer in Engineering and reports to Sofia Rossi.
+  Fact: Diego Alvarez's management chain is Diego Alvarez -> Sofia Rossi -> Priya Nair.
+  Fact: Diego Alvarez has skills: Python, SQL, Code Review.
+  Fact: Diego Alvarez holds every skill the Software Engineer role requires.
+A: Diego Alvarez reports to Sofia Rossi.
+Grounding: PASS (grounded=['Diego Alvarez', 'Sofia Rossi'])
+
+Q: Who approves leave over 10 days for Diego Alvarez?
+Ontology facts injected: 5
+  Fact: Diego Alvarez holds the role Software Engineer in Engineering and reports to Sofia Rossi.
+  Fact: Diego Alvarez's management chain is Diego Alvarez -> Sofia Rossi -> Priya Nair.
+  Fact: Diego Alvarez has skills: Python, SQL, Code Review.
+  Fact: Diego Alvarez holds every skill the Software Engineer role requires.
+  Fact: Policy — Annual Leave: Employees receive 20 days of annual leave per year. Leave of up to 10 days is approved by the employee's manager; leave over 10 days also needs HR approval.
+A: Leave over 10 days for Diego Alvarez is approved by Sofia Rossi and Priya Nair.
+Grounding: PASS (grounded=['Diego Alvarez', 'Priya Nair', 'Sofia Rossi'])
+
+Q: What skills does the Software Engineer role require?
+Ontology facts injected: 1
+  Fact: The Software Engineer role in Engineering requires skills: Python, SQL, Code Review.
+A: The Software Engineer role requires skills: Python, SQL, Code Review.
+Grounding: PASS (grounded=['Code Review', 'Python', 'SQL', 'Software Engineer'])
+
+Negative case — wrong manager claim:
+A: Diego Alvarez reports to Priya Nair.
+Grounding: FAIL
+  Finding: Manager claim does not match the ontology: Diego Alvarez reports to Sofia Rossi.
+
+Results: PASS, PASS, PASS, GATE-CAUGHT

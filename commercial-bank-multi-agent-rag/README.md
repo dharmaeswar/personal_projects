@@ -110,6 +110,32 @@ conversation (greeting, leverage, follow-up coverage, covenant check,
 refused balance request, escalation). Writes `assistant_report.txt`:
 6 turns, 3 questions, grounded 3/3, 1 escalation, 1 guardrail refusal.
 
+## HCM ontology grounding layer (added Dec 1, 2026)
+
+`bank_rag/hcm_ontology.py` adds the domain-knowledge layer an HCM agent
+needs — the shape of SAP SuccessFactors agent work: agents reason over
+org structures, job taxonomies, proficiency frameworks and workforce
+data, so their answers must be grounded in that ontology, not just in
+retrieved text. A small synthetic HCM ontology (5 employees, 5 roles,
+policies; all invented) provides:
+
+- **Retrieval injection:** `ontology_facts_for_question()` injects the
+  relevant ontology facts — manager chain, role skill requirements,
+  policy text — as extra context for the analyst agent.
+- **Grounding gate:** `validate_hcm_grounding()` checks every named HR
+  entity in an answer against the ontology and verifies manager and
+  approver claims against the reporting graph. A wrong manager ("Diego
+  Alvarez reports to Priya Nair" — his manager is Sofia Rossi) fails
+  the gate with a finding instead of shipping.
+- **Approver and skill-gap logic:** leave over 10 days needs manager +
+  HR approval; performance reviews are approved by the manager's
+  manager; `role_skill_gap()` lists role-required skills an employee
+  does not hold.
+
+Run it: `python run_hcm_ontology.py` — 3 seeded HR questions (manager
+chain, leave approval, role skills), all PASS, plus a negative case the
+gate catches. Writes `hcm_ontology_report.txt`.
+
 ## Layout
 
 - `bank_rag/corpus.py` — synthetic borrowers, figures, memos, covenants
@@ -119,8 +145,9 @@ refused balance request, escalation). Writes `assistant_report.txt`:
 - `bank_rag/assistant.py` — multi-turn ChatSession (chat/voice), routing, follow-ups, guardrails
 - `bank_rag/pipeline.py` — plan → retrieve → analyse → validate
 - `bank_rag/evaluate.py` — seeded eval set and metrics
-- `run_pipeline.py`, `run_evaluation.py`, `run_assistant.py` — CLI entry points
-- `tests/` — 40 pytest tests (14 for the assistant layer)
+- `bank_rag/hcm_ontology.py` — synthetic HCM ontology, retrieval injection, grounding gate
+- `run_pipeline.py`, `run_evaluation.py`, `run_assistant.py`, `run_hcm_ontology.py` — CLI entry points
+- `tests/` — 54 pytest tests (14 for the assistant layer, 14 for the HCM ontology layer)
 
 ## Notes and limits
 

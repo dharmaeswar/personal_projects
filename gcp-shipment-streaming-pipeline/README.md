@@ -35,6 +35,7 @@ governance they can audit, plus a way to reprocess a day when a fix lands.
 | `shipment_stream/events.py` | Scan-event schema, validation, deterministic synthetic generator (seed 42) |
 | `shipment_stream/cdc.py` | **Datastream / CDC** — insert/update/delete against the shipment master; schema evolution carried in `extras`, never dropped |
 | `shipment_stream/warehouse.py` | **BigQuery** — fact table partitioned by `event_date`, clustered by `hub_code`; materialized view of latest status per shipment; partition backfill |
+| `shipment_stream/cost.py` | **BigQuery cost / performance** — estimated stored bytes per partition, on-demand query cost with the 10 MB minimum, monthly storage cost, partition-pruning saving, slot-reservation recommendation |
 | `shipment_stream/quality.py` | **Great Expectations-style checks** — not-null, valid values, positive weight, shipment-exists referential check, no duplicate event ids; freshness / completeness SLIs |
 | `shipment_stream/observability.py` | **Cloud Monitoring/Logging** — stage counters, watermark-lag gauge, alert rules (DLQ growth, quality failures, late events, completeness below 95%) |
 | `iac/main.tf` | **Terraform** — Pub/Sub topics + DLQ subscription, BigQuery dataset/partitioned table, Dataproc backfill cluster, GCS landing bucket with lifecycle |
@@ -52,6 +53,21 @@ Pub/Sub, Dataproc, Datastream, or Great Expectations experience — those
 parts are local simulations and declarative manifests written to show how
 the pipeline is built and run. GCP itself is a stated gap in the
 application notes.
+
+## Also used for: FedEx — Data Engineer III (Req P25-399328-1)
+
+Updated Dec 2, 2026 for the second FedEx Data Engineer III posting
+(Memphis TN / Plano TX / Pittsburgh PA, hybrid). The JD is the same GCP
+stack, so the same pipeline fits. The new module
+`shipment_stream/cost.py` covers the JD's cost-optimization duty —
+query tuning, storage-format choices, lifecycle policies, and
+reservation/slot sizing for BigQuery — as a local estimate over the
+in-memory warehouse: estimated bytes per partition, on-demand query
+cost (10 MB minimum billed per query), monthly storage cost, the saving
+from partition pruning, and a slot-reservation recommendation. Rates
+are BigQuery's published on-demand list prices used as estimate inputs;
+no cloud run or billing data is involved. GCP production experience
+remains a stated gap in the application notes.
 
 ## Also used for: Charles Schwab — Data Engineer (Req 2026-125758)
 
@@ -97,7 +113,7 @@ dlq_size: 0
 
 ## Tests
 
-63 tests, all passing (`python -m pytest -q`):
+72 tests, all passing (`python -m pytest -q`):
 
 - `test_events.py` — validation rules, parse round-trip, deterministic generator
 - `test_topic.py` — publish/pull/ack, nack redelivery, DLQ after 3 attempts
@@ -107,4 +123,5 @@ dlq_size: 0
 - `test_quality.py` — full suite pass/fail, referential check, duplicate detection, SLI math
 - `test_observability.py` — counters, alert directions, default rule set
 - `test_customer_interactions.py` — channel/type/product validation, dedupe, dimensional load, channel mix
+- `test_cost.py` — row-byte estimates, partition pruning, 10 MB minimum billing, per-TB cost, storage cost, slot tiers
 - `test_end_to_end.py` — full pipeline run, DAG parses, Terraform declares core resources

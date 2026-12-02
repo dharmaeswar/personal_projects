@@ -31,6 +31,14 @@ from shipment_stream.customer_interactions import (  # noqa: E402
     parse_interaction,
     validate_interaction,
 )
+from shipment_stream.cost import (  # noqa: E402
+    monthly_storage_usd,
+    partition_sizes,
+    pruning_saving_pct,
+    query_cost_usd,
+    recommend_slots,
+    scan_bytes,
+)
 from shipment_stream.observability import (  # noqa: E402
     DEFAULT_ALERT_RULES,
     Metrics,
@@ -131,6 +139,24 @@ def run(n_events: int = 200, seed: int = 42, verbose: bool = True) -> dict:
     alerts = evaluate_alerts(metrics, DEFAULT_ALERT_RULES)
     status = warehouse.latest_status()
 
+    # 5b. Cost and performance: estimate what the warehouse costs to
+    # store and scan, and what partition pruning saves on a one-day
+    # query (JD: query tuning, storage choices, slot sizing).
+    sizes = partition_sizes(warehouse.partitions)
+    dates = sorted(warehouse.partitions)
+    pruned = scan_bytes(sizes, dates[:1]) if dates else 0
+    cost = {
+        "warehouse_bytes": sum(sizes.values()),
+        "monthly_storage_usd": monthly_storage_usd(sum(sizes.values())),
+        "one_day_scan_bytes": pruned,
+        "one_day_scan_usd": query_cost_usd(pruned),
+        "full_scan_usd": query_cost_usd(sum(sizes.values())),
+        "pruning_saving_pct": pruning_saving_pct(sizes, dates[:1]) if dates else 0.0,
+        "slot_recommendation": recommend_slots(
+            sum(sizes.values()) / 10**12 * 30  # 30 daily full scans, TB/day
+        ),
+    }
+
     # 6. Omni-channel customer interactions: validate, dedupe, and load
     # into the dimensional model (dim_customer, dim_channel, fact table).
     raw_interactions = generate_interactions(120)
@@ -169,6 +195,7 @@ def run(n_events: int = 200, seed: int = 42, verbose: bool = True) -> dict:
         "interaction_rows": dims.fact_rows(),
         "customers_modelled": len(dims.dim_customer),
         "channel_mix": dims.channel_mix(),
+        "cost_estimate": cost,
     }
     if verbose:
         for key, value in summary.items():

@@ -26,6 +26,10 @@ from .benchmark_blend import (
     blend_return, check_blend_definition, drift_report, reconcile_values,
     diagnose_deviation, data_quality_checks,
 )
+from .equity_attribution import (
+    brinson_attribution, risk_decomposition, stock_selection_scores,
+    information_coefficient, tracking_error,
+)
 
 __all__ = [
     "Flow", "Valuation", "time_weighted_return", "modified_dietz", "irr",
@@ -46,4 +50,6 @@ __all__ = [
     "FundData", "compute_batch",
     "blend_return", "check_blend_definition", "drift_report",
     "reconcile_values", "diagnose_deviation", "data_quality_checks",
+    "brinson_attribution", "risk_decomposition", "stock_selection_scores",
+    "information_coefficient", "tracking_error",
 ]

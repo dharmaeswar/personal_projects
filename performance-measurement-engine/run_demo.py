@@ -5,6 +5,8 @@ from perf import (
     NavPeriod, roll_forward, reconcile, chain_roll_forward,
     excess_series, FeeTerms, gross_to_net, check_value_neutrality,
     blend_return, drift_report, reconcile_values, diagnose_deviation,
+    brinson_attribution, risk_decomposition, stock_selection_scores,
+    information_coefficient, tracking_error,
 )
 
 # A synthetic fund quarter: NAV 1,000,000, a 200,000 call mid-quarter,
@@ -71,6 +73,39 @@ def main():
     diagnosis = diagnose_deviation(blended, 0.081, definition_part=0.001,
                                    drift_part=0.003)
     print("Diagnosis: %s" % diagnosis["finding"])
+
+    # Equity attribution and risk decomposition (synthetic two-sector book).
+    attribution = brinson_attribution([
+        {"sector": "Technology", "portfolio_weight": 0.7,
+         "benchmark_weight": 0.6, "portfolio_return": 0.12,
+         "benchmark_return": 0.10},
+        {"sector": "Health Care", "portfolio_weight": 0.3,
+         "benchmark_weight": 0.4, "portfolio_return": 0.03,
+         "benchmark_return": 0.02},
+    ])
+    print("Brinson: excess %.2f%% = allocation %.2f%% + selection %.2f%% "
+          "+ interaction %.2f%%"
+          % (attribution["excess_return"] * 100,
+             attribution["allocation"] * 100,
+             attribution["selection"] * 100,
+             attribution["interaction"] * 100))
+    risk = risk_decomposition(
+        [0.6, 0.4], [[1.0], [0.5]], [[0.04]], [0.01, 0.0225])
+    print("Risk decomposition: vol %.2f%%, factor share %.1f%%, "
+          "specific share %.1f%%"
+          % (risk["total_volatility"] * 100, risk["factor_share"] * 100,
+             risk["specific_share"] * 100))
+    scored = stock_selection_scores([
+        {"ticker": "AAA", "factors": {"value": 1.0, "momentum": 0.5}},
+        {"ticker": "BBB", "factors": {"value": 0.0, "momentum": -0.5}},
+        {"ticker": "CCC", "factors": {"value": -1.0, "momentum": 0.0}},
+    ], {"value": 0.6, "momentum": 0.4})
+    ic = information_coefficient([s for _, s in scored], [0.05, -0.02, 0.01])
+    print("Stock-selection model: %s, information coefficient %.2f"
+          % (", ".join("%s %.2f" % (t, s) for t, s in scored), ic))
+    print("Tracking error: %.2f%%"
+          % (tracking_error([0.1, -0.1], [[0.05, 0.02], [0.02, 0.0325]])
+             * 100))
 
 
 if __name__ == "__main__":

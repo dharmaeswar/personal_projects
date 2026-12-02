@@ -14,7 +14,11 @@ application (Job 2026-6080) with fund multiples, pooled and neutrally
 weighted IRR, and a numerical-rules lint. Extended for the TIAA
 (Nuveen) Performance Engineer, Performance Analytics application
 (Req R260800381) with benchmark blending, drifted-allocation and
-custodian reconciliation diagnostics. All fund data is synthetic
+custodian reconciliation diagnostics. Extended for the Voya Investment
+Management Quantitative Analyst & Programmer application (JR0033471)
+with equity attribution and risk decomposition: Brinson-Fachler sector
+attribution, factor risk decomposition, a z-scored stock-selection
+model with information coefficient, and tracking error. All fund data is synthetic
 and seeded; nothing here describes a real fund, real NAVs, or real
 GIPS verification work.
 
@@ -94,6 +98,17 @@ GIPS verification work.
   part, an allocation-drift part and a residual, with an audit-trail
   finding that names the largest contributor; and data-quality checks
   for missing or negative values, missing returns and duplicates.
+- **Equity attribution and risk decomposition**
+  (`perf/equity_attribution.py`) — Brinson-Fachler sector attribution
+  (allocation, selection and interaction effects that sum exactly to
+  excess return); factor risk decomposition from asset loadings and a
+  factor covariance matrix (per-factor contributions, specific
+  variance, per-asset variance contributions); a stock-selection model
+  as a weighted composite of cross-sectionally z-scored factors, with
+  an information coefficient against forward returns; and tracking
+  error from active weights and a covariance matrix. All inputs are
+  caller-supplied numbers: the module holds no Axioma/Barra or
+  FactSet/Bloomberg data and no real holdings or returns.
 
 ## Run it
 
@@ -128,4 +143,9 @@ hand-computed golden values (60/40 blend of 10% and 4% is 7.6%; a
 1,000 break on 999,000 is 10.01 bps; a 50 bps deviation split 10/30/10
 bps names allocation drift as the largest contributor) and checks for
 bad benchmark definitions, drifted sleeves, reconciliation severity
-and all four data-quality issue kinds.
+and all four data-quality issue kinds. The equity-attribution suite
+adds hand-computed golden values (2.5% excess = 0.8% allocation +
+1.6% selection + 0.1% interaction; factor variance 0.0256, specific
+0.0072, total 0.0328; stock-selection scores sqrt(3/2), -0.4*sqrt(3/2),
+-0.6*sqrt(3/2); tracking-error variance 0.000425) and checks for bad
+weights, mismatched inputs and undefined correlations.

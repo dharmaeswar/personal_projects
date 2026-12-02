@@ -74,6 +74,21 @@ any real company's systems.
 - **Fleet report** (`deployment_guardrails/report.py`) — one text
   report for the whole fleet, with violations per service and the
   checklist for the riskiest service.
+- **Build and test analytics** (`deployment_guardrails/build_analytics.py`)
+  — reads synthetic CI run records (`ci_runs.json`, 20 runs over the
+  four demo services) and answers the question the Developer
+  Infrastructure team asks: what is slowing engineers down? It
+  computes a per-test flake rate, flags flaky tests (pass and fail
+  across runs) separately from broken tests (fail on every run),
+  ranks build stages by total time, estimates the minutes lost to
+  test-stage retries, and ranks the fixes most likely to give time
+  back. On the demo data it finds two flaky tests
+  (`test_payment_retry` and `test_search_ranking`, each failing 2 of
+  5 runs, 40% flake rate), one broken test (`test_billing_tax`,
+  5 of 5 runs), and the test stage as the slowest (5,597s, 48% of
+  all CI time); the top-ranked fix is cutting the test stage,
+  worth an estimated 18.7 minutes over the 20 runs. Run it with
+  `python3 run_analytics.py`.
 
 ## Results of a run
 
@@ -110,7 +125,8 @@ log in `fleet_data/guardrails.db` (4 decisions recorded, 1 rejection).
 ```bash
 pip install -r requirements.txt   # pytest + pyyaml (tests only); runtime is stdlib
 python3 run_platform.py           # demo: guardrails, fleet scores, audit log, report
-python3 -m pytest -q              # 29 tests (18 platform + 11 deployment artifacts)
+python3 run_analytics.py          # demo: flaky tests, broken tests, slowest stages, ranked fixes
+python3 -m pytest -q              # 41 tests (18 platform + 11 deployment artifacts + 12 build analytics)
 python3 -m deployment_guardrails.health_server --port 8080   # /health, /ready
 ```
 
@@ -125,12 +141,15 @@ deployment_guardrails/
   oncall.py      alert routing + keep-the-lights-on checklists
   report.py      fleet text report generator
   health_server.py  stdlib HTTP service: /health and /ready endpoints
+  build_analytics.py  CI analytics: flaky/broken tests, stage times, ranked fixes
 run_platform.py  runner: registry -> guardrails -> fleet -> audit -> report
+run_analytics.py  runner: CI runs -> flaky tests, stage times, ranked improvements
+ci_runs.json     demo CI run records (20 runs, synthetic)
 services.json    demo fleet definitions (templates + reliability numbers)
 Dockerfile       container image (non-root, HEALTHCHECK on /health)
 k8s/             Deployment (3 replicas, probes, limits), Service, HPA
 terraform/       AWS IaC: ECR, ECS cluster/service, IAM, logs, security group
-tests/           29 pytest tests (platform, IaC, health endpoints)
+tests/           41 pytest tests (platform, IaC, health endpoints, build analytics)
 ```
 
 ## Honest limits
@@ -153,5 +172,11 @@ tests/           29 pytest tests (platform, IaC, health endpoints)
 - Spinnaker is not modelled or claimed: the guardrails, canary
   stages, and rollback policy are the platform's own Python
   implementation of the same ideas, not a Spinnaker deployment.
+- The CI analytics run on 20 hand-written synthetic runs, not
+  observed CI history; the retry-minutes and "minutes saved" figures
+  are estimates built on stated assumptions (one test-stage retry
+  per failed run, a 20% cut to the slowest stage), not measured
+  savings. Flaky-test detection needs both passes and failures in
+  the record, so a test that has only ever failed reads as broken.
 - The health endpoint is a demo service; it does not serve real
   deployment traffic and the audit log stays local SQLite.

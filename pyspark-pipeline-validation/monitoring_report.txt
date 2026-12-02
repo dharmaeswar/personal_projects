@@ -1,0 +1,8 @@
+PIPELINE MONITORING REPORT
+runs=1 failed=0 success_rate=100.0%
+rows_in=240 rows_out=222 quarantined=14 quarantine_rate=5.8%
+avg_duration_s=0.11 max_duration_s=0.11
+per-stage:
+  pipeline: runs=1 failed=0 rows_in=240 rows_out=222 quarantined=14
+alerts=1
+  [WARN] quarantine_rate_high: quarantine rate 5.8% is above the 5% threshold (14 of 240 rows quarantined)

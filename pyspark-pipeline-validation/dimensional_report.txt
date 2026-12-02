@@ -1,0 +1,9 @@
+DIMENSIONAL MART REPORT
+dim_product rows=4 dim_date rows=48 fact_sales rows=48
+fact revenue=$23413.34 fact quantity=666 orders=222
+checks: 5/5 passed
+  fk_product: PASS (all fact products in dim_product)
+  fk_date: PASS (all fact dates in dim_date)
+  grain_unique: PASS (duplicate grain rows=0)
+  measures_non_negative: PASS (bad measure rows=0)
+  revenue_reconciled: PASS (fact_revenue=23413.34, cleansed_revenue=23413.34, diff=0.0)

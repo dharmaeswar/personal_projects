@@ -189,7 +189,7 @@ python run_streaming.py
 python -m pytest tests/test_streaming.py -q
 ```
 
-Full suite: `python -m pytest -q` — **30 passed** (Nov 28, 2026).
+Full suite: `python -m pytest -q` — **54 passed** (Dec 2, 2026; 37 before this update + 17 new).
 
 ## Lakehouse module — medallion ingest (Databricks / AWS pattern)
 
@@ -224,3 +224,61 @@ pip install -r requirements.txt
 python run_lakehouse_pipeline.py
 python -m pytest tests/test_lakehouse.py -q
 ```
+
+## Added Dec 2, 2026 — Production monitoring/alerting + dimensional mart (Walmart Senior Data Engineer)
+
+Added for a Walmart Senior Data Engineer role (R-2705914, Bentonville AR):
+ETL / SQL / Big Data Ecosystem (Hadoop, Hive, Spark), MPP architecture,
+production support, CI/CD, log aggregation and monitoring/alerting, and
+data modeling (dimensional design, data warehouse / data mart designs).
+Two new modules on the same seeded event data:
+
+- **`spark_pipeline/monitoring.py`** — production monitoring: run-log
+  records (run id, stage, status, measured duration, rows in / out /
+  quarantined) are aggregated into one summary (success rate, average
+  and max duration, quarantine rate, per-stage breakdown), and threshold
+  rules raise alerts — CRITICAL for a failed stage, a failed
+  reconciliation, or zero rows loaded; WARN when the quarantine rate
+  tops 5% or the slowest run breaches the 600s SLA. `run_monitoring.py`
+  builds its run-log record from the real pipeline run it just timed,
+  so the alert it raises is a real signal, not a seeded one: the seeded
+  run quarantines 14 of 240 rows (5.8%), so the quarantine-rate WARN
+  fires on every real run.
+- **`spark_pipeline/dimensional.py`** — a star-schema retail mart built
+  from the cleansed layer: `dim_product` (surrogate product_key, natural
+  key product_code), `dim_date` (date_key YYYYMMDD, year / month / day /
+  quarter / weekday / weekend flag, 48 dates), and `fact_sales` at one
+  row per event_date x product_code x region x channel with
+  total_revenue, total_quantity, and orders. `validate_star_schema`
+  checks FK integrity to both dimensions, grain uniqueness,
+  non-negative measures, and revenue reconciliation to the cleansed
+  layer. `run_monitoring.py` writes `monitoring_report.txt` and
+  `dimensional_report.txt`.
+
+### Monitoring + mart results (real run, Dec 2, 2026)
+
+```
+runs=1 quarantine_rate=5.8% alerts=1
+  [WARN] quarantine_rate_high: 14 of 240 rows quarantined
+fact_sales rows=48 checks=5/5 passed
+fact revenue=$23,413.34 (reconciles to cleansed revenue, diff 0.0)
+```
+
+- Full suite: `python -m pytest -q` — **54 passed** (37 existing + 17 new
+  in `tests/test_monitoring_dimensional.py`).
+
+### How to run the monitoring job
+
+```bash
+pip install -r requirements.txt
+python run_monitoring.py
+python -m pytest tests/test_monitoring_dimensional.py -q
+```
+
+Honest limits: the run-log duration is the wall clock of the local
+pandas run, not a Spark cluster job time; alerts are evaluated locally
+and written to a report, not wired to PagerDuty, Slack, or a metrics
+store; the mart is Parquet + pandas, not a Snowflake / Databricks /
+BigQuery warehouse. The resume does NOT claim Hadoop, Hive, Impala,
+Snowflake, or Scala — the project demonstrates the pipeline,
+monitoring, and dimensional-modeling patterns those tools implement.

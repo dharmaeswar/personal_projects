@@ -46,13 +46,21 @@ money on a fix.
    observed annual attrition rate with a seasonal pattern, a trend
    forecast with 95% prediction intervals, and a backtest that fits on
    months 1–9 and scores months 10–12 before the forecast is trusted.
+6. **Builds the governed People data layer** (`experience_science/people_data_layer.py`, added Dec 2026 for a People
+   Analytics data-solutions role): synthetic Workday-like roster and Greenhouse-like recruiting sources are staged,
+   cleaned and modelled in SQL (dbt shape: staging → `dim_employee` → `fct_headcount_monthly` /
+   `fct_attrition_monthly` / `fct_hiring_funnel` → `mart_people_metrics`) with one governed metric definition per
+   metric (headcount, attrition rate, offer-accept rate, time to fill, time to hire, applications per requisition),
+   10 data-quality checks that run on the raw sources so bad rows are never silently dropped, and dashboard-ready
+   monthly aggregates (headcount and attrition by org, hiring funnel) written as JSON for a Hex dashboard to read.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 python run_analysis.py        # prints the report, writes experience_report.txt
-python -m pytest -q           # 22 tests
+python run_data_layer.py      # builds the People data layer, writes people_data_layer_report.txt and people_dashboard.json
+python -m pytest -q           # 31 tests
 ```
 
 ## What the data shows (1,200 synthetic employees, seed fixed)
@@ -87,6 +95,17 @@ GenAI summariser would need to close.
   quarter forecast: ~9, ~9 and ~8 attritions per month, each with a
   wide 95% interval (±7) — small monthly counts are noisy, and the
   intervals say so.
+
+## People data layer (Jan 2025 – Nov 2026, seed fixed)
+
+- Sources: 454 employees, 60 requisitions, 879 applications, 88 offers, 54 hires.
+- Data-quality checks: 10/10 passed (uniqueness, completeness, no future hire dates, termination after hire,
+  applications/offers/hires all join back to their parent records, requisitions close after they open).
+- Headcount grew 382 → 399 across Jun–Nov 2026; monthly attrition 0.0–0.5% in those months.
+- Time to fill (filled requisitions): 56.6 days on average. Time to hire (application to start): 39.0 days.
+- Applications per requisition: 14.7. Offer-accept rate: 58.4% on average across months with offers.
+- Exact monthly numbers are in `people_data_layer_report.txt` after a run; dashboard aggregates are in
+  `people_dashboard.json`.
 
 ## Limits
 

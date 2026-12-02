@@ -29,6 +29,17 @@ data is used, and nothing here is a claim about any real institution.
   detection (overdue validation, missing owner, High findings in use),
   an eight-point effective-challenge checklist, and an SR 11-7-style
   validation report with an overall opinion.
+- **Model Risk & AI governance** (`ai_governance.py`, new Dec 2026): AI
+  risk assessments that score a use case on data sensitivity, decision
+  autonomy, human oversight, vendor dependency, explainability and
+  business impact into Low / Medium / High / Critical tiers with the
+  controls each tier requires; third-party risk assessments for
+  externally sourced models (five-item vendor due-diligence checklist,
+  vendor risk rating, remediation issues); findings tracking through
+  remediation submission, retest and closure with overdue detection;
+  and the semi-annual model-inventory certification that blocks sign-off
+  until every record has an owner, a current validation and no open High
+  finding in use.
 
 ## How it differs from the other validation projects in this repo
 

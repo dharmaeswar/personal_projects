@@ -9,6 +9,8 @@ Runs, on seeded synthetic data:
   3. Risk-model backtest (historical VaR, Kupiec, Christoffersen).
   4. Asset-allocation validation (risk parity, diversification, drawdown).
   5. Model-inventory governance gaps and a sample validation report.
+  6. Model Risk & AI governance: AI use-case risk tiers, a vendor
+     model assessment, findings tracking, and inventory certification.
 """
 
 import argparse
@@ -16,7 +18,7 @@ import json
 
 import numpy as np
 
-from . import allocation, data, governance, portfolio, risk, signals
+from . import ai_governance, allocation, data, governance, portfolio, risk, signals
 
 
 def run_validation(seed=42):
@@ -108,6 +110,48 @@ def run_validation(seed=42):
         "sample_validation_report": sample,
     }
 
+    # 6. Model Risk & AI governance: AI tiers, vendor risk, findings.
+    ai_cases = [
+        ai_governance.assess_ai_use_case(
+            "AI-UW-01",
+            {"data_sensitivity": 2, "decision_autonomy": 1, "human_oversight": 1,
+             "vendor_dependency": 0, "explainability": 1, "business_impact": 2},
+        ),
+        ai_governance.assess_ai_use_case(
+            "AI-CLM-02",
+            {"data_sensitivity": 3, "decision_autonomy": 3, "human_oversight": 2,
+             "vendor_dependency": 3, "explainability": 2, "business_impact": 3},
+        ),
+    ]
+    vendor = ai_governance.VendorModelAssessment(
+        "Vendor X", "Third-party pricing model",
+        {"documentation_received": True, "validation_evidence": False,
+         "data_handling_reviewed": True, "monitoring_in_place": False,
+         "exit_plan": True},
+        open_issues=["Vendor has not shared drift metrics"],
+    )
+    tracked = [
+        ai_governance.TrackedFinding("F-101", "Drift unmonitored", "High", "Owner A", 10),
+        ai_governance.TrackedFinding("F-102", "Docs stale", "Medium", "Owner B", 90),
+    ]
+    tracked[1].submit_remediation()
+    ai_governance_results = {
+        "ai_use_cases": [
+            {"use_case_id": c["use_case_id"], "weighted_score": c["weighted_score"],
+             "risk_tier": c["risk_tier"]} for c in ai_cases
+        ],
+        "vendor_assessment": {
+            "vendor": vendor.vendor,
+            "model": vendor.model_name,
+            "risk_rating": vendor.risk_rating(),
+            "remediation_issues": vendor.remediation_issues(),
+        },
+        "findings": ai_governance.findings_summary(tracked, as_of_day=20),
+        "inventory_certification": ai_governance.certify_inventory(
+            register, governance.validation_due
+        ),
+    }
+
     report = {
         "seed": seed,
         "signal_validation": signal_results,
@@ -115,6 +159,7 @@ def run_validation(seed=42):
         "risk_backtest": risk_results,
         "allocation_validation": allocation_results,
         "governance": governance_results,
+        "ai_governance": ai_governance_results,
     }
     return report
 

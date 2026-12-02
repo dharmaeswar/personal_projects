@@ -71,6 +71,45 @@ any real company's systems.
   (`assign_public_ip = false`). Subnets are looked up from the
   default VPC at plan time, not hard-coded. Demo template only: no
   real AWS account is contacted and no state backend is configured.
+- **Multi-workspace Terraform** (`terraform/workspaces.tf`,
+  `terraform/environments/`) — one configuration for three
+  environments: the workspace name (`dev`, `staging`, `prod`)
+  picks task count, log retention, and Container Insights from a
+  settings map (dev: 1 task, 7-day logs, Insights off; staging:
+  2 tasks, 30-day logs; prod: 3 tasks, 90-day logs, Insights on),
+  and each workspace has its own tfvars file
+  (`environments/dev.tfvars`, `staging.tfvars`, `prod.tfvars`).
+  An unknown workspace falls back to staging, never silently to
+  prod sizing. Apply with `terraform workspace select <name> &&
+  terraform apply -var-file=environments/<name>.tfvars`.
+- **Incident RCA** (`deployment_guardrails/rca.py`) — after an
+  incident closes, the responder records what broke, a
+  chronological timeline, the root cause, and one action item per
+  cause, and the renderer produces a Markdown RCA. Every guardrail
+  that failed during the incident gets a matching lasting-fix
+  action item (health-check, limit, rollback, canary, on-call, or
+  change-freeze failure each maps to its fix), so the same failure
+  cannot come back through the same hole; validation flags a
+  missing root cause, an out-of-order timeline, a resolution
+  before detection, or an RCA with nothing assigned to fix it.
+  Run it with `python3 run_rca.py`.
+- **Burn-rate alerting + remediation** (`deployment_guardrails/burn_alerts.py`)
+  — multi-window multi-burn-rate alerting over each service's SLO:
+  a page needs BOTH a 1h fast burn at or above 14.4x and a 6h
+  sustained burn at or above 6.0x, so one spiky hour never pages
+  on its own; a 72h slow burn at or above 1.0x files a ticket
+  before the budget quietly runs out. It also projects how many
+  hours the remaining error budget lasts at the current burn rate
+  and how traffic growth would move the burn rate (a rough linear
+  projection, stated as such). The remediation planner names the
+  safest first step — roll back after a recent deploy, scale out
+  when there was none, capacity review for a slow burn — and every
+  action is a dry-run plan that needs explicit confirmation; nothing
+  is executed against real infrastructure. On the demo windows it
+  pages billing-worker (16.0x over 1h, 7.0x over 6h, budget already
+  exhausted, rollback planned) and tickets search-api (1.8x slow
+  burn, capacity review planned). Run it with
+  `python3 run_burn_alerts.py`.
 - **Fleet report** (`deployment_guardrails/report.py`) — one text
   report for the whole fleet, with violations per service and the
   checklist for the riskiest service.
@@ -126,7 +165,9 @@ log in `fleet_data/guardrails.db` (4 decisions recorded, 1 rejection).
 pip install -r requirements.txt   # pytest + pyyaml (tests only); runtime is stdlib
 python3 run_platform.py           # demo: guardrails, fleet scores, audit log, report
 python3 run_analytics.py          # demo: flaky tests, broken tests, slowest stages, ranked fixes
-python3 -m pytest -q              # 41 tests (18 platform + 11 deployment artifacts + 12 build analytics)
+python3 run_rca.py              # demo: one incident rendered as a Markdown RCA
+python3 run_burn_alerts.py      # demo: burn-rate alerts (1 page, 1 ticket) + remediation plans
+python3 -m pytest -q              # 81 tests (18 platform + 15 deployment artifacts + 12 build analytics + 14 RCA + 22 burn alerts)
 python3 -m deployment_guardrails.health_server --port 8080   # /health, /ready
 ```
 
@@ -142,14 +183,19 @@ deployment_guardrails/
   report.py      fleet text report generator
   health_server.py  stdlib HTTP service: /health and /ready endpoints
   build_analytics.py  CI analytics: flaky/broken tests, stage times, ranked fixes
+  rca.py       incident RCA: timeline, root cause, guardrail fixes, action items
+  burn_alerts.py  burn-rate alerting: page/ticket thresholds, budget-exhaustion projection, remediation plans, capacity projection
 run_platform.py  runner: registry -> guardrails -> fleet -> audit -> report
 run_analytics.py  runner: CI runs -> flaky tests, stage times, ranked improvements
+run_rca.py       runner: one incident -> Markdown RCA
+run_burn_alerts.py  runner: burn-rate alerts + remediation plans for the fleet
 ci_runs.json     demo CI run records (20 runs, synthetic)
 services.json    demo fleet definitions (templates + reliability numbers)
 Dockerfile       container image (non-root, HEALTHCHECK on /health)
 k8s/             Deployment (3 replicas, probes, limits), Service, HPA
-terraform/       AWS IaC: ECR, ECS cluster/service, IAM, logs, security group
-tests/           41 pytest tests (platform, IaC, health endpoints, build analytics)
+terraform/       AWS IaC: ECR, ECS cluster/service, IAM, logs, security group;
+               workspaces.tf + environments/ for dev/staging/prod
+tests/           81 pytest tests (platform, IaC, health endpoints, build analytics, RCA, burn alerts)
 ```
 
 ## Honest limits
@@ -163,7 +209,12 @@ tests/           41 pytest tests (platform, IaC, health endpoints, build analyti
 - The audit log is local SQLite, not a shared, tamper-proof record;
   it records what this platform ran, not what any team shipped.
 - Alert routing is a static severity table, not a live paging
-  integration; no alert is actually sent anywhere.
+  integration; no alert is actually sent anywhere. Burn-rate
+  alerting likewise evaluates hand-written demo windows, and
+  remediation actions are dry-run plans: nothing is executed
+  against a real cluster, deploy system, or cloud account, and the
+  capacity projection assumes error rate grows in proportion to
+  traffic, which is a simplification, not a forecast.
 - No Kubernetes cluster, AWS account, or container runtime is
   contacted here; the manifests and Terraform are validated by
   tests that parse the real files (YAML for Kubernetes, HCL for
@@ -180,3 +231,6 @@ tests/           41 pytest tests (platform, IaC, health endpoints, build analyti
   the record, so a test that has only ever failed reads as broken.
 - The health endpoint is a demo service; it does not serve real
   deployment traffic and the audit log stays local SQLite.
+- The RCA demo incident is synthetic: no real incident, pager, or
+  production outage is behind it, and the generated action items
+  are examples of lasting fixes, not work that was done.

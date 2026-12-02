@@ -34,12 +34,6 @@ variable "image_tag" {
   default     = "latest"
 }
 
-variable "desired_count" {
-  description = "Number of guardrails service tasks to run."
-  type        = number
-  default     = 2
-}
-
 variable "environment" {
   description = "Deployment environment name."
   type        = string
@@ -79,7 +73,7 @@ resource "aws_ecs_cluster" "guardrails" {
 
   setting {
     name  = "containerInsights"
-    value = "enabled"
+    value = local.current_settings.container_insights
   }
 }
 
@@ -105,7 +99,7 @@ resource "aws_iam_role_policy_attachment" "execution" {
 # Log group for the service's stdout/stderr.
 resource "aws_cloudwatch_log_group" "guardrails" {
   name              = "/ecs/deployment-guardrails-${var.environment}"
-  retention_in_days = 14
+  retention_in_days = local.current_settings.log_retention_days
 }
 
 # Task definition: one container, limits inside the platform's own
@@ -170,7 +164,7 @@ resource "aws_ecs_service" "guardrails" {
   name            = "deployment-guardrails"
   cluster         = aws_ecs_cluster.guardrails.id
   task_definition = aws_ecs_task_definition.guardrails.arn
-  desired_count   = var.desired_count
+  desired_count   = local.current_settings.desired_count
   launch_type     = "FARGATE"
 
   network_configuration {

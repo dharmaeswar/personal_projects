@@ -136,6 +136,70 @@ def test_terraform_service_is_not_public():
     assert "assign_public_ip = false" in main_tf
 
 
+# --- Terraform workspaces ----------------------------------------------
+
+
+def _workspace_settings_block() -> str:
+    return (ROOT / "terraform" / "workspaces.tf").read_text()
+
+
+def _workspace_settings(name: str) -> dict:
+    """Parse one workspace's settings out of workspaces.tf."""
+    block = _workspace_settings_block()
+    match = re.search(
+        rf"{name}\s*=\s*\{{([^}}]*)\}}", block, re.DOTALL
+    )
+    assert match, f"no settings block for workspace {name}"
+    body = match.group(1)
+    settings = {}
+    count = re.search(r"desired_count\s*=\s*(\d+)", body)
+    retention = re.search(r"log_retention_days\s*=\s*(\d+)", body)
+    insights = re.search(r'container_insights\s*=\s*"(\w+)"', body)
+    assert count and retention and insights, f"incomplete settings for {name}"
+    settings["desired_count"] = int(count.group(1))
+    settings["log_retention_days"] = int(retention.group(1))
+    settings["container_insights"] = insights.group(1)
+    return settings
+
+
+def test_terraform_workspaces_cover_dev_staging_prod():
+    block = _workspace_settings_block()
+    for name in ("dev", "staging", "prod"):
+        assert f"{name} = {{" in block, f"missing workspace {name}"
+    assert "terraform.workspace" in block
+    # An unknown workspace falls back to staging, never silently to prod.
+    assert 'local.workspace_settings["staging"]' in block
+
+
+def test_terraform_workspace_sizing_grows_with_environment():
+    dev = _workspace_settings("dev")
+    staging = _workspace_settings("staging")
+    prod = _workspace_settings("prod")
+    assert dev["desired_count"] < staging["desired_count"] <= prod["desired_count"]
+    assert prod["desired_count"] == 3
+    assert dev["log_retention_days"] < staging["log_retention_days"] < prod["log_retention_days"]
+    assert dev["log_retention_days"] >= 7
+    assert prod["log_retention_days"] == 90
+    assert dev["container_insights"] == "disabled"
+    assert staging["container_insights"] == "enabled"
+    assert prod["container_insights"] == "enabled"
+
+
+def test_terraform_main_uses_workspace_settings():
+    main_tf = (ROOT / "terraform" / "main.tf").read_text()
+    assert "desired_count   = local.current_settings.desired_count" in main_tf
+    assert "retention_in_days = local.current_settings.log_retention_days" in main_tf
+    assert "value = local.current_settings.container_insights" in main_tf
+
+
+def test_terraform_environment_tfvars_match_workspaces():
+    for name in ("dev", "staging", "prod"):
+        tfvars = (ROOT / "terraform" / "environments" / f"{name}.tfvars").read_text()
+        assert f'environment = "{name}"' in tfvars
+        assert 'region      = "us-east-1"' in tfvars
+        assert 'image_tag' in tfvars
+
+
 # --- Health server ------------------------------------------------------
 
 

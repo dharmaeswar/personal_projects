@@ -7,4 +7,5 @@ Synthetic-data demo built for a Data Scientist, Marketing application:
 All data is synthetic (seeded); nothing here claims production marketing data.
 """
 
-__all__ = ["data_gen", "mmm", "attribution", "geo_experiment", "report"]
+__all__ = ["data_gen", "mmm", "attribution", "geo_experiment",
+           "budget_pacing", "report"]

@@ -1,0 +1,6 @@
+quarter,channel,week_in_quarter,planned_to_date_k,actual_to_date_k,pace_ratio,projected_quarter_k,projected_variance_pct,status
+8,paid_search,13,1036.8,705.8,0.681,705.8,-0.319,BEHIND
+8,paid_social,13,766.5,719.0,0.938,719.0,-0.062,ON TRACK
+8,display,13,577.0,653.5,1.132,653.5,0.132,AHEAD
+8,video,13,650.3,834.7,1.284,834.7,0.284,AHEAD
+8,email,13,230.2,198.3,0.861,198.3,-0.139,BEHIND

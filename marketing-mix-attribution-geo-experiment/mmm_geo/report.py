@@ -7,7 +7,20 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from mmm_geo.attribution import compare_attribution
-from mmm_geo.data_gen import generate_geo, generate_journeys, generate_weekly
+from mmm_geo.budget_pacing import (
+    attribution_lag_report,
+    budget_pacing_summary_lines,
+    pacing_snapshot,
+    payback_curve,
+    quarterly_budget,
+)
+from mmm_geo.data_gen import (
+    CHANNELS,
+    TRUE_EC,
+    generate_geo,
+    generate_journeys,
+    generate_weekly,
+)
 from mmm_geo.geo_experiment import analyze_geo
 from mmm_geo.lead_scoring import (
     assign_mql_tiers,
@@ -46,6 +59,22 @@ def main():
     # 20,000 journeys per coalition keeps the small-channel Shapley values
     # (notably display) out of simulation noise.
     attrib = compare_attribution(journeys, n_per_subset=20000)
+
+    # Budget pacing, payback and attribution lag: the budget-ownership
+    # half — flat quarterly plan vs actuals, a pacing snapshot at the
+    # last week, payback of a $1k pulse per channel from the fitted MMM
+    # coefficients, and a lag check on modelled vs reported conversions.
+    budget = quarterly_budget(weekly)
+    budget.to_csv(os.path.join(DATA, "quarterly_budget.csv"), index=False)
+    pacing = pacing_snapshot(weekly, as_of_week=len(weekly) - 1)
+    pacing.to_csv(os.path.join(DATA, "pacing_snapshot.csv"), index=False)
+    coefs = {r["channel"]: r["coef_per_1k"] for r in mmm["channels"]}
+    paybacks = {}
+    for ch in CHANNELS:
+        baseline = float(weekly[f"spend_{ch}"].mean())
+        paybacks[ch] = payback_curve(coefs[ch], TRUE_EC[ch], baseline)
+    modeled = weekly["sales"].to_numpy()
+    lag = attribution_lag_report(modeled)
 
     # Lead scoring: logistic scorer, calibration check, MQL tiers with
     # routing rules and exclusions, and expected lead value.
@@ -142,6 +171,7 @@ def main():
     lines.append("")
     lines.extend(lead_scoring_summary_lines(
         lead_fit, lead_cal, lead_routed, lead_val))
+    lines.extend(budget_pacing_summary_lines(budget, pacing, paybacks, lag))
     with open(os.path.join(OUT, "report.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))

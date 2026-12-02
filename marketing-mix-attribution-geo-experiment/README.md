@@ -41,6 +41,19 @@ into the generator so every estimate can be checked against a known answer.
    below the enrichment floor sent to nurture, demo requests fast-tracked
    to hot — and expected lead value (score × deal size by size band).
 
+6. **Paid-media budget pacing & payback** (`mmm_geo/budget_pacing.py`,
+   added Dec 2, 2026 for the Coinbase Marketing Insights Analyst
+   posting) — the budget-ownership half: a flat quarterly plan per
+   channel (mean weekly spend × 13 weeks) checked against actuals, a
+   pacing snapshot at any week (spend-to-date vs pro-rated plan,
+   projected quarter-end spend), payback curves for a $1k spend pulse
+   (marginal sales from the fitted MMM coefficient through the Hill
+   curve at the channel's current spend level, valued at an explicit
+   $1,500 per incremental sale), and an attribution-lag check that
+   estimates the reporting lag by cross-correlating first differences
+   of modelled vs platform-reported conversions and flags weeks where
+   the two diverge by more than 15%.
+
 ## Results (seeded run — `python run_analysis.py`)
 
 - MMM: R² (train) 0.993; holdout MAPE 0.5% (last 12 weeks). Total
@@ -73,13 +86,25 @@ into the generator so every estimate can be checked against a known answer.
   hot 425, warm 454, cold 942, nurture 112 (enrichment below the floor),
   excluded 67 (competitor domains). Expected pipeline value of the scored
   leads: $34,448,142 (mean $17,224 per lead).
+- Budget pacing & payback: 40 channel-quarters, 16 OVER plan by >10%
+  and 17 UNDER plan by >10% (the flat plan against a 26-week spend
+  cycle — the point is the pacing method, not the plan). Pacing at the
+  last week: 2 channels AHEAD, 2 BEHIND. Payback of a $1k pulse at
+  $1,500 per incremental sale: email pays back in week 3 ($1,310 of
+  value over 12 weeks), paid search in week 4 ($1,139); paid social
+  ($722), display ($495) and video ($495) do not pay back in 12 weeks
+  at that value — the reallocation case is email and paid search first.
+- Attribution lag: reported conversions simulated 2 weeks late with
+  5% noise; the check recovers the 2-week lag (first-difference
+  correlation 0.474, the clear argmax), mean absolute gap 4.7%, 3 of
+  104 weeks flagged for >15% divergence.
 
 ## How to run
 
 ```bash
 pip install -r requirements.txt
 python run_analysis.py   # writes output/report.md and two charts
-python -m pytest -q      # 31 tests
+python -m pytest -q      # 40 tests
 ```
 
 ## Layout
@@ -89,11 +114,15 @@ python -m pytest -q      # 31 tests
 - `mmm_geo/attribution.py` — last/first/position-based + exact Shapley
 - `mmm_geo/geo_experiment.py` — DiD + CUPED geo holdout analysis
 - `mmm_geo/monitoring.py` — distribution-shift + prediction-drift monitoring, OK / WATCH / RETRAIN
+- `mmm_geo/budget_pacing.py` — quarterly budget vs actuals, weekly pacing, payback curves, attribution-lag check
+- `mmm_geo/lead_scoring.py` — logistic lead scorer, calibration, MQL tiers, lead value
 - `mmm_geo/report.py` — runs everything, writes `output/report.md`
 - `data/` — generated CSVs (weekly mix, geo panel, journeys)
 - `output/` — `report.md`, `mmm_contributions.png`, `geo_holdout.png`
 - `tests/test_mmm_geo.py` — 13 tests, all passing
 - `tests/test_monitoring.py` — 9 tests, all passing
+- `tests/test_budget_pacing.py` — 9 tests, all passing
+- `tests/test_lead_scoring.py` — 9 tests, all passing
 
 ## Methods notes
 

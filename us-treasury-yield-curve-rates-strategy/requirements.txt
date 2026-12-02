@@ -1,0 +1,2 @@
+# Standard library only — no third-party dependencies.
+# Tests run with: python -m pytest tests/ -q

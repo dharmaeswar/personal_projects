@@ -74,9 +74,12 @@ comms_platform/
   iac.py             CDK-style stack manifest + validator
   observability.py   canaries, alarms, ORR checklist
   pipeline.py        end-to-end wiring (ingest -> observe)
+  streaming.py       event stream, micro-batch dedup/DLQ/late routing, checkpoints
+  llm_platform.py    prompt registry, redacted LLM call log, feature snapshots, drift
 run_pipeline.py      run the pipeline into ./comms_tables
 run_demo.py          demo the API + MCP serving layer
-tests/               31 pytest tests
+run_nurture_demo.py  demo streaming + LLM platform (Carvana Nurture additions)
+tests/               45 pytest tests
 ```
 
 ## Run it
@@ -85,8 +88,39 @@ tests/               31 pytest tests
 pip install -r requirements.txt
 python run_pipeline.py --out comms_tables   # lake, catalog, validation report
 python run_demo.py --out comms_tables       # API + MCP answers against gold
-python -m pytest tests/ -q                  # 31 tests
+python run_nurture_demo.py   # streaming + LLM platform demo (synthetic events)
+python -m pytest tests/ -q                  # 45 tests
 ```
+
+## Updated for Carvana — Senior Data Engineer, Nurture team (Dec 2026)
+
+The Nurture team builds the communication platform that delivers the
+right message to the right person at the right time in the right
+channel (email, SMS, push), plus the data foundations behind its
+LLM-powered communication products. Two modules were added for that
+role; no existing module changed behaviour, and the original 31 tests
+still pass, plus 14 new tests in `tests/test_streaming_llm_platform.py`
+(45 total).
+
+- `streaming.py` — production streaming pipelines for delivery events:
+  an append-only event stream with partitions and per-consumer-group
+  offsets and lag, micro-batch processing with exactly-once dedup by
+  event id, poison rows to a dead-letter queue with the rule that
+  fired, late events (behind the watermark) routed to a late table
+  instead of the windowed aggregates, hourly windowed aggregates per
+  campaign and channel, and a durable JSON checkpoint (offset + dedup
+  set) so a restart resumes without reprocessing or double-counting.
+- `llm_platform.py` — data foundations and services behind the LLM
+  products: a versioned prompt-template registry, a PII-redacted
+  append-only log of LLM calls with token and cost accounting and
+  latency, point-in-time feature snapshots for training and monitoring
+  (no leakage from the future), a drift check on model-output rates,
+  and a JSON dispatch service connecting LLM components to the rest of
+  the platform (structured errors, never exceptions).
+- `run_nurture_demo.py` — demo: 15 streamed events in, 12 accepted, 1
+  duplicate dropped, 1 poison row to the DLQ, 1 late event, 9 aggregate
+  windows, 2 logged LLM calls ($0.01635), 5 users in the feature
+  snapshot, no drift flags.
 
 ## Verified result (Nov 24, 2026)
 

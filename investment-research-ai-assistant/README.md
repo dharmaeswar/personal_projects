@@ -7,6 +7,8 @@ their sources, retrieval evaluation, compliance guardrails, and observability lo
 Extended Nov 26, 2026 for Balyasny Asset Management — Data Analyst, L/S Equities (REQ8771, New York):
 a single-stock KPI inflection module for the PM team's workflow — monitor company KPIs and an
 alternative-data proxy, flag inflections, forecast the next quarter, and backtest the long/short signal.
+Updated Dec 2, 2026 for the same role in Miami (REQ8831): a signal-quality assessment that scores the
+KPI signal against next-quarter returns, so a PM team can judge whether the signal is worth trusting.
 
 All documents are **synthetic, seeded, fictional** research notes written for this demo.
 No real company data, no T. Rowe Price affiliation, no live LLM call: the answer
@@ -55,13 +57,20 @@ passages say, so groundedness can be measured exactly.
   - `backtest_kpi_signal` — quarterly long/short: long the top-scored name, short the
     bottom-scored name, hold one quarter, 5 bps charged on two-way turnover. No look-ahead:
     the signal at quarter t uses KPI data through t only.
+  - `assess_signal_quality` — signal-quality check (new Dec 2, 2026, for REQ8831): pairs
+    each company's signal score at formation quarter t with its return in quarter t+1
+    (28 pairs) and reports the information coefficient (Pearson correlation between score
+    and forward return), the directional hit rate over scored pairs, and the mean forward
+    return for positive- vs negative-scored names. No look-ahead: scores use KPI data
+    through t only, returns are the following quarter's.
   - `dashboard_summary` / `kpi_report` — one row per name (latest KPIs, inflections,
-    forecast, signal, LONG/SHORT/NEUTRAL) plus the backtest.
-- `run_kpi_demo.py` — prints the dashboard and backtest, writes `kpi_report.json`.
-- `tests/test_kpi.py` — 14 tests: panel shape and determinism, both planted breaks, quiet
+    forecast, signal, LONG/SHORT/NEUTRAL) plus the backtest and the signal-quality check.
+- `run_kpi_demo.py` — prints the dashboard, backtest and signal-quality check, writes `kpi_report.json`.
+- `tests/test_kpi.py` — 18 tests: panel shape and determinism, both planted breaks, quiet
   detector on flat series, forecast slope recovery, no-look-ahead (corrupting future data
   leaves the signal at the formation quarter unchanged), backtest metrics, dashboard
-  completeness, end-to-end report.
+  completeness, end-to-end report, plus signal-quality checks (known Pearson values,
+  seeded-panel bounds and determinism, zero scores on a flat panel, last-quarter revenue ignored).
 
 ## Measured results (seeded panel, `kpi_report.json`)
 
@@ -70,6 +79,10 @@ passages say, so groundedness can be measured exactly.
   Acme, Beacon and Northwind NEUTRAL (score 1 each).
 - Backtest (7 quarterly trades): hit rate 0.286, mean quarterly return +0.74%,
   total return +5.19%.
+- Signal quality (28 score/forward-return pairs): information coefficient 0.133, hit rate
+  0.577 over 26 scored pairs; mean next-quarter return +0.95% for positive-scored names
+  vs +0.18% for negative-scored names. Positive but modest — the signal leans the right
+  way on this small seeded panel without claiming a tradable edge.
 
 ## How to run
 

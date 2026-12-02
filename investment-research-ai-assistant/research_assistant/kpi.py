@@ -226,6 +226,56 @@ def backtest_kpi_signal(panel, cost_bps=5):
     }
 
 
+def _pearson(xs, ys):
+    """Pearson correlation; 0.0 when either series has no variance."""
+    n = len(xs)
+    if n < 2:
+        return 0.0
+    mx = sum(xs) / n
+    my = sum(ys) / n
+    sxx = sum((x - mx) ** 2 for x in xs)
+    syy = sum((y - my) ** 2 for y in ys)
+    if sxx <= 0 or syy <= 0:
+        return 0.0
+    sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+    return sxy / math.sqrt(sxx * syy)
+
+
+def assess_signal_quality(panel):
+    """Score the KPI signal against next-quarter returns (no look-ahead).
+
+    For every formation quarter t (from the 5th quarter on), pair each
+    company's signal score at t with its stock return in quarter t+1.
+    Reports the information coefficient (Pearson correlation between score
+    and forward return), the directional hit rate (share of non-zero scores
+    whose sign matches the forward return), and the mean forward return
+    for positive- vs negative-scored names. A positive IC means
+    higher-scored names tended to outperform the next quarter on this
+    seeded panel; it is a quality check on the signal, not a live edge.
+    """
+    pairs = []
+    n_quarters = len(panel[0].quarters)
+    for t in range(4, n_quarters - 1):
+        for company in panel:
+            score = kpi_signal(company, upto=t)["score"]
+            pairs.append((score, company.stock_return[t + 1]))
+    scored = [(s, r) for s, r in pairs if s != 0]
+    hits = sum(1 for s, r in scored if (s > 0) == (r > 0))
+    pos = [r for s, r in pairs if s > 0]
+    neg = [r for s, r in pairs if s < 0]
+    return {
+        "n_pairs": len(pairs),
+        "information_coefficient": round(
+            _pearson([s for s, _ in pairs], [r for _, r in pairs]), 3),
+        "hit_rate": round(hits / len(scored), 3) if scored else 0.0,
+        "n_scored": len(scored),
+        "mean_forward_return_positive_score_pct": round(
+            sum(pos) / len(pos), 2) if pos else 0.0,
+        "mean_forward_return_negative_score_pct": round(
+            sum(neg) / len(neg), 2) if neg else 0.0,
+    }
+
+
 def dashboard_summary(panel):
     """One row per company: latest KPIs, inflections, forecast, signal."""
     rows = []
@@ -261,4 +311,5 @@ def kpi_report(panel=None):
         "quarters": list(panel[0].quarters),
         "dashboard": dashboard_summary(panel),
         "backtest": backtest_kpi_signal(panel),
+        "signal_quality": assess_signal_quality(panel),
     }

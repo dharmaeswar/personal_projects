@@ -38,6 +38,15 @@ def main():
     print(f"Trades: {backtest['n_trades']} | Hit rate: {backtest['hit_rate']} | "
           f"Mean quarterly return: {backtest['mean_quarterly_return_pct']}% | "
           f"Total return: {backtest['total_return_pct']}%")
+    quality = report["signal_quality"]
+    print("=== KPI-signal quality (score at t vs return at t+1, no look-ahead) ===")
+    print(f"Pairs: {quality['n_pairs']} | Information coefficient: "
+          f"{quality['information_coefficient']} | Hit rate: {quality['hit_rate']} "
+          f"({quality['n_scored']} scored pairs)")
+    print(f"Mean forward return, positive-scored names: "
+          f"{quality['mean_forward_return_positive_score_pct']}% | "
+          f"negative-scored names: "
+          f"{quality['mean_forward_return_negative_score_pct']}%")
     report_path = "kpi_report.json"
     with open(report_path, "w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)

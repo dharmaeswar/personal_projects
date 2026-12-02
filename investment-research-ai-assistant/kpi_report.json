@@ -269,5 +269,13 @@
     "hit_rate": 0.286,
     "mean_quarterly_return_pct": 0.74,
     "total_return_pct": 5.19
+  },
+  "signal_quality": {
+    "n_pairs": 28,
+    "information_coefficient": 0.133,
+    "hit_rate": 0.577,
+    "n_scored": 26,
+    "mean_forward_return_positive_score_pct": 0.95,
+    "mean_forward_return_negative_score_pct": 0.18
   }
 }

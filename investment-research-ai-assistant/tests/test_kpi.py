@@ -5,7 +5,9 @@ import copy
 import pytest
 
 from research_assistant.kpi import (
+    _pearson,
     alt_momentum,
+    assess_signal_quality,
     backtest_kpi_signal,
     dashboard_summary,
     detect_inflections,
@@ -128,3 +130,43 @@ def test_kpi_report_end_to_end():
     assert len(report["dashboard"]) == 4
     assert report["backtest"]["n_trades"] == 7
     assert len(report["quarters"]) == 12
+    assert report["signal_quality"]["n_pairs"] == 28
+
+
+def test_pearson_known_values():
+    assert _pearson([1.0, 2.0, 3.0], [1.0, 2.0, 3.0]) == pytest.approx(1.0)
+    assert _pearson([1.0, 2.0, 3.0], [3.0, 2.0, 1.0]) == pytest.approx(-1.0)
+    assert _pearson([5.0, 5.0, 5.0], [1.0, 2.0, 3.0]) == 0.0
+    assert _pearson([1.0], [2.0]) == 0.0
+
+
+def test_assess_signal_quality_seeded_panel():
+    panel = load_kpi_panel()
+    quality = assess_signal_quality(panel)
+    assert quality["n_pairs"] == 28  # 7 formation quarters x 4 companies
+    assert -1.0 <= quality["information_coefficient"] <= 1.0
+    assert 0.0 <= quality["hit_rate"] <= 1.0
+    assert quality["n_scored"] <= quality["n_pairs"]
+    assert assess_signal_quality(panel) == quality  # deterministic
+
+
+def test_assess_signal_quality_flat_panel_scores_nothing():
+    panel = load_kpi_panel()
+    for company in panel:
+        company.revenue_growth = [5.0] * 12
+        company.operating_margin = [15.0] * 12
+        company.alt_index = [100.0] * 12
+    quality = assess_signal_quality(panel)
+    assert quality["n_scored"] == 0
+    assert quality["information_coefficient"] == 0.0
+    assert quality["hit_rate"] == 0.0
+
+
+def test_assess_signal_quality_ignores_last_quarter_revenue():
+    panel = load_kpi_panel()
+    before = assess_signal_quality(panel)
+    corrupted = copy.deepcopy(panel)
+    for company in corrupted:
+        company.revenue_growth[11] = 999.0
+    # The last formation quarter is t=10, so quarter-12 revenue is never used.
+    assert assess_signal_quality(corrupted) == before

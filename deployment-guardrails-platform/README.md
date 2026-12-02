@@ -110,6 +110,30 @@ any real company's systems.
   exhausted, rollback planned) and tickets search-api (1.8x slow
   burn, capacity review planned). Run it with
   `python3 run_burn_alerts.py`.
+- **Konnect SRE layer — multi-region, data layer, gateway & mesh, SLOs**
+  (`deployment_guardrails/multi_region.py`,
+  `data_layer.py`, `gateway_mesh.py`, `observability.py`) — the
+  reliability view for a global multi-region SaaS platform: each
+  region is scored healthy / degraded / down on availability,
+  p99 latency, error rate and cross-region replication lag, and a
+  failover plan is checked for readiness (last drill passed and
+  within 90 days, RTO 60 minutes or less, RPO 300 seconds or
+  less). The data layer checks each store the way it actually
+  fails — PostgreSQL on connection saturation, replication lag
+  and backup age; Redis on cache hit rate, evictions and memory;
+  ClickHouse on query p99 and pending merges; Druid on ingestion
+  lag and unloaded segments. Gateway routes are scored on upstream
+  latency, upstream error rate, upstream health and plugin health,
+  and mesh services are checked for mTLS, current policy and a
+  healthy sidecar. SLO tracking records good/total SLI events,
+  reports the error budget remaining as a percentage, pages on a
+  deep breach and tickets on a miss, and renders the ratios and
+  targets as Prometheus-format gauges for scraping. On the demo
+  data the platform is down (ap-southeast-1 below 99%
+  availability), Redis is failing on hit rate and evictions, the
+  billing route is down on an unhealthy upstream, and search-api
+  misses its SLO with its error budget spent. Run it with
+  `python3 run_konnect_reliability.py`.
 - **Fleet report** (`deployment_guardrails/report.py`) — one text
   report for the whole fleet, with violations per service and the
   checklist for the riskiest service.
@@ -167,7 +191,8 @@ python3 run_platform.py           # demo: guardrails, fleet scores, audit log, r
 python3 run_analytics.py          # demo: flaky tests, broken tests, slowest stages, ranked fixes
 python3 run_rca.py              # demo: one incident rendered as a Markdown RCA
 python3 run_burn_alerts.py      # demo: burn-rate alerts (1 page, 1 ticket) + remediation plans
-python3 -m pytest -q              # 81 tests (18 platform + 15 deployment artifacts + 12 build analytics + 14 RCA + 22 burn alerts)
+python3 run_konnect_reliability.py  # demo: regions, data layer, gateway/mesh, SLOs + Prometheus export
+python3 -m pytest -q              # 133 tests (18 platform + 15 deployment artifacts + 12 build analytics + 14 RCA + 22 burn alerts + 15 multi-region + 14 data layer + 12 gateway/mesh + 11 observability)
 python3 -m deployment_guardrails.health_server --port 8080   # /health, /ready
 ```
 
@@ -185,17 +210,22 @@ deployment_guardrails/
   build_analytics.py  CI analytics: flaky/broken tests, stage times, ranked fixes
   rca.py       incident RCA: timeline, root cause, guardrail fixes, action items
   burn_alerts.py  burn-rate alerting: page/ticket thresholds, budget-exhaustion projection, remediation plans, capacity projection
+  multi_region.py  multi-region reliability: region scoring, failover readiness, platform verdict
+  data_layer.py  data-layer health: PostgreSQL, Redis, ClickHouse, Druid checks
+  gateway_mesh.py  gateway route scoring + mesh posture (mTLS, policy, sidecar)
+  observability.py  SLI/SLO tracking, error-budget remaining, Prometheus-format export
 run_platform.py  runner: registry -> guardrails -> fleet -> audit -> report
 run_analytics.py  runner: CI runs -> flaky tests, stage times, ranked improvements
 run_rca.py       runner: one incident -> Markdown RCA
 run_burn_alerts.py  runner: burn-rate alerts + remediation plans for the fleet
+run_konnect_reliability.py  runner: regions, data layer, gateway/mesh, SLOs + Prometheus export
 ci_runs.json     demo CI run records (20 runs, synthetic)
 services.json    demo fleet definitions (templates + reliability numbers)
 Dockerfile       container image (non-root, HEALTHCHECK on /health)
 k8s/             Deployment (3 replicas, probes, limits), Service, HPA
 terraform/       AWS IaC: ECR, ECS cluster/service, IAM, logs, security group;
                workspaces.tf + environments/ for dev/staging/prod
-tests/           81 pytest tests (platform, IaC, health endpoints, build analytics, RCA, burn alerts)
+tests/           133 pytest tests (platform, IaC, health endpoints, build analytics, RCA, burn alerts, multi-region, data layer, gateway/mesh, observability)
 ```
 
 ## Honest limits
@@ -234,3 +264,11 @@ tests/           81 pytest tests (platform, IaC, health endpoints, build analyti
 - The RCA demo incident is synthetic: no real incident, pager, or
   production outage is behind it, and the generated action items
   are examples of lasting fixes, not work that was done.
+- The Konnect SRE layer runs on hand-written synthetic snapshots:
+  no real AWS/GCP/Azure region, PostgreSQL/Redis/ClickHouse/Druid
+  store, Kong Gateway route, mesh service, or Kafka stream is
+  contacted, and the Prometheus export is a text rendering of
+  demo numbers, not a live metrics pipeline. ArgoCD, Atlantis,
+  Helm charts, Datadog, Thanos, and Kong Mesh are NOT claimed as
+  production experience: the project models their checks in code
+  only.

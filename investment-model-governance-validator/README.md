@@ -40,6 +40,17 @@ data is used, and nothing here is a claim about any real institution.
   and the semi-annual model-inventory certification that blocks sign-off
   until every record has an owner, a current validation and no open High
   finding in use.
+- **MRM engagement execution** (`engagement.py`, new Dec 2026): runs one
+  independent validation engagement end to end — a validation plan built
+  from the model's type (credit, market, forecasting, AI/ML) and risk
+  tier, with the effective-challenge activities each tier requires
+  across conceptual soundness, data quality and controls, outcomes
+  analysis, implementation verification, and use and approvals; model
+  limitations recorded with remediation actions, owners and due dates,
+  monitored for overdue remediation; and a plain-text validation report
+  (scope and coverage by area, limitations, overall conclusion) in the
+  structure a client's model approval function, audit and regulators
+  expect.
 
 ## How it differs from the other validation projects in this repo
 

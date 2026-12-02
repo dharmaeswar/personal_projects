@@ -1,0 +1,3 @@
+date,desk,risk_type,utilisation,rolling_mean,rolling_std,z_score,direction
+2026-11-24,Rates,VaR,1.3,0.573,0.017,43.43,SPIKE
+2026-11-18,FX,DV01,0.2,0.595,0.016,-25.0,DROP

@@ -9,6 +9,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from risk_reporting.ai_monitor import (
+    control_metrics,
+    detect_anomalies,
+    generate_utilisation_history,
+    triage_exceptions,
+)
 from risk_reporting.data import AS_OF_DATE, generate_all
 from risk_reporting.limits import aggregate_exposures, breaches
 from risk_reporting.pipeline import (
@@ -70,6 +76,27 @@ def main() -> dict:
 
     checklist = SignoffChecklist.fresh()
 
+    # AI-enabled monitoring: anomaly detection over utilisation history
+    # plus automated triage of the exception queue.
+    history = generate_utilisation_history()
+    anomalies = detect_anomalies(history)
+    triaged = triage_exceptions(queue.sorted())
+    metrics = control_metrics(limit_results, stress_results, queue.items)
+    write_csv(
+        REPORTS_DIR / "anomalies.csv",
+        ["date", "desk", "risk_type", "utilisation", "rolling_mean",
+         "rolling_std", "z_score", "direction"],
+        [[a.date, a.desk, a.risk_type, a.utilisation, a.rolling_mean,
+          a.rolling_std, a.z_score, a.direction] for a in anomalies],
+    )
+    write_csv(
+        REPORTS_DIR / "triage.csv",
+        ["desk", "risk_type", "reason", "severity", "category", "priority",
+         "recommended_action"],
+        [[t.desk, t.risk_type, t.reason, t.severity, t.category,
+          t.priority, t.recommended_action] for t in triaged],
+    )
+
     text = render_report(AS_OF_DATE, limit_results, stress_results,
                          queue.sorted(), reconciliation)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -94,8 +121,14 @@ def main() -> dict:
         "stress_breaches": [s.scenario for s in stress_results
                             if s.status == "BREACH"],
         "reconciliation_mismatches": len(reconciliation),
+        "anomalies_detected": len(anomalies),
+        "triaged_exceptions": len(triaged),
+        "breach_rate_pct": metrics["breach_rate_pct"],
     }
     print(text)
+    print(f"AI monitor: {len(anomalies)} utilisation anomal(ies) detected, "
+          f"{len(triaged)} exception(s) triaged, "
+          f"breach rate {metrics['breach_rate_pct']}%")
     print(scheduled_run_summary(
         AS_OF_DATE, summary["positions"], summary["limits_checked"],
         summary["breaches"], summary["exceptions"]))

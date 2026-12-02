@@ -1,0 +1,6 @@
+desk,risk_type,reason,severity,category,priority,recommended_action
+FX,Concentration,"limit breach: utilisation 160.2% (exposure 12,819,153.78 vs limit 8,000,000.00)",HIGH,LIMIT_BREACH,4,Escalate to the desk head; review the position and the limit before the next run.
+Liquidity Management,Liquidity Gap,liquidity stress breach in Severe scenario: coverage ratio 0.81 (liquid assets 68.64 vs stressed outflows 85.0),HIGH,LIQUIDITY_STRESS,3,Review the funding plan and escalate to Treasury; do not sign off until covered.
+Rates,VaR,"limit breach: utilisation 130.0% (exposure 19,496,374.10 vs limit 15,000,000.00)",HIGH,LIMIT_BREACH,3,Escalate to the desk head; review the position and the limit before the next run.
+Rates,VaR,negative exposure -250000.0,HIGH,DATA_QUALITY,3,Correct the source row and re-run ingest; never aggregate a negative exposure.
+Unknown Desk,VaR,no limit defined for desk/risk type,HIGH,DATA_QUALITY,3,"Add the missing limit definition or correct the desk mapping, then re-run."

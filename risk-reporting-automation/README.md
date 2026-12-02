@@ -36,6 +36,30 @@ real company or its systems.
   (`limit_breaches.csv`, `stress_results.csv`, `exceptions.csv`,
   `signoff_checklist.csv`) that open directly in Excel.
 
+## AI-enabled monitoring (added Dec 2026)
+
+`risk_reporting/ai_monitor.py` adds the automation a first-line risk
+team runs over the daily report:
+
+- **Anomaly detection** — 30 days of synthetic daily utilisation history
+  (600 points: 5 desks x 4 risk types) is scanned per group with rolling
+  z-scores (|z| >= 2.5, at least 5 prior days) plus a material-move rule
+  (at least 10pp from the rolling mean), so ordinary noise never trips
+  the monitor. It flags the planted Rates/VaR spike (day 24, 130%
+  utilisation) and the FX/DV01 drop (day 18, 20% utilisation) and
+  nothing else. A standard-deviation floor keeps a perfectly flat
+  history responsive to a jump.
+- **Automated exception triage** — every queued exception is classified
+  (LIMIT_BREACH, LIQUIDITY_STRESS, DATA_QUALITY, OTHER) by keyword
+  rules, given a priority (severity plus a bump when utilisation tops
+  150%), and a recommended action, so the queue is worked in risk order.
+- **Control metrics** — breach rate, warning count, open exceptions and
+  stress breaches as key risk metrics for management reporting.
+
+The methods are statistical and rule-based on purpose: every flag can
+be traced to the numbers behind it. Run output adds
+`reports/anomalies.csv` and `reports/triage.csv`.
+
 ## What it validates
 
 - **Completeness**: every position has a desk, risk type, and exposure.
@@ -78,6 +102,18 @@ pip install -r requirements.txt   # pytest only; everything else is stdlib
 python run_report.py
 python -m pytest -q
 ```
+
+## Results of a run (with the AI monitor)
+
+```
+AI monitor: 2 utilisation anomal(ies) detected, 5 exception(s) triaged, breach rate 10.0%
+```
+
+The 2 anomalies are the planted Rates/VaR spike (2026-11-24, z = +43.43)
+and the FX/DV01 drop (2026-11-18, z = −25.00). The 5 triaged exceptions
+rank the FX/Concentration breach (160.2% utilisation) first at
+priority 4, then the Rates/VaR breach and the Severe liquidity-stress
+breach, then the two bad source rows as DATA_QUALITY.
 
 `run_report.py` writes the SQLite database to
 `risk_reporting.db`, the text report and CSVs to `reports/`, and

@@ -12,6 +12,13 @@ import json
 import sqlite3
 from pathlib import Path
 
+from afe_data.agent_governance import (
+    AgentAccessControl,
+    DeletionLog,
+    EvidencePack,
+    Identity,
+    ci_policy_check,
+)
 from afe_data.contracts import DataContract
 from afe_data.pipeline import PodPipeline
 from afe_data.sources import (
@@ -97,6 +104,37 @@ def main() -> dict:
 
     hits = pipe.index.search("IRS swap position ACME", top_k=2)
     features = pipe.feature_store_snapshot()
+
+    # Agent governance: the retrieval agent acts as itself, under a grant.
+    access = AgentAccessControl()
+    access.provision(Identity("agent-retrieval-1", "agent",
+                              groups=("agents-read",), auth="oauth"))
+    access.provision(Identity("dana", "human",
+                              groups=("data-engineering",), auth="sso"))
+    agent_internal = access.can_access("agent-retrieval-1", "client-positions",
+                                       "internal", "retrieval")
+    agent_restricted = access.can_access("agent-retrieval-1", "client-positions",
+                                         "restricted", "retrieval")
+    # Deletion evidence: the quarantined P-1004 row is removed everywhere.
+    deletions = DeletionLog()
+    receipt = deletions.request_deletion("DEL-2026-1202-1", "P-1004", {
+        "warehouse": set(), "feature-store": set(), "retrieval-index": set()})
+    with sqlite3.connect(DB) as conn:
+        published_ids = [r[0] for r in conn.execute(
+            "SELECT position_id FROM positions").fetchall()]
+    evidence = EvidencePack(
+        {"position_id": "internal", "client_id": "internal", "instrument": "internal",
+         "notional": "internal", "currency": "internal", "valuation_date": "internal",
+         "tax_id": "restricted"},
+        access.log,
+        [e.record_id for e in pipe.lineage.entries],
+        published_ids,
+        [receipt])
+    evidence_checks = {c.name: c.passed for c in evidence.verify()}
+    ci_violations = ci_policy_check(
+        {"tax_id": "restricted"}, {"tax_id"},
+        [Identity("agent-retrieval-1", "agent")], access.grants,
+        ["client-positions"])
     summary = {
         "postgres": result_pg,
         "oracle": result_oracle,
@@ -108,6 +146,14 @@ def main() -> dict:
         "retrieval_top_score": round(hits[0].score, 3) if hits else None,
         "feature_rows": len(features),
         "lineage_entries": len(pipe.lineage.entries),
+        "agent_governance": {
+            "agent_internal_allowed": agent_internal,
+            "agent_restricted_denied": not agent_restricted,
+            "deletion_receipt_complete": receipt.complete,
+            "evidence_checks": evidence_checks,
+            "evidence_all_passed": evidence.all_passed(),
+            "ci_violations": ci_violations,
+        },
     }
     print(json.dumps(summary, indent=2))
     return summary

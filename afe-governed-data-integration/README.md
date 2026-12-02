@@ -31,8 +31,23 @@ data.
 | `afe_data/transform.py` | Explicit, versioned field maps onto one canonical model. Handles the v1 → v2 rename (`pos_id` → `position_id`) and reports unmapped columns instead of dropping them silently. Restricted identifiers (e.g. `tax_id`) are deliberately excluded from the canonical AI-facing model. |
 | `afe_data/quality.py` | Quality checks (required fields, numeric ranges, duplicate natural keys, referential checks against the client master list) + schema-drift detection. Bad rows go to quarantine with a reason. |
 | `afe_data/governance.py` | Column classification (PII patterns + sampled values), masking (redact / last-4 / hash), role + purpose RBAC with an audit log, and an append-only lineage log tracing every published row to its source, schema version, transform, and contract version. |
+| `afe_data/agent_governance.py` | Agent governance for a world of agents: least-privilege access for human and agent identities provisioned from IdP groups (SSO / OAuth), deny by default, agents never read restricted values raw without an explicit grant; retention windows per sensitivity; deletion requests verified store by store with auditor receipts; a continuously-checked evidence pack (classification coverage, access log, lineage completeness, deletion receipts); and a CI policy check that fails changes missing a masking rule, a grant, or dataset backing. |
 | `afe_data/retrieval.py` | Governed retrieval for the AI system: TF-IDF ranked search over position documents with citations and per-field sensitivity, plus a point-in-time feature-store snapshot. A deterministic ranker stands in for a live embeddings store (same interface). |
 | `afe_data/pipeline.py` | Pod pipeline: ingest → contract → transform → quality → govern → publish into SQLite. Idempotent — a re-run loads zero new rows and appends no duplicate lineage. |
+
+## Updated for Mercury — Senior Data Engineer, Governance and Data Protection focus (Dec 2026)
+
+The `agent_governance.py` module was added for Mercury's Senior Data
+Engineer role (Req JR00912, Greenhouse 6275936004), which hires for a
+**governance and data protection** focus: least privilege for every person
+and agent, classification that drives enforcement automatically, privacy /
+retention / deletion evidence for auditors, and lineage tracing any AI or
+model decision back to its source. The demo now also provisions a retrieval
+agent identity, proves it can read internal data but is denied restricted
+values, verifies a deletion receipt across three stores, and runs the
+evidence pack and the CI policy check — all passing (see Demo results).
+No other module changed behaviour; the original 22 tests still pass, plus
+17 new tests in `tests/test_agent_governance.py` (39 total).
 
 ## How to run
 
@@ -57,6 +72,13 @@ Two legacy feeds plus a reference API:
 - 6 positions published, 6 lineage entries, retrieval top hit for
   "IRS swap position ACME" is the matching position document, 6 feature
   rows in the snapshot.
+- Agent governance: the retrieval agent is allowed internal data and
+  denied restricted values; the deletion receipt for quarantined P-1004
+  is complete across warehouse, feature store and retrieval index; all 4
+  evidence checks pass (classification coverage, access decisions logged,
+  lineage complete, deletion receipts complete); the CI policy check
+  reports 0 violations.
+- Tests: 39 passed, 0 failed (`python -m pytest -q`).
 
 ## Honest limits
 

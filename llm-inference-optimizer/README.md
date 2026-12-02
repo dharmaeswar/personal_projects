@@ -2,14 +2,18 @@
 
 A toolkit for the work an inference-optimization engineer does before an
 open model ships on an accelerator: size the model and its KV cache,
-quantize the weights and check the accuracy cost, plan tensor-parallel
-sharding, cost-model kernels with a roofline, and simulate continuous
-batching to get latency and throughput numbers.
+quantize the weights and check the accuracy cost, distill a large
+teacher into a small student, prune weights with an output-drift gate,
+plan tensor-parallel sharding, cost-model kernels with a roofline, and
+simulate continuous batching to get latency and throughput numbers.
 
 Built as a portfolio project for an Amazon Software Development Engineer I,
 Inference Models Optimization, AWS Neuron Inference application (model
 enablement on Trainium: sharding, kernels, accuracy, distributed
-inference). All models, hardware profiles, weights, and traffic here are
+inference), and extended Dec 2, 2026 for a Cosmic Labs Member of
+Technical Staff, ML Engineer application (production ML systems:
+quantization, distillation, pruning, compilation, model serving and
+scaling). All models, hardware profiles, weights, and traffic here are
 synthetic and illustrative — no real accelerator specs, no real model
 weights, no real customer data. Python standard library only at runtime;
 pytest for tests.
@@ -24,6 +28,21 @@ pytest for tests.
   per-tensor and per-row INT8 quantization with dequantization, max
   absolute error, cosine similarity, and an accuracy-parity check against
   a tolerance: the gate that decides whether a model may serve in INT8.
+- **Distillation** (`inference_optimizer/distillation.py`) — knowledge
+  distillation, added Dec 2, 2026 for the Cosmic Labs ML Engineer role:
+  temperature-scaled softmax, Hinton KD loss (soft teacher targets plus
+  hard labels, with the T² factor), and a linear student trained by
+  gradient descent on a seeded synthetic dataset. The student init uses
+  a different random stream than the teacher, so the student starts
+  ignorant and has to learn: loss 0.399 → 0.184, teacher agreement
+  0.75 → 1.00 over 200 epochs. No real teacher model or training data.
+- **Pruning** (`inference_optimizer/pruning.py`) — magnitude pruning,
+  added Dec 2, 2026 for the Cosmic Labs ML Engineer role: unstructured
+  per-weight and per-row pruning to a target sparsity, structured
+  row/filter pruning by L2 norm (the surviving matrix stays dense, so
+  it runs at full speed), and a prune gate that measures output drift
+  on sample inputs and rejects the prune when drift exceeds tolerance.
+  Demo: 50% sparsity, drift 2.500, gate passes at tolerance 3.0.
 - **Sharding** (`inference_optimizer/sharding.py`) — tensor-parallel
   plans: attention heads and MLP slices split evenly across devices,
   with the all-reduce traffic per token that limits how far sharding
@@ -92,11 +111,14 @@ Tensor-parallel TP=2: 16 heads per device, 2.08B params per device, 360 KiB all-
 4096^3 matmul roofline on accel-80gb: 0.46 ms (intensity 1365 FLOP/byte)
 Best config on accel-80gb: 1-byte weights, TP=2, 3134.3 tok/s, bound by memory
 Continuous batching: 128 steps, 7.5 tokens/step, max 2 requests active at once
+Distillation: student loss 0.399 -> 0.184, teacher agreement 0.75 -> 1.00 over 200 epochs (T=4.0, alpha=0.7)
+Pruning: 50% sparsity, output drift 2.500, gate passes at tolerance 3.0
+Magnitude prune demo: kept mask [0, 1, 0, 1, 0, 1] (smallest-magnitude weights removed)
 ```
 
 ## Tests
 
-- **77 pytest tests, all passing** (`python3 -m pytest tests/ -q` from
+- **105 pytest tests, all passing** (`python3 -m pytest tests/ -q` from
   the project directory): model shapes (12), quantization (11),
   sharding (7), kernels (13), batching (9), profiler (9),
-  serving monitor (16).
+  serving monitor (16), distillation (15), pruning (13).

@@ -15,6 +15,8 @@ no real model weights, no real customer data. Python standard library only.
 
 from .model import ModelConfig, PRESETS
 from .quantization import quantize_int8, dequantize_int8
+from .distillation import kd_loss, softmax, train_student, make_synthetic_dataset
+from .pruning import magnitude_prune, prune_gate, sparsity, structured_prune_rows
 from .sharding import plan_tensor_parallel
 from .batching import InferenceRequest, simulate
 from .profiler import HardwareProfile, HARDWARE_PRESETS, profile
@@ -31,6 +33,14 @@ __all__ = [
     "PRESETS",
     "quantize_int8",
     "dequantize_int8",
+    "kd_loss",
+    "softmax",
+    "train_student",
+    "make_synthetic_dataset",
+    "magnitude_prune",
+    "prune_gate",
+    "sparsity",
+    "structured_prune_rows",
     "plan_tensor_parallel",
     "InferenceRequest",
     "simulate",

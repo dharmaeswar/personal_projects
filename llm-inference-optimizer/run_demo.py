@@ -6,9 +6,18 @@ Run from the project directory:
 
 from inference_optimizer import PRESETS, quantize_int8, dequantize_int8
 from inference_optimizer.batching import InferenceRequest, simulate
+from inference_optimizer.distillation import (
+    make_synthetic_dataset,
+    train_student,
+)
 from inference_optimizer.kernels import KernelSpec, matmul_flops, roofline_time_ms
 from inference_optimizer.profiler import HARDWARE_PRESETS, compare_configs
 from inference_optimizer.sharding import plan_tensor_parallel
+from inference_optimizer.pruning import (
+    magnitude_prune,
+    prune_gate,
+    prune_matrix_rows,
+)
 
 
 def main():
@@ -50,6 +59,26 @@ def main():
     print(f"Continuous batching: {sim.steps} steps, "
           f"{sim.throughput_tokens_per_step():.1f} tokens/step, "
           f"max {sim.max_active} requests active at once")
+
+    dataset = make_synthetic_dataset(40, 4, 3, seed=7)
+    _, history = train_student(dataset, 4, 3, temperature=4.0, alpha=0.7,
+                               learning_rate=0.5, epochs=200, seed=7)
+    first_epoch, first_loss, first_agree = history[0]
+    last_epoch, last_loss, last_agree = history[-1]
+    print(f"Distillation: student loss {first_loss:.3f} -> {last_loss:.3f}, "
+          f"teacher agreement {first_agree:.2f} -> {last_agree:.2f} "
+          f"over {last_epoch} epochs (T=4.0, alpha=0.7)")
+
+    dense = [[1.0, 2.0, 0.5, -1.0], [0.5, -1.0, 1.5, 0.25]]
+    pruned, _ = prune_matrix_rows(dense, 0.5)
+    passes, drift = prune_gate(dense, pruned,
+                               [[1.0, 1.0, 0.5, -0.5], [2.0, -1.0, 1.0, 1.0]],
+                               tolerance=3.0)
+    print(f"Pruning: 50% sparsity, output drift {drift:.3f}, "
+          f"gate {'passes' if passes else 'fails'} at tolerance 3.0")
+    _, mask = magnitude_prune([0.1, -2.0, 0.05, 1.5, -0.02, 0.8], 0.5)
+    print(f"Magnitude prune demo: kept mask {mask} "
+          f"(smallest-magnitude weights removed)")
 
 
 if __name__ == "__main__":

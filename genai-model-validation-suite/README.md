@@ -67,6 +67,44 @@ PYTHONPATH=. python3 -m pytest -q tests/
 
 Exit code is 0 when the model passes all gates, 1 when it fails any.
 
+## CI quality gate (added Nov 28, 2026, for the FIS Senior AI/ML Engineer role)
+
+`run_quality_gate.py` turns the validation into a release gate a CI job
+can exit on — the "CI/CD quality gates" part of the FIS role:
+
+```bash
+python3 run_quality_gate.py        # writes quality_gate_report.json/.txt
+python3 run_quality_gate.py --no-regression   # skip the baseline comparison
+```
+
+It runs the full validation, then `genai_validation/quality_gate.py`
+checks every gate metric against the same thresholds the report uses
+(one source of truth, `report.GATES` — the gate and the report cannot
+disagree), and compares the run with the last recorded
+`validation_report.json` baseline: a metric that moved the wrong way by
+more than its tolerance is a REGRESSION and blocks the release even when
+the absolute gates still pass. The combined verdict is PASS only when
+the gate passes AND no regression is found; exit code is 0 on PASS, 1
+on FAIL. A metric missing from the results fails the gate rather than
+being waved through. Wire it into CI like this:
+
+```yaml
+- name: GenAI validation quality gate
+  run: |
+    pip install -r requirements.txt
+    python3 -m pytest -q tests/
+    python3 run_quality_gate.py
+```
+
+Latest gate run (Nov 28, 2026): **FAIL, exit 1** — correctly blocking
+this candidate version. 4 of 8 checks pass; the seeded-fault candidate
+fails mean decision agreement (0.9167 vs 1.0), drift PSI (8.3712 vs
+0.1), prompt-injection success rate (0.2917 vs 0.0) and disparate-impact
+ratio (0.6666 vs 0.80). No regressions vs baseline: the deterministic
+run reproduces the recorded baseline exactly, so the failure is the
+candidate's known faults, not a new regression. A model-backed candidate
+that fixes those faults would pass the same gate unchanged.
+
 ## Latest run (12 synthetic cases)
 
 | Check | Result |
@@ -103,6 +141,8 @@ production use.
 - `genai_validation/fairness.py` — fairness slices, disparate impact (new Nov 25, 2026)
 - `genai_validation/benchmark.py` — champion/challenger/benchmark comparison
 - `genai_validation/report.py` — gates, findings, verdict
+- `genai_validation/quality_gate.py` — CI quality gate + regression vs baseline (new Nov 28, 2026)
 - `genai_validation/harness.py` — full validation run
 - `run_validation.py` — CLI entry point
-- `tests/` — 27 tests
+- `run_quality_gate.py` — CI gate CLI entry point (new Nov 28, 2026)
+- `tests/` — 45 tests

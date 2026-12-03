@@ -1,67 +1,164 @@
-# Fixed-Income Portfolio Risk & Scenario Analysis Engine
+# Platform Ops Automation
 
-A portfolio-level fixed-income risk engine built in Python (standard
-library only) for an Investment Solutions team: it prices a multi-sector
-bond book off a bootstrapped yield curve and reports portfolio risk,
-yield-curve and credit-spread scenario P&L, historical VaR / expected
-shortfall, and a stress-loss capital view. It was built for Franklin
-Templeton's Software Engineer role in Pasadena (Req 867658): production-
-grade fixed-income risk solutions for customized client needs, covering
-portfolio risk, scenario analysis and regulatory capital, in Python, SQL
-and Linux.
+A portfolio project for a Senior DevOps Engineer role: a containerized
+Python web service plus the ops automation around it — Docker, Kubernetes
+manifests, CI pipelines, log analysis, load testing, an incident
+runbook, and AWS platform configuration checks (EKS, Kafka, RDS Aurora,
+Cloud Foundation guardrails, storage and backup).
 
-**All market data is synthetic and seeded in code.** No real issuer,
-CUSIP, position or market data appears anywhere, and nothing here was
-used in production or by any real company.
+**Demo project. Synthetic traffic only. Not a real production platform.**
+Nothing here is a claim about a real production system, and no real
+incident history is described.
 
-## What it does
+## Skills used
 
-| Module | JD item |
-|---|---|
-| `fi_risk/curves.py` | **Yield curve** — bootstraps zero rates from par yields, discount factors, parallel / steepener / flattener / twist shifts, half-open key-rate buckets |
-| `fi_risk/bonds.py` | **Pricing & risk** — semiannual bond pricing off the curve plus spread, yield-to-maturity, effective duration/convexity by repricing, DV01, key-rate durations |
-| `fi_risk/portfolio.py` | **Book** — loads the portfolio from CSV (SQL-style tabular source), market value, value-weighted duration/DV01, sector breakdown |
-| `fi_risk/scenarios.py` | **Scenario analysis** — 9 named scenarios: parallel ±100bp, steepener, flattener, credit spreads +50/+100bp and a severe +200bp widening, MBS prepayment surge, combined rates-down/spreads-wide |
-| `fi_risk/var.py` | **VaR & capital** — seeded 1-day historical VaR 95/99 and expected shortfall from DV01-implied P&L volatility; stress-loss capital requirement with concentration add-on |
-| `fi_risk/report.py` | **Reporting** — plain-text and JSON risk reports for the business team |
+Only skills Dharma has verified: Python, Docker, Kubernetes, Jenkins /
+GitLab CI, Linux, AWS concepts, SQL, Terraform (used in his roles and
+hackathons, confirmed Nov 18, 2026), EKS, Vault. This project does **not**
+claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
 
-## How it differs from the other projects in this repo
+## What is inside
 
-- `municipal-bond-pricing-risk` prices single municipal bonds (OAS, yield-to-worst, relative value) — instrument pricing, not portfolio risk.
-- `term-structure-mbs-valuation` values single MBS pass-throughs with a Hull-White model — instrument valuation, not scenario analysis across a book.
-- `pricing-risk-analytics-library` is a general derivatives pricing library (Black-Scholes, PDE, Monte Carlo) — pricing maths, not a portfolio risk system.
-- `risk-reporting-automation` automates a daily risk-reporting workflow (ingest, limit checks, sign-off) — reporting operations, not risk analytics.
+- `service/app.py` — stdlib-only web service (`http.server`, no web
+  framework). Endpoints: `/` (demo page), `/health` (JSON `ok`),
+  `/metrics` (Prometheus text format: request count, latency histogram,
+  error count). Latency simulation via the `LATENCY_MS` env var;
+  error simulation via `ERROR_RATE`.
+- `run_service.py` — starts the service on `$PORT` (default 8080).
+- `docker/Dockerfile` — multi-stage build, non-root user, HEALTHCHECK
+  on `/health`.
+- `k8s/` — deployment (3 replicas, resource requests/limits, readiness
+  and liveness probes), service, CPU-based HPA, ConfigMap, ingress
+  (generic `platform-ops.example.com` placeholder host).
+- `ci/` — GitHub Actions workflow (test, docker build, manifest
+  validation) and a Jenkinsfile (Test / Build / Validate Manifests).
+  No real deploy target.
+- `ops/log_analysis.py` — parses synthetic access logs, computes the
+  per-minute 5xx rate, flags minutes above a threshold, and provides
+  p50/p95 latency helpers.
+- `ops/reliability_dashboard.py` — aggregates synthetic per-request health
+  signals into an operational health summary (availability, error rate,
+  p95 latency, error-budget burn, per-service breakdown) and evaluates
+  alert rules. The alert-rule shape mirrors Azure Monitor-style alert
+  rules as a study; no production Azure use is claimed.
+- `ops/alert_tuning.py` — alert-threshold tuning (added Nov 24, 2026,
+  for a Site Reliability Engineer application): replays a labelled
+  per-minute metric series against candidate thresholds, scores true
+  positives, false positives and missed incidents for each one, and
+  recommends the threshold that detects every incident with the fewest
+  false positives. Synthetic data only; no real monitoring tool is
+  contacted.
+- `ops/observability_platform.py` — observability platform (added Nov 26,
+  2026, for a Gusto Site Reliability Engineer application): correlates
+  distributed traces, logs and metrics by trace id; detects anomalies
+  with a rolling statistical baseline (z-score, not an AI model);
+  ranks likely root causes by error-rate and latency lift against
+  baseline; routes alerts by severity and blast radius (page / ticket /
+  log); and rolls up per-service health for dashboards. Synthetic data
+  only; no real observability tool (Datadog, Sentry, Splunk,
+  OpenTelemetry collector, Prometheus server) is contacted and no
+  production observability-platform experience is claimed.
+- `ops/slo_capacity.py` — SLI/SLO and capacity planning (added Nov 24,
+  2026, for an AppFolio Sr. Site Reliability & Infrastructure Engineer
+  application): defines SLOs with error budgets, reports budget
+  remaining/consumed, evaluates multi-window burn-rate alerts (fast burn
+  pages on-call, slow burn opens a ticket), and forecasts capacity
+  headroom with days-until-full and a scale-out recommendation.
+  Synthetic data only; no real service or monitoring tool is contacted.
+- `ops/datastore_adoption.py` — data-store adoption readiness (added
+  Nov 24, 2026, for a Senior Cloud Infrastructure Engineer
+  application): scores a candidate store (Vitess / ClickHouse / Redis
+  shape) on replication, durable writes, backups and restore-test
+  freshness, p99 read/write SLOs, observability hooks, failover-test
+  freshness, encryption at rest and data residency, with an
+  adopt / pilot / not-ready verdict. Synthetic data only; no real
+  datastore is contacted and no production adoption experience is
+  claimed.
+- `ops/batch_control_plane.py` — batch processing control plane (added
+  Nov 24, 2026, for the same role): checks queue depth, creation vs
+  fulfillment throughput, stalled jobs, retry exhaustion and
+  per-component fulfill p95, and reports headroom against a 10x
+  growth target. Synthetic data only; no real job system is contacted
+  and no production batch-platform experience is claimed.
+- `ops/dr_check.py` — validates a disaster-recovery / failover readiness
+  checklist (runbook review freshness, last failover test, backup
+  verification freshness, on-call roster) and reports overall readiness.
+- `ops/nosql_health.py` — checks a synthetic multi-node NoSQL cluster (nodes up, replication lag, p99 read latency, throughput headroom) and reports overall health. Demo data only; no production NoSQL experience is claimed.
+- `ops/multicloud_iac.py` — validates a Terraform-style multi-cloud plan summary (resource tags, no open ingress, secrets via Vault, two-cloud redundancy), audits secret rotation freshness (90-day limit), and estimates cross-cloud transfer cost to pick the cheapest resilient path. Demo data only; no real cloud account is touched.
+- `ops/gitops_drift.py` — GitOps drift detection: compares the desired
+  state declared in the `k8s/` manifests with a live-state snapshot and
+  reports drift in image tags, replica counts, environment variables and
+- `ops/incident_response.py` — incident response for enterprise platform
+  support: weekly on-call rotation, incident lifecycle (detected →
+  triaged → mitigating → resolved → closed), SLA timers by severity,
+  runbook steps per incident type, and ServiceNow-style ticket sync.
+  resource limits, plus missing/extra resources. A rollout gate blocks a
+  deploy while drift is unresolved or error-budget burn is over its limit.
+  Also includes W3C `traceparent` parse/format helpers (the propagation
+  format OpenTelemetry uses) for passing trace context between services.
+  All live state is synthetic input; no real cluster is contacted and no
+  production GitOps or observability deployment is claimed.
+- `ops/host_bottleneck.py` — diagnoses a synthetic Linux host from CPU, IO wait, memory, load and disk-latency signals, answering "is it CPU? IO?" with a verdict and a next check. Demo data only.
+- `ops/aws_platform_check.py` — validates a synthetic AWS platform
+  config: EKS cluster (version, multi-AZ node groups, control-plane
+  logging, secrets encryption, endpoint restriction), Kafka/MSK
+  (broker count, replication factor, min.insync.replicas, storage
+  encryption, TLS, pinned version), RDS Aurora (engine, backup
+  retention, multi-AZ instances, storage encryption, deletion
+  protection), Cloud Foundation guardrails (required tags, no public
+  0.0.0.0/0 ingress, SSO/federation, CloudTrail) and storage/backup
+  (backup plan, retention, vault encryption, recent successful backup,
+  cold-storage lifecycle). Demo data only; no real AWS account or
+  resource is contacted and no production AWS experience is claimed.
+- `ops/load_test.py` — stdlib-only load test (urllib + threads) that
+  reports totals, error rate, and p50/p95 latency. Exits non-zero with
+  a clear message if the service is not running.
+- `ops/fleet_systems.py` — Linux fleet systems automation for a
+  data-center fleet (added Nov 24, 2026, for an Amazon SDE III System
+  Development Engineering role): a host inventory (role, OS/kernel,
+  packages, services), config-drift checks against a desired state,
+  staged rollouts (canary 10%, then 50%, then 100%) with a CPU/memory
+  health gate after each stage and automatic rollback of the failed
+  stage, and a fleet summary by role and status. Demo data only; no
+  real fleet is managed and no production systems-development
+  experience is claimed.
+- `run_fleet_demo.py` — end-to-end demo of the fleet module on a
+  12-host synthetic fleet: drift report, staged rollout with a
+  failing host, rollback, and fleet summary.
+- `RUNBOOK.md` — incident runbook for "elevated 5xx from the web
+  platform": triage, checks, rollback, post-incident review template.
 
-This project has a different idea and problem statement: portfolio-level
-risk for an investment-solutions book — one engine that prices the whole
-book, runs the scenario set the business asks for, and turns the worst
-losses into a capital number.
-
-## Run
+## How to run
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests/   # 22 tests
-python run_risk.py            # text report on the seeded $90.6mm book
-python run_risk.py --json     # JSON report
-python run_risk.py --out risk_report.txt
+python run_service.py
+# then: curl http://127.0.0.1:8080/health
+#       curl http://127.0.0.1:8080/metrics
 ```
 
-## Demo result
+Docker:
 
-`python run_risk.py` on the seeded 20-bond book (6 Treasuries, 6
-investment-grade corporates, 4 agency MBS, 4 municipals):
+```bash
+docker build -f docker/Dockerfile -t platform-ops:latest .
+docker run -p 8080:8080 platform-ops:latest
+```
 
-- Market value $90,599,017; portfolio duration 9.10 years; DV01 $82,425 per 1bp
-- Key-rate durations: 0–2y 0.23, 2–5y 1.14, 5–10y 3.69, 10–30y 4.04 years
-- Worst scenario: Parallel +100bp, -$7,649,869 (-8.44%); severe credit spreads +200bp, -$7,052,686 (-7.78%); credit spreads +100bp, -$3,708,181 (-4.09%)
-- 1-day VaR 95% $752,395, VaR 99% $1,141,629, expected shortfall 99% $1,373,799
-- Capital requirement $14,702,555 (worst rate loss + severe spread stress loss, no concentration add-on); capital held at 5% of market value covers 0.31x — the report shows the shortfall plainly rather than hiding it
+Kubernetes (demo manifests only — no cluster is provisioned here):
 
-## Honesty notes
+```bash
+kubectl apply -f k8s/
+```
 
-- The capital view is an **internal stress-loss view**, not a regulatory filing calculation: the requirement is the worst scenario loss plus the credit-spread stress loss, with a concentration add-on. No Basel/regulatory weights are claimed.
-- The VaR history is seeded and deterministic; the daily P&L volatility is derived from the book's own DV01 and a stated 6bp daily yield-move assumption.
-- The MBS prepayment surge shortens pass-through effective life by 25% and widens MBS spreads 75bp — a stated modelling choice, not a prepayment model fit to real data.
-- The portfolio is loaded from CSV; the SQL in this author's record (complex SQL/PL/SQL at AMDOCS, SQL automation at Community Dreams Foundation) is the verified database work — this project uses a tabular file source, not a live database.
-- No Aladdin experience is claimed: Aladdin is a preferred qualification in the posting and a gap in the record (see the application NOTES.md).
+Log analysis and load test:
+
+```bash
+python -m ops.log_analysis
+python ops/load_test.py --url http://127.0.0.1:8080 --requests 100 --concurrency 10
+```
+
+## Tests
+
+```bash
+PYTHONPATH=. python -m pytest -q
+```

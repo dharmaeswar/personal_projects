@@ -57,6 +57,9 @@ SCENARIOS = {
     "Credit spreads +100bp": {
         "spread_shifts": {"Investment Grade Corporate": 100.0,
                           "Agency MBS": 50.0, "Municipal": 100.0}},
+    "Credit spreads +200bp (severe)": {
+        "spread_shifts": {"Investment Grade Corporate": 200.0,
+                          "Agency MBS": 100.0, "Municipal": 200.0}},
     "MBS prepayment surge": {"mbs_prepay_factor": 0.75,
                              "spread_shifts": {"Agency MBS": 75.0}},
     "Rates -100bp + spreads +50bp": {

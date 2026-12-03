@@ -134,13 +134,15 @@ def test_spread_widening_loses_money(portfolio, curve):
     assert by_name["Credit spreads +50bp"]["pnl"] < 0
     assert by_name["Credit spreads +100bp"]["pnl"] < \
         by_name["Credit spreads +50bp"]["pnl"]
+    assert by_name["Credit spreads +200bp (severe)"]["pnl"] < \
+        by_name["Credit spreads +100bp"]["pnl"]
 
 
 def test_results_sorted_worst_first(portfolio, curve):
     results = run_scenarios(portfolio, curve)
     pnls = [r["pnl"] for r in results]
     assert pnls == sorted(pnls)
-    assert len(results) == 8
+    assert len(results) == 9
 
 
 def test_mbs_prepayment_surge_loses_money(portfolio, curve):

@@ -110,11 +110,22 @@ GIPS verification work.
   caller-supplied numbers: the module holds no Axioma/Barra or
   FactSet/Bloomberg data and no real holdings or returns.
 
+- **Macro-strategy attribution** (`perf/macro_attribution.py`) —
+  decomposes a portfolio return by market, signal and theme, with
+  each dimension reconciling exactly to the portfolio return; a
+  plain-language RFP-ready summary and CSV tables that open in Excel
+  (`run_macro_attribution.py` writes them to `demo_out/`). Built for
+  the AQR Capital Macro Strategies, Product Specialist Analyst
+  application (Greenhouse 8413743): the sample work in that posting is
+  attribution of portfolio components by market, signal and theme, and
+  client-ready written answers to investment questions.
+
 ## Run it
 
 ```bash
 pip install -r requirements.txt   # pytest only; the engine is stdlib-only
 python run_demo.py                 # full demo: TWR, Dietz, IRR, NAV roll-forward, benchmark, fees
+python run_macro_attribution.py    # macro attribution + RFP summary and CSV in demo_out/
 python run_conformance.py        # golden vectors + invariants + a 300-fund batch demo
 ```
 
@@ -148,4 +159,10 @@ adds hand-computed golden values (2.5% excess = 0.8% allocation +
 1.6% selection + 0.1% interaction; factor variance 0.0256, specific
 0.0072, total 0.0328; stock-selection scores sqrt(3/2), -0.4*sqrt(3/2),
 -0.6*sqrt(3/2); tracking-error variance 0.000425) and checks for bad
-weights, mismatched inputs and undefined correlations.
+weights, mismatched inputs and undefined correlations. The
+macro-attribution suite adds hand-computed golden values (portfolio
+return 2.60%; Rates +2.40, FX −1.00, Equities +1.20 percentage points;
+Trend +1.00, Carry +0.40, Mean reversion +1.20) and checks that every
+dimension reconciles to the portfolio return, that the RFP text quotes
+the computed numbers, and that bad weights, empty books and missing
+fields are rejected.

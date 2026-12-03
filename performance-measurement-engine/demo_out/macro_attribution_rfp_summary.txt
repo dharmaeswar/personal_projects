@@ -1,0 +1,6 @@
+Macro Strategies returned 2.60% in Q3 2026.
+By market, the largest driver was Rates at +2.40 percentage points (92.3% of the return).
+By signal, the largest driver was Mean reversion at +1.20 percentage points (46.2% of the return).
+By theme, the largest driver was Monetary policy at +2.40 percentage points (92.3% of the return).
+The largest single contributor was US Rates Trend at +2.00 percentage points.
+The largest detractor was USD/JPY Momentum at -1.00 percentage points.

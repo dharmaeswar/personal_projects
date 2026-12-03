@@ -1,0 +1,10 @@
+dimension,group,contribution,share_of_return,components
+market,Rates,0.024000,0.9231,US Rates Trend; EU Rates Carry
+market,Equities,0.012000,0.4615,Equity Index Mean Reversion
+market,FX,-0.010000,-0.3846,USD/JPY Momentum
+signal,Mean reversion,0.012000,0.4615,Equity Index Mean Reversion
+signal,Trend,0.010000,0.3846,US Rates Trend; USD/JPY Momentum
+signal,Carry,0.004000,0.1538,EU Rates Carry
+theme,Monetary policy,0.024000,0.9231,US Rates Trend; EU Rates Carry
+theme,Risk appetite,0.012000,0.4615,Equity Index Mean Reversion
+theme,Dollar strength,-0.010000,-0.3846,USD/JPY Momentum

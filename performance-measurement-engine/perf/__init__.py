@@ -30,6 +30,10 @@ from .equity_attribution import (
     brinson_attribution, risk_decomposition, stock_selection_scores,
     information_coefficient, tracking_error,
 )
+from .macro_attribution import (
+    macro_attribution, top_drivers, rfp_summary_text,
+    attribution_csv_rows, write_rfp_csv, demo_book,
+)
 
 __all__ = [
     "Flow", "Valuation", "time_weighted_return", "modified_dietz", "irr",
@@ -52,4 +56,6 @@ __all__ = [
     "reconcile_values", "diagnose_deviation", "data_quality_checks",
     "brinson_attribution", "risk_decomposition", "stock_selection_scores",
     "information_coefficient", "tracking_error",
+    "macro_attribution", "top_drivers", "rfp_summary_text",
+    "attribution_csv_rows", "write_rfp_csv", "demo_book",
 ]

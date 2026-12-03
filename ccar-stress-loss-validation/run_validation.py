@@ -35,6 +35,7 @@ from ccar_validation.retail import (
     generate_retail_portfolio,
 )
 from ccar_validation.scenarios import compare_scenarios
+from ccar_validation.ppnr import PPNRModel, build_ppnr_section
 from ccar_validation.wholesale import (
     WholesaleChampionModel,
     build_wholesale_section,
@@ -138,6 +139,12 @@ def run_validation(output: str = "validation_report.txt") -> str:
         wholesale_model, wholesale_train, wholesale_test,
         wholesale_portfolio, wholesale_current,
     ) + "\n" + "=" * 70 + "\n"
+
+    # 17. PPNR model validation (new module, Dec 2026): pre-provision net
+    # revenue forecasting under CCAR scenarios, component sensitivity,
+    # out-of-sample backtesting, benchmarking, and an SR 11-7-style
+    # documentation pack.
+    report = report.rstrip("\n") + "\n" + build_ppnr_section(PPNRModel()) + "\n" + "=" * 70 + "\n"
     write_report(report, output)
     return report
 

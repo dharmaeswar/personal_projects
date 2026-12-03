@@ -80,6 +80,13 @@ data is used, and nothing here is a claim about any real institution.
   and calibration by predicted decile.
 - **Scenario analysis**: baseline vs severely adverse CCAR-style macro paths
   over 9 quarters; stressed forecasts should rise under the adverse path.
+- **PPNR model validation** (new, Dec 2026): pre-provision net revenue
+  forecasting (net interest income + noninterest income - noninterest
+  expense) under baseline / adverse / severely adverse 9-quarter paths,
+  component sensitivity to unemployment, out-of-sample backtesting with a
+  95% prediction interval, benchmarking against a naive-mean challenger,
+  and an SR 11-7-style documentation pack (purpose, methodology, data and
+  limitations, validation results, findings).
 - **Ongoing monitoring**: mean drift in basis points and Population Stability
   Index (PSI) per feature.
 
@@ -136,6 +143,9 @@ PYTHONPATH=. python -m pytest -q
 - `ccar_validation/underwriting.py` — credit underwriting & portfolio
   validation: score-band calibration, concentration (HHI), override
   review, champion/challenger AUC comparison
+- `ccar_validation/ppnr.py` — PPNR model validation: component regressions
+  on macro drivers, baseline/adverse/severely adverse scenario forecasts,
+  sensitivity, backtesting, benchmarking, SR 11-7-style documentation pack
 - `ccar_validation/report.py` — plain-text validation report writer
 - `run_validation.py` — CLI entry point
 - `tests/` — pytest test suite

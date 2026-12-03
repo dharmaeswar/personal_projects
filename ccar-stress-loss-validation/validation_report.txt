@@ -114,12 +114,12 @@ reasonableness (severely adverse must exceed baseline every quarter).
 ======================================================================
 11. SCORING EXECUTION OPTIMIZATION
    Rows scored: 1250
-   Row-wise scoring:       994.2 rows/sec (unoptimized baseline)
-   Single batch:       1435450.1 rows/sec
-   Chunk size   250:     285665.1 rows/sec
-   Chunk size   500:     479504.1 rows/sec
-   Chunk size  1000:     713552.6 rows/sec
-   Best chunk size: 1000 (713552.6 rows/sec, 717.7x vs row-wise)
+   Row-wise scoring:      1123.3 rows/sec (unoptimized baseline)
+   Single batch:       1701298.3 rows/sec
+   Chunk size   250:     388374.6 rows/sec
+   Chunk size   500:     607918.4 rows/sec
+   Chunk size  1000:     890181.5 rows/sec
+   Best chunk size: 1000 (890181.5 rows/sec, 792.4x vs row-wise)
    Chunked scores match batch scores: yes
 ======================================================================
 RETAIL CREDIT-LOSS FORECASTING MODEL VALIDATION (CCAR / CECL)
@@ -186,7 +186,7 @@ Performance metrics per segment (hit rate within +/-2pp):
   auto         n=  736 bias -0.0055 MAE 0.1503 RMSE 0.2037 hit 1.9%
   mortgage     n=  868 bias -0.0028 MAE 0.0244 RMSE 0.0640 hit 81.2%
 
-Implementation testing: independent re-implementation of the scoring pipeline max abs diff 1.11e-16 (tolerance 0.05) PASS
+Implementation testing: independent re-implementation of the scoring pipeline max abs diff 2.22e-16 (tolerance 0.05) PASS
   Diagnostic: mean abs diff vs the known data-generating process 0.0106 (fitted model vs true process, informational)
 
 Benchmarking (MAE per segment):
@@ -323,4 +323,38 @@ CECL lifetime-loss coverage, and unemployment sensitivity per segment.
 [PASS] segment_outcome_analysis: C&I: MAE 0.0199 vs benchmark 0.0242 (bias -0.0021, hit 0.84); CRE: MAE 0.0141 vs benchmark 0.0164 (bias -0.0032, hit 0.91); Small Business: MAE 0.0591 vs benchmark 0.0637 (bias +0.0069, hit 0.58)
 [PASS] cecl_lifetime_coverage: C&I: forecast 0.0466 vs realised 0.0533 (coverage 0.875); CRE: forecast 0.0505 vs realised 0.0464 (coverage 1.088); Small Business: forecast 0.2161 vs realised 0.1811 (coverage 1.193)
 [PASS] segment_unemployment_sensitivity: loss-rate slope per 1pp unemployment: small business 0.0145, C&I 0.0010, CRE 0.0004; monotone in every segment: True
+======================================================================
+PPNR MODEL VALIDATION (new, Dec 2026 — Wells Fargo WRAM role)
+----------------------------------------------------------------------
+History: 40 synthetic quarters (32 train / 8 test, chronological split).
+Components: net interest income + noninterest income - noninterest expense = PPNR ($ millions).
+
+Scenario totals (9-quarter PPNR, $ millions):
+  baseline              4398.75
+  adverse               2069.41
+  severely_adverse       358.63
+  Scenario ordering (baseline > adverse > severely adverse): PASS
+
+Unemployment sensitivity (mean component forecast, $ millions):
+  unemployment  3.0%: NII  835.87  noninterest income  431.22  expense  710.47  PPNR  556.62
+  unemployment  5.0%: NII  775.33  noninterest income  387.59  expense  713.27  PPNR  449.65
+  unemployment  7.0%: NII  714.80  noninterest income  343.95  expense  716.07  PPNR  342.69
+  unemployment  9.0%: NII  654.27  noninterest income  300.32  expense  718.86  PPNR  235.72
+  unemployment 11.0%: NII  593.73  noninterest income  256.69  expense  721.66  PPNR  128.76
+  nii_falls_with_unemployment: PASS
+  noninterest_income_falls_with_unemployment: PASS
+  expense_nearly_flat: PASS
+  ppnr_falls_with_unemployment: PASS
+
+Out-of-sample backtest (8 quarters):
+  PPNR MAE $17.97mm, bias $12.39mm; 95% interval coverage 1.00 (half-width $46.42mm).
+  Component MAE: NII $13.24mm, noninterest income $9.89mm, expense $8.62mm.
+  Benchmark: model MAE $17.97mm vs naive-mean $51.79mm — model wins.
+
+Model documentation pack (SR 11-7 style):
+  Purpose: Forecast pre-provision net revenue (net interest income + noninterest income - noninterest expense) over a 9-quarter CCAR horizon for wholesale-risk capital planning.
+  Methodology: One ordinary least-squares regression per PPNR component on four macro drivers (GDP growth, unemployment, 10-year yield, credit spread), fitted on 32 seeded synthetic quarters and tested on the next 8 quarters.
+  Data and limitations: Synthetic seeded history only; no real bank data. Expenses are modelled as nearly acyclical, which understates restructuring costs in stress. Component residuals are treated as independent when building the PPNR interval.
+  Findings:
+    - No material findings: scenario ordering, sensitivity, coverage and benchmarking all pass. Monitor quarterly and re-validate if the expense base shifts.
 ======================================================================

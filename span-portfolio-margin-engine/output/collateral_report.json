@@ -1,0 +1,79 @@
+{
+  "loan": 6000000,
+  "max_ltv": 0.7,
+  "maintenance_ltv": 0.75,
+  "market_value": 11300000,
+  "lending_value": 8835000.0,
+  "largest_class_share": 0.3395585738539898,
+  "ltv": 0.6791171477079796,
+  "max_loan_at_ceiling": 6184500.0,
+  "headroom_to_ceiling": 184500.0,
+  "margin_call": 0.0,
+  "positions": [
+    {
+      "name": "US large-cap equities",
+      "asset_class": "Equities",
+      "market_value": 4000000,
+      "lending_value": 3000000.0
+    },
+    {
+      "name": "IG corporate bonds",
+      "asset_class": "Fixed Income",
+      "market_value": 3000000,
+      "lending_value": 2700000.0
+    },
+    {
+      "name": "Autocallable structured notes",
+      "asset_class": "Structured Notes",
+      "market_value": 1500000,
+      "lending_value": 975000.0
+    },
+    {
+      "name": "Diversified mutual funds",
+      "asset_class": "Funds",
+      "market_value": 2000000,
+      "lending_value": 1600000.0
+    },
+    {
+      "name": "Gold and energy commodities",
+      "asset_class": "Commodities",
+      "market_value": 800000,
+      "lending_value": 560000.0
+    }
+  ],
+  "stress": {
+    "Equities -20%": {
+      "market_value": 10500000.0,
+      "lending_value": 8235000.0,
+      "ltv": 0.7285974499089253,
+      "margin_call": 0.0
+    },
+    "Commodities -30%": {
+      "market_value": 11060000.0,
+      "lending_value": 8667000.0,
+      "ltv": 0.6922810661128418,
+      "margin_call": 0.0
+    },
+    "Rates +100bp (FI -8%)": {
+      "market_value": 11060000.0,
+      "lending_value": 8619000.0,
+      "ltv": 0.6961364427427776,
+      "margin_call": 0.0
+    },
+    "Structured notes -25%": {
+      "market_value": 10925000.0,
+      "lending_value": 8591250.0,
+      "ltv": 0.6983849847228285,
+      "margin_call": 0.0
+    },
+    "Broad sell-off": {
+      "market_value": 9345000.0,
+      "lending_value": 7367250.0,
+      "ltv": 0.8144151481217551,
+      "margin_call": 474562.5
+    }
+  },
+  "worst_stress_scenario": "Broad sell-off",
+  "derivatives_initial_margin": 183876.14,
+  "total_margin_requirement_worst_stress": 658438.64
+}

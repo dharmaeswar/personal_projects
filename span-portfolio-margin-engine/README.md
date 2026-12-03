@@ -66,12 +66,56 @@ Synthetic cleared energy book: 10 long WTI futures, 5 long WTI 80 calls,
 
 Full numbers: `output/margin_report.json`, `output/margin_report.md`.
 
+## SBL collateral LTV methodology (new, Dec 2026 — Goldman Sachs AWM Private Bank)
+
+Built for the **Goldman Sachs AWM | Private Bank | Capital Markets
+Methodologies** roles (Analyst 189002 / Associate 189001, Dallas): the team
+designs lending values and initial margins for financial collateral and
+derivatives and manages the SBL and Margin portfolio. `margin/collateral.py`
+adds the lending side of that work on top of the derivatives margin engine:
+
+- **Haircuts and lending values** — per-asset-class haircuts applied to
+  market value: Equities 25%, Fixed Income 10%, Structured Notes 35%,
+  Funds 20%, Commodities 30%. These are illustrative methodology
+  parameters for the demo portfolio, not Goldman Sachs' actual haircuts.
+- **Loan-to-value** — portfolio LTV = outstanding loan / total lending
+  value, checked against a 70% underwriting ceiling and a 75%
+  maintenance level.
+- **Margin-call monitoring** — when LTV breaches maintenance, the call is
+  the exact top-up (cash repayment or fresh collateral) that restores LTV
+  to maintenance: `loan − 0.75 × lending value`.
+- **Stress scenarios** — five named shocks (single-factor and a broad
+  sell-off) re-price the collateral pool, re-apply haircuts, and recompute
+  LTV and margin call, so the worst case is visible before it happens.
+- **Total requirement** — derivatives initial margin from the SPAN engine
+  plus any collateral margin call, reported as one number.
+
+## Results on the demo collateral portfolio
+
+Synthetic UHNW pool: $4.0m equities, $3.0m fixed income, $1.5m structured
+notes, $2.0m funds, $0.8m commodities; $6,000,000 loan.
+
+| | Amount |
+|---|---:|
+| Market value | $11,300,000.00 |
+| Lending value (after haircuts) | $8,835,000.00 |
+| Portfolio LTV | 67.91% |
+| Max loan at 70% ceiling | $6,184,500.00 |
+| Headroom to ceiling | $184,500.00 |
+| Margin call (75% maintenance) | $0.00 |
+| Broad sell-off LTV | 81.44% |
+| Broad sell-off margin call | $474,562.50 |
+| **Total margin requirement (worst stress)** | **$658,438.64** |
+
+Full numbers: `output/collateral_report.json`, `output/collateral_report.md`.
+
 ## How to run
 
 ```bash
 pip install -r requirements.txt   # pytest only; runtime is stdlib
 python run_margin.py              # compiles the C++ engine, runs everything
-python -m pytest tests/ -q        # 11 tests
+python run_collateral.py          # SBL collateral LTV, stress, margin calls
+python -m pytest tests/ -q        # 23 tests
 ```
 
 `run_margin.py` compiles `src/margin_engine.cpp` with
@@ -91,6 +135,13 @@ part of the repo) and writes `output/positions.tsv`,
   losses non-negative with the −30% shock largest; spread credit is
   positive but smaller than total scanning risk; the full driver run
   produces a complete report with every reference check within 1e-6.
+- `tests/test_collateral.py` — haircuts per asset class and rejection of
+  unknown classes; lending-value math; portfolio totals ($11,300,000
+  market, $8,835,000 lending); LTV 67.91% on a $6,000,000 loan; headroom
+  $184,500 to the 70% ceiling; no margin call inside maintenance; exact
+  $373,750 call on a $7,000,000 loan; broad sell-off LTV 81.44% with a
+  $474,562.50 call; single-factor shocks all smaller than the broad
+  sell-off; the collateral runner produces its JSON report.
 
 ## Scope note
 

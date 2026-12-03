@@ -1,0 +1,60 @@
+{
+  "investigation": {
+    "release_id": "rel-2026-12-03-01",
+    "service": "checkout-api",
+    "version": "v2.4.1",
+    "cause": "test failure",
+    "confidence": 0.67,
+    "evidence": [
+      "log: FAILED test_checkout_total (checkout.py:41)",
+      "log: AssertionError: 12 != 13",
+      "failed gate: unit test",
+      "failed gate: test"
+    ],
+    "next_steps": [
+      "Re-run the failing test locally against the release commit",
+      "Open the failing test output and name the assertion that broke",
+      "Fix the code or the test, then re-run the full suite before re-gating"
+    ],
+    "minutes_saved": 35,
+    "toil_cut_pct": 77.8
+  },
+  "context_adoption": {
+    "total_repos": 3,
+    "passing_repos": 1,
+    "adoption_pct": 33.3,
+    "needs_work": [
+      "search-api",
+      "billing-worker"
+    ],
+    "average_score": 83.3
+  },
+  "checks": [
+    {
+      "service": "checkout-api",
+      "score": 100,
+      "missing_sections": [],
+      "stale_refs": [],
+      "verdict": "PASS"
+    },
+    {
+      "service": "search-api",
+      "score": 60,
+      "missing_sections": [
+        "Deploy",
+        "Ownership"
+      ],
+      "stale_refs": [],
+      "verdict": "NEEDS_WORK"
+    },
+    {
+      "service": "billing-worker",
+      "score": 90,
+      "missing_sections": [],
+      "stale_refs": [
+        "retired service: legacy-billing"
+      ],
+      "verdict": "NEEDS_WORK"
+    }
+  ]
+}

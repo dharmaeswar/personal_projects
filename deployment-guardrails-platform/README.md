@@ -152,6 +152,30 @@ any real company's systems.
   all CI time); the top-ranked fix is cutting the test stage,
   worth an estimated 18.7 minutes over the 20 runs. Run it with
   `python3 run_analytics.py`.
+- **AI-assisted release investigation**
+  (`deployment_guardrails/release_investigation.py`) — when a
+  release is blocked, it classifies the likely cause from the CI log
+  lines and failed gates (test failure, unsafe migration, config
+  drift, stale dependency, capacity limit, missing rollback plan),
+  lists the evidence with a confidence score, and writes the next
+  steps. It also builds the structured prompt for an LLM-assisted
+  deep dive — the deterministic classification as context, the log
+  excerpt, and the questions the model must answer — so the model's
+  output is checked against the known cause instead of trusted
+  blindly. No model is called; the prompt is built, not sent. Toil
+  is measured on a stated assumption (manual triage 45 min, assisted
+  10 min): the demo investigation saves 35 min, a 77.8% cut. Run it
+  with `python3 run_devex.py`.
+- **Shared context standards**
+  (`deployment_guardrails/context_standards.py`) — checks each
+  repo's AGENTS.md / CLAUDE.md against the five required sections
+  (Overview, Build, Test, Deploy, Ownership), flags references to
+  retired services or files that no longer exist, generates a
+  starter context file from the service registry, and reports
+  adoption across repos. On the demo repos, adoption is 1/3
+  (33.3%): search-api is missing Deploy and Ownership, and
+  billing-worker still references the retired legacy-billing
+  service. Run it with `python3 run_devex.py`.
 
 ## Results of a run
 
@@ -192,7 +216,8 @@ python3 run_analytics.py          # demo: flaky tests, broken tests, slowest sta
 python3 run_rca.py              # demo: one incident rendered as a Markdown RCA
 python3 run_burn_alerts.py      # demo: burn-rate alerts (1 page, 1 ticket) + remediation plans
 python3 run_konnect_reliability.py  # demo: regions, data layer, gateway/mesh, SLOs + Prometheus export
-python3 -m pytest -q              # 133 tests (18 platform + 15 deployment artifacts + 12 build analytics + 14 RCA + 22 burn alerts + 15 multi-region + 14 data layer + 12 gateway/mesh + 11 observability)
+python3 run_devex.py              # demo: release investigation + context-standards adoption
+python3 -m pytest -q              # 157 tests (18 platform + 15 deployment artifacts + 12 build analytics + 14 RCA + 22 burn alerts + 15 multi-region + 14 data layer + 12 gateway/mesh + 11 observability + 13 release investigation + 11 context standards)
 python3 -m deployment_guardrails.health_server --port 8080   # /health, /ready
 ```
 
@@ -214,18 +239,22 @@ deployment_guardrails/
   data_layer.py  data-layer health: PostgreSQL, Redis, ClickHouse, Druid checks
   gateway_mesh.py  gateway route scoring + mesh posture (mTLS, policy, sidecar)
   observability.py  SLI/SLO tracking, error-budget remaining, Prometheus-format export
+  release_investigation.py  AI-assisted release investigation: cause classification, evidence, next steps, LLM prompt
+  context_standards.py  shared context standards: AGENTS.md checks, stale refs, starter files, adoption report
 run_platform.py  runner: registry -> guardrails -> fleet -> audit -> report
 run_analytics.py  runner: CI runs -> flaky tests, stage times, ranked improvements
 run_rca.py       runner: one incident -> Markdown RCA
 run_burn_alerts.py  runner: burn-rate alerts + remediation plans for the fleet
 run_konnect_reliability.py  runner: regions, data layer, gateway/mesh, SLOs + Prometheus export
+run_devex.py     runner: blocked-release investigation + context-standards adoption
+devex_report.json  demo investigation + adoption report (written by run_devex.py)
 ci_runs.json     demo CI run records (20 runs, synthetic)
 services.json    demo fleet definitions (templates + reliability numbers)
 Dockerfile       container image (non-root, HEALTHCHECK on /health)
 k8s/             Deployment (3 replicas, probes, limits), Service, HPA
 terraform/       AWS IaC: ECR, ECS cluster/service, IAM, logs, security group;
                workspaces.tf + environments/ for dev/staging/prod
-tests/           133 pytest tests (platform, IaC, health endpoints, build analytics, RCA, burn alerts, multi-region, data layer, gateway/mesh, observability)
+tests/           157 pytest tests (platform, IaC, health endpoints, build analytics, RCA, burn alerts, multi-region, data layer, gateway/mesh, observability, release investigation, context standards)
 ```
 
 ## Honest limits
@@ -261,6 +290,12 @@ tests/           133 pytest tests (platform, IaC, health endpoints, build analyt
   the record, so a test that has only ever failed reads as broken.
 - The health endpoint is a demo service; it does not serve real
   deployment traffic and the audit log stays local SQLite.
+- The DevEx layer calls no LLM: the investigation classifies from
+  keyword rules, and the "minutes saved" figure is an estimate on a
+  stated 45-vs-10-minute assumption, not a measured saving. The
+  context-standards check reads headings and names, not meaning — a
+  file can score 100 while saying the wrong thing, and the adoption
+  report covers three hand-written demo files, not a real fleet.
 - The RCA demo incident is synthetic: no real incident, pager, or
   production outage is behind it, and the generated action items
   are examples of lasting fixes, not work that was done.

@@ -1,0 +1,72 @@
+{
+  "portfolio": {
+    "positions": 6,
+    "groups": [
+      "BRENT",
+      "NATGAS",
+      "WTI"
+    ]
+  },
+  "per_group": {
+    "BRENT": {
+      "scanning_risk": 52470.54,
+      "worst_scenario": 13,
+      "short_option_minimum": 0.0
+    },
+    "NATGAS": {
+      "scanning_risk": 80000.0,
+      "worst_scenario": 14,
+      "short_option_minimum": 0.0
+    },
+    "WTI": {
+      "scanning_risk": 67663.07,
+      "worst_scenario": 14,
+      "short_option_minimum": 6250.0
+    }
+  },
+  "intercommodity_spread_credit": 22507.47,
+  "initial_margin": 183876.14,
+  "historical_var_99_1d": 52403.93,
+  "historical_var_95_1d": 36603.58,
+  "margin_covers_var99": true,
+  "stress_losses": {
+    "price -20%, vol +50%": 160484.62,
+    "price +20%, vol +50%": 0.0,
+    "price -10%, vol +100%": 71211.8,
+    "price -30%, vol unchanged": 240021.86
+  },
+  "stress_addon": 56145.72,
+  "total_margin_with_stress_addon": 240021.86,
+  "reference_check": {
+    "WTI.scanning_risk": {
+      "cpp": 67663.07,
+      "python": 67663.07309963688,
+      "rel_diff": 4.580987429681157e-08
+    },
+    "WTI.short_option_minimum": {
+      "cpp": 6250.0,
+      "python": 6250.0,
+      "rel_diff": 0.0
+    },
+    "BRENT.scanning_risk": {
+      "cpp": 52470.54,
+      "python": 52470.535129145646,
+      "rel_diff": 9.28302778413275e-08
+    },
+    "BRENT.short_option_minimum": {
+      "cpp": 0.0,
+      "python": 0.0,
+      "rel_diff": 0.0
+    },
+    "NATGAS.scanning_risk": {
+      "cpp": 80000.0,
+      "python": 79999.99999999999,
+      "rel_diff": 1.8189894035458568e-16
+    },
+    "NATGAS.short_option_minimum": {
+      "cpp": 0.0,
+      "python": 0.0,
+      "rel_diff": 0.0
+    }
+  }
+}

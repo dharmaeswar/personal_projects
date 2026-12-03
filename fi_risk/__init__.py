@@ -1,0 +1,17 @@
+"""Fixed-Income Portfolio Risk & Scenario Analysis Engine.
+
+A portfolio-level risk engine for an Investment Solutions team: it loads
+a multi-sector fixed-income book (Treasuries, investment-grade
+corporates, agency MBS, municipals), prices every bond off a bootstrapped
+yield curve, and reports portfolio risk, yield-curve and credit-spread
+scenario P&L, historical VaR / expected shortfall, and a stress-loss
+capital view.  Python standard library only; all market data is synthetic
+and seeded in code — no real issuer, CUSIP or market data appears anywhere.
+"""
+
+from .bonds import Bond
+from .curves import ZeroCurve, bootstrap_curve
+from .portfolio import Portfolio, load_portfolio
+from .scenarios import run_scenarios
+from .var import historical_var, capital_summary
+from .report import build_report, render_text, render_json

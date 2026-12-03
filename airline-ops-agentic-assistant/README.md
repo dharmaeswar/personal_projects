@@ -6,6 +6,8 @@ posting's team works on: build and integrate AI/ML-powered features and
 agents into applications using AWS AI services, at the scale of a global
 operation and the digital customer experience.
 
+Updated Dec 3, 2026 for **American Airlines — Sr Engineer, IT Software (GenAI / contact center, Req 89519)**: a contact-center copilot module (voice/chat routing, grounded agent-assist drafts, conversation summaries, draft evaluation) was added — the same agentic + RAG + guardrails core, extended to the contact-center conversational-AI work that posting names.
+
 All data is synthetic and seeded. No real airline, flight, passenger, or
 booking data is used, and nothing here is a claim about any real carrier.
 No live LLM or AWS calls: the agent, classifier, and retrieval layers are
@@ -48,6 +50,7 @@ guardrails, a classifier, and observability, tested end to end.
   registered with required scopes; a call is allowed only when the agent
   holds every required scope. Tools: `find_alternates`, `rebook`,
   `notify_passenger`. Deny-by-default, with every decision audit-logged.
+- **Contact-center copilot** (`airlineops/contact_center.py`, added Dec 3, 2026 for the American Airlines Sr Engineer, IT Software — GenAI / contact center — posting): the agent-assist layer for voice and chat. Routes each incoming passenger message to a queue (REBOOKING / REFUNDS / STATUS_INFO / COMPLAINTS) with a confidence score, escalating frustrated complaints and low-confidence messages to a human with a conversation summary; drafts a grounded reply for the agent from retrieved operations + channel policy (CH-001–CH-005: identity verification, voice read-back, short chat replies, escalation, no cross-passenger PII); builds the structured LLM prompt the draft would be generated from (`build_prompt` — built, not sent); summarises conversations for handoff; and scores every draft in an evaluation harness (groundedness, policy citation, guardrail compliance) before it reaches an agent.
 - **Recovery agent** (`airlineops/agent.py`): the orchestrator. Given a
   disruption event it retrieves the governing policy, classifies the
   passenger's message, plans tool calls, executes them inside the runtime,
@@ -64,10 +67,11 @@ python -m airlineops.cli recover --flight DL1042 --passenger PAX-1001
 
 ## Test results
 
-- **25 pytest tests, all passing** (`25 passed in 0.13s`, re-run Dec 1, 2026).
+- **38 pytest tests, all passing** (`38 passed`, re-run Dec 3, 2026 — 25 recovery-agent tests + 13 contact-center copilot tests).
 - Demo run verified: a cancelled DL1042 (ATL–JFK) is recovered onto
   DL1188 the same evening, the passenger message passes guardrails, and
   the trace shows every tool call, retrieval hit, and guardrail decision.
+- Contact-center demo verified Dec 3, 2026: all four passengers route to the right queue (REBOOKING 0.9977, COMPLAINTS 0.9242 with human handoff, STATUS_INFO 0.7731, REFUNDS 0.9902), all four agent-assist drafts evaluate PASS (grounded, policy cited, guardrail clean), and the frustrated voice complaint escalates with a 2-turn summary.
 
 ## Honest limits
 
@@ -78,4 +82,9 @@ python -m airlineops.cli recover --flight DL1042 --passenger PAX-1001
   modelled as local deterministic stand-ins with the same interfaces.
   The classifier is a small Naive Bayes model trained on 60 labelled
   example messages, not a production NLP system.
+- No live LLM is called anywhere: drafts are assembled deterministically
+  from retrieved policy and schedule data, and the LLM prompt is built
+  but never sent, so every run is reproducible offline.
 - Guardrail rules are stated demo policy, not a real airline's policy.
+- The copilot assists a human agent; it never messages a passenger on its
+  own, and low-confidence or frustrated-complaint cases go to a human.

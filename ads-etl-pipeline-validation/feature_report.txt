@@ -1,0 +1,9 @@
+Ads ML feature-serving report
+Cutoff (as_of): 2026-11-16T23:59:59
+Ads served: 30 (clean events: 240)
+Scenario 1 — serve what was trained on: 30/30 ads pass the skew gate, 0 failures
+Scenario 2 — drifted ad AD0001: skew gate FAIL (caught as designed); mismatches: [{'feature': 'impressions', 'offline': 12955.0, 'online': 13455.0, 'rel_diff': 0.0386}, {'feature': 'clicks', 'offline': 643.0, 'online': 668.0, 'rel_diff': 0.0389}, {'feature': 'spend_usd', 'offline': 921.1, 'online': 958.6, 'rel_diff': 0.0407}, {'feature': 'spend_7d_usd', 'offline': 304.21, 'online': 274.5, 'rel_diff': 0.0977}]
+Serving latency over 6000 fetches: p50 0.0007 ms, p95 0.0008 ms, p99 0.001 ms, max 0.0135 ms
+Store stats: {'entries': 1, 'puts': 31, 'gets': 6031, 'fresh_hits': 6031, 'stale_hits': 0, 'misses': 0}
+Stale entries evicted at 2026-11-17T01:00:00: 29 (entries loaded at the cutoff are 1h old, max age 3600s)
+Honest limits: in-memory store; latency is in-process lookup cost, not network serving. No Kafka/Flink or real online store is used.

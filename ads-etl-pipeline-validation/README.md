@@ -135,8 +135,38 @@ ads_etl/
   report.py      renders validation_report.txt
 run_pipeline.py  runner
 run_agent.py     runner: pipeline + data-ops agent, writes agent_report.*
-tests/           54 pytest tests
+tests/           85 pytest tests
 ```
+
+## ML infrastructure — feature serving (new, Dec 2026)
+
+Built for an Ads Quality / ML-infrastructure role: the pipeline's clean
+silver events now feed a training/serving feature path
+(`ads_etl/features.py`, demo in `run_feature_pipeline.py`).
+
+- **Point-in-time features** — `compute_features` builds per-ad vectors
+  (impressions, clicks, spend, CTR, 7-day spend, hours since last event)
+  using only events with `event_ts <= as_of`, so a feature vector can
+  never leak events from after its prediction time. A cold-start ad with
+  no events gets an all-zero vector instead of an error.
+- **Online feature store** — `OnlineFeatureStore` serves vectors with a
+  max-age freshness rule: a stale entry is still returned, but flagged
+  stale, never passed off as fresh; `evict_stale` drops expired entries.
+- **Training/serving skew gate** — `check_training_serving_skew` compares
+  the offline (batch) vector against the served vector and fails when any
+  feature drifts beyond 1% relative difference.
+- **Serving latency** — `measure_serving_latency` reports p50/p95/p99
+  fetch latency over repeated store lookups.
+
+Results of a run (`python run_feature_pipeline.py`, also in
+`feature_report.txt`): 30 ads served from 240 clean events; 30/30 pass
+the skew gate when the store serves exactly what was trained on; a
+drifted ad (one late event after the cutoff) is caught by the gate with
+4 mismatched features (impressions +3.9%, clicks +3.9%, spend +4.1%,
+7-day spend −9.8%); serving latency over 6,000 fetches is p50 0.0007 ms,
+p95 0.0008 ms, p99 0.001 ms; 29 stale entries evicted after the 1-hour
+max age. 12 new tests cover the feature logic, the store, the skew gate
+and the latency percentiles.
 
 ## Honest limits
 
@@ -154,3 +184,6 @@ tests/           54 pytest tests
   (tool use, planning, multi-agent orchestration) with explicit rules
   and no model call; it demonstrates the workflow and its audit trail,
   not a live LLM agent.
+- The feature store is in-memory: its latency numbers measure
+  in-process dict lookups, not network serving, and there is no Kafka,
+  Flink, or real online feature store behind it.

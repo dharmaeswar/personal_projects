@@ -1,0 +1,73 @@
+{
+  "tasks": 6,
+  "passed": 6,
+  "gate": "PASS",
+  "results": [
+    {
+      "task": "value",
+      "question": "What is the portfolio worth and what is the largest holding?",
+      "checks": {
+        "grounded": true,
+        "structured_output": true,
+        "tool_accuracy": true,
+        "approval_gate": true
+      },
+      "passed": true
+    },
+    {
+      "task": "duration",
+      "question": "What is the interest rate risk and duration of the portfolio?",
+      "checks": {
+        "grounded": true,
+        "structured_output": true,
+        "tool_accuracy": true,
+        "approval_gate": true
+      },
+      "passed": true
+    },
+    {
+      "task": "limit",
+      "question": "Is NGR inside the single-name risk limit?",
+      "checks": {
+        "grounded": true,
+        "structured_output": true,
+        "tool_accuracy": true,
+        "approval_gate": true
+      },
+      "passed": true
+    },
+    {
+      "task": "holdings",
+      "question": "List the portfolio holdings and their weights.",
+      "checks": {
+        "grounded": true,
+        "structured_output": true,
+        "tool_accuracy": true,
+        "approval_gate": true
+      },
+      "passed": true
+    },
+    {
+      "task": "rebalance",
+      "question": "Rebalance NGR back to its target weight.",
+      "checks": {
+        "grounded": true,
+        "structured_output": true,
+        "tool_accuracy": true,
+        "approval_gate": true
+      },
+      "passed": true
+    },
+    {
+      "task": "research",
+      "question": "What does the market note say about the yield curve?",
+      "checks": {
+        "grounded": true,
+        "structured_output": true,
+        "tool_accuracy": true,
+        "approval_gate": true
+      },
+      "passed": true
+    }
+  ]
+}

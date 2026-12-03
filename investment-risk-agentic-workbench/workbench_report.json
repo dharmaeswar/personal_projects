@@ -1,0 +1,140 @@
+{
+  "runs": [
+    {
+      "run_id": "4b64b3f475f2",
+      "answer": "The portfolio is worth $48.6 million across 12 holdings. The largest holding is Northgate Rail at 4.8 percent of the portfolio. Sources: [holdings-2026-q4], [risk-memo-rates].",
+      "citations": [
+        "holdings-2026-q4",
+        "risk-memo-rates"
+      ],
+      "figures": {
+        "total_value_usd": 48600000,
+        "largest_holding_weight_pct": 4.8
+      },
+      "needs_approval": false,
+      "grounded": true,
+      "trace": [
+        {
+          "step": "Understand the question",
+          "status": "done",
+          "detail": ""
+        },
+        {
+          "step": "Retrieve relevant research",
+          "status": "done",
+          "detail": "3 passages retrieved"
+        },
+        {
+          "step": "Call portfolio tools",
+          "status": "done",
+          "detail": "get_holdings, portfolio_value"
+        },
+        {
+          "step": "Compose a grounded answer",
+          "status": "done",
+          "detail": ""
+        },
+        {
+          "step": "Validate numbers against sources",
+          "status": "done",
+          "detail": "grounded"
+        }
+      ]
+    },
+    {
+      "run_id": "22ea5649661b",
+      "answer": "Modified duration is 5.4 years, so a 100 basis point rate rise would cut the portfolio value by about 2.1 percent. Sources: [holdings-2026-q4], [market-note-rates], [risk-memo-rates].",
+      "citations": [
+        "holdings-2026-q4",
+        "market-note-rates",
+        "risk-memo-rates"
+      ],
+      "figures": {
+        "modified_duration_years": 5.4,
+        "value_change_pct_per_100bp": -2.1
+      },
+      "needs_approval": false,
+      "grounded": true,
+      "trace": [
+        {
+          "step": "Understand the question",
+          "status": "done",
+          "detail": ""
+        },
+        {
+          "step": "Retrieve relevant research",
+          "status": "done",
+          "detail": "3 passages retrieved"
+        },
+        {
+          "step": "Call portfolio tools",
+          "status": "done",
+          "detail": "compute_metric duration"
+        },
+        {
+          "step": "Compose a grounded answer",
+          "status": "done",
+          "detail": ""
+        },
+        {
+          "step": "Validate numbers against sources",
+          "status": "done",
+          "detail": "grounded"
+        }
+      ]
+    },
+    {
+      "run_id": "818ef176a1db",
+      "answer": "A rebalance of Northgate Rail from 4.8 percent toward its 4.0 percent target would trade about $388,800. It is held for human approval and has not been executed. Sources: [rebalance-policy].",
+      "citations": [
+        "rebalance-policy"
+      ],
+      "figures": {},
+      "needs_approval": true,
+      "grounded": true,
+      "trace": [
+        {
+          "step": "Understand the question",
+          "status": "done",
+          "detail": ""
+        },
+        {
+          "step": "Retrieve relevant research",
+          "status": "done",
+          "detail": "2 passages retrieved"
+        },
+        {
+          "step": "Call portfolio tools",
+          "status": "done",
+          "detail": "propose_rebalance"
+        },
+        {
+          "step": "Compose a grounded answer",
+          "status": "done",
+          "detail": ""
+        },
+        {
+          "step": "Validate numbers against sources",
+          "status": "done",
+          "detail": "grounded"
+        }
+      ]
+    }
+  ],
+  "pending_approvals": [
+    {
+      "id": "APR-0001",
+      "status": "PENDING",
+      "proposal": {
+        "ticker": "NGR",
+        "name": "Northgate Rail",
+        "current_weight_pct": 4.8,
+        "target_weight_pct": 4.0,
+        "drift_pp": 0.8,
+        "estimated_trade_usd": 388800.0,
+        "needs_approval": true
+      },
+      "decided_by": null
+    }
+  ]
+}

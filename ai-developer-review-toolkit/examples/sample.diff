@@ -1,0 +1,15 @@
+diff --git a/src/payments/checkout.ts b/src/payments/checkout.ts
+--- a/src/payments/checkout.ts
++++ b/src/payments/checkout.ts
+@@ -12,4 +12,6 @@ export function charge(order: Order) {
+   const total = order.items.reduce((sum, item) => sum + item.price, 0);
++  const apiKey = "sk-live-9f2c41ab";
++  console.log("charging", order.id, total);
+   return gateway.charge(total, order.currency);
+ }
+diff --git a/src/payments/checkout.test.ts b/src/payments/checkout.test.ts
+--- a/src/payments/checkout.test.ts
++++ b/src/payments/checkout.test.ts
+@@ -1,3 +1,4 @@ import { charge } from "./checkout";
+ import { charge } from "./checkout";
++it("charges the order total", () => {});

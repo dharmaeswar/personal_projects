@@ -148,6 +148,34 @@ def reconcile_lakehouse(silver, gold):
     )
 
 
+def _dir_bytes(path):
+    """Total bytes of every file under path (a file or a directory)."""
+    path = Path(path)
+    if path.is_file():
+        return path.stat().st_size
+    return sum(p.stat().st_size for p in path.rglob("*") if p.is_file())
+
+
+def storage_summary(tables_dir):
+    """On-disk Parquet size per medallion layer, in bytes.
+
+    The cost-effectiveness signal for the storage duty: bronze keeps both
+    extracts as-is, silver holds one row per txn_id (partitioned by
+    txn_date), gold holds only the daily aggregates. Returns per-layer
+    bytes plus the total. Only measures files that exist.
+    """
+    tables_dir = Path(tables_dir)
+    layers = {
+        "bronze_bytes": tables_dir / "bronze.parquet",
+        "silver_bytes": tables_dir / "silver.parquet",
+        "silver_partitioned_bytes": tables_dir / "silver_partitioned",
+        "gold_bytes": tables_dir / "gold.parquet",
+    }
+    summary = {name: _dir_bytes(p) for name, p in layers.items() if p.exists()}
+    summary["total_bytes"] = sum(summary.values())
+    return summary
+
+
 def run_lakehouse(out_dir):
     """Run bronze -> silver -> gold and write tables + job manifest."""
     out_dir = Path(out_dir)
@@ -199,6 +227,7 @@ def run_lakehouse(out_dir):
         "merge": merge_stats,
         "silver_total_amount": round(float(silver["amount"].sum()), 2),
         "reconciliation_passed": reconciliation,
+        "storage": storage_summary(tables),
     }
     manifest = {
         "job_name": "lakehouse-medallion-ingest",
@@ -222,4 +251,12 @@ def render_lakehouse_report(summary):
         f"Silver total amount: ${summary['silver_total_amount']:,.2f}",
         f"Reconciliation gold vs silver: {'PASS' if summary['reconciliation_passed'] else 'FAIL'}",
     ]
+    storage = summary.get("storage")
+    if storage:
+        lines.append(
+            f"Storage on disk: bronze={storage.get('bronze_bytes', 0):,} B, "
+            f"silver={storage.get('silver_bytes', 0):,} B, "
+            f"gold={storage.get('gold_bytes', 0):,} B "
+            f"(total={storage.get('total_bytes', 0):,} B)"
+        )
     return "\n".join(lines) + "\n"

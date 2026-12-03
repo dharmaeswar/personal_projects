@@ -6,3 +6,4 @@ Gold aggregate rows: 24
 Silver partitions (by txn_date): 6
 Silver total amount: $26,975.61
 Reconciliation gold vs silver: PASS
+Storage on disk: bronze=8,228 B, silver=6,882 B, gold=3,134 B (total=79,054 B)

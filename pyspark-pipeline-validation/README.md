@@ -208,6 +208,12 @@ from an S3-style landing zone into a medallion lakehouse:
 - **Manifest** — every run writes a Databricks-Jobs-style `job_manifest.json`
   (task keys, rows out, durations). The matching Jobs API definition is in
   `databricks/lakehouse_job.json` (bronze_ingest -> silver_merge -> gold_build).
+- **Storage summary** (added Dec 3, 2026, for an Amazon Data Engineer I
+  role) — `storage_summary()` measures on-disk Parquet bytes per medallion
+  layer and the total, the cost-effectiveness signal for storage tuning:
+  bronze keeps both extracts as-is, silver holds one row per `txn_id`,
+  gold holds only the daily aggregates, so gold stays smaller than silver.
+  The summary is in the manifest and in the lakehouse run report.
 
 ### Lakehouse results (real run, Nov 29, 2026)
 

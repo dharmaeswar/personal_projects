@@ -14,6 +14,7 @@ from spark_pipeline.lakehouse import (
     merge_into_silver,
     reconcile_lakehouse,
     run_lakehouse,
+    storage_summary,
 )
 
 
@@ -89,3 +90,25 @@ def test_run_lakehouse_writes_tables_and_manifest(tmp_path):
         "silver_merge",
         "gold_build",
     ]
+
+
+def test_storage_summary_measures_written_tables(tmp_path):
+    summary = run_lakehouse(tmp_path)
+    tables = Path(tmp_path) / "lakehouse_tables"
+    storage = storage_summary(tables)
+    assert storage["bronze_bytes"] > 0
+    assert storage["silver_bytes"] > 0
+    assert storage["gold_bytes"] > 0
+    # Gold holds 24 aggregate rows; it must be smaller than silver (140 rows).
+    assert storage["gold_bytes"] < storage["silver_bytes"]
+    assert storage["total_bytes"] == (
+        storage["bronze_bytes"]
+        + storage["silver_bytes"]
+        + storage["silver_partitioned_bytes"]
+        + storage["gold_bytes"]
+    )
+    assert summary["storage"] == storage
+
+
+def test_storage_summary_missing_layers_are_skipped(tmp_path):
+    assert storage_summary(tmp_path) == {"total_bytes": 0}

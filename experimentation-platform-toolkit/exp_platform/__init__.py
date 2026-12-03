@@ -31,6 +31,18 @@ from exp_platform.commercial import (
     generate_commercial_panel,
     geo_holdout_estimate,
 )
+from exp_platform.model_measurement import (
+    auc_score,
+    brier_score,
+    calibration_by_decile,
+    define_metric,
+    generate_scored_model_data,
+    guardrail_check,
+    log_loss,
+    model_measurement_report,
+    offline_model_comparison,
+    validate_logging,
+)
 
 __all__ = [
     "sample_size_proportion",
@@ -50,4 +62,14 @@ __all__ = [
     "commercial_measurement_report",
     "generate_commercial_panel",
     "geo_holdout_estimate",
+    "auc_score",
+    "brier_score",
+    "calibration_by_decile",
+    "define_metric",
+    "generate_scored_model_data",
+    "guardrail_check",
+    "log_loss",
+    "model_measurement_report",
+    "offline_model_comparison",
+    "validate_logging",
 ]

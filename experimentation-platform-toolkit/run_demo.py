@@ -7,6 +7,7 @@ from exp_platform.commercial import (
     generate_commercial_panel,
     commercial_measurement_report,
 )
+from exp_platform.model_measurement import model_measurement_report
 
 
 def main():
@@ -52,6 +53,26 @@ def main():
           f"{attr['r_squared']:.2f}): " +
           ", ".join(f"{c} {attr['channel_shares'][c]:.1%}"
                     for c in ("rep_visits", "emails", "samples")))
+
+    meas = model_measurement_report()
+    comp = meas["comparison"]
+    print(f"Offline model: champion AUC {comp['champion']['auc']:.4f} "
+          f"(log-loss {comp['champion']['log_loss']:.4f}), challenger AUC "
+          f"{comp['challenger']['auc']:.4f} "
+          f"(log-loss {comp['challenger']['log_loss']:.4f}), "
+          f"AUC delta {comp['auc_delta']:+.4f} "
+          f"95% CI [{comp['auc_delta_ci_95'][0]:+.4f}, "
+          f"{comp['auc_delta_ci_95'][1]:+.4f}] — {comp['verdict']}")
+    print(f"Logging: {meas['logging']['n_valid']}/"
+          f"{meas['logging']['n_events']} events valid "
+          f"({meas['logging']['valid_share']:.0%}); "
+          f"missing user_id: "
+          f"{meas['logging']['missing_counts']['user_id']}")
+    print(f"Guardrail (checkout success): control "
+          f"{meas['guardrail']['rate_control']:.3f} vs treatment "
+          f"{meas['guardrail']['rate_treatment']:.3f}, "
+          f"p = {meas['guardrail']['p_value']:.3f}, "
+          f"breach = {meas['guardrail']['breach']}")
 
 
 if __name__ == "__main__":

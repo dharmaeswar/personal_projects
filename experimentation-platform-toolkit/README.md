@@ -40,6 +40,17 @@ real experimentation-platform experience at Robinhood.
    samples, controlling for pre-period sales. `commercial_measurement_report`
    runs both on one synthetic HCP panel (territories, pre/post
    prescription volumes, touches by channel) and returns a plain dict.
+7. **ML model measurement** (`exp_platform/model_measurement.py`, added
+   Dec 2026) — the offline + online measurement half of a platform
+   data-science role: champion-vs-challenger comparison on the same
+   held-out scored data (AUC by Mann-Whitney ranks, log-loss, Brier,
+   decile calibration, seeded bootstrap 95% CI on the AUC delta with a
+   PROMOTE/HOLD verdict that refuses a win bought with worse
+   calibration); metric definitions owned by name + formula; logging
+   schema validation that counts missing/null fields per event; and a
+   two-proportion guardrail check that blocks a ship only on a real,
+   significant regression. `model_measurement_report` runs all four on
+   seeded synthetic data and returns a plain dict.
 
 ## Results (seeded run — `python run_demo.py`)
 
@@ -63,13 +74,21 @@ real experimentation-platform experience at Robinhood.
   promotional contribution. True per-touch effects are rep visits 0.9,
   samples 0.5, emails 0.15 TRx; the fitted coefficients are 0.98, 0.48
   and 0.09.
+- Offline model measurement (5,000 seeded scored rows, challenger truly
+  better by construction): champion AUC 0.7003 (log-loss 0.6697),
+  challenger AUC 0.7597 (log-loss 0.6027), AUC delta +0.0594 with
+  bootstrap 95% CI [+0.0486, +0.0706] — PROMOTE challenger.
+- Logging validation: 980/1,000 synthetic events valid (98%); the 20
+  invalid events are all missing `user_id` (2% of events).
+- Guardrail check (checkout success, 20,000 per variant): control 0.612
+  vs treatment 0.611, p = 0.837 — no breach, ship is not blocked.
 
 ## How to run
 
 ```bash
 pip install -r requirements.txt
 python run_demo.py        # prints the full workflow on seeded data
-python -m pytest -q       # 25 tests
+python -m pytest -q       # 37 tests
 ```
 
 ## Layout
@@ -81,8 +100,10 @@ python -m pytest -q       # 25 tests
 - `exp_platform/data_gen.py` — seeded synthetic data + ground truth
 - `exp_platform/report.py` — one-call `experiment_report`
 - `exp_platform/commercial.py` — geo-holdout impact, channel attribution
+- `exp_platform/model_measurement.py` — offline champion/challenger
+  comparison, metric definitions, logging validation, guardrail checks
 - `tests/test_design.py`, `tests/test_platform.py`,
-  `tests/test_commercial.py` — 25 tests
+  `tests/test_commercial.py`, `tests/test_model_measurement.py` — 37 tests
 
 ## Honest limits
 
@@ -100,4 +121,9 @@ python -m pytest -q       # 25 tests
   controls for pre-period sales — without that control the channel
   coefficients are unstable because baseline volumes vary far more
   across HCPs than the per-touch effects.
+- The model-measurement challenger wins by construction (it sees a
+  cleaner copy of the latent score); the point is the measurement
+  machinery, not the model. The bootstrap CI resamples rows as if they
+  were independent, and the guardrail check is a plain two-proportion
+  z-test with no multiplicity correction across guardrails.
 - No real user data, no live experiment, no Robinhood affiliation.

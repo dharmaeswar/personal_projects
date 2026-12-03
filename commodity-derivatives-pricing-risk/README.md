@@ -44,6 +44,14 @@ claim about any real price, curve, or return.
    degree-day calls and puts priced by Monte Carlo on simulated
    daily temperatures (mean-reverting AR(1) around a seasonal base,
    65F balance point).
+8. **Volatility surfaces and Greeks aggregation**
+   (`commodities/surfaces.py`): builds an implied-vol surface by
+   inverting Black-76 on a strike-by-expiry price grid, fits a
+   quadratic smile in log-moneyness per expiry and reports the max
+   fit residual (the surface break a validation check would flag),
+   interpolates vols bilinearly with clamping outside the quoted
+   grid, and aggregates raw delta/gamma/vega/theta across a book of
+   futures and options, per underlying and in total.
 
 ## How to run
 

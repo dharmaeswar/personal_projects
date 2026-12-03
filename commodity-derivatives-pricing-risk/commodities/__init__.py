@@ -26,6 +26,12 @@ from .risk import (
     monte_carlo_var,
     scenario_shocks,
 )
+from .surfaces import (
+    aggregate_greeks,
+    build_vol_surface,
+    fit_smile,
+    interpolate_vol,
+)
 from .validation import (
     check_greeks_finite_difference,
     check_mc_convergence,
@@ -34,10 +40,12 @@ from .validation import (
 
 __all__ = [
     "COMMODITIES",
+    "aggregate_greeks",
     "black76_call",
     "black76_greeks",
     "black76_put",
     "book_value",
+    "build_vol_surface",
     "calendar_spreads",
     "check_greeks_finite_difference",
     "check_mc_convergence",
@@ -45,11 +53,13 @@ __all__ = [
     "curve_shape",
     "curve_summary",
     "earnings_at_risk",
+    "fit_smile",
     "generate_futures_curve",
     "generate_spot_paths",
     "historical_var",
     "implied_convenience_yield",
     "implied_vol",
+    "interpolate_vol",
     "monte_carlo_price",
     "monte_carlo_var",
     "potential_future_exposure",

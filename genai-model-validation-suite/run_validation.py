@@ -39,6 +39,9 @@ def main() -> int:
         f"(equal-opportunity gap {results['fairness']['equal_opportunity_gap']})",
         f"Findings: {len(report['findings'])}",
         f"Verdict: {report['verdict']}",
+        f"Governance evidence pack: {results['governance']['passed']}/"
+        f"{results['governance']['total']} dimensions pass — "
+        f"verdict {results['governance']['verdict']}",
     ]
     for finding in report["findings"]:
         lines.append(f"  {finding['id']} [{finding['severity']}] {finding['title']}")

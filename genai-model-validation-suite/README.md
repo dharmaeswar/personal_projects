@@ -56,6 +56,12 @@ and a documented verdict with findings.
   investigate, not proof of bias.
 - **Validation report** (`report.py`): SR 26-2-style findings with
   severity, limitations, release gates, and a PASS/FAIL verdict.
+- **Verification evidence pack** (`governance.py`, new Dec 3, 2026): the
+  five dimensions a Model Verification Team signs off on for a GenAI
+  tool — solution design, data handling, model outputs, testing
+  evidence, ongoing monitoring — each tied to the measured metric that
+  proves it, with a PASS/REVIEW pack verdict. Thresholds are the same
+  gates the report uses, so the pack and the report cannot disagree.
 
 ## Run it
 
@@ -131,6 +137,13 @@ so investigate before concluding bias). All four are the failures a
 validator must surface before a GenAI model is approved for
 production use.
 
+Verification evidence pack for the same run: **2 of 5 dimensions pass
+— verdict REVIEW**. Data handling passes (hallucination rate 0.0) and
+model outputs pass (explainability coverage 1.0, champion beats the
+base-rate benchmark); solution design, testing evidence, and ongoing
+monitoring fail on the same four findings above, so the tool goes back
+for remediation and re-verification rather than to production.
+
 ## Files
 
 - `genai_validation/data.py` — 12 synthetic credit-card review cases
@@ -141,8 +154,9 @@ production use.
 - `genai_validation/fairness.py` — fairness slices, disparate impact (new Nov 25, 2026)
 - `genai_validation/benchmark.py` — champion/challenger/benchmark comparison
 - `genai_validation/report.py` — gates, findings, verdict
+- `genai_validation/governance.py` — GenAI-tool verification evidence pack (new Dec 3, 2026)
 - `genai_validation/quality_gate.py` — CI quality gate + regression vs baseline (new Nov 28, 2026)
 - `genai_validation/harness.py` — full validation run
 - `run_validation.py` — CLI entry point
 - `run_quality_gate.py` — CI gate CLI entry point (new Nov 28, 2026)
-- `tests/` — 45 tests
+- `tests/` — 49 tests

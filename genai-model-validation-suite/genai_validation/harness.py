@@ -7,6 +7,7 @@ from .candidate import BenchmarkModel, CandidateModel, ChallengerModel
 from .checks import explainability, psi, reliability, sensitivity
 from .data import CASES
 from .fairness import fairness
+from .governance import evidence_pack
 from .groundedness import groundedness, hallucination_rate
 from .report import build_report
 
@@ -64,4 +65,7 @@ def run_validation(cases=None, seeds=(0, 1, 2, 3, 4)) -> dict:
         "fairness": fair,
     }
     results["report"] = build_report(results)
+    # 9. Verification evidence pack: the five governance dimensions a
+    # Model Verification Team signs off on for a GenAI tool.
+    results["governance"] = evidence_pack(results)
     return results

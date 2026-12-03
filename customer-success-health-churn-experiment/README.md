@@ -79,6 +79,27 @@ now delivered the way a Customer Analytics team consumes them:
    3.82 (At-Risk), mean tickets 1.59 vs 3.59 — support load is the clearest
    satisfaction signal in the data.
 
+## Added for the Oscar Health Senior Data Scientist, Oswell role (Dec 3, 2026)
+
+The same member-experience questions a health-plan Data Science team asks:
+how fast members reach a first key action in the app, how much they use the
+digital tools, and how they rate the experience — evaluated with the same
+experimentation machinery as the onboarding test above.
+
+10. **Member digital-experience experiment** (`customer_success/member_experience.py`) —
+    2,000 seeded synthetic members, randomized 50/50 to a guided digital
+    onboarding plus AI-assistant experience vs the standard app. The read-out
+    (`evaluate_member_experiment`) checks the split for sample-ratio mismatch,
+    runs Welch t-tests on the primary metric (days to first key action) and
+    on 30-day sessions and experience score, and re-estimates sessions with a
+    CUPED adjustment on pre-period sessions (one pooled theta, so the arm
+    means are not shifted). Seeded run: SRM p = 0.62 (no mismatch);
+    time-to-first-action 4.1 vs 7.6 days (diff −3.4, p < 0.001, planted −4);
+    30-day sessions 15.2 vs 13.7 (diff +1.5, p < 0.001, planted +1.5;
+    CUPED theta 0.39, adjusted diff +1.5); experience score 75.3 vs 71.9
+    (diff +3.4, p < 0.001, planted +4). Recommendation: SHIP.
+    All member data is synthetic and seeded; nothing here is real member data.
+
 ## Results (seeded run — `python run_analysis.py`)
 
 - 2,400 synthetic SMB customers; median time-to-value 11 days; adoption 68.5%.
@@ -92,7 +113,7 @@ now delivered the way a Customer Analytics team consumes them:
 
 ```bash
 python run_analysis.py        # full end-to-end run, prints every result above
-python -m pytest tests/ -q    # 28 tests, all passing
+python -m pytest tests/ -q    # 31 tests, all passing
 ```
 
 Python 3.10+ standard library only; pytest is the only dev dependency.

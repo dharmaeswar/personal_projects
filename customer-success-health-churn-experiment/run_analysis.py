@@ -11,6 +11,7 @@ import os
 
 from customer_success import data, health, propensity, experiments, kpis
 from customer_success import databricks_pipeline, narrative, dashboard
+from customer_success import member_experience
 from customer_success.next_best_action import next_best_actions
 
 
@@ -69,6 +70,12 @@ def main():
         series["treated_pre"], series["donors_pre"],
         series["treated_post"], series["donors_post"])
     print("  Synthetic control (donors:", series["donor_names"], "):", sc)
+
+    print("== Member digital-experience experiment (Oscar addition) ==")
+    members = member_experience.generate_members()
+    member_result = member_experience.evaluate_member_experiment(members)
+    for key, val in member_result.items():
+        print(f"  {key}: {val}")
 
     print("== Next best action (sample) ==")
     churn_p = propensity.predict_proba(churn_model, rows)

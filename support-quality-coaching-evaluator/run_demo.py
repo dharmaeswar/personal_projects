@@ -3,6 +3,7 @@
 from support_quality import (
     CASES, check_dataset, RuleBasedJudge, KnowledgeRetriever,
     build_coaching_plan, SimulationSession, compare_prompts,
+    diagnose, generate_telemetry,
 )
 
 
@@ -59,6 +60,19 @@ def main():
               f"{row.overall_agreement:.3f}, gate "
               f"{'PASS' if row.gate_passed else 'FAIL'} "
               f"({row.n_cases} cases)")
+
+    # 6. Customer self-service diagnostics from telemetry.
+    events = generate_telemetry()
+    print(f"\n-- Self-service diagnostics ({len(events)} telemetry events) --")
+    for d in diagnose(events):
+        print(f"  [{d.category} @ {d.warehouse}] {d.event_count} events, "
+              f"mean {d.mean_duration_ms:.0f}ms, p95 {d.p95_duration_ms}ms, "
+              f"confidence {d.confidence}, "
+              f"{'ESCALATE' if d.escalate else 'self-service'}")
+        print(f"    Cause: {d.likely_cause or 'unknown — no cause guessed'}")
+        for step in d.self_service_plan()[:2]:
+            print(f"    Step {step['step']}: {step['action']} "
+                  f"[{step['kb_article']}]")
     print("\nDemo complete.")
 
 

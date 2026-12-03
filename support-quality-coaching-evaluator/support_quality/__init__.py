@@ -6,6 +6,13 @@ from .retrieval import KnowledgeRetriever, RetrievalHit
 from .coaching import CoachingPlan, build_coaching_plan
 from .simulation import SimulationSession, SimulationReport
 from .evaluation import OfflineReport, compare_prompts, evaluate_offline
+from .diagnostics import (
+    Diagnosis,
+    TelemetryEvent,
+    classify_signal,
+    diagnose,
+    generate_telemetry,
+)
 from .outcomes import (
     ConversationOutcome,
     alert_check,
@@ -24,4 +31,6 @@ __all__ = [
     "OfflineReport", "compare_prompts", "evaluate_offline",
     "ConversationOutcome", "alert_check", "detect_regression",
     "generate_outcomes", "outcome_summary", "vendor_health",
+    "Diagnosis", "TelemetryEvent", "classify_signal", "diagnose",
+    "generate_telemetry",
 ]

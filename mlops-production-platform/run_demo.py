@@ -2,26 +2,32 @@
 
 Trains a tiny synthetic model (plain-Python logistic regression), logs the
 run, registers and promotes it through the promotion gate, serves it with a
-canary, checks drift and SLOs, then runs an LLM evaluation with guardrails
-and cost tracking. All data is synthetic and seeded; nothing here touches a
-real cloud, cluster, or model host.
+canary, checks drift and SLOs, then runs tuning (gradient-boosted trees
+with cross-validation and hyperparameter search), an LLM fine-tuning
+evaluation loop, and AgentOps checks. All data is synthetic and seeded;
+nothing here touches a real cloud, cluster, or model host.
 """
 from __future__ import annotations
 
 import math
 import os
 import random
+import subprocess
+import sys
 import tempfile
 
 from mlops.agentops import (AgentTracer, CostTracker, check_grounded,
                             screen_pii, screen_prompt_injection)
 from mlops.cicd import MLPipeline, Stage, validate_workflow
+from mlops.finetune import FineTuneConfig, FineTuneRun
 from mlops.infra import (validate_k8s_deployment, validate_k8s_service,
                          validate_terraform)
 from mlops.monitoring import Monitor
 from mlops.registry import ModelRegistry
 from mlops.serving import ServingService
 from mlops.tracking import ExperimentTracker, dataset_fingerprint
+from mlops.tuning import (GradientBoostedTrees, auc_score, build_features,
+                          features_to_matrix, grid_search, select_model)
 
 
 def train_logistic(rows, epochs=200, lr=0.1):
@@ -39,6 +45,21 @@ def train_logistic(rows, epochs=200, lr=0.1):
     correct = sum(1 for x1, x2, y in rows
                   if (weights[0] * x1 + weights[1] * x2 + bias > 0) == bool(y))
     return weights, bias, correct / len(rows)
+
+
+def run_pytest() -> tuple[bool, str]:
+    """Run the real test suite and report its count (no hardcoded number)."""
+    env = dict(os.environ)
+    user_site = os.path.expanduser("~/.local/lib/python3.12/site-packages")
+    if os.path.isdir(user_site):
+        env["PYTHONPATH"] = user_site + os.pathsep + env.get("PYTHONPATH", "")
+    proc = subprocess.run(
+        [sys.executable, "-m", "pytest", "tests", "-q"],
+        capture_output=True, text=True, env=env, timeout=120)
+    tail = (proc.stdout.strip().splitlines() or [""]) [-1]
+    if proc.returncode == 0 and "passed" in tail:
+        return True, tail.strip()
+    return False, (tail.strip() or proc.stderr.strip().splitlines()[-1])
 
 
 def main() -> None:
@@ -80,7 +101,7 @@ def main() -> None:
 
     # CI/CD: unit tests -> build -> scan -> deploy, with rollback on failure.
     pipeline = MLPipeline([
-        Stage("test", {"pytest": lambda: (True, "26 tests passed")}),
+        Stage("test", {"pytest": run_pytest}),
         Stage("build", {"docker-build": lambda: (True, "image built")}),
         Stage("scan", {"image-scan": lambda: (True, "no critical CVEs")}),
         Stage("deploy", {"k8s-apply": lambda: (True, "rollout complete")}),
@@ -115,6 +136,50 @@ def main() -> None:
     costs.log_call("call-1", prompt_tokens=1200, completion_tokens=300)
     print(f"cost: {costs.summary()}")
     print(f"trace: {tracer.summary()}")
+
+    # Tuning: feature engineering -> gradient-boosted trees -> CV search ->
+    # holdout-gated selection, on synthetic feed-ranking events.
+    rng = random.Random(123)
+    raw_rows, labels = [], []
+    for _ in range(300):
+        up = rng.randint(0, 400)
+        down = rng.randint(0, 120)
+        row = {
+            "upvotes": up, "downvotes": down,
+            "comments": rng.randint(0, 60), "shares": rng.randint(0, 25),
+            "hours_since_post": round(rng.uniform(0, 72), 1),
+            "author_post_count": rng.randint(0, 500),
+            "community_members": rng.randint(1000, 900000),
+        }
+        raw_rows.append(row)
+        labels.append(1 if up > 120 and row["hours_since_post"] < 24 else 0)
+    feats = [build_features(r) for r in raw_rows]
+    X = features_to_matrix(feats)
+    split = 240
+    ranked = grid_search([
+        {"n_estimators": 5, "learning_rate": 0.3},
+        {"n_estimators": 25, "learning_rate": 0.3},
+        {"n_estimators": 25, "learning_rate": 0.1},
+    ], X[:split], labels[:split], k=3)
+    holdout_aucs = []
+    for entry in ranked:
+        model = GradientBoostedTrees(**entry["config"])
+        model.fit(X[:split], labels[:split])
+        holdout_aucs.append(auc_score(labels[split:],
+                                      model.predict_proba(X[split:])))
+    decision = select_model(ranked, holdout_aucs)
+    print(f"tuning: best config {ranked[0]['config']} "
+          f"CV AUC {ranked[0]['mean_auc']}")
+    print(f"tuning: holdout AUC {holdout_aucs[0]} -> {decision['decision']} "
+          f"({decision['reason']})")
+
+    # Fine-tuning eval: base vs fine-tuned on the same fixed eval set.
+    ft = FineTuneRun(FineTuneConfig(base_model="llama-3-8b", method="lora",
+                                    rank=8, epochs=3, learning_rate=0.0002))
+    result = ft.evaluate()
+    print(f"finetune: pass rate {result['baseline_pass_rate']} -> "
+          f"{result['finetuned_pass_rate']}, fixes {result['fixes']}, "
+          f"regressions {result['regressions']} -> {result['recommendation']}")
 
 
 if __name__ == "__main__":

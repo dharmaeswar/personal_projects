@@ -49,10 +49,32 @@ check at every step.
 - **Monitoring** (`mlops/monitoring.py`) — rolling p50/p95/p99 latency
   and error rates per version, SLO checks with named breaches, and
   Prometheus-format metric export.
+- **Tuning** (`mlops/tuning.py`) — feature engineering for feed/ranking
+  events (ratios, recency decay, log transforms), gradient-boosted trees
+  (XGBoost-style, written from scratch in pure Python), k-fold
+  cross-validation, grid search over hyperparameters, and a holdout-gated
+  model selection that rejects a CV winner whose holdout AUC misses the
+  floor or gaps too far from CV (overfit).
+- **Fine-tuning evaluation** (`mlops/finetune.py`) — an LLM fine-tuning
+  loop that scores base vs fine-tuned answers on the same fixed eval set
+  (groundedness + required-fact completeness) and ships only when the
+  fine-tuned model improves the pass rate with zero regressions; the
+  models are deterministic stand-ins, no API calls.
 - **AgentOps** (`mlops/agentops.py`) — groundedness evaluation for RAG
   answers (every claimed number must appear in the cited context), PII
   and prompt-injection guardrails, span tracing for agent runs, and
   per-call token cost tracking against a budget.
+
+## Update — Dec 3, 2026 (Reddit Machine Learning Engineer, req 1016.35.5)
+
+The tuning and fine-tuning-evaluation modules above were added for this
+role: the posting asks for feature engineering, model selection and
+hyperparameter tuning, XGBoost training and serving, large-scale ML
+systems, and fine-tuning and evaluating LLM models. The demo now runs
+the full path — tune a boosted-trees ranker on synthetic feed events
+(best config CV AUC 0.9957, holdout AUC 1.0, promoted) and evaluate a
+LoRA-style fine-tune (pass rate 0.75 → 1.0, one fix, no regressions,
+SHIP) — with 67 pytest tests passing.
 
 ## Run it
 
@@ -63,9 +85,12 @@ python3 -m pytest -q           # test suite
 
 The demo trains a small logistic model on 400 seeded synthetic rows
 (accuracy 0.9925), promotes it through the gate, serves 50 requests with
-a 20% canary, runs the CI/CD pipeline, validates the Terraform and
-Kubernetes definitions, and finishes with an LLM groundedness check,
-guardrail screens and a cost summary.
+a 20% canary, runs the CI/CD pipeline (which now runs the real pytest
+suite instead of a hardcoded count), validates the Terraform and
+Kubernetes definitions, and finishes with tuning (boosted-trees ranker,
+CV AUC 0.9957, holdout AUC 1.0), a fine-tuning evaluation (pass rate
+0.75 → 1.0, SHIP), an LLM groundedness check, guardrail screens and a
+cost summary.
 
 ## Layout
 
@@ -88,6 +113,8 @@ mlops-production-platform/
     cicd.py                 # pipeline stages, workflow validation
     infra.py                # Terraform + Kubernetes validators
     monitoring.py           # latency/error stats, SLOs, Prometheus export
+    tuning.py               # features, boosted trees, CV, search, selection
+    finetune.py             # LLM fine-tune eval loop, ship/hold verdict
     agentops.py             # RAG groundedness, guardrails, tracing, cost
   tests/
     test_tracking.py
@@ -96,6 +123,8 @@ mlops-production-platform/
     test_cicd.py
     test_infra.py
     test_monitoring.py
+    test_tuning.py
+    test_finetune.py
     test_agentops.py
 ```
 

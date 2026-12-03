@@ -21,7 +21,7 @@ used in production or by any real company.
 | `fi_risk/curves.py` | **Yield curve** — bootstraps zero rates from par yields, discount factors, parallel / steepener / flattener / twist shifts, half-open key-rate buckets |
 | `fi_risk/bonds.py` | **Pricing & risk** — semiannual bond pricing off the curve plus spread, yield-to-maturity, effective duration/convexity by repricing, DV01, key-rate durations |
 | `fi_risk/portfolio.py` | **Book** — loads the portfolio from CSV (SQL-style tabular source), market value, value-weighted duration/DV01, sector breakdown |
-| `fi_risk/scenarios.py` | **Scenario analysis** — 8 named scenarios: parallel ±100bp, steepener, flattener, credit spreads +50/+100bp, MBS prepayment surge, combined rates-down/spreads-wide |
+| `fi_risk/scenarios.py` | **Scenario analysis** — 9 named scenarios: parallel ±100bp, steepener, flattener, credit spreads +50/+100bp and a severe +200bp widening, MBS prepayment surge, combined rates-down/spreads-wide |
 | `fi_risk/var.py` | **VaR & capital** — seeded 1-day historical VaR 95/99 and expected shortfall from DV01-implied P&L volatility; stress-loss capital requirement with concentration add-on |
 | `fi_risk/report.py` | **Reporting** — plain-text and JSON risk reports for the business team |
 
@@ -54,9 +54,9 @@ investment-grade corporates, 4 agency MBS, 4 municipals):
 
 - Market value $90,599,017; portfolio duration 9.10 years; DV01 $82,425 per 1bp
 - Key-rate durations: 0–2y 0.23, 2–5y 1.14, 5–10y 3.69, 10–30y 4.04 years
-- Worst scenario: Parallel +100bp, -$7,649,869 (-8.44%); credit spreads +100bp, -$3,708,181 (-4.09%)
+- Worst scenario: Parallel +100bp, -$7,649,869 (-8.44%); severe credit spreads +200bp, -$7,052,686 (-7.78%); credit spreads +100bp, -$3,708,181 (-4.09%)
 - 1-day VaR 95% $752,395, VaR 99% $1,141,629, expected shortfall 99% $1,373,799
-- Capital requirement $11,358,049 (worst rate loss + spread stress loss, no concentration add-on); capital held at 5% of market value covers 0.40x — the report shows the shortfall plainly rather than hiding it
+- Capital requirement $14,702,555 (worst rate loss + severe spread stress loss, no concentration add-on); capital held at 5% of market value covers 0.31x — the report shows the shortfall plainly rather than hiding it
 
 ## Honesty notes
 

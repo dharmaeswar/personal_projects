@@ -10,7 +10,7 @@ from datetime import date
 
 import pytest
 
-from fraud_ops import automation, ops, patterns, policy, validation
+from fraud_ops import automation, linkage, ops, patterns, policy, validation
 from fraud_ops.data import Case, generate_cases, policy_change_date
 
 
@@ -219,3 +219,43 @@ def test_ops_summary_keys(cases):
     as_of = max(c.opened for c in cases)
     summary = ops.ops_summary(cases, as_of)
     assert set(summary) == {"sla", "sla_by_queue", "backlog", "throughput", "disputes"}
+
+
+def test_linkage_keys_are_deterministic(cases):
+    first = cases[0]
+    assert linkage.identifier_keys(first) == linkage.identifier_keys(first)
+    device, account = linkage.identifier_keys(first)
+    assert device.startswith("DEV-") and account.startswith("ACCT-")
+
+
+def test_linkage_components_partition_all_cases(cases):
+    components = linkage.build_components(cases)
+    assert sum(c["size"] for c in components) == len(cases)
+    seen = [cid for c in components for cid in c["case_ids"]]
+    assert len(seen) == len(set(seen)) == len(cases)
+    for c in components:
+        assert 0.0 <= c["fraud_rate"] <= 1.0
+        assert c["fraud_cases"] <= c["size"]
+
+
+def test_linkage_finds_linked_cases_and_rings(cases):
+    summary = linkage.linkage_summary(cases)
+    assert summary["linked_cases"] > 0
+    assert summary["multi_case_components"] > 0
+    assert summary["largest_component_size"] >= 2
+    assert summary["ring_candidates"] >= 0
+    if summary["top_ring"] is not None:
+        assert summary["top_ring"]["size"] >= linkage.RING_MIN_SIZE
+        assert summary["top_ring"]["fraud_rate"] >= linkage.RING_MIN_FRAUD_RATE
+
+
+def test_ring_candidates_respect_thresholds(cases):
+    components = linkage.build_components(cases)
+    rings = linkage.ring_candidates(components)
+    assert all(
+        r["size"] >= linkage.RING_MIN_SIZE
+        and r["fraud_rate"] >= linkage.RING_MIN_FRAUD_RATE
+        for r in rings
+    )
+    strict = linkage.ring_candidates(components, min_size=1000)
+    assert strict == []

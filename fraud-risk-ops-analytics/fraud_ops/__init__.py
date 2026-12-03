@@ -10,4 +10,4 @@ All data is synthetic and seeded. No real bank, customer, or case data is
 used, and nothing here is a claim about any real institution.
 """
 
-__all__ = ["data", "patterns", "ops", "policy", "automation", "validation"]
+__all__ = ["data", "patterns", "ops", "policy", "automation", "validation", "linkage"]

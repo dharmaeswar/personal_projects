@@ -31,6 +31,14 @@ about any real institution.
   the pipeline runs offline and reproducibly. Nothing is ever
   auto-enforced above the gate, and low-risk auto-close applies only
   below a score of 30 and $500.
+- **Entity linkage / graph analysis** (`fraud_ops/linkage.py`, new Dec 3,
+  2026): cases that share a synthetic device or account key — plus six
+  seeded planted rings — are grouped with a union-find into linked
+  components; each component reports size, fraud rate and loss, and groups
+  of 4+ cases at 60%+ fraud rate are flagged as ring candidates for an
+  investigator to work first. Keys are derived deterministically from the
+  seeded case id, so the existing case set and every measured number below
+  are unchanged.
 - **Validation and quality rigor** (`fraud_ops/validation.py`): duplicate
   case ids, missing key fields, positive amounts, SLA matching the queue
   target, non-negative resolution times, valid outcomes and eras. A run
@@ -41,7 +49,7 @@ about any real institution.
 ```bash
 pip install -r requirements.txt   # pytest only; the code itself is stdlib
 python3 run_ops_analytics.py      # writes ops_report.json and ops_report.txt
-python3 -m pytest tests -q        # 23 tests
+python3 -m pytest tests -q        # 27 tests
 ```
 
 ## Measured results (seeded data, 2,268 cases over 90 days)
@@ -67,6 +75,11 @@ python3 -m pytest tests -q        # 23 tests
 - 2 alerts fired: SLA attainment below 0.85 (critical) and fraud rate
   above 0.55 (warning). All 6 validation checks pass; 3/3 policy
   guardrails pass.
+- Entity linkage: 424 of 2,268 cases are linked in 182 multi-case
+  components; largest component 12 cases. 7 ring candidates (4+ cases,
+  60%+ fraud): 36 cases, $10,201.00 fraud loss. Largest ring: 10 cases,
+  8 confirmed fraud (80%), $3,703.46 loss, card testing and account
+  takeover patterns.
 
 ## Why this is a separate project
 

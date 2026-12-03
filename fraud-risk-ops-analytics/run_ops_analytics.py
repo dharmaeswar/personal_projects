@@ -13,7 +13,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from fraud_ops import automation, ops, patterns, policy, validation
+from fraud_ops import automation, linkage, ops, patterns, policy, validation
 from fraud_ops.data import generate_cases, policy_change_date
 
 OPS_DASHBOARD_PANELS = [
@@ -54,6 +54,7 @@ def build_report(as_of: date | None = None) -> dict:
     )
     guards = policy.guardrails(pre, post)
     emerging = patterns.emerging_patterns(pre, post)
+    link = linkage.linkage_summary(cases)
 
     dashboard = automation.dashboard_spec("Fraud & Risk Operations", OPS_DASHBOARD_PANELS)
     alerts = automation.check_alerts(
@@ -74,6 +75,17 @@ def build_report(as_of: date | None = None) -> dict:
         "validation_checks": checks,
         "validation_passed": validation.all_passed(checks),
         "root_cause": root,
+        "entity_linkage": {
+            "cases": link["cases"],
+            "components": link["components"],
+            "multi_case_components": link["multi_case_components"],
+            "linked_cases": link["linked_cases"],
+            "largest_component_size": link["largest_component_size"],
+            "ring_candidates": link["ring_candidates"],
+            "ring_cases": link["ring_cases"],
+            "ring_fraud_loss_usd": link["ring_fraud_loss_usd"],
+            "top_ring": link["top_ring"],
+        },
         "top_patterns": patterns.top_patterns(cases),
         "emerging_patterns": emerging,
         "ops": ops_sum,
@@ -110,6 +122,16 @@ def render_text(report: dict) -> str:
         f"(${report['root_cause']['top_pattern_loss_usd']:,.2f} loss, "
         f"{report['root_cause']['top_pattern_fraud_rate']:.1%} fraud rate)",
         f"  Top channel: {report['root_cause']['top_channel']}",
+        "",
+        "Entity linkage (shared device / account keys, union-find):",
+        f"  Linked cases: {report['entity_linkage']['linked_cases']} of "
+        f"{report['entity_linkage']['cases']} in "
+        f"{report['entity_linkage']['multi_case_components']} multi-case components; "
+        f"largest component {report['entity_linkage']['largest_component_size']} cases",
+        f"  Ring candidates (>=4 cases, >=60% fraud): "
+        f"{report['entity_linkage']['ring_candidates']} groups, "
+        f"{report['entity_linkage']['ring_cases']} cases, "
+        f"${report['entity_linkage']['ring_fraud_loss_usd']:,.2f} fraud loss",
         "",
         "Operations:",
         f"  SLA attainment: {report['ops']['sla']['attainment']:.1%} "

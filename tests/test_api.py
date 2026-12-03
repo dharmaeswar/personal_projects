@@ -1,112 +1,86 @@
-"""End-to-end HTTP tests against a live local server."""
+"""Tests for the FastAPI REST layer (clinical_agent/api.py)."""
 
-import json
-import urllib.request
-import urllib.error
+from fastapi.testclient import TestClient
 
-import pytest
+from clinical_agent.api import app
 
-from care_ops.app import CareOpsAPI, serve
+client = TestClient(app)
 
 
-@pytest.fixture(scope="module")
-def server():
-    api = CareOpsAPI(":memory:")
-    api.create_member({
-        "name": "Seed Member", "age": 60, "plan": "HMO",
-        "risk_score": 70, "conditions": ["COPD"], "enrolled_on": "2024-02-01",
-    })
-    httpd = serve(api, port=0)
-    port = httpd.server_address[1]
-    import threading
-
-    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
-    thread.start()
-    yield f"http://127.0.0.1:{port}"
-    httpd.shutdown()
+def test_health_ok():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
 
 
-def _request(base, method, path, body=None):
-    data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(
-        base + path, data=data, method=method,
-        headers={"Content-Type": "application/json"},
+def test_ask_returns_guidance_and_tools():
+    response = client.post(
+        "/ask",
+        json={
+            "request": "When should this patient come back for diabetes follow-up?",
+            "patient_id": "P-1001",
+        },
     )
-    try:
-        with urllib.request.urlopen(req) as resp:
-            return resp.status, json.loads(resp.read() or b"null")
-    except urllib.error.HTTPError as exc:
-        return exc.code, json.loads(exc.read() or b"null")
+    assert response.status_code == 200
+    body = response.json()
+    assert "Guidance found" in body["answer"]
+    assert "search_kb" in body["tools_used"]
+    assert "get_patient_context" in body["tools_used"]
+    assert body["escalated"] is False
+    assert body["sent"] is False
 
 
-def test_health_and_metrics(server):
-    status, payload = _request(server, "GET", "/health")
-    assert status == 200 and payload == {"status": "ok"}
-    req = urllib.request.Request(server + "/metrics")
-    with urllib.request.urlopen(req) as resp:
-        text = resp.read().decode()
-    assert "care_ops_members_total 1" in text
-    assert 'care_ops_tasks_by_status{status="open"} 0' in text
+def test_ask_urgent_held_without_approval():
+    response = client.post(
+        "/ask",
+        json={"request": "The patient reports chest pain.", "patient_id": "P-1001"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["escalated"] is False
+    assert body["pending_approval"] is True
+    assert "held for clinician approval" in body["answer"]
 
 
-def test_member_flow(server):
-    status, payload = _request(server, "POST", "/v1/members", {
-        "name": "HTTP Member", "age": 44, "plan": "PPO",
-        "risk_score": 55, "conditions": [], "enrolled_on": "2025-03-01",
-    })
-    assert status == 201 and payload["id"] == "MBR-0002"
-    status, payload = _request(server, "GET", "/v1/members/MBR-0002")
-    assert status == 200 and payload["name"] == "HTTP Member"
-    status, payload = _request(server, "GET", "/v1/members?plan=HMO")
-    assert status == 200 and len(payload) == 1
-    status, payload = _request(server, "GET", "/v1/members/MBR-9999")
-    assert status == 404 and "not found" in payload["error"]
-    status, payload = _request(server, "POST", "/v1/members", {"name": "Bad"})
-    assert status == 400 and "error" in payload
+def test_ask_urgent_escalates_with_approval():
+    response = client.post(
+        "/ask",
+        json={
+            "request": "The patient reports chest pain.",
+            "patient_id": "P-1001",
+            "approve": True,
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["escalated"] is True
+    assert body["pending_approval"] is False
 
 
-def test_task_flow_end_to_end(server):
-    status, task = _request(server, "POST", "/v1/members/MBR-0001/care-tasks", {
-        "task_type": "annual-wellness-visit", "due_date": "2026-12-20",
-    })
-    assert status == 201 and task["status"] == "open"
-    task_id = task["id"]
-    status, payload = _request(server, "POST", f"/v1/care-tasks/{task_id}/complete")
-    assert status == 400 and "cannot move" in payload["error"]
-    status, payload = _request(server, "POST", f"/v1/care-tasks/{task_id}/start")
-    assert status == 200 and payload["status"] == "in_progress"
-    status, payload = _request(server, "POST", f"/v1/care-tasks/{task_id}/complete")
-    assert status == 200 and payload["status"] == "completed"
-    status, payload = _request(server, "GET", "/v1/members/MBR-0001/care-tasks?status=completed")
-    assert status == 200 and len(payload) == 1
+def test_ask_rejects_empty_request():
+    response = client.post("/ask", json={"request": ""})
+    assert response.status_code == 422
 
 
-def test_appointment_flow(server):
-    status, payload = _request(server, "POST", "/v1/members/MBR-0001/appointments", {
-        "appointment_type": "telehealth", "scheduled_at": "2026-12-18T10:30:00Z",
-    })
-    assert status == 201 and payload["status"] == "scheduled"
-    status, payload = _request(server, "GET", "/v1/members/MBR-0001/appointments")
-    assert status == 200 and len(payload) == 1
-    status, payload = _request(server, "POST", "/v1/members/MBR-0001/appointments", {
-        "appointment_type": "telehealth", "scheduled_at": "not-a-date",
-    })
-    assert status == 400
+def test_kb_search_returns_ranked_hits():
+    response = client.get("/kb/search", params={"q": "diabetes follow-up"})
+    assert response.status_code == 200
+    hits = response.json()
+    assert len(hits) >= 1
+    assert hits[0]["title"]
+    assert hits[0]["score"] > 0
+    assert hits == sorted(hits, key=lambda hit: -hit["score"])
 
 
-def test_analytics_endpoints(server):
-    status, payload = _request(server, "GET", "/v1/analytics/member-risk")
-    assert status == 200
-    assert payload["total_members"] == 2
-    assert payload["bands"]["high"]["count"] == 1
-    status, payload = _request(server, "GET", "/v1/analytics/throughput?days=3")
-    assert status == 200 and payload["days"] == 3 and len(payload["series"]) == 3
-    status, payload = _request(server, "GET", "/v1/analytics/overdue")
-    assert status == 200 and payload["count"] == 0
-    status, payload = _request(server, "GET", "/v1/analytics/throughput?days=0")
-    assert status == 400
+def test_kb_search_empty_query_rejected():
+    response = client.get("/kb/search", params={"q": ""})
+    assert response.status_code == 422
 
 
-def test_unknown_route(server):
-    status, payload = _request(server, "GET", "/v1/nope")
-    assert status == 404
+def test_eval_endpoint_all_cases_pass():
+    response = client.get("/eval")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["passed"] == body["total"]
+    assert body["total"] == 6
+    assert all(case["passed"] for case in body["cases"])

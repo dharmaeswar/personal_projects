@@ -1,67 +1,114 @@
-# Fixed-Income Portfolio Risk & Scenario Analysis Engine
+# Agentic Clinical Assistant
 
-A portfolio-level fixed-income risk engine built in Python (standard
-library only) for an Investment Solutions team: it prices a multi-sector
-bond book off a bootstrapped yield curve and reports portfolio risk,
-yield-curve and credit-spread scenario P&L, historical VaR / expected
-shortfall, and a stress-loss capital view. It was built for Franklin
-Templeton's Software Engineer role in Pasadena (Req 867658): production-
-grade fixed-income risk solutions for customized client needs, covering
-portfolio risk, scenario analysis and regulatory capital, in Python, SQL
-and Linux.
+A customer-facing agentic AI assistant for care teams, built as a portfolio
+project, updated for a Johnson & Johnson Senior AI Engineer application:
+GenAI/LLM applications, RAG, semantic search, AI agents, and healthcare
+Real-World Data (RWD) analytics in Python and SQL-style data processing. A
+FastAPI REST layer (`/ask`, `/kb/search`, `/eval`) was added for a Cigna
+AI Product Builder application, so the agent is callable as a service. It answers
+care-team questions by retrieving guidance from a knowledge base, calling
+tools over patient context, drafting summaries, and escalating urgent cases —
+with a clinician in the loop for anything that leaves the system.
 
-**All market data is synthetic and seeded in code.** No real issuer,
-CUSIP, position or market data appears anywhere, and nothing here was
-used in production or by any real company.
+**All data is synthetic and local.** No real patients, no real clinical
+guidance, no real health records, no model API calls, no network access.
+Nothing here is a claim about any real company's systems, and this is a demo
+safeguard design, not a HIPAA certification.
 
 ## What it does
 
-| Module | JD item |
-|---|---|
-| `fi_risk/curves.py` | **Yield curve** — bootstraps zero rates from par yields, discount factors, parallel / steepener / flattener / twist shifts, half-open key-rate buckets |
-| `fi_risk/bonds.py` | **Pricing & risk** — semiannual bond pricing off the curve plus spread, yield-to-maturity, effective duration/convexity by repricing, DV01, key-rate durations |
-| `fi_risk/portfolio.py` | **Book** — loads the portfolio from CSV (SQL-style tabular source), market value, value-weighted duration/DV01, sector breakdown |
-| `fi_risk/scenarios.py` | **Scenario analysis** — 9 named scenarios: parallel ±100bp, steepener, flattener, credit spreads +50/+100bp and a severe +200bp widening, MBS prepayment surge, combined rates-down/spreads-wide |
-| `fi_risk/var.py` | **VaR & capital** — seeded 1-day historical VaR 95/99 and expected shortfall from DV01-implied P&L volatility; stress-loss capital requirement with concentration add-on |
-| `fi_risk/report.py` | **Reporting** — plain-text and JSON risk reports for the business team |
+- **RAG retrieval** (`clinical_agent/retrieval.py`) — deterministic TF-IDF
+  ranking over a synthetic care-guidance knowledge base, so retrieval is
+  reproducible and testable without a vector database or model calls.
+- **Tool-calling agent** (`clinical_agent/agent.py`) — plans a short tool
+  sequence per request inside a 6-step budget: search the knowledge base,
+  pull de-identified patient context, draft a summary, escalate urgent
+  symptoms, or draft a patient message.
+- **Tool server** (`clinical_agent/tools.py`) — five validated tools with
+  schemas and per-call tracing (tool, args, latency, outcome). Read tools
+  run freely; `escalate_to_clinician` and `send_message` require explicit
+  human approval, and a missing approval is a denial that is traced and
+  reported, never silently skipped.
+- **PHI protection** (`clinical_agent/phi.py`) — names, MRNs, dates of birth,
+  phone numbers, emails and SSN-shaped strings are redacted before anything
+  is written to the audit log, and patient context returned to the agent is
+  de-identified by design (conditions and medications only).
+- **Audit log** (`clinical_agent/audit.py`) — append-only, timestamped,
+  actor + action + redacted detail, so any request can be replayed.
+- **Real-World Data analytics** (`clinical_agent/rwd.py`) — synthetic
+  claims-like records generated locally (no real patient data): cohort
+  building by condition / procedure / drug, longitudinal patient-journey
+  summaries (events over time), treatment-pattern and healthcare-utilization
+  aggregates, and data-quality / completeness checks. Exposed to the agent
+  as the `analyze_rwd` tool, triggered by cohort / claims / utilization /
+  treatment-pattern / patient-journey requests. Codes are simple synthetic
+  labels only — not ICD-10-CM, CPT/HCPCS, NDC or RxNorm work.
+- **Data pipeline** (`clinical_agent/pipeline.py`) — validates FHIR-shaped
+  interoperability records, de-duplicates them, builds per-patient features,
+  and loads them into the feature store and vector store, with a run report
+  (received / loaded / rejected / duplicates) so a bad feed is visible.
+- **Vector store + feature store** (`clinical_agent/vector_store.py`) —
+  deterministic in-memory vector store (hashed embeddings, cosine search,
+  metadata filters) and a versioned feature store so a model trained on v1
+  features can be reproduced after v2 is published. Embeddings here are
+  deterministic hashes for testing, not production model embeddings.
+- **Eval suite** (`clinical_agent/evals.py`) — six acceptance cases: the
+  agent must use the right tools, must hold sends and escalations for
+  approval, must escalate when approved, and must never leak PHI into logs.
+- **REST API** (`clinical_agent/api.py`) — FastAPI service over the same
+  agent: `GET /health`, `POST /ask` (request + patient id + clinician
+  approval flag), `GET /kb/search` (ranked guidance hits), `GET /eval`
+  (acceptance suite pass/fail). Sends and escalations stay held without
+  explicit approval, exactly as in the CLI.
 
 ## How it differs from the other projects in this repo
 
-- `municipal-bond-pricing-risk` prices single municipal bonds (OAS, yield-to-worst, relative value) — instrument pricing, not portfolio risk.
-- `term-structure-mbs-valuation` values single MBS pass-throughs with a Hull-White model — instrument valuation, not scenario analysis across a book.
-- `pricing-risk-analytics-library` is a general derivatives pricing library (Black-Scholes, PDE, Monte Carlo) — pricing maths, not a portfolio risk system.
-- `risk-reporting-automation` automates a daily risk-reporting workflow (ingest, limit checks, sign-off) — reporting operations, not risk analytics.
+- `commercial-agent-eval-harness` evaluates agents against acceptance
+  suites; this project **is** the customer-facing agent (RAG + tool calls +
+  human review + audit).
+- `rag-data-patterns-evaluator` only compares chunking strategies for
+  retrieval; this project builds the full retrieval-to-action loop.
+- `agentic-service-delivery-platform` is an agent for deployment rollouts;
+  this one serves care-team workflows in a regulated setting.
+- `llm-rollout-toolkit` is a sampling/tokenizer library; this one is an
+  end-to-end applied AI service.
 
-This project has a different idea and problem statement: portfolio-level
-risk for an investment-solutions book — one engine that prices the whole
-book, runs the scenario set the business asks for, and turns the worst
-losses into a capital number.
+## Run it
 
-## Run
+```bash
+python run_assistant.py
+python run_assistant.py --request "Review this patient's blood pressure medication." --patient P-1002
+python run_assistant.py --request "The patient reports chest pain." --patient P-1001 --approve
+python run_assistant.py --eval
+```
+
+## Serve it
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests/   # 22 tests
-python run_risk.py            # text report on the seeded $90.6mm book
-python run_risk.py --json     # JSON report
-python run_risk.py --out risk_report.txt
+uvicorn clinical_agent.api:app --reload
+curl -X POST localhost:8000/ask -H "Content-Type: application/json" \
+  -d '{"request": "When should this patient come back for diabetes follow-up?", "patient_id": "P-1001"}'
 ```
 
-## Demo result
+## Test it
 
-`python run_risk.py` on the seeded 20-bond book (6 Treasuries, 6
-investment-grade corporates, 4 agency MBS, 4 municipals):
+```bash
+python -m pytest tests/ -q
+```
 
-- Market value $90,599,017; portfolio duration 9.10 years; DV01 $82,425 per 1bp
-- Key-rate durations: 0–2y 0.23, 2–5y 1.14, 5–10y 3.69, 10–30y 4.04 years
-- Worst scenario: Parallel +100bp, -$7,649,869 (-8.44%); severe credit spreads +200bp, -$7,052,686 (-7.78%); credit spreads +100bp, -$3,708,181 (-4.09%)
-- 1-day VaR 95% $752,395, VaR 99% $1,141,629, expected shortfall 99% $1,373,799
-- Capital requirement $14,702,555 (worst rate loss + severe spread stress loss, no concentration add-on); capital held at 5% of market value covers 0.31x — the report shows the shortfall plainly rather than hiding it
+## Layout
 
-## Honesty notes
-
-- The capital view is an **internal stress-loss view**, not a regulatory filing calculation: the requirement is the worst scenario loss plus the credit-spread stress loss, with a concentration add-on. No Basel/regulatory weights are claimed.
-- The VaR history is seeded and deterministic; the daily P&L volatility is derived from the book's own DV01 and a stated 6bp daily yield-move assumption.
-- The MBS prepayment surge shortens pass-through effective life by 25% and widens MBS spreads 75bp — a stated modelling choice, not a prepayment model fit to real data.
-- The portfolio is loaded from CSV; the SQL in this author's record (complex SQL/PL/SQL at AMDOCS, SQL automation at Community Dreams Foundation) is the verified database work — this project uses a tabular file source, not a live database.
-- No Aladdin experience is claimed: Aladdin is a preferred qualification in the posting and a gap in the record (see the application NOTES.md).
+- `clinical_agent/kb.py` — synthetic care-guidance docs and patient roster
+- `clinical_agent/retrieval.py` — TF-IDF retrieval over the knowledge base
+- `clinical_agent/phi.py` — PHI detection and redaction
+- `clinical_agent/tools.py` — validated tool server with tracing and approval gates
+- `clinical_agent/agent.py` — planner, step budget, human-in-the-loop loop
+- `clinical_agent/audit.py` — append-only redacted audit log
+- `clinical_agent/rwd.py` — synthetic RWD: cohorts, journeys, treatment patterns, utilization, data quality
+- `clinical_agent/vector_store.py` — deterministic vector store and versioned feature store
+- `clinical_agent/pipeline.py` — interoperability ingest pipeline with validation, dedupe and run reports
+- `clinical_agent/evals.py` — acceptance eval cases
+- `clinical_agent/api.py` — FastAPI REST layer (`/health`, `/ask`, `/kb/search`, `/eval`)
+- `run_assistant.py` — demo CLI (`--eval` runs the suite)
+- `tests/` — pytest suite

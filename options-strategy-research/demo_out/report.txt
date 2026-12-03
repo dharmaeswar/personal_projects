@@ -1,0 +1,68 @@
+Options Strategy Research — demo report
+Underlying last close: 152.71
+Chain quotes: 42; surface expiries: [30, 60, 90]
+Arbitrage breaks: 0
+
+Long ATM straddle (30d) P&L at expiry:
+  spot  122.17 -> P&L    22.10
+  spot  129.81 -> P&L    14.46
+  spot  137.44 -> P&L     6.83
+  spot  145.08 -> P&L    -0.81
+  spot  152.71 -> P&L    -8.44
+  spot  160.35 -> P&L    -1.38
+  spot  167.98 -> P&L     6.25
+  spot  175.62 -> P&L    13.89
+  spot  183.25 -> P&L    21.52
+
+   22.10 |*                                      *
+   19.94 | **                                   * 
+   17.77 |   *                                **  
+   15.60 |    *                              *    
+   13.44 |     **                           *     
+   11.27 |       *                        **      
+    9.10 |        *                      *        
+    6.94 |         **                  **         
+    4.77 |           *                *           
+    2.60 |            **             *            
+    0.44 |              *          **             
+   -1.73 |               *        *               
+   -3.90 |                **     *                
+   -6.06 |                  *  **                 
+   -8.23 |                   **                   
+         +------------------------------------------------------------
+           underlying 122 -> 183 (max loss -8.23, max gain 22.10)
+
+Covered call (105% strike, 30d) P&L at expiry:
+  spot  122.17 -> P&L   -28.64
+  spot  129.81 -> P&L   -21.00
+  spot  137.44 -> P&L   -13.37
+  spot  145.08 -> P&L    -5.73
+  spot  152.71 -> P&L     1.90
+  spot  160.35 -> P&L     9.19
+  spot  167.98 -> P&L     9.19
+  spot  175.62 -> P&L     9.19
+  spot  183.25 -> P&L     9.19
+
+Iron condor (90/95/105/110, 30d) P&L at expiry:
+  spot  122.17 -> P&L    -5.58
+  spot  129.81 -> P&L    -5.58
+  spot  137.44 -> P&L    -5.14
+  spot  145.08 -> P&L     2.42
+  spot  152.71 -> P&L     2.42
+  spot  160.35 -> P&L     2.07
+  spot  167.98 -> P&L    -5.56
+  spot  175.62 -> P&L    -5.58
+  spot  183.25 -> P&L    -5.58
+
+Market-making book after 40 seeded orders: fills 40, inventory -30, cash 60.35, spread capture 828.47, mark-to-market -75.63
+  fresh quote at final inventory: bid 5.53 / ask 5.63 (theo 4.53, skew +1.046)
+
+Delta-hedged straddle study: {'trades': 8, 'wins': 5, 'win_rate': 0.625, 'total_pnl': 6.370290093566589, 'avg_sharpe': 0.9202010839408387, 'worst_drawdown': -1.6214106301944533}
+  trade 0: strike 100, P&L -1.62, Sharpe -6.62, max DD -1.62
+  trade 1: strike 101, P&L 1.29, Sharpe 3.38, max DD -0.46
+  trade 2: strike 102, P&L -0.19, Sharpe -0.38, max DD -1.27
+  trade 3: strike 101, P&L 0.02, Sharpe 0.15, max DD -0.25
+  trade 4: strike 113, P&L 1.39, Sharpe 3.95, max DD -0.24
+  trade 5: strike 122, P&L -0.19, Sharpe -1.20, max DD -0.42
+  trade 6: strike 141, P&L 2.21, Sharpe 3.39, max DD -0.90
+  trade 7: strike 148, P&L 3.47, Sharpe 4.70, max DD -0.32

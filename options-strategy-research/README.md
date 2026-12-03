@@ -9,7 +9,11 @@ study, simulate the strategy, and hand the desk numbers it can trust.
 Built as the role project for the DRW — Research Engineer (Options)
 application (Greenwich, CT): systematic trading team, research studies,
 strategy simulation, data acquisition / storage / visualisation, Python,
-quantitative finance, Linux large-scale systems.
+quantitative finance, Linux large-scale systems. Extended with the
+market-making quote engine (section 5) for the Akuna Capital — Junior
+Quantitative Developer & Strategist application (Chicago, IL): options
+market making, production pricing code, market signals in trading
+systems, rapid prototyping in Python.
 
 **All data is synthetic and seeded.** The underlying follows a seeded
 geometric Brownian motion and option quotes are priced off a Black-Scholes
@@ -41,6 +45,12 @@ any real firm, strategy, or return.
    per trade, and aggregates a study of non-overlapping 30-day windows.
 5. **Visualisation** (`options/visualize.py`): ASCII payoff diagrams
    and a daily P&L series exported as CSV.
+6. **Market making** (`options/quoting.py`): a two-sided quote engine
+   for one option — bid/ask around the Black-Scholes value with an edge,
+   an inventory skew scaled by vega (long books quote lower mids), and a
+   volatility-signal shift — plus a book that fills incoming buy/sell
+   orders against the live quote and tracks cash, inventory, capture
+   versus theoretical value, and mark-to-market P&L.
 
 ## Quick start
 
@@ -48,7 +58,7 @@ any real firm, strategy, or return.
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 python3 run_demo.py            # writes demo_out/report.txt, chain.csv, prices.json, pnl.csv
-python3 -m pytest tests/ -q    # 28 tests
+python3 -m pytest tests/ -q    # 42 tests
 ```
 
 ## Demo output (seed 42)
@@ -58,6 +68,8 @@ python3 -m pytest tests/ -q    # 28 tests
 - Delta-hedged straddle study: 8 non-overlapping 30-day trades, 5 wins,
   total P&L +6.37, average Sharpe 0.92, worst drawdown -1.62; see
   `demo_out/report.txt` for per-trade P&L, Sharpe, and max drawdown.
+- Market-making book: 40 seeded orders filled, closing inventory -30
+  contracts, fresh quote visibly skewed (+1.05) against the short book.
 
 ## Honest limits
 
@@ -71,3 +83,6 @@ python3 -m pytest tests/ -q    # 28 tests
   the author has no verified C/C++ production work, so none is claimed.
 - Single-threaded, standard-library only; the large-scale, concurrent,
   low-latency systems in the posting are not reproduced at demo scale.
+- The quote engine prices one option against a seeded order stream; it
+  is a research simulation, not a production quoting system — no feed
+  handlers, no exchange connectivity, no latency work.

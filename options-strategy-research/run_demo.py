@@ -59,7 +59,26 @@ def main():
     for s, pnl in payoff_curve(condor, spots):
         lines.append(f"  spot {s:7.2f} -> P&L {pnl:8.2f}")
 
-    # 4. Backtest: delta-hedged straddle across the full path.
+    # 4. Market making: quote the ATM 30d call two-sided and take a
+    # seeded stream of incoming orders through the book.
+    from options.quoting import MarketMakerBook
+    import random as _random
+    book = MarketMakerBook(spot, round(spot), 30 / 365.0, RATE, VOL,
+                           kind="call", edge=0.05)
+    rng = _random.Random(7)
+    for _ in range(40):
+        side = "buy" if rng.random() < 0.5 else "sell"
+        book.on_order(side, rng.choice((5, 10, 10, 20)))
+    q = book.quote()
+    lines.append(f"\nMarket-making book after 40 seeded orders: "
+                 f"fills {book.fills}, inventory {book.inventory}, "
+                 f"cash {book.cash:.2f}, spread capture "
+                 f"{book.spread_capture:.2f}, mark-to-market "
+                 f"{book.mark_to_market():.2f}")
+    lines.append(f"  fresh quote at final inventory: bid {q.bid:.2f} / "
+                 f"ask {q.ask:.2f} (theo {q.theo:.2f}, skew {q.skew:+.3f})")
+
+    # 5. Backtest: delta-hedged straddle across the full path.
     results = run_study(prices, expiry_days=30, step=30)
     summary = study_summary(results)
     lines.append(f"\nDelta-hedged straddle study: {summary}")

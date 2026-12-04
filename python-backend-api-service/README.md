@@ -180,6 +180,43 @@ curl -X POST http://127.0.0.1:8000/v1/checkout \
 curl http://127.0.0.1:8000/v1/loans/loan_000001/schedule
 ```
 
+## Deposits & Insights extension (Dec 4, 2026 — Chime Software Engineer, Deposits & Insights, Greenhouse 8944925002)
+
+A backend module over members' transactions and spending data (`payments_api/insights.py`),
+built for the Deposits & Insights team: Spending Insights, Planner, Sweepstakes, and the
+feature flags experiments run behind.
+
+- `POST /v1/insights/transactions` — record a deposit or a categorized spending transaction
+  (10 categories: groceries, dining, transport, housing, utilities, entertainment, shopping,
+  health, subscriptions, other). All money is integer cents; bad category, date, or amount
+  returns 400.
+- `GET /v1/insights/{member_id}?month=YYYY-MM` — Spending Insights: total spent and deposited,
+  savings rate, spend by category with shares, top category, and month-over-month change
+  against the prior month.
+- `POST /v1/insights/planner` + `GET /v1/insights/planner/{id}` +
+  `POST /v1/insights/planner/{id}/contributions` — savings goals with target, progress %,
+  months to goal (ceiling of remaining / monthly contribution), and status
+  (`funded` / `on_track` / `needs_more` / `needs_contribution`); contributions cap at the target.
+- `POST /v1/insights/sweepstakes/deposits` + `GET /v1/insights/sweepstakes/{member_id}?month=`
+  — deposits of $25+ earn 1 entry per whole $100, capped at 10 entries per member per month.
+- `GET /v1/insights/flags/{name}?member_id=` — deterministic percentage-rollout flags
+  (SHA-256 bucket per member, so one member always sees the same value); seeded flags:
+  `spending_insights_v2` at 50%, `planner_onboarding` at 100%.
+- Demo: `python run_insights_demo.py` seeds one member's Nov/Dec activity and writes
+  `insights_demo_report.json` (Dec spending $820.00 on $3,200.00 deposited, 74.38% saved;
+  Planner goal 33.33% funded, 4 months to goal; 10 sweepstakes entries).
+
+## Verified results — Deposits & Insights extension (Dec 4, 2026, Python 3.12, pytest)
+
+```
+133 passed in 4.80s
+```
+
+- 13 new insights tests: summary totals/categories/MoM, empty-month and cross-member
+  isolation, validation rejections, planner math and funding cap, sweepstakes entry
+  rules and monthly cap, deterministic flag rollout, and HTTP end-to-end for all
+  eight new endpoints (201/200/400/404 paths).
+
 ## Verified results (Nov 18, 2026, Python 3.12, pytest)
 
 ```
@@ -429,10 +466,13 @@ payments_api/
   retail.py       products, inventory, orders, tax math
   enterprise.py   self-hosted instances, health checks, alerts, upgrades
   identity.py     identity events, features, serving query, quality/freshness
+  insights.py     deposits & insights: transactions, spending summary, planner, sweepstakes, flags
 run_service.py    entry point
+run_insights_demo.py  demo: seeds one member, writes insights_demo_report.json
 tests/
   test_service.py unit tests
   test_api.py     integration tests against a live server
+  test_insights.py  deposits & insights unit + integration tests
   test_comms.py   comms unit + integration tests
   test_insurance.py insurance unit + integration tests
   test_retail.py  retail unit + integration tests

@@ -17,6 +17,14 @@ Endpoints:
   POST /v1/policies/{id}/claims -> file a claim on a policy
   GET  /v1/policies/{id}/claims -> claims filed on a policy
   POST /v1/claims/{id}/settle   -> approve or deny a claim
+  POST /v1/insights/transactions -> record a member transaction (deposit/spending)
+  GET  /v1/insights/{member_id}?month=YYYY-MM -> spending insights summary
+  POST /v1/insights/planner     -> create a savings-planner goal
+  GET  /v1/insights/planner/{id} -> planner goal with progress + months to goal
+  POST /v1/insights/planner/{id}/contributions -> add funds to a goal
+  POST /v1/insights/sweepstakes/deposits -> record a deposit, earn entries
+  GET  /v1/insights/sweepstakes/{member_id}?month=YYYY-MM -> entries for the month
+  GET  /v1/insights/flags/{name}?member_id= -> feature-flag evaluation
   GET  /v1/events               -> published domain events (optional ?topic=)
   POST /v1/products             -> create a retail product (unique sku)
   GET  /v1/products/{id}        -> product summary with on-hand stock
@@ -71,6 +79,7 @@ from .enterprise import (
 )
 from .identity import IdentityStore, validate_event, validate_query
 from .idempotency import IdempotencyStore, SimulatedLedger, retry_with_backoff
+from .insights import InsightsStore, validate_goal, validate_transaction
 from .insurance import (
     EventPublisher,
     PolicyStore,
@@ -131,6 +140,7 @@ def make_handler(
     retail_store: RetailStore,
     enterprise_store: EnterpriseStore,
     identity_store: IdentityStore,
+    insights_store: InsightsStore,
 ):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -382,6 +392,64 @@ def make_handler(
                 return
             if path == "/v1/identity/alerts":
                 self._send(200, {"alerts": identity_store.active_alerts()})
+                self._log(200, started)
+                return
+            if len(parts) == 3 and parts[0] == "v1" and parts[1] == "insights":
+                query = parse_qs(urlparse(self.path).query)
+                month = query.get("month", [None])[0]
+                if month is None:
+                    self._send(400, {"error": "month query param (YYYY-MM) is required"})
+                    self._log(400, started)
+                    return
+                try:
+                    summary = insights_store.spending_summary(parts[2], month)
+                except ValidationError as exc:
+                    self._send(400, {"error": str(exc)})
+                    self._log(400, started)
+                    return
+                self._send(200, summary)
+                self._log(200, started)
+                return
+            if len(parts) == 4 and parts[0] == "v1" and parts[1] == "insights" and parts[2] == "planner":
+                goal = insights_store.get_goal(parts[3])
+                if goal is None:
+                    self._send(404, {"error": "planner goal not found"})
+                    self._log(404, started)
+                else:
+                    self._send(200, goal.to_dict())
+                    self._log(200, started)
+                return
+            if len(parts) == 4 and parts[0] == "v1" and parts[1] == "insights" and parts[2] == "sweepstakes":
+                query = parse_qs(urlparse(self.path).query)
+                month = query.get("month", [None])[0]
+                if month is None:
+                    self._send(400, {"error": "month query param (YYYY-MM) is required"})
+                    self._log(400, started)
+                    return
+                try:
+                    entries = insights_store.sweepstakes_entries(parts[3], month)
+                except ValidationError as exc:
+                    self._send(400, {"error": str(exc)})
+                    self._log(400, started)
+                    return
+                self._send(200, entries)
+                self._log(200, started)
+                return
+            if len(parts) == 4 and parts[0] == "v1" and parts[1] == "insights" and parts[2] == "flags":
+                query = parse_qs(urlparse(self.path).query)
+                member_id = query.get("member_id", [None])[0]
+                if member_id is None:
+                    self._send(400, {"error": "member_id query param is required"})
+                    self._log(400, started)
+                    return
+                self._send(
+                    200,
+                    {
+                        "flag": parts[3],
+                        "member_id": member_id,
+                        "enabled": insights_store.flags.evaluate(parts[3], member_id),
+                    },
+                )
                 self._log(200, started)
                 return
             self._send(404, {"error": "not found"})
@@ -642,6 +710,47 @@ def make_handler(
                     )
                     self._log(200, started)
                     return
+                if path == "/v1/insights/transactions":
+                    cleaned = validate_transaction(self._read_json())
+                    txn = insights_store.record_transaction(cleaned)
+                    self._send(201, txn.to_dict())
+                    self._log(201, started)
+                    return
+                if path == "/v1/insights/planner":
+                    cleaned = validate_goal(self._read_json())
+                    goal = insights_store.create_goal(cleaned)
+                    self._send(201, goal.to_dict())
+                    self._log(201, started)
+                    return
+                if (
+                    len(parts) == 5
+                    and parts[0] == "v1"
+                    and parts[1] == "insights"
+                    and parts[2] == "planner"
+                    and parts[4] == "contributions"
+                ):
+                    goal = insights_store.get_goal(parts[3])
+                    if goal is None:
+                        self._send(404, {"error": "planner goal not found"})
+                        self._log(404, started)
+                        return
+                    body = self._read_json()
+                    updated = insights_store.contribute(
+                        parts[3], body.get("amount_cents")
+                    )
+                    self._send(200, updated.to_dict())
+                    self._log(200, started)
+                    return
+                if path == "/v1/insights/sweepstakes/deposits":
+                    body = self._read_json()
+                    result = insights_store.record_sweepstakes_deposit(
+                        body.get("member_id"),
+                        body.get("amount_cents"),
+                        body.get("month"),
+                    )
+                    self._send(201, result)
+                    self._log(201, started)
+                    return
                 self._send(404, {"error": "not found"})
                 self._log(404, started)
             except (ValidationError, TemplateError) as exc:
@@ -681,9 +790,12 @@ def create_server(
     retail_store = RetailStore()
     enterprise_store = EnterpriseStore()
     identity_store = IdentityStore()
+    insights_store = InsightsStore()
+    insights_store.flags.set_flag("spending_insights_v2", 50)
+    insights_store.flags.set_flag("planner_onboarding", 100)
     handler = make_handler(
         store, idempotency, ledger, comms, policy_store, events, quotes, retail_store,
-        enterprise_store, identity_store,
+        enterprise_store, identity_store, insights_store,
     )
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     server.loan_store = store  # type: ignore[attr-defined]
@@ -696,6 +808,7 @@ def create_server(
     server.retail_store = retail_store  # type: ignore[attr-defined]
     server.enterprise_store = enterprise_store  # type: ignore[attr-defined]
     server.identity_store = identity_store  # type: ignore[attr-defined]
+    server.insights_store = insights_store  # type: ignore[attr-defined]
     return server
 
 

@@ -1,0 +1,47 @@
+{
+  "spending_insights_december": {
+    "member_id": "member_42",
+    "month": "2026-12",
+    "total_spent_cents": 82000,
+    "total_deposited_cents": 320000,
+    "savings_rate_pct": 74.38,
+    "by_category": [
+      {
+        "category": "groceries",
+        "total_cents": 48000,
+        "share_pct": 58.54
+      },
+      {
+        "category": "dining",
+        "total_cents": 22000,
+        "share_pct": 26.83
+      },
+      {
+        "category": "subscriptions",
+        "total_cents": 12000,
+        "share_pct": 14.63
+      }
+    ],
+    "top_category": "groceries",
+    "prior_month_spent_cents": 111000,
+    "mom_change_pct": -26.13
+  },
+  "planner_goal": {
+    "id": "goal_1",
+    "member_id": "member_42",
+    "name": "Emergency fund",
+    "target_cents": 240000,
+    "current_cents": 80000,
+    "monthly_contribution_cents": 40000,
+    "progress_pct": 33.33,
+    "months_to_goal": 4,
+    "status": "on_track"
+  },
+  "sweepstakes_december": {
+    "member_id": "member_42",
+    "month": "2026-12",
+    "entries_earned": 10,
+    "total_entries": 10
+  },
+  "flag_spending_insights_v2_member_42": false
+}

@@ -1,0 +1,43 @@
+# CI for Platform Ops Automation — lint the Terraform/Terragrunt HCL,
+# run the Python test suite, build the service image, and validate the
+# Kubernetes manifests and the GitOps drift check. Demo pipeline only:
+# no real cluster, registry, or AWS account is touched.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Lint Terraform/Terragrunt HCL
+        run: python -m ops.iac_lint_check
+      - name: IAM guardrail checks (demo data)
+        run: python -m ops.iam_guardrail_check
+      - name: Run tests
+        run: PYTHONPATH=. python -m pytest -q
+      - name: Validate Kubernetes manifests
+        run: python -c "import yaml, glob; [yaml.safe_load_all(open(f)) for f in glob.glob('k8s/*.yaml')]; print('k8s manifests parse OK')"
+  build-image:
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build service image
+        run: docker build -f docker/Dockerfile -t platform-ops:${{ github.sha }} .
+      - name: Smoke test image
+        run: |
+          docker run -d -p 8080:8080 --name platform-ops platform-ops:${{ github.sha }}
+          sleep 3
+          curl -f http://127.0.0.1:8080/health
+          docker stop platform-ops

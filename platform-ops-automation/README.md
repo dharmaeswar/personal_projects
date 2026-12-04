@@ -137,6 +137,33 @@ claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
   failing host, rollback, and fleet summary.
 - `RUNBOOK.md` — incident runbook for "elevated 5xx from the web
   platform": triage, checks, rollback, post-incident review template.
+- `terraform/` — Terraform/Terragrunt IaC for an AWS platform (added
+  Dec 4, 2026, for a Merciv Senior DevOps Engineer, Platform
+  Infrastructure application): reusable modules for VPC (private
+  subnets, NAT, VPC flow logs), EKS (private API endpoint, encrypted
+  secrets, managed node groups, core add-ons), and IAM
+  (least-privilege cluster/node roles, a CI deploy policy with
+  read-only ECR pulls on `*` and image pushes scoped to one
+  repository), plus Terragrunt live configs for prod with S3 remote
+  state and DynamoDB locking. Demo HCL only — no Terraform binary is
+  invoked and no real AWS account is contacted.
+- `ops/iac_lint.py` — structural linter for the HCL above: balanced
+  braces/brackets, no tabs, no hard-coded secrets, every
+  resource/module/data block labeled, `required_version` pinned, and
+  Environment/Owner/CostCenter tags present; Terragrunt files must
+  carry inputs or a remote_state block. Run it as
+  `python -m ops.iac_lint_check` (39/39 checks pass).
+- `ops/iam_guardrails.py` — IAM least-privilege and secrets-rotation
+  guardrails over plain-dict policies: no wildcard actions on wildcard
+  resources, no admin actions, sensitive actions (iam/kms/
+  secretsmanager/sts) must carry a Condition, no write actions on
+  `Resource: "*"`, secrets rotated within 90 days, roles used within
+  90 days. Run it as `python -m ops.iam_guardrail_check` (6/6 checks
+  pass). Demo data only; no real AWS account is contacted and no
+  production IAM posture is claimed.
+- `ci/github-actions.yml` — GitHub Actions CI: HCL lint, IAM
+  guardrails, pytest, Kubernetes manifest validation, Docker build
+  and a `/health` smoke test of the built image.
 
 ## How to run
 

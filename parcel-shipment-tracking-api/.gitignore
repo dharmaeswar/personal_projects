@@ -1,0 +1,20 @@
+## .NET build outputs
+bin/
+obj/
+out/
+
+## Visual Studio / Rider
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## OS
+.DS_Store
+Thumbs.db
+
+## Local databases / secrets
+*.db
+*.sqlite
+appsettings.Development.json

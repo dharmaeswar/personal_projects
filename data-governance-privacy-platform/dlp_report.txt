@@ -1,0 +1,32 @@
+DLP inline inspection report (synthetic traffic)
+=================================================
+
+Policy: default-dlp-policy (block threshold 0.70)
+
+Requests inspected: 8
+Bytes scanned: 417
+Findings: 8
+Findings by category: {'contact': 1, 'credential': 1, 'government-id': 1, 'health-record': 1, 'payment-card': 1, 'trade-secret': 3}
+Verdicts by action: {'allow': 2, 'block': 3, 'quarantine': 1, 'redact': 2}
+Blocked: 3 | Redacted: 2 | Quarantined: 1
+Avg scan time: 0.079 ms | Max scan time: 0.228 ms
+
+Per-request verdicts:
+- req-001 GET /api/v1/status -> allow (score 0.00, clean, 0 finding(s), 0.027 ms)
+- req-002 POST /api/v1/payments -> block (score 0.95, high, 1 finding(s), 0.228 ms)
+    * card-number [payment-card, restricted, confidence 0.95] evidence ************1111
+- req-003 POST /api/v1/upload -> quarantine (score 0.65, medium, 3 finding(s), 0.113 ms)
+    * trade-secret-keyword [trade-secret, confidential, confidence 0.60] evidence proprietary
+    * trade-secret-keyword [trade-secret, confidential, confidence 0.60] evidence internal only
+    * trade-secret-keyword [trade-secret, confidential, confidence 0.60] evidence do not distribute
+- req-004 POST /api/v1/support -> redact (score 0.85, high, 1 finding(s), 0.078 ms)
+    * health-record-id [health-record, restricted, confidence 0.85] evidence ****3456
+- req-005 POST /api/v1/deploy -> block (score 0.95, high, 1 finding(s), 0.059 ms)
+    * secret-prefix [credential, restricted, confidence 0.95] evidence ***************5678
+- req-006 GET /api/v1/docs -> allow (score 0.00, clean, 0 finding(s), 0.028 ms)
+- req-007 POST /api/v1/hr -> block (score 0.90, high, 1 finding(s), 0.063 ms)
+    * ssn [government-id, restricted, confidence 0.90] evidence *******6789
+- req-008 GET /api/v1/reports -> redact (score 0.80, medium, 1 finding(s), 0.038 ms)
+    * email [contact, confidential, confidence 0.80] evidence *******************
+
+All traffic is synthetic. Card numbers are test numbers; no real customer data was scanned.

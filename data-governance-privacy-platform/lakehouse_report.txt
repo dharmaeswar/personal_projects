@@ -1,0 +1,19 @@
+Lakehouse governance demo
+Tables: orders, payments, shopper_events
+orders snapshots: 2 (schema: added column loyalty_tier (string))
+Time travel (orders snapshot 1): 3 files
+
+Scans:
+  analyst_orders_pruned: allowed=True masked=False files=1 pruned=3 rows=6 scanned=0.0625 GiB cost=$0.0003 — allowed
+  analyst_orders_restricted: allowed=False masked=False files=0 pruned=0 rows=0 scanned=0.0 GiB cost=$0.0000 — role 'analyst' may not read restricted column 'payment_card'
+  auditor_orders_masked: allowed=True masked=True files=4 pruned=0 rows=20 scanned=0.25 GiB cost=$0.0013 — allowed with masking (auditor reads are masked only)
+  engineer_payments: allowed=True masked=False files=2 pruned=0 rows=8 scanned=0.1875 GiB cost=$0.0008 — allowed
+  training_on_hold: allowed=False masked=False files=0 pruned=0 rows=0 scanned=0.0 GiB cost=$0.0000 — dataset 'payments' is under legal hold: model training is blocked
+  streaming_events: allowed=True masked=False files=60 pruned=0 rows=120 scanned=0.117188 GiB cost=$0.0007 — allowed
+
+Total scanned: 0.617188 GiB, total cost: $0.0030
+Cost by engine: {'trino': 0.001563, 'spark': 0.00075, 'flink': 0.000703}
+Cost by table: {'orders': 0.001563, 'payments': 0.00075, 'shopper_events': 0.000703}
+
+Compaction: compact 'shopper_events': 60 files averaging 2.0 MiB — rewrite into fewer, larger files
+  files 60 -> 1: compaction: 60 files -> 1 files

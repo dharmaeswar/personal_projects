@@ -1,0 +1,161 @@
+{
+  "policy": "default-dlp-policy",
+  "requests": 8,
+  "bytes_scanned": 417,
+  "findings": 8,
+  "by_category": {
+    "contact": 1,
+    "credential": 1,
+    "government-id": 1,
+    "health-record": 1,
+    "payment-card": 1,
+    "trade-secret": 3
+  },
+  "by_action": {
+    "allow": 2,
+    "block": 3,
+    "quarantine": 1,
+    "redact": 2
+  },
+  "blocked": 3,
+  "redacted": 2,
+  "quarantined": 1,
+  "avg_scan_ms": 0.079,
+  "max_scan_ms": 0.228,
+  "verdicts": [
+    {
+      "request_id": "req-001",
+      "method": "GET",
+      "path": "/api/v1/status",
+      "action": "allow",
+      "score": 0.0,
+      "label": "clean",
+      "findings": []
+    },
+    {
+      "request_id": "req-002",
+      "method": "POST",
+      "path": "/api/v1/payments",
+      "action": "block",
+      "score": 0.95,
+      "label": "high",
+      "findings": [
+        {
+          "detector": "card-number",
+          "category": "payment-card",
+          "sensitivity": "restricted",
+          "confidence": 0.95,
+          "evidence": "************1111"
+        }
+      ]
+    },
+    {
+      "request_id": "req-003",
+      "method": "POST",
+      "path": "/api/v1/upload",
+      "action": "quarantine",
+      "score": 0.65,
+      "label": "medium",
+      "findings": [
+        {
+          "detector": "trade-secret-keyword",
+          "category": "trade-secret",
+          "sensitivity": "confidential",
+          "confidence": 0.6,
+          "evidence": "proprietary"
+        },
+        {
+          "detector": "trade-secret-keyword",
+          "category": "trade-secret",
+          "sensitivity": "confidential",
+          "confidence": 0.6,
+          "evidence": "internal only"
+        },
+        {
+          "detector": "trade-secret-keyword",
+          "category": "trade-secret",
+          "sensitivity": "confidential",
+          "confidence": 0.6,
+          "evidence": "do not distribute"
+        }
+      ]
+    },
+    {
+      "request_id": "req-004",
+      "method": "POST",
+      "path": "/api/v1/support",
+      "action": "redact",
+      "score": 0.85,
+      "label": "high",
+      "findings": [
+        {
+          "detector": "health-record-id",
+          "category": "health-record",
+          "sensitivity": "restricted",
+          "confidence": 0.85,
+          "evidence": "****3456"
+        }
+      ]
+    },
+    {
+      "request_id": "req-005",
+      "method": "POST",
+      "path": "/api/v1/deploy",
+      "action": "block",
+      "score": 0.95,
+      "label": "high",
+      "findings": [
+        {
+          "detector": "secret-prefix",
+          "category": "credential",
+          "sensitivity": "restricted",
+          "confidence": 0.95,
+          "evidence": "***************5678"
+        }
+      ]
+    },
+    {
+      "request_id": "req-006",
+      "method": "GET",
+      "path": "/api/v1/docs",
+      "action": "allow",
+      "score": 0.0,
+      "label": "clean",
+      "findings": []
+    },
+    {
+      "request_id": "req-007",
+      "method": "POST",
+      "path": "/api/v1/hr",
+      "action": "block",
+      "score": 0.9,
+      "label": "high",
+      "findings": [
+        {
+          "detector": "ssn",
+          "category": "government-id",
+          "sensitivity": "restricted",
+          "confidence": 0.9,
+          "evidence": "*******6789"
+        }
+      ]
+    },
+    {
+      "request_id": "req-008",
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "action": "redact",
+      "score": 0.8,
+      "label": "medium",
+      "findings": [
+        {
+          "detector": "email",
+          "category": "contact",
+          "sensitivity": "confidential",
+          "confidence": 0.8,
+          "evidence": "*******************"
+        }
+      ]
+    }
+  ]
+}

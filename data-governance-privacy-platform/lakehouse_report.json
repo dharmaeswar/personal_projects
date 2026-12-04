@@ -1,0 +1,90 @@
+{
+  "compaction_files_after": 1,
+  "compaction_files_before": 60,
+  "compaction_note": "compaction: 60 files -> 1 files",
+  "compaction_recommendation": "compact 'shopper_events': 60 files averaging 2.0 MiB \u2014 rewrite into fewer, larger files",
+  "cost_by_engine": {
+    "flink": 0.000703,
+    "spark": 0.00075,
+    "trino": 0.001563
+  },
+  "cost_by_table": {
+    "orders": 0.001563,
+    "payments": 0.00075,
+    "shopper_events": 0.000703
+  },
+  "orders_schema_history": [
+    "added column loyalty_tier (string)"
+  ],
+  "orders_snapshots": 2,
+  "scans": {
+    "analyst_orders_pruned": {
+      "allowed": true,
+      "cost_usd": 0.000313,
+      "data_scanned_gib": 0.0625,
+      "files_pruned": 3,
+      "files_scanned": 1,
+      "masked": false,
+      "reason": "allowed",
+      "rows_returned": 6
+    },
+    "analyst_orders_restricted": {
+      "allowed": false,
+      "cost_usd": 0.0,
+      "data_scanned_gib": 0.0,
+      "files_pruned": 0,
+      "files_scanned": 0,
+      "masked": false,
+      "reason": "role 'analyst' may not read restricted column 'payment_card'",
+      "rows_returned": 0
+    },
+    "auditor_orders_masked": {
+      "allowed": true,
+      "cost_usd": 0.00125,
+      "data_scanned_gib": 0.25,
+      "files_pruned": 0,
+      "files_scanned": 4,
+      "masked": true,
+      "reason": "allowed with masking (auditor reads are masked only)",
+      "rows_returned": 20
+    },
+    "engineer_payments": {
+      "allowed": true,
+      "cost_usd": 0.00075,
+      "data_scanned_gib": 0.1875,
+      "files_pruned": 0,
+      "files_scanned": 2,
+      "masked": false,
+      "reason": "allowed",
+      "rows_returned": 8
+    },
+    "streaming_events": {
+      "allowed": true,
+      "cost_usd": 0.000703,
+      "data_scanned_gib": 0.117188,
+      "files_pruned": 0,
+      "files_scanned": 60,
+      "masked": false,
+      "reason": "allowed",
+      "rows_returned": 120
+    },
+    "training_on_hold": {
+      "allowed": false,
+      "cost_usd": 0.0,
+      "data_scanned_gib": 0.0,
+      "files_pruned": 0,
+      "files_scanned": 0,
+      "masked": false,
+      "reason": "dataset 'payments' is under legal hold: model training is blocked",
+      "rows_returned": 0
+    }
+  },
+  "tables": [
+    "orders",
+    "payments",
+    "shopper_events"
+  ],
+  "time_travel_snapshot_1_files": 3,
+  "total_cost_usd": 0.003016,
+  "total_scanned_gib": 0.617188
+}

@@ -25,11 +25,37 @@ The demo also seeds the catalog with realistic columns and a few planted
 PII columns, so classification, access, retention and erasure all run
 against the same data.
 
+## Data Loss Prevention — inline inspection (added Dec 2026)
+
+The platform also covers data **in motion**, not only data at rest:
+`governance/dlp.py` scans request/response payloads in-line the way a
+DLP product does — detect, classify and protect sensitive data before
+it leaves the boundary. Added for a Cloudflare Systems Engineer, Data
+Loss Prevention application (Greenhouse 8386246).
+
+| Piece | What it does |
+|---|---|
+| `governance/dlp.py` | **Detection** — card numbers with a Luhn check, SSNs with an area-code validity check, secrets by known prefix (`sk-`, `AKIA`, `ghp_`, `xoxb-`) and by Shannon entropy of long tokens, health-record ids (MRN / patient id), trade-secret keywords, emails. Every finding names its detector, carries a confidence score (0–1) and masked evidence |
+| `governance/dlp.py` | **Scoring** — payload score from the strongest finding, boosted when several independent detectors fire; labels clean / low / medium / high |
+| `governance/dlp.py` | **Policy enforcement** — per-category actions (block payment cards, government ids and credentials; redact health records and contacts; quarantine trade secrets). A low-confidence hit is redacted, never blocked, so a weak signal cannot drop traffic on its own |
+| `run_dlp.py` | End-to-end demo over 8 synthetic requests; writes `dlp_report.txt` and `dlp_report.json` with per-request verdicts and scan-latency stats |
+
+## DLP demo results (real run)
+
+8 synthetic requests inspected, **417 bytes scanned**, **8 findings**:
+**3 blocked** (payment card, API key, SSN), **2 redacted** (health
+record, contact email), **1 quarantined** (trade-secret document),
+**2 allowed** (clean traffic). Average scan time **0.081 ms** per
+request, max **0.227 ms** — the latency observability a DLP service
+needs to prove it keeps up with line rate.
+
 ## How to run
 
 ```bash
 pip install -r requirements.txt   # pytest only
 python run_governance.py          # demo: writes governance_report.txt + governance_report.json
+python run_dlp.py                 # DLP demo: writes dlp_report.txt + dlp_report.json
+python run_lakehouse.py           # lakehouse demo: writes lakehouse_report.txt + lakehouse_report.json
 python -m pytest -q               # tests
 ```
 
@@ -59,9 +85,53 @@ Seeded catalog: **4 datasets** (`members`, `transactions`,
   (1 in `members`, 2 in `transactions`, 1 in `support_tickets`); the
   subject's 1 record in `loan_applications` was **kept under legal hold**
   and reported as held.
-- **Tests:** **48 passed** (`python -m pytest -q`), including a
-  determinism test — running the demo twice produces byte-identical
+- **Tests:** **99 passed** (`python -m pytest -q`) — 48 governance
+  tests plus 30 DLP tests plus 21 lakehouse tests — including a
+  determinism test — running each demo twice produces byte-identical
   reports.
+
+## Open lakehouse foundation — governed tables (added Dec 2026)
+
+Built for Instacart's **Data Governance and Foundations** team
+(Senior Software Engineer II, Data Infrastructure, Greenhouse
+8444149): the same governance controls, now on the lakehouse table
+layer — open formats, catalog and metadata services, and cost
+accounting, the way the JD's stack (Iceberg, Delta Lake, Trino,
+Spark, Kafka, Flink) is organized.
+
+| Piece | What it does |
+|---|---|
+| `governance/lakehouse.py` — `LakehouseCatalog` / `LakehouseTable` | **Catalog and metadata services** — tables registered with format (Iceberg / Delta / Hudi), namespace, owner team, partition columns, retention, legal hold |
+| `lakehouse.py` — snapshots | **Table formats and time travel** — append-only snapshots with parent lineage; `read_snapshot(id)` reads an earlier version of a table |
+| `lakehouse.py` — `evolve_schema` | **Schema evolution** — add a column, or widen int → bigint / float → double; dropping or narrowing a column is rejected, so a change can never silently lose data |
+| `lakehouse.py` — `GovernedScanner` | **Governance controls on every scan** — the same RBAC + purpose rules as the catalog (analysts cannot read restricted columns, auditors read masked only, model training is blocked on held tables); partition pruning counts files scanned vs skipped |
+| `lakehouse.py` — `CostTracker` | **Cost efficiency** — per-engine USD per GiB scanned (Trino / Spark / Flink), totals by engine and by table |
+| `lakehouse.py` — `compact` | **Storage layout** — tables with many small files are flagged and rewritten into fewer, larger files as a new snapshot, so lineage is kept |
+| `run_lakehouse.py` | End-to-end demo over 3 synthetic tables; writes `lakehouse_report.txt` and `lakehouse_report.json` |
+
+## Lakehouse demo results (real run)
+
+3 tables: `orders` (Iceberg, 2 snapshots, `loyalty_tier` added by
+schema evolution), `shopper_events` (Delta, 60 small files),
+`payments` (Hudi, under legal hold). 6 governed scans:
+
+- **Analyst, one partition of `orders`:** allowed — 1 file scanned,
+  3 pruned, 6 rows, 0.0625 GiB, $0.0003.
+- **Analyst asking for `payment_card` (restricted):** **denied** —
+  role may not read restricted columns.
+- **Auditor reading `customer_email`:** allowed **masked** — 20 rows,
+  0.25 GiB, $0.0013.
+- **Data-engineer reading `payments`:** allowed — 8 rows, 0.1875 GiB,
+  $0.0008.
+- **Model training on `payments`:** **denied** — table is under legal
+  hold.
+- **Streaming scan of `shopper_events` (Flink):** allowed — 120 rows,
+  0.117188 GiB, $0.0007.
+- **Time travel:** `orders` snapshot 1 still reads its 3 files.
+- **Cost:** 0.617188 GiB scanned, **$0.0030 total** (Trino $0.001563,
+  Spark $0.00075, Flink $0.000703); `orders` is the costliest table.
+- **Compaction:** `shopper_events` flagged (60 files averaging
+  2.0 MiB) and rewritten **60 files → 1 file**, rows preserved (120).
 
 ## Layout
 
@@ -73,9 +143,16 @@ governance/
   access.py      # RBAC + purpose-based access, access-request log
   retention.py   # retention windows + legal holds
   erasure.py     # CCPA/GDPR subject erasure + audit report
+  dlp.py         # inline DLP: detection, scoring, policy enforcement
+  lakehouse.py   # open lakehouse tables: snapshots, schema evolution,
+                 # governed scans, cost tracking, compaction
 run_governance.py
-tests/           # pytest suite (classify, masking, access, retention/erasure, demo)
+run_dlp.py       # DLP demo over synthetic in-line traffic
+run_lakehouse.py # lakehouse demo: governed scans, cost, compaction
+tests/           # pytest suite (classify, masking, access, retention/erasure, demo, DLP, lakehouse)
 governance_report.txt / .json   # generated by the demo run
+dlp_report.txt / .json          # generated by the DLP demo run
+lakehouse_report.txt / .json    # generated by the lakehouse demo run
 ```
 
 ## Honest limits
@@ -90,3 +167,15 @@ governance_report.txt / .json   # generated by the demo run
 - Erasure deletes rows from the in-memory tables; a production erasure
   would issue DELETEs against Snowflake / Postgres and object deletes
   in S3, then verify with a re-scan.
+- The DLP detectors are pattern + entropy checks, not a trained ML
+  model; a production DLP would add a trained document classifier and
+  run the scanner as a distributed service at the edge, not in one
+  Python process. Rust is the language the Cloudflare DLP product is
+  written in; this project is Python, and Rust is not claimed anywhere
+  in the resume.
+- The lakehouse layer is in-memory table metadata, not a real Iceberg
+  catalog, Parquet file, Trino cluster, or Spark job: snapshot lineage,
+  schema-evolution rules, pruning arithmetic, and cost accounting are
+  the tested logic, and no production Iceberg/Trino/Spark operation is
+  claimed. The per-engine cost rates are illustrative platform rates,
+  not Instacart's real prices.

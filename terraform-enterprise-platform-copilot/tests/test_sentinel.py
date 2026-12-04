@@ -58,12 +58,13 @@ def test_unknown_policy_raises():
         evaluate(render_plan("vpc"), policy_names=["not-a-policy"])
 
 
-def test_all_six_policies_registered():
+def test_all_seven_policies_registered():
     assert sorted(POLICIES) == [
         "allowed-region",
         "backup-retention",
         "cost-cap",
         "encryption-at-rest",
+        "monitor-notification",
         "no-public-access",
         "required-tags",
     ]

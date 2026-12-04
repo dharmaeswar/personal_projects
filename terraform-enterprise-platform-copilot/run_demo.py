@@ -19,3 +19,29 @@ if __name__ == "__main__":
         for fix in suggest_fixes(result["evaluation"]):
             print(f"  {fix['policy']}: {fix['violation']} -> {fix['fix']}")
     print("audit entries:", len(platform.audit()))
+    print()
+
+    # Multi-cloud: an Azure network and a Datadog monitor, same flow.
+    azure = draft_module_call("set up an Azure virtual network")
+    print(azure["explanation"])
+    azure_plan = render_plan("azure-vnet", region="eastus", tags={"owner": "data-team"})
+    print(explain_plan(azure_plan))
+    azure_result = platform.request(
+        "demo-002", "azure-vnet", region="eastus", tags={"owner": "data-team"}
+    )
+    print("provision:", azure_result["status"])
+
+    monitor = render_plan("datadog-monitor", tags={"owner": "data-team"})
+    print(explain_plan(monitor))
+    monitor_result = platform.request(
+        "demo-003", "datadog-monitor", tags={"owner": "data-team"}
+    )
+    print("provision:", monitor_result["status"])
+    silent = platform.request(
+        "demo-004",
+        "datadog-monitor",
+        inputs={"notify_channel": ""},
+        tags={"owner": "data-team"},
+    )
+    print("silent monitor provision:", silent["status"])
+    print("audit entries:", len(platform.audit()))

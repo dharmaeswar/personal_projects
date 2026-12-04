@@ -3,7 +3,8 @@
 Each policy is a small function returning a list of violations. A plan
 passes only when every policy returns no violations. Policies cover the
 same ground as the JD's Sentinel work: security, compliance, cost
-optimization and governance.
+optimization and governance. Seven policies are registered: the original
+six plus a monitor-notification guardrail for Datadog monitors.
 """
 
 from __future__ import annotations
@@ -65,6 +66,15 @@ def policy_backup_retention(plan):
     return []
 
 
+def policy_monitor_notification(plan):
+    """A Datadog monitor must page someone: a notify channel is required."""
+    if plan["module"] == "datadog-monitor":
+        channel = plan["inputs"].get("notify_channel", "")
+        if not channel:
+            return ["datadog monitor has no notify_channel: an alert must page someone"]
+    return []
+
+
 POLICIES = {
     "required-tags": policy_required_tags,
     "allowed-region": policy_allowed_region,
@@ -72,6 +82,7 @@ POLICIES = {
     "encryption-at-rest": policy_encryption_at_rest,
     "cost-cap": policy_cost_cap,
     "backup-retention": policy_backup_retention,
+    "monitor-notification": policy_monitor_notification,
 }
 
 

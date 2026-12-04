@@ -4,8 +4,10 @@ from platform_copilot.modules import get_module, list_modules, render_plan
 from platform_copilot.modules import ModuleError
 
 
-def test_registry_lists_five_modules():
+def test_registry_lists_seven_modules():
     assert list_modules() == [
+        "azure-vnet",
+        "datadog-monitor",
         "eks-cluster",
         "lambda-service",
         "rds-postgres",

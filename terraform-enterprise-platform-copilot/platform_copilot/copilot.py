@@ -21,6 +21,8 @@ _KEYWORDS = {
     "eks-cluster": ("eks", "kubernetes", "k8s", "cluster", "container"),
     "rds-postgres": ("rds", "postgres", "database", "sql database", "relational"),
     "lambda-service": ("lambda", "serverless", "function", "api endpoint"),
+    "azure-vnet": ("azure", "vnet", "virtual network", "resource group"),
+    "datadog-monitor": ("datadog", "monitor", "alert", "dashboard", "observability"),
 }
 
 
@@ -48,8 +50,9 @@ def draft_module_call(request, tags=None):
             "hcl": None,
             "explanation": (
                 "I could not match that request to a module in the registry. "
-                "Try naming an AWS service, for example a VPC, an S3 bucket, "
-                "an EKS cluster, an RDS database, or a Lambda function."
+                "Try naming a service, for example a VPC, an S3 bucket, "
+                "an EKS cluster, an RDS database, a Lambda function, "
+                "an Azure virtual network, or a Datadog monitor."
             ),
         }
     module = MODULES[name]
@@ -73,10 +76,10 @@ def draft_module_call(request, tags=None):
 
 def explain_plan(plan):
     """Explain a rendered plan in plain words."""
-    services = ", ".join(plan["aws_services"])
+    services = ", ".join(plan.get("services") or plan.get("aws_services", []))
     return (
         f"This plan provisions the {plan['module']} module (v{plan['version']}) "
-        f"in {plan['region']}, using {services}. "
+        f"on {plan.get('cloud', 'aws')} in {plan['region']}, using {services}. "
         f"Estimated cost is ${plan['estimated_monthly_usd']} per month. "
         f"Tags: {', '.join(f'{k}={v}' for k, v in sorted(plan['tags'].items()))}."
     )
@@ -85,11 +88,12 @@ def explain_plan(plan):
 # Fix suggestions keyed by policy name.
 _FIXES = {
     "required-tags": "Add the missing tags to the module call: owner, cost-center and environment are required.",
-    "allowed-region": "Change the region to one of us-east-1, us-east-2 or us-west-2.",
+    "allowed-region": "Change the region to one of us-east-1, us-east-2, us-west-2, eastus or centralus.",
     "no-public-access": "Set block_public_access to true on the S3 bucket.",
     "encryption-at-rest": "Turn encryption back on for the storage input.",
     "cost-cap": "Pick a smaller instance size or fewer nodes to bring the monthly cost under the cap.",
     "backup-retention": "Raise backup_retention_days to 7 or more.",
+    "monitor-notification": "Set notify_channel on the Datadog monitor so the alert pages someone.",
 }
 
 

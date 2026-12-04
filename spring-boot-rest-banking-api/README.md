@@ -4,7 +4,10 @@ A Spring Boot 3 REST service for retail banking account operations, built as a r
 project for a Java / Spring Boot Software Engineer role (Bank of America, Software
 Engineer I – Java). It covers the JD's core stack: Java 17, Spring Boot, REST services,
 JUnit 5, JSON, Git, and CI/CD (GitHub Actions), plus the secure-coding and AI-assisted
-engineering practices the posting asks for.
+engineering practices the posting asks for. The card-payment authorization and
+transaction-switch routing below were added for the Mastercard Software Engineer II
+role (R-290657, O'Fallon, MO, Dec 4, 2026): authorize / capture / void with holds,
+BIN-based network routing, and switch decision metrics.
 
 The API-routing and observability layer below was added for the Oracle OCI SPLAT
 Core Infrastructure Engineer 2 role (Job 342848): request-path services, traffic
@@ -79,6 +82,36 @@ of the account service — `POST /api/payments/authorize`, `POST
   processing — storage is in-memory, amounts are synthetic, and no real payment
   is ever sent.
 
+## Card payments & transaction-switch routing
+
+`POST /api/payments/authorize` authorizes a card payment against an account: the
+amount is held (available balance drops, ledger balance does not), then
+`POST /api/payments/{id}/capture` settles the hold or `POST /api/payments/{id}/void`
+releases it. An authorization past the available balance is recorded as `DECLINED`
+with reason `INSUFFICIENT_FUNDS` — a decline is a business outcome, not an error.
+A repeated idempotency key replays the original authorization instead of placing a
+second hold. Every state change writes an append-only outbox event, listed at
+`GET /api/payments/events`, modelling the publish contract a Kafka producer would
+drain (no broker is claimed).
+
+When a `cardNumber` is supplied, the switch routes first (`switching/SwitchRouter`):
+the card BIN names the network — Mastercard 51–55 and 2221–2720, Visa 4, Amex 34/37.
+A card whose network is unknown is `DECLINED` with reason `UNSUPPORTED_NETWORK`
+before any account is touched. No card number means a local account-level
+authorization. The full card number is never logged or stored; only the masked
+last four digits are kept on the authorization and returned in the response.
+Decision counts by network and status are exposed at
+`GET /api/payments/switch/metrics` (for example `{"MASTERCARD":{"AUTHORIZED":2}}`).
+
+| Method | Endpoint | Body | Result |
+|---|---|---|---|
+| POST | `/api/payments/authorize` | `{"accountId","amount","currency","merchant","cardNumber?","idempotencyKey?"}` | authorization (`AUTHORIZED` / `DECLINED`, with `network`, `maskedPan`, `reason`) |
+| POST | `/api/payments/{id}/capture` | — | `CAPTURED` |
+| POST | `/api/payments/{id}/void` | — | `VOIDED` |
+| GET | `/api/payments/{id}` | — | authorization, or 400 when unknown |
+| GET | `/api/payments/events` | — | outbox events in write order |
+| GET | `/api/payments/switch/metrics` | — | decision counts by network and status |
+
 ## API routing & observability layer
 
 Every request passes through two filters, registered in `gateway/GatewayConfig.java`:
@@ -127,7 +160,7 @@ curl -X POST localhost:8080/api/accounts \
 
 ## Tests
 
-`mvn test` — 30 tests, all passing:
+`mvn test` — 60 tests, all passing:
 
 - `AccountServiceTest` (14 tests): opening-balance rules, deposit/withdraw, overdraft
   rejection with unchanged balance, exact-balance withdrawal, transfer legs and
@@ -142,6 +175,18 @@ curl -X POST localhost:8080/api/accounts \
 - `RateLimiterTest` (2 tests): capacity is enforced, and limits are per client.
 - `GatewayFiltersTest` (4 tests, MockMvc): request-id echo and generation, 429 after the
   per-client limit, health `UP`, and metrics counting requests.
+- `PaymentServiceTest` (14 tests): hold/capture/void lifecycle, declines without a hold,
+  idempotent replay, state-machine rejections, outbox ordering, plus the switch
+  additions: Mastercard routing with masked PAN, unknown-network decline with reason
+  `UNSUPPORTED_NETWORK` and no hold, invalid card rejection, and switch metrics
+  counted by network and status.
+- `PaymentControllerTest` (8 tests, MockMvc): approve-then-capture settles, decline past
+  balance, bad currency rejected, outbox listing, Mastercard routing and masking over
+  HTTP, unknown-network decline over HTTP, bad card number rejected, and the switch
+  metrics endpoint counting a new authorization.
+- `SwitchRouterTest` (8 tests): Mastercard BINs (51–55, 2221–2720), Visa, Amex,
+  unknown BINs, no-card routes to LOCAL, invalid card numbers rejected, and PAN
+  masking showing only the last four digits.
 
 ## CI / quality
 
@@ -164,17 +209,22 @@ instead of only claiming it.
 ```
 src/main/java/com/dharma/banking/
   BankingApiApplication.java        # Spring Boot entry point
-  model/       Account, Transaction, TransactionType
+  model/       Account, Transaction, TransactionType, PaymentAuthorization, PaymentEvent
   dto/         CreateAccountRequest, MoneyRequest, TransferRequest,
-               AccountResponse, TransactionResponse, ErrorResponse
+               AccountResponse, TransactionResponse, ErrorResponse,
+               AuthorizePaymentRequest, PaymentResponse
   repository/  AccountRepository (interface) + InMemoryAccountRepository
   service/     AccountService + AccountNotFoundException + InsufficientFundsException
-  controller/  AccountController
+               + PaymentService (authorize / capture / void, idempotency, outbox, switch metrics)
+  controller/  AccountController + PaymentController
+  switching/   SwitchRouter (BIN-based network routing, PAN masking)
   exception/   GlobalExceptionHandler (one error shape for every failure)
   gateway/     RequestContextFilter, RateLimitFilter, RateLimiter, RequestMetrics,
                GatewayConfig (request ids, rate limiting, per-route metrics)
   ops/         OpsController (GET /ops/health, GET /ops/metrics)
 src/test/java/com/dharma/banking/
   AccountServiceTest.java  AccountControllerTest.java
+  PaymentServiceTest.java  PaymentControllerTest.java
+  switching/SwitchRouterTest.java
   gateway/RateLimiterTest.java  gateway/GatewayFiltersTest.java
 ```

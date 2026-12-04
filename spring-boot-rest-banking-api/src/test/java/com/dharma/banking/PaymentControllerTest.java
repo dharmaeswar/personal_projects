@@ -3,6 +3,7 @@ package com.dharma.banking;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -86,5 +87,66 @@ class PaymentControllerTest {
         mockMvc.perform(get("/api/payments/events"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].type", hasItem("PAYMENT_AUTHORIZED")));
+    }
+
+    @Test
+    void authorizeWithMastercardRoutesAndMasksTheCard() throws Exception {
+        String accountId = createAccount("100.00");
+        mockMvc.perform(post("/api/payments/authorize")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountId\":\"" + accountId + "\",\"amount\":10.00,"
+                                + "\"currency\":\"USD\",\"merchant\":\"Corner Grocery\","
+                                + "\"cardNumber\":\"5111111111111111\","
+                                + "\"idempotencyKey\":\"ctrl-4\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("AUTHORIZED")))
+                .andExpect(jsonPath("$.network", is("MASTERCARD")))
+                .andExpect(jsonPath("$.maskedPan", is("**** **** **** 1111")));
+    }
+
+    @Test
+    void authorizeWithUnknownNetworkIsDeclined() throws Exception {
+        String accountId = createAccount("100.00");
+        mockMvc.perform(post("/api/payments/authorize")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountId\":\"" + accountId + "\",\"amount\":10.00,"
+                                + "\"currency\":\"USD\",\"merchant\":\"Corner Grocery\","
+                                + "\"cardNumber\":\"6011111111111117\","
+                                + "\"idempotencyKey\":\"ctrl-5\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("DECLINED")))
+                .andExpect(jsonPath("$.reason", is("UNSUPPORTED_NETWORK")));
+    }
+
+    @Test
+    void authorizeWithBadCardNumberIsRejected() throws Exception {
+        String accountId = createAccount("100.00");
+        mockMvc.perform(post("/api/payments/authorize")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountId\":\"" + accountId + "\",\"amount\":10.00,"
+                                + "\"currency\":\"USD\",\"merchant\":\"Corner Grocery\","
+                                + "\"cardNumber\":\"4111\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void switchMetricsEndpointCountsDecisions() throws Exception {
+        // Metrics are shared across tests in this context, so assert the delta
+        // from one LOCAL authorization, not an absolute count.
+        int before = localAuthorizedCount();
+        String accountId = createAccount("100.00");
+        authorize(accountId, "10.00", "ctrl-6");
+        assertEquals(before + 1, localAuthorizedCount());
+    }
+
+    private int localAuthorizedCount() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/payments/switch/metrics"))
+                .andExpect(status().isOk())
+                .andReturn();
+        com.fasterxml.jackson.databind.JsonNode root =
+                new com.fasterxml.jackson.databind.ObjectMapper()
+                        .readTree(result.getResponse().getContentAsString());
+        com.fasterxml.jackson.databind.JsonNode local = root.path("LOCAL");
+        return local.isMissingNode() ? 0 : local.path("AUTHORIZED").asInt(0);
     }
 }

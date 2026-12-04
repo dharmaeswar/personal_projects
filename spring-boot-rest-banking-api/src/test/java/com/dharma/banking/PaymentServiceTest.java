@@ -1,6 +1,7 @@
 package com.dharma.banking;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -144,5 +145,57 @@ class PaymentServiceTest {
     void authorizeOnMissingAccountThrows() {
         assertThrows(com.dharma.banking.service.AccountNotFoundException.class,
                 () -> service.authorize(authorize("no-such-account", "10.00", "key-12")));
+    }
+
+    @Test
+    void mastercardCardRoutesToMastercardWithMaskedPan() {
+        String accountId = createAccount("100.00");
+        AuthorizePaymentRequest request = authorize(accountId, "25.00", "key-13");
+        request.setCardNumber("5111111111111111");
+        PaymentResponse payment = service.authorize(request);
+        assertEquals("AUTHORIZED", payment.getStatus());
+        assertEquals("MASTERCARD", payment.getNetwork());
+        assertEquals("**** **** **** 1111", payment.getMaskedPan());
+        assertNull(payment.getReason());
+    }
+
+    @Test
+    void unknownNetworkIsDeclinedWithoutTouchingTheAccount() {
+        String accountId = createAccount("100.00");
+        AuthorizePaymentRequest request = authorize(accountId, "25.00", "key-14");
+        request.setCardNumber("6011111111111117");
+        PaymentResponse payment = service.authorize(request);
+        assertEquals("DECLINED", payment.getStatus());
+        assertEquals("UNKNOWN", payment.getNetwork());
+        assertEquals("UNSUPPORTED_NETWORK", payment.getReason());
+        assertEquals(new BigDecimal("100.00"),
+                repository.findById(accountId).orElseThrow().getAvailableBalance());
+        assertEquals(new BigDecimal("0.00"),
+                repository.findById(accountId).orElseThrow().getHeldAmount());
+    }
+
+    @Test
+    void invalidCardNumberIsRejected() {
+        String accountId = createAccount("100.00");
+        AuthorizePaymentRequest request = authorize(accountId, "25.00", "key-15");
+        request.setCardNumber("4111-1111");
+        assertThrows(IllegalArgumentException.class, () -> service.authorize(request));
+    }
+
+    @Test
+    void switchMetricsCountDecisionsByNetworkAndStatus() {
+        String accountId = createAccount("100.00");
+        AuthorizePaymentRequest approved = authorize(accountId, "10.00", "key-16");
+        approved.setCardNumber("4111111111111111");
+        service.authorize(approved);
+        AuthorizePaymentRequest declined = authorize(accountId, "10.00", "key-17");
+        declined.setCardNumber("6011111111111117");
+        service.authorize(declined);
+        AuthorizePaymentRequest local = authorize(accountId, "10.00", "key-18");
+        service.authorize(local);
+        java.util.Map<String, java.util.Map<String, Integer>> metrics = service.switchMetrics();
+        assertEquals(1, metrics.get("VISA").get("AUTHORIZED"));
+        assertEquals(1, metrics.get("UNKNOWN").get("DECLINED"));
+        assertEquals(1, metrics.get("LOCAL").get("AUTHORIZED"));
     }
 }

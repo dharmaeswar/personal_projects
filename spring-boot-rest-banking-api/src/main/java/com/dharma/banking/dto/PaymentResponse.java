@@ -11,6 +11,9 @@ public class PaymentResponse {
     private final String currency;
     private final String merchant;
     private final String status;
+    private final String network;
+    private final String maskedPan;
+    private final String reason;
     private final Instant createdAt;
 
     public PaymentResponse(PaymentAuthorization payment) {
@@ -20,8 +23,15 @@ public class PaymentResponse {
         this.currency = payment.getCurrency();
         this.merchant = payment.getMerchant();
         this.status = payment.getStatus().name();
+        this.network = payment.getNetwork();
+        this.maskedPan = payment.getMaskedPan();
+        this.reason = payment.getReason();
         this.createdAt = payment.getCreatedAt();
     }
+
+    public String getNetwork() { return network; }
+    public String getMaskedPan() { return maskedPan; }
+    public String getReason() { return reason; }
 
     public String getId() { return id; }
     public String getAccountId() { return accountId; }

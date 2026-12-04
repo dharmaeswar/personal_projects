@@ -24,6 +24,18 @@ public class AuthorizePaymentRequest {
     /** Client-supplied idempotency key: replaying the same key returns the original result. */
     private String idempotencyKey;
 
+    /**
+     * Optional card number (13-19 digits). When present, the switch routes the
+     * authorization to the card's network by BIN; when absent, the authorization
+     * is a local account-level one. The full number is never logged or stored —
+     * only the masked last four digits are kept on the authorization.
+     */
+    @Pattern(regexp = "\\d{13,19}", message = "cardNumber must be 13-19 digits")
+    private String cardNumber;
+
+    public String getCardNumber() { return cardNumber; }
+    public void setCardNumber(String cardNumber) { this.cardNumber = cardNumber; }
+
     public String getAccountId() { return accountId; }
     public void setAccountId(String accountId) { this.accountId = accountId; }
     public BigDecimal getAmount() { return amount; }

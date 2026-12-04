@@ -6,6 +6,7 @@ import com.dharma.banking.model.PaymentEvent;
 import com.dharma.banking.service.PaymentService;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,5 +46,10 @@ public class PaymentController {
     @GetMapping("/events")
     public List<PaymentEvent> events() {
         return service.listEvents();
+    }
+
+    @GetMapping("/switch/metrics")
+    public Map<String, Map<String, Integer>> switchMetrics() {
+        return service.switchMetrics();
     }
 }

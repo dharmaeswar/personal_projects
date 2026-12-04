@@ -21,10 +21,23 @@ public class PaymentAuthorization {
     private final String merchant;
     private final String idempotencyKey;
     private final Instant createdAt;
+    /** Network the authorization was routed to (LOCAL when no card was presented). */
+    private final String network;
+    /** Masked card number (last four digits only), or null when no card was presented. */
+    private final String maskedPan;
+    /** Why a DECLINED authorization was declined (INSUFFICIENT_FUNDS, UNSUPPORTED_NETWORK), null otherwise. */
+    private final String reason;
     private Status status;
 
     public PaymentAuthorization(String accountId, BigDecimal amount, String currency,
             String merchant, String idempotencyKey, Status status) {
+        this(accountId, amount, currency, merchant, idempotencyKey, status,
+                "LOCAL", null, null);
+    }
+
+    public PaymentAuthorization(String accountId, BigDecimal amount, String currency,
+            String merchant, String idempotencyKey, Status status,
+            String network, String maskedPan, String reason) {
         this.id = UUID.randomUUID().toString();
         this.accountId = accountId;
         this.amount = amount;
@@ -32,8 +45,15 @@ public class PaymentAuthorization {
         this.merchant = merchant;
         this.idempotencyKey = idempotencyKey;
         this.status = status;
+        this.network = network;
+        this.maskedPan = maskedPan;
+        this.reason = reason;
         this.createdAt = Instant.now();
     }
+
+    public String getNetwork() { return network; }
+    public String getMaskedPan() { return maskedPan; }
+    public String getReason() { return reason; }
 
     public String getId() { return id; }
     public String getAccountId() { return accountId; }

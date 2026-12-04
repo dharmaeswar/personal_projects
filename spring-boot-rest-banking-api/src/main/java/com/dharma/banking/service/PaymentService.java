@@ -6,10 +6,13 @@ import com.dharma.banking.model.Account;
 import com.dharma.banking.model.PaymentAuthorization;
 import com.dharma.banking.model.PaymentEvent;
 import com.dharma.banking.repository.AccountRepository;
+import com.dharma.banking.switching.SwitchRouter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -26,7 +29,10 @@ import org.springframework.stereotype.Service;
  *       downstream consumer can never miss it. The outbox is in-process; it models the
  *       publish contract a Kafka producer would drain, without claiming a broker.</li>
  *   <li>Only an AUTHORIZED payment can be captured or voided; anything else is rejected.</li>
- *   <li>Logs never include amounts, merchant names, or full account ids.</li>
+ *   <li>When a card number is present, the switch routes by BIN first: a card whose
+ *       network is unknown is DECLINED with reason UNSUPPORTED_NETWORK before any
+ *       account is touched. No card number means a local account-level authorization.</li>
+ *   <li>Logs never include amounts, merchant names, full account ids, or card numbers.</li>
  * </ul>
  */
 @Service
@@ -39,6 +45,8 @@ public class PaymentService {
     private final Map<String, PaymentAuthorization> byIdempotencyKey = new ConcurrentHashMap<>();
     /** Append-only outbox, in write order. */
     private final List<PaymentEvent> outbox = new ArrayList<>();
+    /** Decision counts by network and status, for the switch metrics endpoint. */
+    private final Map<String, AtomicInteger> decisionCounts = new ConcurrentHashMap<>();
 
     public PaymentService(AccountRepository repository) {
         this.repository = repository;
@@ -50,19 +58,36 @@ public class PaymentService {
             log.info("Duplicate authorization replayed from idempotency key");
             return new PaymentResponse(byIdempotencyKey.get(request.getIdempotencyKey()));
         }
+        SwitchRouter.Network network = SwitchRouter.route(request.getCardNumber());
+        String maskedPan = SwitchRouter.maskPan(request.getCardNumber());
+        if (network == SwitchRouter.Network.UNKNOWN) {
+            PaymentAuthorization declined = new PaymentAuthorization(request.getAccountId(),
+                    request.getAmount(), request.getCurrency(), request.getMerchant(),
+                    request.getIdempotencyKey(), PaymentAuthorization.Status.DECLINED,
+                    network.name(), maskedPan, "UNSUPPORTED_NETWORK");
+            payments.put(declined.getId(), declined);
+            if (request.getIdempotencyKey() != null) {
+                byIdempotencyKey.put(request.getIdempotencyKey(), declined);
+            }
+            appendEvent(declined, "PAYMENT_DECLINED");
+            countDecision(network, declined.getStatus());
+            log.info("Authorization declined: unsupported card network");
+            return new PaymentResponse(declined);
+        }
         Account account = requireAccount(request.getAccountId());
         PaymentAuthorization payment;
         synchronized (account) {
             if (account.getAvailableBalance().compareTo(request.getAmount()) < 0) {
                 payment = new PaymentAuthorization(request.getAccountId(), request.getAmount(),
                         request.getCurrency(), request.getMerchant(), request.getIdempotencyKey(),
-                        PaymentAuthorization.Status.DECLINED);
+                        PaymentAuthorization.Status.DECLINED, network.name(), maskedPan,
+                        "INSUFFICIENT_FUNDS");
                 log.info("Authorization declined: insufficient available funds");
             } else {
                 account.placeHold(request.getAmount());
                 payment = new PaymentAuthorization(request.getAccountId(), request.getAmount(),
                         request.getCurrency(), request.getMerchant(), request.getIdempotencyKey(),
-                        PaymentAuthorization.Status.AUTHORIZED);
+                        PaymentAuthorization.Status.AUTHORIZED, network.name(), maskedPan, null);
                 log.info("Authorization approved: funds held");
             }
         }
@@ -72,6 +97,7 @@ public class PaymentService {
         }
         appendEvent(payment, payment.getStatus() == PaymentAuthorization.Status.AUTHORIZED
                 ? "PAYMENT_AUTHORIZED" : "PAYMENT_DECLINED");
+        countDecision(network, payment.getStatus());
         return new PaymentResponse(payment);
     }
 
@@ -108,6 +134,26 @@ public class PaymentService {
     /** Outbox events in write order; the list returned is a copy. */
     public synchronized List<PaymentEvent> listEvents() {
         return List.copyOf(outbox);
+    }
+
+    /**
+     * Switch decision counts grouped by network, then by status — the
+     * observability view for the switch: how many authorizations each network
+     * approved or declined. Replayed idempotency keys are not counted twice.
+     */
+    public Map<String, Map<String, Integer>> switchMetrics() {
+        Map<String, Map<String, Integer>> byNetwork = new HashMap<>();
+        decisionCounts.forEach((key, count) -> {
+            String[] parts = key.split(":", 2);
+            byNetwork.computeIfAbsent(parts[0], k -> new HashMap<>())
+                    .put(parts[1], count.get());
+        });
+        return byNetwork;
+    }
+
+    private void countDecision(SwitchRouter.Network network, PaymentAuthorization.Status status) {
+        decisionCounts.computeIfAbsent(network.name() + ":" + status.name(),
+                k -> new AtomicInteger()).incrementAndGet();
     }
 
     private synchronized void appendEvent(PaymentAuthorization payment, String type) {

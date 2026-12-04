@@ -45,12 +45,32 @@ with lookups cheap enough to sit near an ad-serving path.
   p50/p95/p99 latency summaries for ingest, lookup, and segment
   evaluation, so a slow lookup is visible before it becomes a timeout.
 
+## Added for the PDI Technologies Data Analyst (Mid-Level) role (Dec 4, 2026)
+
+The BI-team half of the work: a segment is only useful once it leaves the
+platform as a file the CRM team can load.
+
+- **Audience export** (`identity_service/audience_export.py`) — one
+  transfer row per identity matching a segment, keyed on the hashed email
+  when the identity has one (otherwise the stable cluster ID); raw device
+  IDs and cookies never leave the platform in the file. Rows carry the
+  channels the identity was seen on (so the CRM team can pick email / SMS
+  / push), activity volume, and first/last seen for recency. Validation
+  quarantines bad rows with a reason — no cluster ID, no channel, a
+  non-positive event count, or a duplicate cluster ID that would
+  double-send a campaign — instead of silently dropping them. Output is a
+  fixed-header CSV plus a reconciliation manifest (segment, destination,
+  valid/quarantined counts, quarantine reasons, per-channel counts,
+  distinct contact keys) for the receiving team. Demo run: the
+  `ctv_heavy` segment exports 2 valid rows, 0 quarantined, channels
+  ctv 2 / desktop 1 / mobile 1.
+
 ## Run it
 
 ```bash
 python run_demo.py            # synthetic cross-device scenario
 python -m identity_service.api  # (or import serve() and run the server)
-pytest                        # full test suite
+pytest                        # full test suite (40 tests, all passing)
 ```
 
 ## Design notes and limits

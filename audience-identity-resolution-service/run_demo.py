@@ -5,7 +5,9 @@ Run:  python run_demo.py
 All data is synthetic. No real person, device, or advertiser exists here.
 """
 
+from identity_service import audience_export
 from identity_service.api import IdentityService
+from identity_service.segments import Segment
 
 EVENTS = [
     # One person: TV + phone + desktop, linked by a shared hashed email.
@@ -63,6 +65,13 @@ def main() -> None:
     print("lookup device_id:tv-100 ->", service.lookup("device_id", "tv-100"))
     print("segments:", service.evaluate(SEGMENTS))
     print("metrics:", service.metrics.snapshot())
+    heavy = Segment.from_dict("ctv_heavy", SEGMENTS["ctv_heavy"])
+    rows = audience_export.build_transfer_rows(service.profiles, heavy)
+    valid, quarantined = audience_export.validate_rows(rows)
+    print("audience export (ctv_heavy):", len(valid), "valid,",
+          len(quarantined), "quarantined")
+    print(audience_export.rows_to_csv(valid).strip())
+    print("manifest:", audience_export.transfer_manifest("ctv_heavy", valid, quarantined))
 
 
 if __name__ == "__main__":

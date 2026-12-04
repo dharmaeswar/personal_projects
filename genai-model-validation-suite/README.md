@@ -73,6 +73,31 @@ PYTHONPATH=. python3 -m pytest -q tests/
 
 Exit code is 0 when the model passes all gates, 1 when it fails any.
 
+## Enterprise-data RAG evaluation (added Dec 4, 2026, for the Fannie Mae Enterprise Data — Software Engineering, Senior Associate role, Req JR2931)
+
+`genai_validation/rag_eval.py` validates the retrieval half of a GenAI
+system: a RAG assistant answering questions over synthetic enterprise
+housing-finance documents (loan delivery specs, servicing guides, data
+dictionaries) — the Amazon Bedrock Knowledge Bases pattern (ingest,
+semantic search, grounded generation) at local scale, with no AWS calls
+and no real LLM. Term-frequency vectors stand in for embeddings; a real
+embedding model plugs into the same `embed()` interface.
+
+```bash
+python3 run_rag_eval.py        # writes rag_eval_report.json/.txt
+```
+
+It checks retrieval recall@3 against the gold document, groundedness of
+every cited figure (reusing `groundedness`), prompt-variant stability
+(base / concise / structured prompts must not change the cited facts),
+guardrails (PII in a source document is redacted, never echoed;
+out-of-scope questions are refused, not answered), and per-question
+latency. Seeded faults prove the validator catches real failures: seed 3
+cites a figure that is not in the retrieved chunks (6 of 6 answers
+flagged), seed 4 retrieves with a corrupted query (mean recall@3 0.3333).
+Clean run: recall@3 1.0, groundedness 1.0, 0 hallucinated answers,
+mean latency 0.07 ms over 6 questions.
+
 ## CI quality gate (added Nov 28, 2026, for the FIS Senior AI/ML Engineer role)
 
 `run_quality_gate.py` turns the validation into a release gate a CI job
@@ -157,6 +182,8 @@ for remediation and re-verification rather than to production.
 - `genai_validation/governance.py` — GenAI-tool verification evidence pack (new Dec 3, 2026)
 - `genai_validation/quality_gate.py` — CI quality gate + regression vs baseline (new Nov 28, 2026)
 - `genai_validation/harness.py` — full validation run
+- `genai_validation/rag_eval.py` — enterprise-data RAG evaluation: retrieval recall, groundedness, prompt stability, guardrails, latency (new Dec 4, 2026)
+- `run_rag_eval.py` — RAG evaluation CLI entry point (new Dec 4, 2026)
 - `run_validation.py` — CLI entry point
 - `run_quality_gate.py` — CI gate CLI entry point (new Nov 28, 2026)
-- `tests/` — 49 tests
+- `tests/` — 60 tests

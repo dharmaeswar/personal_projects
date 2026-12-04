@@ -50,7 +50,7 @@ graph-based approaches, supervised classifiers, dashboards, alerting).
 
 ```bash
 pip install -r requirements.txt   # pytest only
-python -m pytest -q               # 44 tests
+python -m pytest -q               # 49 tests
 python run_detection.py           # writes detection_report.json + detection_results.db + dashboard_summary.txt
 ```
 
@@ -78,6 +78,25 @@ legitimate account is flagged (precision 0.986, FPR 0.008); at
 t=0.3–0.8 precision stays 1.000 with recall 1.000 on the sweep grid —
 the operating point is a judgement call about how much review burden
 each extra caught bot is worth, not a number the sweep picks alone.
+
+## Added for the Notion Software Engineer, Trust & Safety role (Dec 3, 2026)
+
+The same Trust & Safety question, aimed at AI workflows instead of web
+traffic: which AI sessions are legitimate member use, and which are token
+fraud, prompt-probing, or automated agent abuse?
+
+7. **AI-agent-workflow abuse detection** (`botdetect/ai_misuse.py`) —
+   600 seeded synthetic AI sessions across four segments (legitimate
+   users, token fraud, prompt probes, agent abuse). A transparent
+   weighted risk score from four signals — token burn (log tokens/hour),
+   error/refusal rate, request burst rate, prompt repetition — evaluated
+   with the same evaluation module as the bot pipeline. Seeded run at
+   threshold 0.35: precision 1.000, recall 0.996, F1 0.998, ROC-AUC
+   1.000, false-positive rate 0.000. Mean risk by segment: legitimate
+   users 0.089, token fraud 0.553, prompt probes 0.676, agent abuse
+   0.776. Token fraud burns >10x the tokens/hour of a legitimate user.
+   All session data is synthetic and seeded; nothing here is real
+   Notion user data.
 
 ## Honest limits
 
@@ -111,7 +130,8 @@ botdetect/
   clustering.py   union-find coordinated-activity clusters
   classifier.py   from-scratch logistic regression + F1 threshold calibration
   evaluation.py   confusion matrix / P-R / F1 / ROC-AUC / segments / sweep
+  ai_misuse.py    AI-workflow abuse risk score + evaluation (Notion addition)
   pipeline.py     seeded synthetic data + end-to-end run + dashboard text
 run_detection.py  CLI entry point
-tests/            44 pytest tests
+tests/            49 pytest tests
 ```

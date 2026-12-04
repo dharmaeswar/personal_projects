@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from botdetect import pipeline
+from botdetect import ai_misuse, pipeline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -23,6 +23,15 @@ def main():
     with open(os.path.join(HERE, "dashboard_summary.txt"), "w") as f:
         f.write(text)
     print(text)
+
+    print("AI-AGENT-WORKFLOW ABUSE (Notion addition)")
+    ai_sessions = ai_misuse.generate_ai_sessions()
+    ai_result = ai_misuse.evaluate_ai_sessions(ai_sessions)
+    print("  sessions: %d (threshold %.2f)" % (len(ai_sessions), ai_misuse.DEFAULT_THRESHOLD))
+    print("  precision %.3f | recall %.3f | F1 %.3f | ROC-AUC %.3f | FPR %.3f"
+          % (ai_result["precision"], ai_result["recall"], ai_result["f1"],
+             ai_result["roc_auc"], ai_result["false_positive_rate"]))
+    print("  mean risk by segment:", ai_result["mean_risk_by_segment"])
 
 
 if __name__ == "__main__":

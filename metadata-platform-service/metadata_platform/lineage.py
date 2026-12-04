@@ -84,5 +84,25 @@ class LineageGraph:
     def nodes(self):
         return dict(self._nodes)
 
+    def edges(self):
+        """All edges as sorted (source_id, derived_id, relation) tuples."""
+        return sorted(
+            (source_id, derived_id, relation)
+            for source_id, targets in self._outgoing.items()
+            for derived_id, relation in targets
+        )
+
+    def incoming(self, node_id):
+        """Sorted (source_id, relation) pairs feeding this node."""
+        if node_id not in self._nodes:
+            raise KeyError(f"unknown node {node_id!r}")
+        return sorted(self._incoming.get(node_id, ()))
+
+    def outgoing(self, node_id):
+        """Sorted (derived_id, relation) pairs fed by this node."""
+        if node_id not in self._nodes:
+            raise KeyError(f"unknown node {node_id!r}")
+        return sorted(self._outgoing.get(node_id, ()))
+
     def edge_count(self):
         return sum(len(v) for v in self._outgoing.values())

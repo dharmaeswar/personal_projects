@@ -62,6 +62,22 @@ A metadata platform has to solve problems no single file sees:
   registry, catalog, lineage, events, and index, so one call applies
   metadata, logs the event, and updates the index; every operation
   records latency and error counts, and `health()` exposes them.
+- **OpenLineage export** (`metadata_platform/openlineage.py`, added Dec 4,
+  2026 for the TD Bank Software Engineer II application, Req R_1521817)
+  — every lineage edge rendered as an OpenLineage COMPLETE run event
+  (job namespace + name, deterministic run id, input/output datasets)
+  so DataHub, OpenMetadata, or Collibra-style consumers can ingest it.
+- **Knowledge-graph queries** (`metadata_platform/knowledge_graph.py`,
+  added Dec 4, 2026) — one-hop neighbours in both directions, shortest
+  path between two nodes, and the transitive downstream impact set for a
+  node, over the same cycle-safe lineage graph.
+- **REST API** (`metadata_platform/api.py`, added Dec 4, 2026) — stdlib
+  `http.server` boundary: health, search, lineage upstream/downstream,
+  graph neighbours, and metadata applies, with the router kept pure so
+  the whole API is tested without opening a socket.
+- **PostgreSQL schema** (`sql/schema.sql`, added Dec 4, 2026) — DDL for
+  templates, metadata instances, lineage nodes/edges, events, and
+  dead letters, mirroring the in-memory model for a PostgreSQL store.
 
 ## Run it
 
@@ -80,7 +96,13 @@ and upstream/downstream answers, and a health snapshot with 0 errors and
 
 - In-memory store, index, and event log (no persistence beyond the
   process); no BigTable, Elasticsearch, or Spark — the storage and query
-  layers the real role operates are modeled as module boundaries.
+  layers the real role operates are modeled as module boundaries. The
+  PostgreSQL schema in `sql/` is DDL only: no live database is connected
+  and no run against PostgreSQL is claimed.
+- The OpenLineage export builds JSON event documents only; nothing sends
+  them to a Marquez server or any lineage backend.
+- The REST API runs on stdlib `http.server` with no auth, TLS, or rate
+  limiting: a demo boundary, not a production service.
 - Single-process, single-node: no sharding, replication, or distributed
   consistency; the "distributed systems" work is the idempotent-event
   and versioning design, not a cluster.

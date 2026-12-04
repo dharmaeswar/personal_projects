@@ -56,6 +56,29 @@ guard for empty accounts and out-of-range pages — an empty page is returned wi
 `totalElements`/`totalPages`, never null — and validates `page >= 0`, `1 <= size <= 100`
 (bad values return 400 through the shared error handler).
 
+## Payment authorization & event outbox (Mastercard R-287313, Dec 4, 2026)
+
+Added for the Mastercard Senior Software Engineer role (Core Payments & Network
+Solutions, R-287313, O'Fallon MO): a card-payment authorization lifecycle on top
+of the account service — `POST /api/payments/authorize`, `POST
+/api/payments/{id}/capture`, `POST /api/payments/{id}/void`, `GET
+/api/payments/{id}`, `GET /api/payments/events`.
+
+- Authorize places a hold: the account's available balance (balance minus open
+  holds) drops, while the ledger balance is untouched until capture settles it.
+- An authorization above the available balance is recorded as DECLINED — a decline
+  is a normal business outcome, not an error — and places no hold. A second hold
+  counts against the first, so two authorizations cannot overspend the account.
+- Replaying an idempotency key returns the original authorization instead of
+  placing a second hold. Only an AUTHORIZED payment can be captured or voided.
+- Every state change writes an append-only outbox event (`PAYMENT_AUTHORIZED`,
+  `PAYMENT_DECLINED`, `PAYMENT_CAPTURED`, `PAYMENT_VOIDED`) in the same step, so a
+  downstream consumer can never miss it. The outbox is in-process: it models the
+  publish contract a Kafka producer would drain. It is **not** a Kafka deployment
+  and this project claims no Kafka broker, JPA persistence, or production payments
+  processing — storage is in-memory, amounts are synthetic, and no real payment
+  is ever sent.
+
 ## API routing & observability layer
 
 Every request passes through two filters, registered in `gateway/GatewayConfig.java`:

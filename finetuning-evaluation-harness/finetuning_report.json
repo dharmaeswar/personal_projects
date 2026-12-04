@@ -1,0 +1,50 @@
+{
+  "seed": 0,
+  "base_train_epochs": 150,
+  "base_final_train_loss": 0.2272025355668576,
+  "finetune_epochs": 300,
+  "finetune_final_train_loss": 0.27652125124604815,
+  "base": {
+    "accuracy": 0.79875,
+    "ci_95": [
+      0.77125,
+      0.82625
+    ],
+    "n": 800,
+    "slices": {
+      "short": 0.8475,
+      "long": 0.75
+    }
+  },
+  "finetuned": {
+    "accuracy": 0.925,
+    "ci_95": [
+      0.905,
+      0.9425
+    ],
+    "n": 800,
+    "slices": {
+      "short": 0.8525,
+      "long": 0.9975
+    }
+  },
+  "mcnemar_p_value": 2.2680255411544366e-13,
+  "gate": {
+    "decision": "SHIP",
+    "overall_gain": 0.12625000000000008,
+    "reasons": []
+  },
+  "oversight": {
+    "reviewed": 160,
+    "total": 800,
+    "review_rate": 0.2,
+    "sampled_errors": 18,
+    "sampled_error_rate": 0.1125,
+    "error_rate_ci_95": [
+      0.07235575112573997,
+      0.17081570227803536
+    ],
+    "true_error_rate": 0.075,
+    "review_burden_saved": 0.8
+  }
+}

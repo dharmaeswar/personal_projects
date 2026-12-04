@@ -1,0 +1,13 @@
+Finetuning Evaluation Harness — report
+Seed: 0
+
+Base model (trained on short-horizon data): held-out accuracy 0.799 95% CI [0.771, 0.826] (n=800)
+  short-horizon accuracy: 0.848
+  long-horizon accuracy:  0.750
+Fine-tuned model: held-out accuracy 0.925 95% CI [0.905, 0.943]
+  short-horizon accuracy: 0.853
+  long-horizon accuracy:  0.998
+Overall gain: +0.126 (McNemar p = 0.0000)
+Regression gate: SHIP
+
+Oversight: reviewed 160 of 800 steps (20% sample); sampled error rate 0.113 95% CI [0.072, 0.171]; true error rate 0.075; review burden saved 80%.

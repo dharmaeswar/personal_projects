@@ -11,12 +11,12 @@
     "batch_id": "batch-2026-11-13",
     "events_received": 27,
     "events_valid": 25,
-    "facts_inserted": 0,
-    "skipped_duplicates": 24,
+    "facts_inserted": 24,
+    "skipped_duplicates": 0,
     "quarantined": 3,
-    "max_usage_date": null
+    "max_usage_date": "2026-11-12"
   },
-  "rows_loaded": 0,
+  "rows_loaded": 24,
   "rows_quarantined": 3,
   "quarantined": [
     {
@@ -101,6 +101,46 @@
     }
   ],
   "all_checks_passed": true,
+  "reconciliation": [
+    {
+      "name": "reconcile_source_to_target",
+      "passed": true,
+      "details": "source loadable 24 rows / $516.18 vs fact 24 rows / $516.18 for batch batch-2026-11-13",
+      "expected_rows": 24,
+      "actual_rows": 24,
+      "expected_cost_usd": 516.18,
+      "actual_cost_usd": 516.18
+    },
+    {
+      "name": "reconcile_marts_to_fact",
+      "passed": true,
+      "details": "fact $516.18 vs adoption mart $516.18 vs tier mart $516.18",
+      "fact_cost_usd": 516.18,
+      "adoption_mart_cost_usd": 516.18,
+      "tier_mart_cost_usd": 516.18
+    }
+  ],
+  "all_reconciliation_passed": true,
+  "audit_log_rows": 5,
+  "lineage": {
+    "batch_id": "batch-2026-11-13",
+    "generated_at_utc": "2026-12-04T16:08:34.014135+00:00",
+    "table_row_counts": {
+      "dim_date": 12,
+      "dim_service": 5,
+      "dim_account": 4,
+      "dim_region": 3,
+      "fact_service_usage": 24,
+      "mart_service_adoption": 22,
+      "mart_cost_by_tier": 6,
+      "mart_data_quality": 5,
+      "audit_log": 5
+    },
+    "watermark": {
+      "last_batch_id": "batch-2026-11-13",
+      "max_usage_date": "2026-11-12"
+    }
+  },
   "marts": {
     "mart_service_adoption": 22,
     "mart_cost_by_tier": 6,

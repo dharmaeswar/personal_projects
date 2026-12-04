@@ -1,0 +1,19 @@
+{
+  "batch_id": "batch-2026-11-13",
+  "generated_at_utc": "2026-12-04T16:08:34.014135+00:00",
+  "table_row_counts": {
+    "dim_date": 12,
+    "dim_service": 5,
+    "dim_account": 4,
+    "dim_region": 3,
+    "fact_service_usage": 24,
+    "mart_service_adoption": 22,
+    "mart_cost_by_tier": 6,
+    "mart_data_quality": 5,
+    "audit_log": 5
+  },
+  "watermark": {
+    "last_batch_id": "batch-2026-11-13",
+    "max_usage_date": "2026-11-12"
+  }
+}

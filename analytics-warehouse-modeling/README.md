@@ -11,7 +11,8 @@ over time, bad rows slip in, and re-running a load must not double-count.
 
 This project builds a **dimensional-model analytics warehouse** (a star
 schema) from those feeds, with data contracts, SCD Type 2 history,
-incremental loads, data-quality checks, SLA-tracked freshness, and
+incremental loads, data-quality checks, SLA-tracked freshness,
+source-to-target reconciliation, an audit log, a lineage manifest, and
 reporting SQL — all runnable locally.
 
 ## Design — star schema
@@ -83,6 +84,30 @@ load_state (watermark: last batch, max usage date)
    `models/models.yml`; the pytest suite checks grain uniqueness,
    reconciliation of mart totals to the fact table, and that the
    quality mart matches the checks actually run.
+9. **Reconciliation, audit, lineage** (`src/reconciliation.py`,
+   added Dec 4, 2026 for the Charles Schwab STS Insights Data
+   Engineer role, Req 2026-132097) — the controls an enterprise
+   warehouse team runs on every load:
+   - **Source-to-target reconciliation** — the source batch is
+     re-validated independently of the loader and its loadable row
+     count + total cost are compared against the facts stamped with
+     this batch id. A lost row or a changed amount fails the run.
+     Quarantined rows are excluded from the expected count, so a
+     legitimately rejected row never looks like a loss.
+   - **Mart reconciliation** — adoption-mart and tier-mart cost
+     totals must tie to the fact-table total to the cent, so a
+     dashboard can never show a number the warehouse does not hold.
+   - **Audit log** — every step (reference load, fact load, quality
+     checks, both reconciliations) writes one row to `audit_log`
+     (batch, step, PASS/FAIL, rows affected, details, UTC timestamp),
+     so a failed or partial run can be traced and restarted from the
+     last good step. Re-running a batch is restartable: the
+     idempotent load inserts 0 new rows and reconciliation still
+     passes against the facts the batch already produced.
+   - **Lineage manifest** — per-table row counts + the load watermark
+     for the batch, saved to `output/lineage.json` and embedded in
+     the run report, so any consumer can see exactly which load
+     produced the data it reads.
 
 ## How to run
 
@@ -116,6 +141,11 @@ a missing `cost_usd`, and an unknown account).
 - BI marts build on the sample run: 22 adoption rows, 6 cost-by-tier
   rows (shares sum to 100), 5 data-quality rows; mart cost totals
   reconcile exactly to the fact-table totals.
+- Reconciliation passes on the sample run: source 24 loadable rows /
+  $516.18 vs fact 24 rows / $516.18; both marts tie to the fact total
+  to the cent. The run writes 5 audit-log rows and a lineage manifest
+  (`output/lineage.json`). A deleted fact row or a changed amount
+  fails reconciliation (covered by tests).
 
 ## Honest limits
 
@@ -151,10 +181,11 @@ src/
   quality.py     data-quality + freshness/SLA checks
   analytics.py   reporting SQL
   run.py         end-to-end run + JSON report
+  reconciliation.py  source-to-target + mart reconciliation, audit log, lineage
   marts.py       BI-ready marts (adoption, cost by tier, data quality)
   mcp_server.py  MCP tool server (stdio JSON-RPC): 5 tools over the warehouse
 models/          models.yml — dbt-style docs + tests for the marts
-tests/           pytest suite (contracts, SCD2, idempotency, checks, analytics, marts, MCP server)
+tests/           pytest suite (contracts, SCD2, idempotency, checks, analytics, marts, MCP server, reconciliation)
 data/            sample JSON feeds
-output/          warehouse.db, run_report.json, analytics.json (generated)
+output/          warehouse.db, run_report.json, analytics.json, lineage.json (generated)
 ```

@@ -66,3 +66,12 @@ Delta-hedged straddle study: {'trades': 8, 'wins': 5, 'win_rate': 0.625, 'total_
   trade 5: strike 122, P&L -0.19, Sharpe -1.20, max DD -0.42
   trade 6: strike 141, P&L 2.21, Sharpe 3.39, max DD -0.90
   trade 7: strike 148, P&L 3.47, Sharpe 4.70, max DD -0.32
+
+Parameter search (tenor x hedge frequency, ranked by avg Sharpe):
+  60d tenor, hedge every 3d: 7 trades, 6 wins, P&L 8.35, avg Sharpe 1.09, worst DD -1.76
+  30d tenor, hedge every 3d: 8 trades, 7 wins, P&L 8.05, avg Sharpe 0.93, worst DD -3.26
+  30d tenor, hedge every 1d: 8 trades, 5 wins, P&L 6.37, avg Sharpe 0.92, worst DD -1.62
+  60d tenor, hedge every 1d: 7 trades, 6 wins, P&L 4.89, avg Sharpe 0.78, worst DD -1.40
+  60d tenor, hedge every 5d: 7 trades, 4 wins, P&L 4.60, avg Sharpe 0.48, worst DD -2.05
+  30d tenor, hedge every 5d: 8 trades, 6 wins, P&L 2.01, avg Sharpe 0.09, worst DD -3.85
+Best parameterization: 60d tenor, hedge every 3d (avg Sharpe 1.09, P&L 8.35)

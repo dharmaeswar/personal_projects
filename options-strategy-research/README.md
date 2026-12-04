@@ -13,7 +13,11 @@ quantitative finance, Linux large-scale systems. Extended with the
 market-making quote engine (section 5) for the Akuna Capital — Junior
 Quantitative Developer & Strategist application (Chicago, IL): options
 market making, production pricing code, market signals in trading
-systems, rapid prototyping in Python.
+systems, rapid prototyping in Python. Extended with the parameter
+search (section 7) for the SIG — Quant Developer, Trading Strategies
+application (Bala Cynwyd, PA): searching for the optimal
+parameterization of a delta-hedged straddle by tenor and hedge
+frequency, ranked by average Sharpe ratio.
 
 **All data is synthetic and seeded.** The underlying follows a seeded
 geometric Brownian motion and option quotes are priced off a Black-Scholes
@@ -51,6 +55,14 @@ any real firm, strategy, or return.
    volatility-signal shift — plus a book that fills incoming buy/sell
    orders against the live quote and tracks cash, inventory, capture
    versus theoretical value, and mark-to-market P&L.
+7. **Parameter search** (`options/search.py`): grids the delta-hedged
+   straddle over tenor (30/60 days) and hedge frequency (every 1/3/5
+   days), runs the full backtest study for each of the 6 combinations,
+   and ranks them by average Sharpe ratio, then total P&L — the
+   "search for the optimal parameterization" a Strategy Development
+   desk runs before it commits to a setting. The backtest supports a
+   `hedge_every` parameter: re-hedging less often saves transaction
+   costs but leaves the position unhedged between re-hedges.
 
 ## Quick start
 
@@ -58,7 +70,7 @@ any real firm, strategy, or return.
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 python3 run_demo.py            # writes demo_out/report.txt, chain.csv, prices.json, pnl.csv
-python3 -m pytest tests/ -q    # 42 tests
+python3 -m pytest tests/ -q    # 48 tests
 ```
 
 ## Demo output (seed 42)
@@ -70,6 +82,10 @@ python3 -m pytest tests/ -q    # 42 tests
   `demo_out/report.txt` for per-trade P&L, Sharpe, and max drawdown.
 - Market-making book: 40 seeded orders filled, closing inventory -30
   contracts, fresh quote visibly skewed (+1.05) against the short book.
+- Parameter search (seed 42): best parameterization is a 60-day tenor
+  hedged every 3 days — 7 trades, 6 wins, total P&L +8.35, average
+  Sharpe 1.09, worst drawdown -1.76 — ahead of the daily-hedged 30-day
+  baseline (8 trades, 5 wins, P&L +6.37, Sharpe 0.92).
 
 ## Honest limits
 

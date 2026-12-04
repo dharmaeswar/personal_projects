@@ -86,6 +86,22 @@ def main():
         lines.append(f"  trade {i}: strike {r['strike']}, "
                      f"P&L {r['total_pnl']:.2f}, Sharpe {r['sharpe']:.2f}, "
                      f"max DD {r['max_drawdown']:.2f}")
+
+    # 6. Parameter search: grid over tenor and hedge frequency, rank by
+    # average Sharpe, and report the optimal parameterization.
+    from options.search import best_parameters, search_parameters
+    ranked = search_parameters(prices, expiries=(30, 60),
+                               hedge_intervals=(1, 3, 5))
+    best = best_parameters(ranked)
+    lines.append("\nParameter search (tenor x hedge frequency, ranked by avg Sharpe):")
+    for r in ranked:
+        lines.append(f"  {r['expiry_days']}d tenor, hedge every {r['hedge_every']}d: "
+                     f"{r['trades']} trades, {r['wins']} wins, "
+                     f"P&L {r['total_pnl']:.2f}, avg Sharpe {r['avg_sharpe']:.2f}, "
+                     f"worst DD {r['worst_drawdown']:.2f}")
+    lines.append(f"Best parameterization: {best['expiry_days']}d tenor, hedge every "
+                 f"{best['hedge_every']}d (avg Sharpe {best['avg_sharpe']:.2f}, "
+                 f"P&L {best['total_pnl']:.2f})")
     write_pnl_csv(results[0]["pnl_series"], os.path.join(OUT, "pnl.csv"))
     with open(os.path.join(OUT, "report.txt"), "w") as fh:
         fh.write("\n".join(lines) + "\n")

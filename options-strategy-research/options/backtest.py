@@ -13,13 +13,20 @@ from .pricing import call_price, greeks, put_price
 
 
 def delta_hedged_straddle(prices, expiry_days=30, rate=0.05, vol=0.25,
-                          cost_per_trade=0.02, start_day=0):
+                          cost_per_trade=0.02, start_day=0, hedge_every=1):
     """Run one delta-hedged straddle trade over ``prices``.
 
     Buys the ATM straddle on ``start_day`` (strike = spot that day),
     hedges delta daily, and closes at ``start_day + expiry_days``.
     Returns a dict with the daily P&L series and summary metrics.
+
+    ``hedge_every`` re-hedges only every N days (1 = daily): fewer hedge
+    trades means lower transaction costs, but the position runs
+    unhedged between re-hedges, so it is one of the parameters the
+    strategy search tunes.
     """
+    if hedge_every < 1:
+        raise ValueError("hedge_every must be at least 1")
     if start_day + expiry_days >= len(prices):
         raise ValueError("price path too short for the requested trade")
     strike = round(prices[start_day])
@@ -36,9 +43,12 @@ def delta_hedged_straddle(prices, expiry_days=30, rate=0.05, vol=0.25,
         spot = prices[idx]
         remaining = (expiry_days - day) / 365.0
         if day < expiry_days:
-            call_delta = greeks(spot, strike, remaining, rate, vol, "call")["delta"]
-            put_delta = greeks(spot, strike, remaining, rate, vol, "put")["delta"]
-            target_hedge = -(call_delta + put_delta)
+            if day % hedge_every == 0:
+                call_delta = greeks(spot, strike, remaining, rate, vol, "call")["delta"]
+                put_delta = greeks(spot, strike, remaining, rate, vol, "put")["delta"]
+                target_hedge = -(call_delta + put_delta)
+            else:
+                target_hedge = hedge  # hold the last hedge; no trade today
         else:
             target_hedge = 0.0  # close everything at expiry
         trade = target_hedge - hedge
@@ -92,7 +102,7 @@ def max_drawdown(pnl_series):
 
 
 def run_study(prices, expiry_days=30, rate=0.05, vol=0.25,
-              cost_per_trade=0.02, step=30):
+              cost_per_trade=0.02, step=30, hedge_every=1):
     """Run the straddle trade on non-overlapping windows across the path.
 
     Returns a list of per-trade results. Windows start every ``step``
@@ -102,7 +112,8 @@ def run_study(prices, expiry_days=30, rate=0.05, vol=0.25,
     start = 0
     while start + expiry_days < len(prices):
         results.append(delta_hedged_straddle(
-            prices, expiry_days, rate, vol, cost_per_trade, start))
+            prices, expiry_days, rate, vol, cost_per_trade, start,
+            hedge_every=hedge_every))
         start += step
     return results
 

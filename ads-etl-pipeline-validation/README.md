@@ -168,6 +168,40 @@ p95 0.0008 ms, p99 0.001 ms; 29 stale entries evicted after the 1-hour
 max age. 12 new tests cover the feature logic, the store, the skew gate
 and the latency percentiles.
 
+## Live-stream ad delivery (new, Dec 4, 2026)
+
+Built for the Twitch Software Engineer I, Ads role (Greenhouse
+8971865002): the posting owns real-time ad delivery, ad measurement
+and live shopping on live streams. `ads_etl/live_delivery.py` adds
+that delivery path on top of the ad-serving core (see
+`LIVE_DELIVERY.md` for the full write-up):
+
+- **Ad breaks** — `schedule_break` places pre-roll / mid-roll /
+  post-roll breaks on a stream timeline; overlapping breaks and
+  breaks past the stream end are rejected.
+- **Pacing** — `PacingTracker` spreads a campaign's daily budget
+  evenly across the live event window, so spend tracks the event
+  clock instead of front-loading on the opening minutes.
+- **Frequency capping** — `FrequencyCap` limits how many times one
+  viewer sees one campaign during a stream.
+- **AWS-shaped plumbing, simulated locally** — `EventStream` is a
+  Kinesis-shaped append-only log (sequence numbers, shard key =
+  stream id, replay from a sequence); `DeliveryQueue` is an
+  SQS-shaped FIFO queue with visibility timeout and a dead-letter
+  queue after 3 failed receives; `AdStore` is a DynamoDB-shaped
+  key-value store with conditional writes and TTL expiry.
+- **Live shopping** — `attach_product` links a shoppable product card
+  to a served ad; clicks on the card are counted.
+- **Serving + measurement** — `serve_live_ad` runs one break's
+  delivery decision end to end (eligibility, pacing, frequency cap,
+  product card, stream + queue publish) and measures the decision
+  latency against a 100 ms budget, reporting over-budget decisions
+  instead of hiding them; `break_report` measures fill rate,
+  impressions and latency per break.
+
+Run: `python -m pytest tests/test_live_delivery.py -q` — 22 tests
+passing. Full suite: 107 tests passing.
+
 ## Honest limits
 
 - The data is synthetic and small (254 events); nothing here proves
@@ -187,3 +221,7 @@ and the latency percentiles.
 - The feature store is in-memory: its latency numbers measure
   in-process dict lookups, not network serving, and there is no Kafka,
   Flink, or real online feature store behind it.
+- Live delivery is an in-memory model, not a production ad server:
+  no Go, TypeScript/React, or real AWS (DynamoDB, Lambda, SQS,
+  Kinesis) is used, and the latency numbers are measured on this
+  machine, not on a live fleet.

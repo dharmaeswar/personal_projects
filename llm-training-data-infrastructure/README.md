@@ -57,6 +57,14 @@ third-party runtime dependencies.
   writes and checkpoint save/restore events, splits data into hot and
   cold, flags stalls (latency far above the tier expectation), measures
   metadata pressure per tier, and suggests placement fixes.
+- **Informativeness curation** (`llm_data_infra/curation.py`) — scores
+  each candidate record for how much new signal it would add to training
+  (0.7 word-trigram novelty against records already selected plus 0.3
+  text-length fit), then greedily assembles a training-ready split under
+  a record budget and minimum score. Exact duplicates drop by content
+  hash; near-duplicates of a kept record score low because their
+  trigrams are already seen. Deterministic: the same corpus always
+  curates to the same split.
 
 ## Run it
 
@@ -65,7 +73,8 @@ python -m llm_data_infra     # serves http://127.0.0.1:8000
 python run_demo.py            # seeds synthetic data, prints the summary
 python run_training_loader.py # parallel sharded load, crash, resume; writes training_loader_report.json
 python run_tiering_demo.py    # tiering, quotas, telemetry; writes tiering_demo_report.json
-python -m pytest tests/ -q    # 31 tests
+python run_curation_demo.py   # informativeness curation; writes curation_demo_report.json
+python -m pytest tests/ -q    # 41 tests
 ```
 
 Tiering demo (`run_tiering_demo.py`): 8 synthetic objects across 3
@@ -94,6 +103,11 @@ corpus, 4 shards, crash simulated after 2 shards, resume from
 checkpoint — crash + resume totals equal a clean single-pass load
 exactly (200 accepted, 10 duplicates, 10 quarantined), with no record
 stored twice. See `training_loader_report.json`.
+
+Curation demo (`run_curation_demo.py`): 12-record synthetic corpus —
+6 kept under a budget of 6 at minimum score 0.25, 1 exact duplicate
+dropped, 1 empty record dropped, 2 near-duplicates and 1 fresh record
+left over budget. See `curation_demo_report.json`.
 
 ## Honest limits
 

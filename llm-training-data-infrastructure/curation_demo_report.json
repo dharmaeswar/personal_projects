@@ -1,0 +1,83 @@
+{
+  "kept": [
+    {
+      "id": "rivers",
+      "rank": 1,
+      "score": 1.0,
+      "text": "River hydrology. Seasonal flow rates depend on snowmelt timing, upstream rainfall, and reservoir releases that shape downstream sediment transport. Seasonal flow rates depend on snowmelt timing, upstream rainfall, and reservoir releases that shape downstream sediment transport."
+    },
+    {
+      "id": "qubits",
+      "rank": 2,
+      "score": 1.0,
+      "text": "Quantum error correction. Surface codes spread one logical qubit across many physical qubits so that local errors can be detected and corrected without collapsing the encoded state. Surface codes spread one logical qubit across many physical qubits so that local errors can be detected and corrected without collapsing the encoded state."
+    },
+    {
+      "id": "sourdough",
+      "rank": 3,
+      "score": 1.0,
+      "text": "Sourdough baking. A mature starter, slow fermentation, and steam in the first minutes of baking produce an open crumb and a crisp caramelised crust. A mature starter, slow fermentation, and steam in the first minutes of baking produce an open crumb and a crisp caramelised crust."
+    },
+    {
+      "id": "tides",
+      "rank": 4,
+      "score": 1.0,
+      "text": "Tidal energy. Lunar cycles drive predictable coastal currents that turbines can harvest, with output forecasts tied directly to tide tables. Lunar cycles drive predictable coastal currents that turbines can harvest, with output forecasts tied directly to tide tables."
+    },
+    {
+      "id": "glaciers",
+      "rank": 5,
+      "score": 1.0,
+      "text": "Glacier retreat. Alpine glaciers lose mass when summer melt outpaces winter snow, a balance tracked with stakes, radar, and satellite altimetry. Alpine glaciers lose mass when summer melt outpaces winter snow, a balance tracked with stakes, radar, and satellite altimetry."
+    },
+    {
+      "id": "bees",
+      "rank": 6,
+      "score": 1.0,
+      "text": "Pollinator decline. Wild bee populations fall where forage is scarce and pesticide exposure is high, which lowers fruit set in nearby orchards. Wild bee populations fall where forage is scarce and pesticide exposure is high, which lowers fruit set in nearby orchards."
+    }
+  ],
+  "dropped": [
+    {
+      "id": "rivers-dup",
+      "reason": "duplicate",
+      "score": 0.0
+    },
+    {
+      "id": "empty",
+      "reason": "empty text",
+      "score": 0.0
+    },
+    {
+      "id": "rivers-near",
+      "reason": "over budget",
+      "score": 0.5414
+    },
+    {
+      "id": "short-note",
+      "reason": "over budget",
+      "score": 0.0
+    },
+    {
+      "id": "sourdough-near",
+      "reason": "over budget",
+      "score": 0.4909
+    },
+    {
+      "id": "compost",
+      "reason": "over budget",
+      "score": 1.0
+    }
+  ],
+  "summary": {
+    "total": 12,
+    "kept": 6,
+    "dropped": 6,
+    "duplicates": 1,
+    "below_minimum_score": 0,
+    "over_budget": 4,
+    "empty_text": 1,
+    "budget": 6,
+    "min_score": 0.25
+  }
+}

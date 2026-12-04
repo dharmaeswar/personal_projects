@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import cdn as cdn_mod
 from . import cost as cost_mod
 from . import events as events_mod
 from . import governance as gov_mod
@@ -143,6 +144,18 @@ def run_pipeline(n_sessions: int = 40, seed: int = 42,
                 "sessions": len(sessions), "windows": len(agg),
                 "session_rows": sessions, "agg_rows": agg}
 
+    def _deliver(ctx):
+        raw = cdn_mod.generate_delivery_events(200, seed=seed)
+        good, quar = cdn_mod.cleanse_deliveries(raw)
+        df = cdn_mod.to_frame(good)
+        report = cdn_mod.delivery_quality_report(df)
+        return {"fetches": len(good), "quarantined": len(quar),
+                "quarantine": cdn_mod.quarantine_summary(quar),
+                "cache_hit_ratio": report["cache_hit_ratio"],
+                "total_rebuffer_seconds": report["total_rebuffer_seconds"],
+                "worst_pop": report["worst_pop"],
+                "report": report}
+
     def _warehouse(ctx):
         good = ctx["_cleanse"]["events"]
         df = stream_mod.to_frame(good)
@@ -192,6 +205,7 @@ def run_pipeline(n_sessions: int = 40, seed: int = 42,
         Task("_generate", _generate),
         Task("_cleanse", _cleanse, depends_on=["_generate"]),
         Task("_stream", _stream, depends_on=["_cleanse"]),
+        Task("_deliver", _deliver, depends_on=["_stream"]),
         Task("_warehouse", _warehouse, depends_on=["_stream"]),
         Task("_govern", _govern, depends_on=["_warehouse"]),
         Task("_advise", _advise, depends_on=["_govern"]),
@@ -209,10 +223,17 @@ def run_pipeline(n_sessions: int = 40, seed: int = 42,
         "events_late": result["tasks"]["_stream"]["result"]["late"],
         "sessions": result["tasks"]["_stream"]["result"]["sessions"],
         "windows": result["tasks"]["_stream"]["result"]["windows"],
+        "delivery_fetches": result["tasks"]["_deliver"]["result"]["fetches"],
+        "delivery_quarantined": result["tasks"]["_deliver"]["result"]["quarantined"],
+        "delivery_cache_hit_ratio":
+            result["tasks"]["_deliver"]["result"]["cache_hit_ratio"],
+        "delivery_total_rebuffer_s":
+            result["tasks"]["_deliver"]["result"]["total_rebuffer_seconds"],
+        "delivery_worst_pop": result["tasks"]["_deliver"]["result"]["worst_pop"],
         "fact_rows": result["tasks"]["_warehouse"]["result"]["fact_rows"],
         "tables_registered": result["tasks"]["_govern"]["result"]["tables"],
         "cost_advice": result["tasks"]["_advise"]["result"],
         "workflow_job": databricks_workflow_job(
             "media-session-streaming",
-            ["ingest", "cleanse", "sessionize", "publish"]),
+            ["ingest", "cleanse", "sessionize", "deliver", "publish"]),
     }

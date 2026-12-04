@@ -82,7 +82,10 @@ def test_run_pipeline_end_to_end(tmp_path):
     assert manifest["fact_rows"] == 10
     assert manifest["tables_registered"] == 2
     assert manifest["cost_advice"]["recommended_partitions"] > 0
-    assert len(manifest["workflow_job"]["tasks"]) == 4
+    assert len(manifest["workflow_job"]["tasks"]) == 5
+    assert manifest["delivery_fetches"] > 0
+    assert 0 <= manifest["delivery_cache_hit_ratio"] <= 1
+    assert manifest["delivery_worst_pop"] in ("iad", "lax", "ord", "dfw", "lhr")
     assert (tmp_path / "bronze").exists()
     assert (tmp_path / "silver").exists()
     assert (tmp_path / "gold").exists()

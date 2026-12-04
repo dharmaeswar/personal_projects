@@ -6,7 +6,10 @@ builds the data product the role asks for over synthetic playback-session
 events: events stream in, are cleansed and sessionized in micro-batches,
 and land in a bronze → silver → gold lakehouse with governance and a cost
 advisor — orchestrated the way an Airflow / Databricks Workflows job
-would run it.
+would run it. A CDN delivery stage ingests synthetic edge logs next to
+the session stream and reports cache-hit ratio and rebuffer by point of
+presence, the delivery-quality view a Content Delivery Engineering team
+watches.
 
 **All data is synthetic and seeded (seed 42).** No real streaming-service
 session, user, or title data is used, and nothing here describes a real
@@ -37,6 +40,7 @@ that stays cheap as volume grows.
 | `session_stream/events.py` | **Ingestion** — seeded synthetic session events; a Kafka-style partitioned topic with offsets and consumer-group commits |
 | `session_stream/quality.py` | **Data quality** — required-field, type, range and playhead checks; bad rows quarantined with a reason, never dropped silently; dedupe on `event_id` |
 | `session_stream/streaming.py` | **Spark Structured Streaming** — watermark (10-min lateness) splitting on-time vs late events; session windows with a 30-min gap; 15-min tumbling aggregates per title |
+| `session_stream/cdn.py` | **CDN delivery** — synthetic edge-log ingestion (PoP, cache HIT/MISS/STALE/BYPASS, bytes, rebuffer); quality checks with quarantine; cache-hit ratio and rebuffer aggregates per PoP |
 | `session_stream/warehouse.py` | **Delta Lake medallion** — bronze / silver / gold Parquet writes partitioned by date and title; SCD2 title dimension; star-schema session fact |
 | `session_stream/governance.py` | **Unity Catalog** — `catalog.schema.table` registry, PII column tagging, column lineage, audit log; user IDs hashed before gold |
 | `session_stream/cost.py` | **Cluster & cost optimization** — target 128 MB files, skew detection (max/median partition ratio), DBU cost estimate, tuning advice |
@@ -68,6 +72,7 @@ session_stream/
   events.py       synthetic event generator + Kafka-style topic
   quality.py      data-quality checks + quarantine
   streaming.py    watermark, session windows, tumbling aggregates
+  cdn.py          CDN edge-log ingestion, cache-hit + rebuffer aggregates
   warehouse.py    bronze/silver/gold writes, SCD2 dimension, fact table
   governance.py   Unity Catalog-style registry, lineage, PII masking
   cost.py         partition sizing, skew detection, DBU cost estimate

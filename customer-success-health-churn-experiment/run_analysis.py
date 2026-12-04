@@ -11,7 +11,7 @@ import os
 
 from customer_success import data, health, propensity, experiments, kpis
 from customer_success import databricks_pipeline, narrative, dashboard
-from customer_success import member_experience
+from customer_success import member_experience, lead_optimization
 from customer_success.next_best_action import next_best_actions
 
 
@@ -76,6 +76,22 @@ def main():
     member_result = member_experience.evaluate_member_experiment(members)
     for key, val in member_result.items():
         print(f"  {key}: {val}")
+
+    print("== Lead optimization (Farmers addition) ==")
+    leads = lead_optimization.generate_leads()
+    lead_scored = lead_optimization.score_leads(leads)
+    print("  Conversion model (held-out):", lead_scored["held_out"])
+    lead_econ = lead_optimization.channel_economics(leads, lead_scored["probs"])
+    for channel, vals in lead_econ.items():
+        print(f"  {channel}: {vals['leads']} leads, "
+              f"conv {vals['conversion_rate']}, "
+              f"CPA ${vals['cost_per_acquisition']}, "
+              f"EV/lead ${vals['expected_value_per_lead']}")
+    lead_top = lead_optimization.prioritize_leads(leads, lead_scored["probs"])
+    print("  Top-300 follow-up list captures",
+          f"{lead_top['capture_share']:.1%} of expected conversions, "
+          f"expected premium ${lead_top['expected_premium']:,.0f}, "
+          f"cost ${lead_top['followup_cost']:,.0f}")
 
     print("== Next best action (sample) ==")
     churn_p = propensity.predict_proba(churn_model, rows)

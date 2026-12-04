@@ -100,6 +100,31 @@ experimentation machinery as the onboarding test above.
     (diff +3.4, p < 0.001, planted +4). Recommendation: SHIP.
     All member data is synthetic and seeded; nothing here is real member data.
 
+## Added for the Farmers Insurance Data Scientist role (Dec 4, 2026)
+
+The consumer-analytics questions a personal-lines insurer's Data Science
+team asks: which leads convert, what each acquisition channel costs, and
+which leads deserve limited agent follow-up first — answered with the same
+from-scratch logistic regression as the retention models above.
+
+11. **Lead optimization** (`customer_success/lead_optimization.py`) —
+    3,000 seeded synthetic leads across Agent / Direct / Digital / Referral
+    channels, each with a quoted annual premium, prior claims, tenure with
+    the prior carrier, digital engagement and agent follow-ups. Conversion is
+    planted with a known logistic (channel lift, engagement, follow-ups,
+    prior claims), so the model is checked against the truth. Seeded run:
+    conversion model held-out AUC 0.697, log-loss 0.603, accuracy 0.664
+    (750 held-out leads). Channel economics: Agent converts 44.4% at
+    $191.43 cost per acquisition; Referral 46.0% at $130.48; Direct 35.6%
+    at $112.28; Digital 28.1% at $88.95 — the cheapest channel is not the
+    most valuable, with expected value per lead highest for Referral
+    ($1,066.62) and Agent ($920.13). Prioritizing by expected value, the
+    top 300 leads for agent follow-up capture 14.4% of expected conversions
+    (vs 10% for a random 300) with $542,079 expected premium for $20,145
+    of follow-up cost. All lead data is synthetic and seeded; channel costs
+    are demo assumptions, not real Farmers figures, and nothing here is a
+    claim about any real book of business.
+
 ## Results (seeded run — `python run_analysis.py`)
 
 - 2,400 synthetic SMB customers; median time-to-value 11 days; adoption 68.5%.
@@ -108,12 +133,14 @@ experimentation machinery as the onboarding test above.
 - Churn model held-out: AUC 0.718, log-loss 0.596, accuracy 0.675.
 - Expansion model held-out: AUC 0.711, log-loss 0.590, accuracy 0.673.
 - DiD +0.077 and synthetic control +0.078 vs planted coverage effect +0.08.
+- Lead conversion model held-out: AUC 0.697; top-300 follow-up list captures
+  14.4% of expected conversions with $542,079 expected premium for $20,145 cost.
 
 ## Run it
 
 ```bash
 python run_analysis.py        # full end-to-end run, prints every result above
-python -m pytest tests/ -q    # 31 tests, all passing
+python -m pytest tests/ -q    # 36 tests, all passing
 ```
 
 Python 3.10+ standard library only; pytest is the only dev dependency.

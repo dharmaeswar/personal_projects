@@ -15,6 +15,7 @@ add_library(meddev
   src/parameters.cpp
   src/alarms.cpp
   src/defects.cpp
+  src/spatial.cpp
 )
 target_include_directories(meddev PUBLIC src)
 target_compile_options(meddev PRIVATE -Wall -Wextra -Werror)

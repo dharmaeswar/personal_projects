@@ -10,6 +10,7 @@
 #include "alarms.h"
 #include "defects.h"
 #include "parameters.h"
+#include "spatial.h"
 #include "telemetry.h"
 
 namespace {
@@ -84,6 +85,20 @@ int main() {
               << ", rejected: " << frames_rejected << "\n";
     std::cout << "Open defects: " << defects.open_count() << " (critical: "
               << defects.open_count(Severity::kCritical) << ")\n";
+
+    // Spatial demo: map a tool-tip point from the robot-base frame into the
+    // CT plan frame, then check it against the planned safe zone.
+    const Transform base_to_plan =
+        Transform::translation(Vec3{100.0, 50.0, 0.0})
+            .compose(Transform::rotation_z(3.14159265358979323846 / 2.0));
+    const Vec3 tip_in_plan = base_to_plan.apply(Vec3{10.0, 5.0, 2.0});
+    const SafeZone plan_zone{{95.0, 60.0, 2.0}, 15.0};
+    std::cout << "Tool tip in plan frame: (" << tip_in_plan.x << ", "
+              << tip_in_plan.y << ", " << tip_in_plan.z << ")\n";
+    std::cout << "Safe-zone margin: " << plan_zone.margin(tip_in_plan)
+              << " mm — "
+              << (plan_zone.contains(tip_in_plan) ? "INSIDE" : "OUTSIDE")
+              << " the planned volume\n";
     std::cout << (defects.open_count() == 0 ? "VALIDATION PASSED\n"
                                             : "VALIDATION FAILED: open defects remain\n");
     return defects.open_count() == 0 ? 0 : 1;

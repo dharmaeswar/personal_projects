@@ -1,8 +1,10 @@
 // Unit tests for the medical-device software validator.
 // Dependency-free harness: each CHECK records a pass/fail; the binary exits
 // non-zero unless every check passes.
+#include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -10,6 +12,7 @@
 #include "../src/crc16.h"
 #include "../src/defects.h"
 #include "../src/parameters.h"
+#include "../src/spatial.h"
 #include "../src/telemetry.h"
 
 namespace {
@@ -140,6 +143,68 @@ void test_defects() {
     check(tracker.open_count() == 1, "defect tracker counts one open defect left");
 }
 
+void test_spatial() {
+    const double kPi = 3.14159265358979323846;
+    // Vector algebra.
+    check(norm(Vec3{3.0, 4.0, 0.0}) == 5.0, "spatial 3-4-5 vector norm is 5");
+    check(dot(Vec3{1.0, 2.0, 3.0}, Vec3{4.0, 5.0, 6.0}) == 32.0,
+          "spatial dot product 1*4+2*5+3*6 is 32");
+    const Vec3 crossed = cross(Vec3{1.0, 0.0, 0.0}, Vec3{0.0, 1.0, 0.0});
+    check(crossed.x == 0.0 && crossed.y == 0.0 && crossed.z == 1.0,
+          "spatial cross of X and Y unit vectors is Z");
+    check(distance(Vec3{0.0, 0.0, 0.0}, Vec3{1.0, 2.0, 2.0}) == 3.0,
+          "spatial distance between origin and (1,2,2) is 3");
+    check(!finite(Vec3{1.0, std::numeric_limits<double>::quiet_NaN(), 0.0}),
+          "spatial NaN coordinate is not finite");
+
+    // Transforms.
+    const Vec3 p{1.0, 2.0, 3.0};
+    check(Transform::identity().apply(p).x == 1.0,
+          "spatial identity transform leaves point unchanged");
+    const Vec3 moved = Transform::translation(Vec3{10.0, 0.0, -5.0}).apply(p);
+    check(moved.x == 11.0 && moved.y == 2.0 && moved.z == -2.0,
+          "spatial translation moves point by the offset");
+    const Vec3 rotated =
+        Transform::rotation_z(kPi / 2.0).apply(Vec3{1.0, 0.0, 0.0});
+    check(std::fabs(rotated.x) < 1e-9 && std::fabs(rotated.y - 1.0) < 1e-9 &&
+              std::fabs(rotated.z) < 1e-9,
+          "spatial 90-degree Z rotation maps X axis onto Y axis");
+    const Transform combo = Transform::translation(Vec3{5.0, 0.0, 0.0})
+                                .compose(Transform::rotation_z(kPi / 2.0));
+    const Vec3 combo_p = combo.apply(Vec3{1.0, 0.0, 0.0});
+    check(std::fabs(combo_p.x - 5.0) < 1e-9 &&
+              std::fabs(combo_p.y - 1.0) < 1e-9,
+          "spatial compose applies rotation first, then translation");
+    const Transform t = Transform::translation(Vec3{4.0, -2.0, 7.0})
+                            .compose(Transform::rotation_y(kPi / 3.0));
+    const Vec3 back = t.inverse().apply(t.apply(p));
+    check(std::fabs(back.x - p.x) < 1e-9 && std::fabs(back.y - p.y) < 1e-9 &&
+              std::fabs(back.z - p.z) < 1e-9,
+          "spatial inverse transform round-trips a point");
+    check(Transform::rotation_x(kPi / 4.0).valid() &&
+              Transform::rotation_y(kPi / 4.0).valid() &&
+              Transform::rotation_z(kPi / 4.0).valid(),
+          "spatial factory rotations are valid rigid transforms");
+
+    // Safe zone (haptic boundary).
+    const SafeZone zone{{0.0, 0.0, 0.0}, 10.0};
+    check(zone.contains(Vec3{6.0, 0.0, 0.0}), "spatial point inside safe zone");
+    check(!zone.contains(Vec3{11.0, 0.0, 0.0}),
+          "spatial point outside safe zone is rejected");
+    check(zone.contains(Vec3{10.0, 0.0, 0.0}),
+          "spatial point on the safe-zone boundary counts as inside");
+    check(std::fabs(zone.margin(Vec3{6.0, 0.0, 0.0}) - 4.0) < 1e-9,
+          "spatial safe-zone margin is radius minus distance");
+    check(zone.margin(Vec3{11.0, 0.0, 0.0}) < 0.0,
+          "spatial safe-zone margin is negative outside the zone");
+    check(!zone.contains(
+              Vec3{std::numeric_limits<double>::quiet_NaN(), 0.0, 0.0}),
+          "spatial NaN point is never reported inside the safe zone");
+    const SafeZone bad_zone{{0.0, 0.0, 0.0}, -5.0};
+    check(!bad_zone.valid() && !bad_zone.contains(Vec3{0.0, 0.0, 0.0}),
+          "spatial safe zone with negative radius is invalid");
+}
+
 }  // namespace
 
 int main() {
@@ -149,6 +214,7 @@ int main() {
     test_parameters();
     test_alarms();
     test_defects();
+    test_spatial();
     std::cout << g_passed << " passed, " << g_failed << " failed\n";
     return g_failed == 0 ? 0 : 1;
 }

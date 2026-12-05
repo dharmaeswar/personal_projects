@@ -108,6 +108,42 @@
 #   claims copilots, score 0.875; deep dive on Beacon Analytics / AI covers
 #   2 signals with a dated timeline.
 #
+# ## Business Analytics (new, Dec 2026 — built for a Thumbtack Sr. Data Scientist, Business Analytics role)
+#
+# The analyst-facing half a Business Analytics team owns: one governed
+# definition per company metric, dashboards leadership trusts, deep dives
+# that explain a move, and a revenue forecast the planning process can
+# rely on — for a two-sided home-services marketplace.
+#
+# - `marketintel/business_analytics.py` — `METRICS` registry (one
+#   definition per metric: requests, contact rate, hire/conversion rate,
+#   revenue per request, take rate, revenue); `compute_metrics` (weekly
+#   rows become the governed rates); `decompose_revenue_change` (a revenue
+#   move split exactly into a volume effect and a revenue-per-hire
+#   effect); `category_breakdown` (revenue share by service category);
+#   `forecast_revenue` (linear-trend forecast with a holdout MAPE, the
+#   same shape as a company revenue forecasting model); `dashboards`
+#   (Executive Summary, Marketplace Health, Revenue Forecast — metric
+#   lists, owners, refresh cadence); `answer_question` (AI-assisted
+#   self-serve: deterministic rule-based natural-language lookup over
+#   the metric registry, with unknown questions queued for human review
+#   instead of guessed at); `business_analytics_report` (one-call report).
+# - `run_ba_demo.py` — CLI entry point, writes `ba_report.json`.
+# - `tests/test_business_analytics.py` — 12 tests.
+#
+# ## Measured results (seeded 12-week marketplace, `ba_report.json`)
+#
+# - 14,610 requests, 8,067 contacts, 2,836 hires, $191,430 revenue;
+#   contact rate 0.5522, hire rate 0.3516, overall conversion 0.1941,
+#   revenue per request $13.10, take rate 0.1607.
+# - Deep dive, weeks 1–6 vs 7–12: revenue $85,725 → $105,705 (+$19,980),
+#   split exactly into a $19,980 volume effect and a $0.00 value effect —
+#   revenue per hire is $67.50 in both halves, so the move is more hires.
+# - Forecast: linear trend, holdout MAPE 0.020 on the last 4 weeks;
+#   weeks 13–16 forecast $19,511.59 → $21,154.25.
+# - Self-serve answers "What is our contact rate?" (0.5522) and queues
+#   "How is the weather in Buffalo?" for human review.
+#
 # ## Honest limits
 #
 # - The "AI" mapper is deterministic and rule-based, not a live LLM call:

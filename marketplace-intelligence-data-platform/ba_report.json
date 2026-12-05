@@ -1,0 +1,129 @@
+{
+  "weeks": 12,
+  "metrics": {
+    "requests": 14610,
+    "contacts": 8067,
+    "hires": 2836,
+    "revenue_usd": 191430.0,
+    "gmv_usd": 1191120.0,
+    "contact_rate": 0.5522,
+    "hire_rate": 0.3516,
+    "overall_conversion": 0.1941,
+    "revenue_per_request": 13.1027,
+    "take_rate": 0.1607
+  },
+  "revenue_deep_dive": {
+    "revenue_a": 85725.0,
+    "revenue_b": 105705.0,
+    "revenue_change": 19980.0,
+    "hires_a": 1270,
+    "hires_b": 1566,
+    "revenue_per_hire_a": 67.5,
+    "revenue_per_hire_b": 67.5,
+    "volume_effect": 19980.0,
+    "value_effect": 0.0,
+    "driver": "volume"
+  },
+  "category_breakdown": {
+    "total_revenue": 191430.0,
+    "by_category": {
+      "Plumbing": 73787.62,
+      "Electrical": 60526.7,
+      "Cleaning": 57115.68
+    },
+    "share": {
+      "Plumbing": 0.3855,
+      "Electrical": 0.3162,
+      "Cleaning": 0.2984
+    },
+    "largest": "Plumbing"
+  },
+  "forecast": {
+    "train_weeks": 8,
+    "holdout_weeks": 4,
+    "holdout_mape": 0.02,
+    "slope_per_week": 547.55,
+    "intercept": 12393.41,
+    "forecast": [
+      {
+        "week": 13,
+        "forecast_revenue_usd": 19511.59
+      },
+      {
+        "week": 14,
+        "forecast_revenue_usd": 20059.14
+      },
+      {
+        "week": 15,
+        "forecast_revenue_usd": 20606.7
+      },
+      {
+        "week": 16,
+        "forecast_revenue_usd": 21154.25
+      }
+    ]
+  },
+  "dashboards": [
+    {
+      "name": "Executive Summary",
+      "owner": "Business Analytics",
+      "cadence": "weekly",
+      "audience": "leadership team and Board",
+      "metrics": [
+        "requests",
+        "overall_conversion",
+        "revenue_usd",
+        "revenue_per_request"
+      ]
+    },
+    {
+      "name": "Marketplace Health",
+      "owner": "Business Analytics",
+      "cadence": "daily",
+      "audience": "Product, Engineering, Marketing, Operations, Finance",
+      "metrics": [
+        "requests",
+        "contact_rate",
+        "hire_rate",
+        "take_rate"
+      ]
+    },
+    {
+      "name": "Revenue Forecast",
+      "owner": "Business Analytics",
+      "cadence": "weekly",
+      "audience": "Finance and leadership team",
+      "metrics": [
+        "revenue_usd",
+        "revenue_per_request",
+        "take_rate"
+      ]
+    }
+  ],
+  "self_serve_examples": [
+    {
+      "question": "What is our contact rate?",
+      "metric": "contact_rate",
+      "definition": "contacts / requests",
+      "value": 0.5522,
+      "answer": "contact_rate is contacts / requests; over the seeded weeks it is 0.5522.",
+      "queued_for_review": false
+    },
+    {
+      "question": "What is the revenue forecast?",
+      "metric": "revenue_usd",
+      "definition": "sum of weekly revenue",
+      "value": 191430.0,
+      "answer": "revenue_usd is sum of weekly revenue; over the seeded weeks it is 191430.0.",
+      "queued_for_review": false
+    },
+    {
+      "question": "How many hires did we get?",
+      "metric": "hires",
+      "definition": "count of requests that turn into a hired pro",
+      "value": 2836,
+      "answer": "hires is count of requests that turn into a hired pro; over the seeded weeks it is 2836.",
+      "queued_for_review": false
+    }
+  ]
+}

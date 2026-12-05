@@ -26,14 +26,40 @@ uses these models day to day:
   challenge of the agency prepayment model: turnover/refi decomposition,
   seasoning ramp, burnout decay, incentive-response monotonicity, and a
   forecast-vs-actual backtest with bias/MAE/RMSE and a tolerance check.
+- **Model validation report** (`validation_report.py`) — the full
+  validation battery a Model Validation Group runs on this model: OAS
+  round-trip, Hull-White calibration vs. the input curve, the prepayment
+  validation battery, sensitivity to PSA speed / volatility / rate shifts,
+  Monte Carlo seed stability, and duration sanity — written up as a
+  plain-text validation report with findings, a fit-for-use verdict, and
+  a risk-based list of the model's limitations. Run it with
+  `python run_validation_report.py` (writes `output/validation_report.txt`
+  and `.json`).
 
 ## Run
 
 ```bash
 pip install -r requirements.txt
 python run_valuation.py   # fits a sample curve and values a $250mm pool
-pytest                    # 34 tests
+pytest                    # 42 tests
 ```
+
+## Validation report (sample run)
+
+```
+Findings: 12 passed, 0 failed
+Verdict: FIT FOR USE
+```
+
+Sample pool ($250mm, WAC 6.00%, net 5.50%, 100 PSA) vs. a market price of
+101.25: OAS 88.2 bp with an exact round-trip reprice; Hull-White analytic
+bonds reproduce the fitted curve to 0.0; static price falls as PSA rises
+(109.9989 / 108.5493 / 106.6077 at PSA 50 / 100 / 200); Monte Carlo price
+falls as volatility rises and stays within a 0.32 range across seeds at
+200 paths. Limitations are stated in the report, not hidden: one-factor
+rates, constant volatility, a PSA-benchmark prepayment model with no
+loan-level attributes or mortgage credit, and a fixed 170bp mortgage
+spread.
 
 ## Design notes
 

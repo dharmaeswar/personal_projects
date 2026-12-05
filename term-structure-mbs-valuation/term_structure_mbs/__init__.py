@@ -5,6 +5,7 @@ from .hull_white import HullWhiteModel
 from .prepayment import cpr_to_smm, smm_to_cpr, psa_cpr, incentive_multiplier, monthly_cpr
 from .mbs import Pool, project_cashflows, static_price, mc_price, solve_oas
 from .analytics import effective_duration_convexity, scenario_prices
+from .validation_report import validate_pool, write_report
 from .prepay_validation import (backtest, burnout_factor, decompose_cpr,
                                incentive_response_curve, seasoning_factor,
                                validate_model)
@@ -27,6 +28,8 @@ __all__ = [
     "solve_oas",
     "effective_duration_convexity",
     "scenario_prices",
+    "validate_pool",
+    "write_report",
     "backtest",
     "burnout_factor",
     "decompose_cpr",

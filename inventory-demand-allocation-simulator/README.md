@@ -4,7 +4,13 @@ Originally built for a logistics-algorithms data-science role; updated Nov 25, 2
 for the Johnson & Johnson — Sr Scientist, Data Science role (Req R-111095), whose
 Innovative Medicine Supply Chain DS/AI team works on operations research, machine
 learning, statistics, time series and simulation for supply continuity and network
-performance. It answers the core question: how do we put the right inventory in the
+performance. Updated Dec 5, 2026 for the Target — Sr Applied Data Scientist,
+Supply Chain Optimization role (Req R0000481613, Sunnyvale, CA), whose Supply Chain
+and Logistics team uses operations research, simulation and machine learning for
+inventory, distribution, fulfillment and planning decisions across SKUs and
+distribution networks: a service-level / safety-stock planning layer was added
+(`inventory_ds/service_levels.py`), and the README now frames the same pipeline
+in retail supply-chain terms. It answers the core question: how do we put the right inventory in the
 right places at the right times, and prove the sourcing policy works?
 
 **Demo project. Synthetic data only.** Nothing here contacts Stitch Fix, a real
@@ -42,6 +48,13 @@ are generated from a fixed seed for demonstration.
    sensitivity/scenario analysis and regression testing.
 6. **Report** (`inventory_ds/report.py`, `run_analysis.py`) — runs the whole pipeline
    and writes charts (matplotlib) plus `report.md` under `output/`.
+7. **Service levels — safety stock & reorder points** (`inventory_ds/service_levels.py`,
+   added Dec 5, 2026) — per style–region, safety stock = z × weekly demand SD ×
+   √(lead time), reorder point = mean demand over lead time + safety stock, and
+   expected shortage per cycle from the standard normal loss function. Evaluated
+   at 90% / 95% / 98% cycle service levels; the recommended level per series is
+   the one minimising holding cost ($0.50/unit/week) + expected stockout cost
+   ($25/unmet unit), so the answer is a cost tradeoff, not simply the highest level.
 
 ## Layout
 
@@ -50,6 +63,7 @@ are generated from a fixed seed for demonstration.
 - `inventory_ds/simulate.py` — Monte Carlo fulfillment simulation across policies.
 - `inventory_ds/ab_test.py` — A/B test statistics for the two sourcing policies.
 - `inventory_ds/optimize.py` — LP/MILP formulation (scipy.optimize.milp), scenario and sensitivity analysis.
+- `inventory_ds/service_levels.py` — safety stock, reorder points, expected shortage and cost-optimal service level per series.
 - `inventory_ds/report.py` — charts and the markdown summary report.
 - `inventory_ds/data_gen.py` — deterministic synthetic data generator (seeded).
 - `run_analysis.py` — CLI entry point: generate data, forecast, allocate, simulate, A/B test, report.
@@ -79,5 +93,12 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
   total cost within $100 of the LP optimum on the seeded data (the gap is the
   fractional-demand remainder carried as unmet); the scenario table shows unmet
   units rising when demand is scaled +10% against fixed on-hand stock.
-- Tests: 16 passed (10 original + 6 new for the optimization layer), run with the
+- Service levels (Dec 5, 2026): at 95% the mean safety stock is 3.1 units per
+  style–region (range 1.4–6.3) and the mean reorder point 23.5 units; expected
+  shortage per cycle at 95% is 0.02–0.08 units. Mean total cost per series falls
+  $3.44 → $2.54 → $2.28 as the service level rises 90% → 95% → 98%, so the
+  cost-optimal level is 98% for all 12 series on the seeded data — the $25
+  stockout penalty dominates the $0.50/unit/week holding cost. Total recommended
+  cost is $27.40/week across all 12 series.
+- Tests: 23 passed (16 original + 7 new for the service-level layer), run with the
   project venv's pytest.

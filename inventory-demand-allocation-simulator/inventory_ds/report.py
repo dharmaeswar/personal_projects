@@ -68,7 +68,8 @@ def make_charts(history: pd.DataFrame, forecast: pd.DataFrame,
 
 def write_report(forecast: pd.DataFrame, greedy: dict, lp: dict,
                  sim_summary: pd.DataFrame, ab: dict, chart_files: list[str],
-                 out_path: Path) -> None:
+                 out_path: Path, service_levels: pd.DataFrame | None = None,
+                 service_level_recommendations: pd.DataFrame | None = None) -> None:
     """Write the markdown summary report."""
     lines = [
         "# Inventory–Demand Allocation — run report",
@@ -103,6 +104,24 @@ def write_report(forecast: pd.DataFrame, greedy: dict, lp: dict,
         f"95% CI {ab['cost_ci_95']}, p = {ab['cost_p_value']:.2g}).",
         f"- Recommendation: **{ab['recommendation']}**.",
         "",
+    ]
+    if service_levels is not None and service_level_recommendations is not None:
+        lines += [
+            "## Service levels — safety stock & reorder points",
+            "",
+            "Safety stock = z * weekly demand SD * sqrt(lead time); reorder point = "
+            "mean demand over lead time + safety stock. The recommended level per "
+            "style–region minimises holding cost ($0.50/unit/week) + expected stockout "
+            "cost ($25/unmet unit).",
+            "",
+            service_level_recommendations.to_markdown(index=False),
+            "",
+            "Full table (90% / 95% / 98% per style–region):",
+            "",
+            service_levels.to_markdown(index=False),
+            "",
+        ]
+    lines += [
         "## Charts",
         "",
     ]

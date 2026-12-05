@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from inventory_ds import ab_test, data_gen, forecast, report
+from inventory_ds import ab_test, data_gen, forecast, report, service_levels
 from inventory_ds.allocate import allocation_metrics, greedy_allocate, lp_allocate
 from inventory_ds.simulate import simulate, simulation_summary
 
@@ -38,10 +38,13 @@ def main() -> None:
     sim = simulate(fc, inventory, history, n_reps=args.reps)
     sim_sum = simulation_summary(sim)
     ab = ab_test.analyse_ab(experiment)
+    sl_table = service_levels.service_level_table(history, fc)
+    sl_rec = service_levels.recommended_service_levels(sl_table)
 
     charts = report.make_charts(history, fc, sim_sum, ab, args.out)
     report.write_report(fc, greedy_metrics, lp_metrics, sim_sum, ab, charts,
-                        args.out / "report.md")
+                        args.out / "report.md", service_levels=sl_table,
+                        service_level_recommendations=sl_rec)
 
     print(f"Forecast: mean HW sMAPE {fc['holt_winters_smape'].mean():.3f}, "
           f"mean Ridge sMAPE {fc['ridge_smape'].mean():.3f}")
@@ -50,6 +53,10 @@ def main() -> None:
     print(f"LP fill rate {lp_metrics['fill_rate']:.1%}, cost ${lp_metrics['total_cost']:,.2f}")
     print(f"A/B: fill-rate lift {ab['fill_rate_lift_pp']} pp (p={ab['fill_rate_p_value']}); "
           f"{ab['recommendation']}")
+    print(f"Service levels: mean recommended level "
+          f"{sl_rec['recommended_service_level'].mean():.2f}, "
+          f"mean safety stock {sl_rec['safety_stock_units'].mean():.1f} units, "
+          f"mean reorder point {sl_rec['reorder_point_units'].mean():.1f} units")
     print(f"Report written to {args.out / 'report.md'}")
 
 

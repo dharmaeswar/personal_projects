@@ -50,8 +50,9 @@ graph-based approaches, supervised classifiers, dashboards, alerting).
 
 ```bash
 pip install -r requirements.txt   # pytest only
-python -m pytest -q               # 49 tests
+python -m pytest -q               # 59 tests
 python run_detection.py           # writes detection_report.json + detection_results.db + dashboard_summary.txt
+python run_text_abuse.py          # prints the text-abuse classifier report as JSON
 ```
 
 ## Results from a real run
@@ -98,6 +99,28 @@ fraud, prompt-probing, or automated agent abuse?
    All session data is synthetic and seeded; nothing here is real
    Notion user data.
 
+## Added for the Zoom Machine Learning Engineer, Trust & Safety role (Dec 5, 2026)
+
+The same Trust & Safety question, aimed at the message stream of a
+communications platform: which meeting/chat messages are legitimate
+discussion, and which are spam, harassment, or phishing?
+
+8. **Text-message abuse classification** (`botdetect/text_abuse.py`) —
+   800 seeded synthetic messages across four segments (legit, spam,
+   harassment, phishing). Ten transparent token features — caps share,
+   link count, exclamation count, repeated-character runs, log word
+   count, unique-word ratio, digit share, mentions, urgency-word count,
+   insult-word count — feed the same from-scratch logistic classifier
+   as the bot pipeline, with the operating threshold calibrated by F1
+   on the training split (480 train / 320 test). Seeded run at
+   threshold 0.91: precision 1.000, recall 1.000, F1 1.000, ROC-AUC
+   1.000, false-positive rate 0.000, per-segment recall 1.000 for spam,
+   harassment and phishing. The classes are disjoint by construction
+   (template messages), so the 1.000 checks the pipeline end to end —
+   it is not a claim about real-world accuracy, where abusive language
+   is far messier and adversarial. The insult word list is deliberately
+   mild and stands in for the shape of abusive language, not its range.
+
 ## Honest limits
 
 - **All data is synthetic and seeded.** No real platform, users,
@@ -131,7 +154,9 @@ botdetect/
   classifier.py   from-scratch logistic regression + F1 threshold calibration
   evaluation.py   confusion matrix / P-R / F1 / ROC-AUC / segments / sweep
   ai_misuse.py    AI-workflow abuse risk score + evaluation (Notion addition)
+  text_abuse.py   text-message abuse classification, 10 token features (Zoom addition)
   pipeline.py     seeded synthetic data + end-to-end run + dashboard text
 run_detection.py  CLI entry point
-tests/            49 pytest tests
+run_text_abuse.py text-abuse classifier report as JSON
+tests/            59 pytest tests
 ```

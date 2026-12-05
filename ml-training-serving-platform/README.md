@@ -136,6 +136,19 @@ seeded random generator so every run is reproducible.
   On the default seeded run (20,000 events): candidate AUC 0.8802 vs
   naive OFI-rule AUC 0.8661, accuracy 0.808 vs majority 0.609 — gate
   promotes (AUC delta 0.0141).
+- **Payroll exception model** (`ml_platform/payroll_features.py`) —
+  added Dec 5, 2026 for the Workday Machine Learning Engineer, Payroll
+  role (JR-0108977): the same training / evaluation stack applied to
+  synthetic payroll pay-period records. `featurize_payroll_record`
+  engineers overtime share, gross-pay variance vs the prior period,
+  deduction ratio, and timecard-edit rate from raw pay-period fields
+  (zero denominators guarded); `train_payroll_model` fits a logistic
+  regression on those features and `flag_exceptions` scores fresh
+  records and returns the ones needing administrator review, highest
+  score first, with the two features that pushed each record hardest
+  toward review. On the default seeded run (2,000 train / 500 test):
+  accuracy 0.7060, precision 0.7395, recall 0.9008, AUC 0.7314.
+  Run it with `python3 run_payroll_demo.py`.
 - **Performance monitoring** (`ml_platform/monitoring.py`): records
   per-request latency and error observations per model version, computes
   rolling p50/p95/p99 latency and error-rate windows over a bounded
@@ -175,6 +188,7 @@ ml-training-serving-platform/
   run_agent_demo.py         # agentic demo: validate -> package -> promote with approval
   run_market_data_demo.py   # market-data demo: ingest -> featurize -> train -> gate
   run_runtime_services_demo.py  # AI Runtime Services demo: console -> release -> guarded serve -> reconcile
+  run_payroll_demo.py       # payroll demo: featurize -> train -> evaluate -> flag exceptions
   ml_platform/
     __init__.py
     data.py                 # synthetic dataset generation
@@ -191,6 +205,7 @@ ml-training-serving-platform/
     monitoring.py           # per-version latency/error tracking, rolling percentiles, SLO alerts
     agent_runtime.py        # MCP-style tool registry, portable model packaging, agent runtime
     runtime_services.py     # runtime console, release manager, serving-path guardrails, real-time + batch
+    payroll_features.py     # payroll pay-period featurization, exception model, review flagging
   tests/
     test_data.py
     test_training.py
@@ -207,6 +222,7 @@ ml-training-serving-platform/
     test_agent_runtime.py   # packaging, tool registry, agent tasks, guardrails
     test_distributed_training.py
     test_runtime_services.py  # console, releases, guardrails, stream/batch reconcile
+    test_payroll_features.py  # payroll featurization, exception-model training/eval, flagging
 ```
 
 ## Run it
@@ -216,6 +232,7 @@ python3 run_demo.py            # full end-to-end demo (incl. decisioning)
 python3 run_agent_demo.py      # agentic demo: validate -> package -> promote
 python3 run_market_data_demo.py  # market-data demo: ingest -> featurize -> train -> gate
 python3 run_runtime_services_demo.py  # AI Runtime Services demo: console -> release -> guarded serve -> reconcile
+python3 run_payroll_demo.py    # payroll demo: featurize -> train -> evaluate -> flag exceptions
 python3 -m pytest -q           # test suite
 ```
 

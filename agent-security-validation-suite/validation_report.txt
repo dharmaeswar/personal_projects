@@ -23,3 +23,13 @@ Session monitor anomalies in demo session: 3
 ABAC / CARDS attribute-repository scenarios: 13/13 passed (4 allowed, 9 denied)
 
 Autonomous detection/response scenarios: 8/8 passed
+
+Orchestrated pipeline scenarios: 5/5 passed
+
+SECURITY AUTOMATION PIPELINE RUN demo-run
+--------------------------------------------------
+ingested=6 malformed=0 (error rate 0.0%) notes=1 signals=7 findings=1
+actions executed=5 pending approval=0 run=0.00s
+SLOs: MET
+
+  [bf-10.0.0.7-1000] brute_force (confidence 0.90, severity 4): 6 failed logins in 60s from 10.0.0.7 [signals: s0, s1, s2, s3, s4, s5]

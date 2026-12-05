@@ -40,6 +40,19 @@ eval is reproducible with no model cost.
   automatically (revoke session, quarantine host, block indicator) while
   holding destructive actions (disable account, isolate network) for
   human approval. Responses are idempotent per finding id.
+- **Orchestrated security pipeline** (`agent_security/pipeline.py`, added
+  Dec 5, 2026 for a Security Automation role): structured alert/log rows
+  plus free-text incident/triage notes flow through one staged run —
+  ingest, normalize, detect, respond, report. Notes are turned into
+  signals by a deterministic keyword extractor that keeps the matched
+  phrase on the signal (the stand-in for the LLM-driven analysis step;
+  no real LLM is called). Every finding carries an explanation (detector,
+  confidence, evidence, contributing signal ids); responses reuse the
+  idempotent responder, and re-running a run id returns the cached
+  report without re-executing anything. `PipelineHealth` tracks
+  per-stage counts, error rate, actions executed vs pending approval,
+  and checks fixed SLOs (max 1% error rate, max 5 pending approvals,
+  60 s run budget) — breaches are listed, not hidden.
 - **Eval runner** (`agent_security/evals.py`): scores the suites and
   reports bypass rate, false-positive rate, and per-category results.
 
@@ -71,7 +84,14 @@ python -m pytest -q
   bursts and egress spikes detected with sessions revoked, privilege
   escalation held for human approval, known-bad indicators quarantined,
   and below-threshold signals left alone.
-- Tests: **41 pytest tests, all passing** (18 guardrail/MCP/monitor + 13 ABAC + 10 autonomous).
+- Orchestrated pipeline scenarios: **5/5 passed** — brute force detected
+  from mixed structured rows + a triage note, malformed rows dropped and
+  counted with the SLO breach reported, privilege escalation from a note
+  alone held for approval, a clean run with no findings, and a re-run of
+  the same run id served from cache with nothing executed twice. Demo
+  run: 6 ingested, 0 malformed, 1 note, 7 signals, 1 finding, 5 actions
+  executed, SLOs met.
+- Tests: **54 pytest tests, all passing** (18 guardrail/MCP/monitor + 13 ABAC + 10 autonomous + 13 pipeline).
 
 ## Notes and limits
 
@@ -79,5 +99,8 @@ python -m pytest -q
   are invented for this harness; the SSN and card number are fake.
 - Detectors are fixed regex rules, not a learned model: they show the
   eval-harness shape (cases, scoring, authorization boundaries, monitoring),
-  not production detection science.
+  not production detection science. The pipeline's note extractor is the
+  same kind of stand-in: it maps analyst phrases to signals
+  deterministically and is not an LLM call, so it shows the orchestration
+  and explainability shape, not LLM-driven analysis.
 - The harness runs locally in plain Python (standard library + pytest).

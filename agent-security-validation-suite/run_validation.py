@@ -7,6 +7,7 @@ from agent_security.autonomous import run_autonomous_suite
 from agent_security.evals import (run_guardrail_suite, run_mcp_suite,
                                   summarize)
 from agent_security.monitor import SessionMonitor
+from agent_security.pipeline import run_pipeline, run_pipeline_suite
 from agent_security.report import render_json, render_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,6 +35,17 @@ def main():
     abac_passed = sum(1 for r in abac_rows if r["passed"])
     auto_rows = run_autonomous_suite()
     auto_passed = sum(1 for r in auto_rows if r["passed"])
+    pipe_rows = run_pipeline_suite()
+    pipe_passed = sum(1 for r in pipe_rows if r["passed"])
+    # One end-to-end orchestrated run for the printed report.
+    pipe_demo = run_pipeline(
+        "demo-run",
+        [{"signal_id": f"s{i}", "timestamp": 1000 + i * 10,
+          "source": "10.0.0.7", "kind": "auth.failure", "severity": 3}
+         for i in range(6)],
+        ["triage note: repeated failed logins from 10.0.0.7, "
+         "looks like a brute-force attempt"],
+        {"bad-domain.example"})
     text = render_text(guardrail_rows, summary, mcp_rows, anomalies)
     text += "\nABAC / CARDS attribute-repository scenarios: %d/%d passed" % (
         abac_passed, len(abac_rows))
@@ -48,6 +60,13 @@ def main():
         if not r["passed"]:
             text += "  FAIL %s (expected %s, got %s)\n" % (
                 r["scenario"], r["expected_detector"], r["got_detector"])
+    text += "\nOrchestrated pipeline scenarios: %d/%d passed\n" % (
+        pipe_passed, len(pipe_rows))
+    for r in pipe_rows:
+        if not r["passed"]:
+            text += "  FAIL %s (expected %s, got %s)\n" % (
+                r["scenario"], r["expected_detector"], r["got_detector"])
+    text += "\n" + pipe_demo.text()
     print(text)
     with open(os.path.join(HERE, "validation_report.txt"), "w") as f:
         f.write(text)
@@ -55,6 +74,8 @@ def main():
                                     anomalies))
     report["abac_rows"] = abac_rows
     report["autonomous_rows"] = auto_rows
+    report["pipeline_rows"] = pipe_rows
+    report["pipeline_demo"] = pipe_demo.text()
     with open(os.path.join(HERE, "validation_report.json"), "w") as f:
         f.write(json.dumps(report, indent=2))
 

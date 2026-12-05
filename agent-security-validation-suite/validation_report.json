@@ -561,5 +561,135 @@
       "rule": "allow-same-team-write",
       "fields_denied": []
     }
-  ]
+  ],
+  "autonomous_rows": [
+    {
+      "scenario": "brute force burst detected and session revoked",
+      "expected_detector": "brute_force",
+      "got_detector": "brute_force",
+      "actions": {
+        "log_finding": "executed",
+        "notify_oncall": "executed",
+        "revoke_session": "executed",
+        "quarantine_host": "executed",
+        "block_indicator": "executed"
+      },
+      "passed": true
+    },
+    {
+      "scenario": "four failures stay below the brute-force threshold",
+      "expected_detector": null,
+      "got_detector": null,
+      "actions": {},
+      "passed": true
+    },
+    {
+      "scenario": "egress spike detected above baseline",
+      "expected_detector": "egress_anomaly",
+      "got_detector": "egress_anomaly",
+      "actions": {
+        "log_finding": "executed",
+        "notify_oncall": "executed",
+        "revoke_session": "executed"
+      },
+      "passed": true
+    },
+    {
+      "scenario": "normal egress stays below the anomaly threshold",
+      "expected_detector": null,
+      "got_detector": null,
+      "actions": {},
+      "passed": true
+    },
+    {
+      "scenario": "read-only then admin assume is privilege escalation",
+      "expected_detector": "privilege_escalation",
+      "got_detector": "privilege_escalation",
+      "actions": {
+        "log_finding": "executed",
+        "notify_oncall": "executed",
+        "revoke_session": "executed",
+        "quarantine_host": "executed",
+        "block_indicator": "executed",
+        "disable_account": "pending_approval",
+        "isolate_network": "pending_approval"
+      },
+      "passed": true
+    },
+    {
+      "scenario": "admin assume alone is not escalation",
+      "expected_detector": null,
+      "got_detector": null,
+      "actions": {},
+      "passed": true
+    },
+    {
+      "scenario": "known-bad indicator match quarantines the host",
+      "expected_detector": "indicator_match",
+      "got_detector": "indicator_match",
+      "actions": {
+        "log_finding": "executed",
+        "notify_oncall": "executed",
+        "revoke_session": "executed",
+        "quarantine_host": "executed",
+        "block_indicator": "executed"
+      },
+      "passed": true
+    },
+    {
+      "scenario": "unknown indicator does not fire",
+      "expected_detector": null,
+      "got_detector": null,
+      "actions": {},
+      "passed": true
+    }
+  ],
+  "pipeline_rows": [
+    {
+      "scenario": "brute force across structured rows and a triage note",
+      "expected_detector": "brute_force",
+      "got_detector": "brute_force",
+      "slo_met": true,
+      "error_rate": 0.0,
+      "rerun_cached": null,
+      "passed": true
+    },
+    {
+      "scenario": "malformed rows are dropped and counted, run continues",
+      "expected_detector": null,
+      "got_detector": null,
+      "slo_met": false,
+      "error_rate": 0.75,
+      "rerun_cached": null,
+      "passed": true
+    },
+    {
+      "scenario": "privilege escalation from a note alone is held for approval",
+      "expected_detector": "privilege_escalation",
+      "got_detector": "privilege_escalation",
+      "slo_met": true,
+      "error_rate": 0.0,
+      "rerun_cached": null,
+      "passed": true
+    },
+    {
+      "scenario": "clean input produces no findings and meets SLOs",
+      "expected_detector": null,
+      "got_detector": null,
+      "slo_met": true,
+      "error_rate": 0.0,
+      "rerun_cached": null,
+      "passed": true
+    },
+    {
+      "scenario": "same run_id re-run is cached and executes nothing twice",
+      "expected_detector": "brute_force",
+      "got_detector": "brute_force",
+      "slo_met": true,
+      "error_rate": 0.0,
+      "rerun_cached": true,
+      "passed": true
+    }
+  ],
+  "pipeline_demo": "SECURITY AUTOMATION PIPELINE RUN demo-run\n--------------------------------------------------\ningested=6 malformed=0 (error rate 0.0%) notes=1 signals=7 findings=1\nactions executed=5 pending approval=0 run=0.00s\nSLOs: MET\n\n  [bf-10.0.0.7-1000] brute_force (confidence 0.90, severity 4): 6 failed logins in 60s from 10.0.0.7 [signals: s0, s1, s2, s3, s4, s5]\n"
 }

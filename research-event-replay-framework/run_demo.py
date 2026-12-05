@@ -7,6 +7,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from replay.algo_selection import (
+    compare_algos,
+    crowd_percentile,
+    seeded_peer_costs,
+)
 from replay.backtest import backtest_ticks
 from replay.execution import execution_summary
 from replay.ingest import generate_ticks, read_ticks_csv, write_ticks_csv
@@ -59,6 +64,25 @@ def main() -> None:
           f"{exec_result['implementation_shortfall_bps']:.1f} bps, VWAP "
           f"slippage {exec_result['vwap_slippage_bps']:.1f} bps, "
           f"estimated impact {exec_result['estimated_impact_bps']:.1f} bps")
+
+    # Broker-algo selection: same 10,000-share buy, four algos ranked
+    # by total expected cost, then benchmarked against a seeded crowd.
+    comparison = compare_algos(
+        es_bars, 10_000, "buy", avg_daily_volume=1_000_000,
+        volatility_bps=120.0,
+    )
+    ranked = {r["algo"]: r for r in comparison["results"]}
+    rank_line = ", ".join(
+        f"{a} {ranked[a]['total_expected_cost_bps']:.1f} bps"
+        for a in comparison["ranking"])
+    print(f"algo comparison (buy 10,000): ranked {rank_line}; "
+          f"recommended {comparison['recommended_algo']}")
+    peers = seeded_peer_costs(200, seed=7, mean_bps=140.0, sd_bps=15.0)
+    best_cost = ranked[comparison["recommended_algo"]][
+        "total_expected_cost_bps"]
+    print(f"crowd benchmark: recommended algo cost {best_cost:.1f} bps "
+          f"beats {crowd_percentile(best_cost, peers):.0f}% of 200 "
+          f"seeded peer executions")
 
     sched = Scheduler(Cluster(total_cpus=8, total_mem_gb=32))
     job = sched.submit("nightly-replay", cpus=4, mem_gb=16,

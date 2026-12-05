@@ -21,6 +21,7 @@ trading, and no claim about any real firm, fund, or strategy is involved.
 | `replay/replay.py` | Simulation / replay loop | Merges many symbol streams into one strictly time-ordered event stream; deterministic tie-breaking; time-window slicing; trade-bar aggregation |
 | `replay/backtest.py` | Research tooling | Momentum signal over bar closes, no-lookahead backtest, total return / Sharpe / max drawdown |
 | `replay/execution.py` | Agency execution analytics | TWAP/VWAP child-order slicing, participation-capped fills against replayed bars, implementation shortfall vs arrival, VWAP slippage, square-root-law market-impact estimate |
+| `replay/algo_selection.py` | Broker-algo selection | TWAP / VWAP / POV / implementation-shortfall schedules on the same parent order and bars, ranked by total expected cost (shortfall + impact); per-asset-class profiles (equity, FX, bond, futures); crowd benchmark percentile against seeded peer executions |
 | `replay/scheduler.py` | HPC job scheduling (Slurm-style) | FIFO queue, CPU/memory accounting, jobs wait when the cluster is full, bounded retries on failure |
 | `cpp/ingest_core.cpp` | Throughput-critical C++17 core | Allocation-light parse loop over raw tick CSVs; per-symbol counts, volume, min/max price; bad rows counted, never silently dropped |
 
@@ -43,6 +44,14 @@ job scheduled and completed.
 application):** added `replay/execution.py` — the agency execution analytics
 above — plus its tests and a demo execution run, for a role built around
 back-testing/simulation environments and execution research.
+
+**Update, Dec 2026 (Bloomberg — Senior Quant Analyst, Trading Decision
+Tools application):** added `replay/algo_selection.py` — broker-algo
+selection and comparison (TWAP / VWAP / POV / implementation-shortfall),
+ranked by total expected cost, with per-asset-class profiles and a
+crowd-benchmark percentile, plus its tests and a demo comparison run,
+for a role built around TCA, broker-algo selection tools, market impact
+and trading optimizations across equities, FX, bonds and futures.
 
 ## Design notes
 

@@ -3,7 +3,8 @@
 End-to-end statistical tooling for running trustworthy A/B tests at scale:
 experiment design (power / sample size), CUPED variance reduction, group
 sequential monitoring, causal-inference estimators (difference-in-differences,
-uplift) and Bayesian decision rules — all on seeded synthetic data.
+uplift), multi-armed bandits (epsilon-greedy, Thompson sampling) and
+Bayesian decision rules — all on seeded synthetic data.
 
 Nothing here touches real users or real experiment data. Ground-truth
 parameters are written into the generator so every estimate can be checked
@@ -15,6 +16,12 @@ from exp_platform.design import (
     sample_size_continuous,
     minimum_detectable_effect,
     check_srm,
+)
+from exp_platform.bandits import (
+    bandit_report,
+    epsilon_greedy_choice,
+    run_bandit,
+    thompson_choice,
 )
 from exp_platform.cuped import cuped_adjust, cuped_theta
 from exp_platform.sequential import obf_boundaries, sequential_decision
@@ -49,6 +56,10 @@ __all__ = [
     "sample_size_continuous",
     "minimum_detectable_effect",
     "check_srm",
+    "bandit_report",
+    "epsilon_greedy_choice",
+    "run_bandit",
+    "thompson_choice",
     "cuped_adjust",
     "cuped_theta",
     "obf_boundaries",

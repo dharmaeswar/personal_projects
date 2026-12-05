@@ -52,6 +52,15 @@ real experimentation-platform experience at Robinhood.
    significant regression. `model_measurement_report` runs all four on
    seeded synthetic data and returns a plain dict.
 
+8. **Multi-armed bandits** (`exp_platform/bandits.py`, added
+   Dec 2026) — the adaptive-testing half of a personalization
+   experimentation role: epsilon-greedy and Thompson sampling
+   (Beta-Bernoulli) over Bernoulli-reward arms, plus a seeded
+   simulation that reports pulls, reward and regret against the oracle
+   arm. `bandit_report` runs both policies and a fixed-split uniform
+   baseline on the same arms so the regret saving is measured, not
+   asserted.
+
 ## Results (seeded run — `python run_demo.py`)
 
 - Synthetic A/B test: 20,000 users per variant, baseline 10%, true lift
@@ -82,13 +91,18 @@ real experimentation-platform experience at Robinhood.
   invalid events are all missing `user_id` (2% of events).
 - Guardrail check (checkout success, 20,000 per variant): control 0.612
   vs treatment 0.611, p = 0.837 — no breach, ship is not blocked.
+- Multi-armed bandits (3 arms, true rates 10% / 13% / 11%, 5,000
+  rounds, seed 42): uniform split earns 580 rewards (regret 70,
+  best-arm share 33.7%); epsilon-greedy earns 624 (regret 26, best-arm
+  share 82.8%); Thompson sampling earns 605 (regret 45, best-arm share
+  77.5%). Both adaptive policies beat the fixed split on regret.
 
 ## How to run
 
 ```bash
 pip install -r requirements.txt
 python run_demo.py        # prints the full workflow on seeded data
-python -m pytest -q       # 37 tests
+python -m pytest -q       # 47 tests
 ```
 
 ## Layout
@@ -102,8 +116,11 @@ python -m pytest -q       # 37 tests
 - `exp_platform/commercial.py` — geo-holdout impact, channel attribution
 - `exp_platform/model_measurement.py` — offline champion/challenger
   comparison, metric definitions, logging validation, guardrail checks
+- `exp_platform/bandits.py` — epsilon-greedy and Thompson sampling
+  bandits, seeded regret simulation
 - `tests/test_design.py`, `tests/test_platform.py`,
-  `tests/test_commercial.py`, `tests/test_model_measurement.py` — 37 tests
+  `tests/test_commercial.py`, `tests/test_model_measurement.py`,
+  `tests/test_bandits.py` — 47 tests
 
 ## Honest limits
 

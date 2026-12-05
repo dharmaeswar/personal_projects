@@ -8,6 +8,7 @@ from exp_platform.commercial import (
     commercial_measurement_report,
 )
 from exp_platform.model_measurement import model_measurement_report
+from exp_platform.bandits import bandit_report
 
 
 def main():
@@ -73,6 +74,15 @@ def main():
           f"{meas['guardrail']['rate_treatment']:.3f}, "
           f"p = {meas['guardrail']['p_value']:.3f}, "
           f"breach = {meas['guardrail']['breach']}")
+
+    bandits = bandit_report([0.10, 0.13, 0.11], n_rounds=5000, seed=42)
+    for policy in ("uniform", "epsilon_greedy", "thompson"):
+        res = bandits["results"][policy]
+        print(f"Bandit {policy}: reward {res['total_reward']:.0f}, "
+              f"regret {res['regret']:.0f}, best-arm share "
+              f"{res['best_arm_pull_share']:.1%}")
+    print(f"Bandit winner (lowest regret): "
+          f"{bandits['lowest_regret_policy']}")
 
 
 if __name__ == "__main__":

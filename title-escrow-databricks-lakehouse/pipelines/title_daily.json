@@ -1,0 +1,46 @@
+{
+  "alerts": {
+    "dq_failure_blocks_gold": true,
+    "on_failure": "data-eng-oncall"
+  },
+  "description": "Daily title/escrow lakehouse load: Auto Loader bronze ingest, Delta MERGE + SCD Type 2 silver, gold marts, RAG features, Lakebase operational-store sync, AI-ready embedding index + DQ framework + MCP server.",
+  "name": "title_daily",
+  "schedule": "0 6 * * *",
+  "tasks": [
+    {
+      "name": "bronze_ingest",
+      "retries": 1,
+      "source": "landing/title_orders",
+      "type": "autoloader"
+    },
+    {
+      "name": "silver_merge",
+      "retries": 1,
+      "scd2": true,
+      "source": "bronze/orders",
+      "target": "silver/dim_title_order",
+      "type": "delta_merge"
+    },
+    {
+      "name": "gold_marts",
+      "retries": 1,
+      "source": "silver",
+      "target": "gold",
+      "type": "databricks_sql"
+    },
+    {
+      "name": "serving_sync",
+      "retries": 1,
+      "source": "silver/dim_title_order",
+      "target": "serving.db",
+      "type": "lakebase_sync"
+    },
+    {
+      "name": "ai_ready",
+      "retries": 1,
+      "source": "gold",
+      "target": "gold/order_embeddings + ai_ready_report.json",
+      "type": "embedding_index_dq_mcp"
+    }
+  ]
+}

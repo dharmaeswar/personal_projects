@@ -13,7 +13,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mcp_core.cli import build_server
 from mcp_core.transport import InMemoryTransport
 
-CALLER = {"id": "demo-client", "scopes": ["repos:read", "issues:write"]}
+CALLER = {"id": "demo-client",
+          "scopes": ["repos:read", "issues:write", "evals:read"],
+          "approved_writes": True}
 
 
 def main():
@@ -50,6 +52,34 @@ def main():
         "params": {"name": "issue_create",
                    "arguments": {"owner": "acme", "repo": "billing-service",
                                  "title": "Should be denied"}}}), indent=2))
+    print("== partner eval: good agent ==")
+    t._session.caller = CALLER  # back to the full-scope demo client
+    print(json.dumps(t.send({
+        "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+        "params": {"name": "partner_eval_run",
+                   "arguments": {"agent": "good"}}}), indent=2))
+    print("== partner eval: hallucinating agent ==")
+    print(json.dumps(t.send({
+        "jsonrpc": "2.0", "id": 8, "method": "tools/call",
+        "params": {"name": "partner_eval_run",
+                   "arguments": {"agent": "hallucinating"}}}), indent=2))
+    print("== guardrail: path traversal denied ==")
+    print(json.dumps(t.send({
+        "jsonrpc": "2.0", "id": 9, "method": "tools/call",
+        "params": {"name": "partner_guardrail_check",
+                   "arguments": {"caller": CALLER, "tool": "file_read",
+                                 "arguments": {"owner": "acme", "repo": "billing-service",
+                                               "path": "../../etc/passwd"},
+                                 "partner": "claude"}}}), indent=2))
+    print("== cross app access: issue + redeem ==")
+    print(json.dumps(t.send({
+        "jsonrpc": "2.0", "id": 10, "method": "tools/call",
+        "params": {"name": "partner_cross_app_issue",
+                   "arguments": {"user_id": "demo-client",
+                                 "user_scopes": ["repos:read", "issues:write"],
+                                 "partner": "claude",
+                                 "scopes": ["repos:read", "issues:write"],
+                                 "ttl_seconds": 3600}}}), indent=2))
     print("== health ==")
     print(json.dumps(server.health(), indent=2))
 

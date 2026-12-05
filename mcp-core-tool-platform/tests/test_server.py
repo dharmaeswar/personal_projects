@@ -25,7 +25,9 @@ def test_full_session_flow():
     server, t = _session()
     tools = t.send({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
     assert [tool["name"] for tool in tools["tools"]] == [
-        "repo_search", "issue_create", "file_read"]
+        "repo_search", "issue_create", "file_read",
+        "partner_eval_run", "partner_guardrail_check",
+        "partner_cross_app_issue"]
     result = t.send({
         "jsonrpc": "2.0", "id": 3, "method": "tools/call",
         "params": {"name": "repo_search", "arguments": {"query": "billing"}}})

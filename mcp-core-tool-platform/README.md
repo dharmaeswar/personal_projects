@@ -63,6 +63,35 @@ standard library only at runtime; pytest for tests.
   seeded file). They exist to exercise the protocol end to end; nothing
   here touches a real repository.
 
+## Partner Integrations (new in 0.2.0)
+
+The Partner Integrations surface sits on top of the MCP core: partner apps
+(Google Workspace, Microsoft 365, Slack, Claude, ChatGPT) reach content
+through the same versioned, scope-checked tools, with three controls that
+keep agent connections safe (`mcp_core/partner.py`):
+
+- **Evals** — seeded scenarios score whether an agent picks the right tool
+  with the right arguments. A good agent passes 3/3; a sloppy one fails on
+  wrong arguments; a hallucinating one is caught inventing tools that do
+  not exist. Run it as the `partner_eval_run` tool (`agent`: `good`,
+  `sloppy`, or `hallucinating`).
+- **Guardrails** — enterprise policy checked before a tool runs, as the
+  `partner_guardrail_check` tool: unknown tools, partners reaching outside
+  their allowed tool list, missing scopes, path traversal (`..` or absolute
+  paths), and write tools without recorded human approval are all denied
+  with a named rule, and every decision is audited.
+- **Cross App Access** — a user links a partner app once and the partner
+  gets a scoped, expiring token derived from the user's own scopes, so it
+  connects without a separate sign-in and never holds more privilege than
+  the user. Tokens are bound to one partner, expire, and can be revoked;
+  issue them with the `partner_cross_app_issue` tool.
+
+```bash
+python run_demo.py   # also runs a good-agent eval, a hallucinating-agent eval,
+                     # a denied path-traversal guardrail check, and a Cross App
+                     # Access token issue
+```
+
 ## Run it
 
 ```bash
@@ -86,6 +115,7 @@ mcp_core/
   server.py     MCPServer dispatch, sessions, metrics, health
   transport.py  stdio + in-memory transports
   demo_tools.py synthetic demo tools over seeded data
+  partner.py    Partner Integrations: evals, guardrails, Cross App Access
   cli.py        demo CLI
-tests/          54 tests across the protocol, registry, authz, and server
+tests/          73 tests across the protocol, registry, authz, server, and partner surface
 ```

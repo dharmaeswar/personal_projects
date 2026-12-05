@@ -3,6 +3,12 @@
 from .authz import Authorizer
 from .demo_tools import (file_read, file_read_spec, issue_create,
                          issue_create_spec, repo_search, repo_search_spec)
+from .partner import (CrossAppAccess, EvalHarness, Guardrails,
+                      partner_cross_app_issue_handler,
+                      partner_cross_app_issue_spec,
+                      partner_eval_run_handler, partner_eval_run_spec,
+                      partner_guardrail_check_handler,
+                      partner_guardrail_check_spec)
 from .prompts import Prompt, PromptRegistry
 from .resources import Resource, ResourceRegistry
 from .server import MCPServer
@@ -26,6 +32,23 @@ def build_server():
         spec = spec_fn()
         tools.register(ToolSpec(spec["name"], spec["description"],
                                 spec["inputSchema"], handlers[spec["name"]],
+                                scopes=spec["scopes"]))
+
+    # Partner Integrations surface: evals, guardrails, Cross App Access.
+    eval_harness = EvalHarness()
+    guardrails = Guardrails(tools)
+    cross_app = CrossAppAccess()
+    partner_handlers = {
+        "partner_eval_run": partner_eval_run_handler(eval_harness),
+        "partner_guardrail_check": partner_guardrail_check_handler(guardrails),
+        "partner_cross_app_issue": partner_cross_app_issue_handler(cross_app),
+    }
+    for spec_fn in (partner_eval_run_spec, partner_guardrail_check_spec,
+                    partner_cross_app_issue_spec):
+        spec = spec_fn()
+        tools.register(ToolSpec(spec["name"], spec["description"],
+                                spec["inputSchema"],
+                                partner_handlers[spec["name"]],
                                 scopes=spec["scopes"]))
 
     resources = ResourceRegistry()

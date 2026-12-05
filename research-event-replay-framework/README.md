@@ -20,6 +20,7 @@ trading, and no claim about any real firm, fund, or strategy is involved.
 | `replay/store.py` | Columnar data platform | Parquet with dictionary-encoded symbol/side columns and Snappy compression; symbol and time-range reads; measured compression ratio vs CSV |
 | `replay/replay.py` | Simulation / replay loop | Merges many symbol streams into one strictly time-ordered event stream; deterministic tie-breaking; time-window slicing; trade-bar aggregation |
 | `replay/backtest.py` | Research tooling | Momentum signal over bar closes, no-lookahead backtest, total return / Sharpe / max drawdown |
+| `replay/execution.py` | Agency execution analytics | TWAP/VWAP child-order slicing, participation-capped fills against replayed bars, implementation shortfall vs arrival, VWAP slippage, square-root-law market-impact estimate |
 | `replay/scheduler.py` | HPC job scheduling (Slurm-style) | FIFO queue, CPU/memory accounting, jobs wait when the cluster is full, bounded retries on failure |
 | `cpp/ingest_core.cpp` | Throughput-critical C++17 core | Allocation-light parse loop over raw tick CSVs; per-symbol counts, volume, min/max price; bad rows counted, never silently dropped |
 
@@ -34,7 +35,14 @@ python3 -m venv .venv
 
 Demo run (10,000 synthetic ticks, 2 symbols): CSV + Parquet written,
 Parquet read back, 10,000 events replayed in order, one-millisecond bars built,
-momentum backtest run, one Slurm-style job scheduled and completed.
+momentum backtest run, TWAP agency execution simulated (10,000-share buy with
+implementation shortfall, VWAP slippage and impact estimate), one Slurm-style
+job scheduled and completed.
+
+**Update, Dec 2026 (UBS — Global Markets, Agency Quantitative Research
+application):** added `replay/execution.py` — the agency execution analytics
+above — plus its tests and a demo execution run, for a role built around
+back-testing/simulation environments and execution research.
 
 ## Design notes
 

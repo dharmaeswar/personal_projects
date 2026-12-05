@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from replay.backtest import backtest_ticks
+from replay.execution import execution_summary
 from replay.ingest import generate_ticks, read_ticks_csv, write_ticks_csv
 from replay.replay import ReplayEngine, to_bars
 from replay.scheduler import Cluster, Scheduler
@@ -45,6 +46,19 @@ def main() -> None:
     print(f"backtest: {result['trades']} trades, total return "
           f"{result['total_return']:.4f}, Sharpe {result['sharpe']:.2f}, "
           f"max drawdown {result['max_drawdown']:.4f}")
+
+    # Agency execution: buy 10,000 shares across the ES bars.
+    es_bars = to_bars([t for t in ticks_a if t.side == "T"], bar_ns=1_000_000)
+    exec_result = execution_summary(
+        es_bars, 10_000, "buy", avg_daily_volume=1_000_000,
+        volatility_bps=120.0, schedule="twap",
+    )
+    print(f"execution (TWAP buy 10,000): filled "
+          f"{exec_result['filled_qty']}/{exec_result['total_qty']} at "
+          f"avg {exec_result['avg_fill_price']:.2f}, shortfall "
+          f"{exec_result['implementation_shortfall_bps']:.1f} bps, VWAP "
+          f"slippage {exec_result['vwap_slippage_bps']:.1f} bps, "
+          f"estimated impact {exec_result['estimated_impact_bps']:.1f} bps")
 
     sched = Scheduler(Cluster(total_cpus=8, total_mem_gb=32))
     job = sched.submit("nightly-replay", cpus=4, mem_gb=16,

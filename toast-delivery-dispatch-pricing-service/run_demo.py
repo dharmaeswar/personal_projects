@@ -1,4 +1,5 @@
 """Demo: one order from creation to delivery, plus a refunded order."""
+from delivery.assignment import optimize_dispatch
 from delivery.dispatch import Driver
 from delivery.money import format_cents
 from delivery.service import DeliveryService
@@ -30,6 +31,20 @@ def main() -> None:
           f"(fee {format_cents(refund.delivery_fee_refund_cents)} + "
           f"food {format_cents(refund.food_refund_cents)})")
     print(f"ledger total refunded: {format_cents(svc.refunds.total_refunded_cents())}")
+
+    # Batch dispatch: 3 orders, 3 drivers. Cost = 2*driver-to-pickup
+    # distance + 10*active deliveries (the distance/load part of the
+    # single-order matching score). The exact Hungarian solver picks
+    # the minimum-total-cost assignment for the whole batch at once.
+    cost = [
+        [2.4, 17.0, 16.0],   # order 1: drivers at 1.2 / 3.5 / 8.0 km
+        [4.0, 12.0, 10.0],   # order 2: drivers at 2.0 / 1.0 / 5.0 km
+        [12.0, 15.0, 3.0],   # order 3: drivers at 6.0 / 2.5 / 1.5 km
+    ]
+    result = optimize_dispatch(cost)
+    print(f"batch dispatch ({result.method}): pairs {result.pairs} "
+          f"total cost {result.total_cost:.1f} "
+          f"unassigned {result.unassigned_orders}")
 
 
 if __name__ == "__main__":

@@ -6,6 +6,13 @@ of a restaurant ordering product: price a delivery, match the best driver,
 track the order in real time, and refund money correctly when things go
 wrong — backend service plus REST API, end to end.
 
+**Updated Dec 5, 2026** with a batch dispatch assignment optimizer
+(`delivery/assignment.py`: exact Hungarian matching + a simulated-annealing
+metaheuristic) as the role project for the **DoorDash Operations Research
+Scientist** application (Greenhouse 8430275, Sunnyvale, CA) — the same
+dispatching problem, solved for a whole batch of orders at once instead of
+one order at a time.
+
 **All data is synthetic and seeded.** No real restaurant, driver, guest, or
 payment data is used, and nothing here is a claim about any real Toast
 system or a production service.
@@ -25,6 +32,7 @@ refunds, where correctness is not negotiable.
 |---|---|
 | `delivery/pricing.py` | **Delivery pricing** — base fee + per-mile + per-minute in integer cents, surge multiplier from the demand ratio (active orders / available drivers), free delivery over $35 |
 | `delivery/dispatch.py` | **Driver matching** — eligible drivers only (online, under 3 active deliveries, within 15 km); score = 2×distance − 5×rating + 10×load, lowest wins, ties by driver id; ETA from distance + load |
+| `delivery/assignment.py` | **Batch dispatch optimizer** — exact Hungarian min-cost bipartite matching (O(n³), rectangular matrices, `None` = ineligible pair, orders with no eligible driver listed unassigned); simulated-annealing metaheuristic for large batches (greedy start, swap/reassign moves, geometric cooling, seeded for reproducibility); `optimize_dispatch` picks exact below 12×12 and the metaheuristic above |
 | `delivery/tracking.py` | **Real-time backbone** — strict status state machine (CREATED → QUOTED → ASSIGNED → PICKED_UP → EN_ROUTE → DELIVERED, CANCELLED only before pickup); every change publishes an event to an in-memory broker modelling enterprise messaging |
 | `delivery/refunds.py` | **Money movement** — cancel before pickup refunds fee + food in full; after pickup refunds half the fee + full food; delivered orders refund only a named item issue; idempotency keys so a retried refund never pays twice |
 | `delivery/service.py` | **Orchestration + persistence split** — orders live in a relational-style record (PostgreSQL model: exact money in integer cents); history lives in the ordered event log (DynamoDB model) |
@@ -35,7 +43,7 @@ refunds, where correctness is not negotiable.
 ```bash
 python3 run_demo.py
 python3 -m delivery.server        # API on http://127.0.0.1:8080
-python3 -m pytest -q              # 24 tests
+python3 -m pytest -q              # 37 tests
 ```
 
 ## Demo run (seeded, reproducible)
@@ -45,13 +53,18 @@ python3 -m pytest -q              # 24 tests
   **17 min**; order walked to DELIVERED with **6 events** published.
 - Cancelled order refunded **$21.44** (fee $3.44 + food $18.00); ledger
   total refunded **$21.44**.
+- Batch dispatch of 3 orders across 3 drivers: exact Hungarian assignment
+  pairs [(0, 0), (1, 1), (2, 2)] at total cost **17.4**, nothing unassigned.
 
 ## Tests
 
-`python3 -m pytest -q` — **24 tests pass**: pricing (6, incl. surge tiers
+`python3 -m pytest -q` — **37 tests pass**: pricing (6, incl. surge tiers
 and the $35 free-delivery boundary), dispatch (6, incl. load beating
 distance and offline/full-driver exclusion), service flow + refunds (9,
-incl. half-fee after pickup and idempotent refunds), live HTTP API (3).
+incl. half-fee after pickup and idempotent refunds), live HTTP API (3),
+batch assignment (13, incl. Hungarian vs brute force, rectangular and
+forbidden-pair cases, negative costs, simulated annealing reaching the
+optimum, determinism for a seed, and auto solver selection).
 
 ## Honest limits
 

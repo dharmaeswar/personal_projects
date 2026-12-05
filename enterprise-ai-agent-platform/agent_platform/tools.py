@@ -9,6 +9,13 @@ connector without changing the registry or the agents.
 from __future__ import annotations
 
 from .models import Tool
+from .payments import (
+    PAYMENTS_POLICY_DOCS,
+    flag_anomalies,
+    lookup_transaction,
+    payments_index,
+    settlement_date,
+)
 
 
 class ToolError(ValueError):
@@ -70,11 +77,54 @@ def _check_limit(ticker: str, **_: object) -> str:
     return f"{ticker.upper()} weight {weight:.2f}% — {status}."
 
 
+def _search_payments_policy(query: str, **_: object) -> str:
+    index = payments_index()
+    hits = index.retrieve(query, top_k=2)
+    if not hits:
+        return "No payments policy passage matches this question."
+    return "\n".join(f"{hit['doc_id']} [{hit['title']}]: {hit['text']}"
+                     for hit in hits)
+
+
+def _lookup_transaction(txn_id: str, **_: object) -> str:
+    txn = lookup_transaction(txn_id)
+    if txn is None:
+        return f"No transaction found for {txn_id.upper()}."
+    return (f"{txn['txn_id']}: {txn['merchant']} charged "
+            f"${txn['amount']:.2f} {txn['currency']} via {txn['channel']}, "
+            f"country {txn['country']}, card country {txn['card_country']}, "
+            f"status {txn['status']}.")
+
+
+def _flag_anomalies(**_: object) -> str:
+    flagged = flag_anomalies()
+    if not flagged:
+        return "No anomalous transactions in the seeded data."
+    lines = [f"{len(flagged)} anomalous transaction(s):"]
+    for item in flagged:
+        lines.append(f"  {item['txn_id']}: " + "; ".join(item["reasons"]))
+    return "\n".join(lines)
+
+
+def _settlement_status(txn_id: str, **_: object) -> str:
+    txn = lookup_transaction(txn_id)
+    if txn is None:
+        return f"No transaction found for {txn_id.upper()}."
+    settle = settlement_date(txn["date"])
+    return (f"{txn['txn_id']}: status {txn['status']}; "
+            f"transaction date {txn['date'].isoformat()}, "
+            f"settles {settle.isoformat()} (T+1 business day).")
+
+
 _HANDLERS = {
     "search_documents": _search_documents,
     "query_holdings": _query_holdings,
     "portfolio_value": _portfolio_value,
     "check_limit": _check_limit,
+    "search_payments_policy": _search_payments_policy,
+    "lookup_transaction": _lookup_transaction,
+    "flag_anomalies": _flag_anomalies,
+    "settlement_status": _settlement_status,
 }
 
 
@@ -101,11 +151,31 @@ class ToolRegistry:
         self.register(Tool("check_limit", "Check a holding against the 5% single-name limit",
                            ["holdings:read", "limits:read"], ["ticker"]))
 
+    def register_payments_tools(self) -> None:
+        """Register the payments agent pack tools (scope payments:read)."""
+        self.register(Tool("search_payments_policy",
+                           "Search payments policy passages (chargebacks, "
+                           "settlement, refunds, PCI, dispute evidence)",
+                           ["payments:read"], ["query"]))
+        self.register(Tool("lookup_transaction",
+                           "Look up a seeded transaction by id",
+                           ["payments:read"], ["txn_id"]))
+        self.register(Tool("flag_anomalies",
+                           "Flag anomalous transactions in the seeded data",
+                           ["payments:read"], []))
+        self.register(Tool("settlement_status",
+                           "Settlement date (T+1 business day) for a transaction",
+                           ["payments:read"], ["txn_id"]))
+
     def get(self, name: str) -> Tool:
         try:
             return self._tools[name]
         except KeyError:
             raise ToolError(f"unknown tool {name!r}") from None
+
+    def list_tools(self) -> list[Tool]:
+        """Tools in registration order, for discovery surfaces such as MCP."""
+        return list(self._tools.values())
 
     def call(self, name: str, caller_scopes: list[str], **kwargs: object) -> str:
         tool = self.get(name)

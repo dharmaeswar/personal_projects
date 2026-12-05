@@ -4,7 +4,15 @@ HTTP API. Standard library only; deterministic and offline by design.
 """
 
 from .connectors import AppConnector, DatabaseConnector, DocumentConnector
+from .mcp import MCPServer
 from .memory import Memory
+from .model_providers import (
+    AzureCognitiveServicesProvider,
+    ModelProvider,
+    ModelResponse,
+    ProviderRegistry,
+    VertexAIProvider,
+)
 from .models import Agent, Run, Tool, Workflow, WorkflowStep
 from .orchestrator import Orchestrator
 from .registry import AgentRegistry
@@ -14,8 +22,10 @@ from .tools import ToolRegistry
 from .workflows import WorkflowEngine
 
 __all__ = [
-    "Agent", "AgentRegistry", "AppConnector", "DatabaseConnector",
-    "DocumentConnector", "Memory", "Orchestrator", "RetrievalIndex",
-    "Run", "RunStore", "Tool", "ToolRegistry", "Workflow", "WorkflowEngine",
-    "WorkflowStep",
+    "Agent", "AgentRegistry", "AppConnector",
+    "AzureCognitiveServicesProvider", "DatabaseConnector",
+    "DocumentConnector", "MCPServer", "Memory", "ModelProvider",
+    "ModelResponse", "Orchestrator", "ProviderRegistry", "RetrievalIndex",
+    "Run", "RunStore", "Tool", "ToolRegistry", "VertexAIProvider",
+    "Workflow", "WorkflowEngine", "WorkflowStep",
 ]

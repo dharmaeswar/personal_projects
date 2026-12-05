@@ -14,6 +14,16 @@ credentials. The agents are deterministic rule-based policies, so every
 run is reproducible offline; a live LLM plugs into the same orchestrator
 step interfaces. Standard library only, plus pytest for tests.
 
+Updated Dec 5, 2026 for **C.H. Robinson — Software Engineering III, AI
+Platform (Req R49929)**: the team builds shared tools, frameworks and
+patterns so product teams ship faster, including agentic workflows. Two
+new modules target that surface directly — `model_providers.py` (one
+interface for cloud-hosted models, Azure Cognitive Services and Google
+Vertex AI) and `mcp.py` (an MCP JSON-RPC 2.0 adapter over the tool
+registry, so agents discover and call tools through a typed, versioned,
+scope-checked protocol) — plus `ToolRegistry.list_tools()` to publish tool
+contracts for discovery.
+
 ## The problem
 
 An enterprise agent platform has to do four things at once: let teams ship
@@ -56,12 +66,25 @@ as a separate module with tests.
 - `agent_platform/service.py` — HTTP API (stdlib `http.server`):
   `POST /agents`, `GET /agents`, `POST /agents/{id}/deploy`,
   `POST /agents/{id}/ask`, `GET /runs/{id}`, `GET /health`.
+- `agent_platform/model_providers.py` — cloud-hosted model interface:
+  `ModelProvider.complete()` with usage (tokens, latency) on every
+  response. `AzureCognitiveServicesProvider` and `VertexAIProvider` are
+  deterministic offline stubs answering only from a seeded prompt map;
+  an unseeded prompt raises instead of inventing an answer. A real
+  deployment swaps the stub body for an HTTP call; agents and the
+  registry never change. `ProviderRegistry` resolves providers by name.
+- `agent_platform/mcp.py` — MCP JSON-RPC 2.0 adapter over the tool
+  registry: `initialize` negotiates the protocol version,
+  `tools/list` publishes each tool's typed input schema, `tools/call`
+  validates arguments and enforces caller scopes before dispatch.
+  Standard error codes; notifications get no response; batches supported.
 
 ## Run it
 
 ```bash
-python -m pytest -q          # 21 tests
+python -m pytest -q          # 57 tests
 python run_demo.py            # deploy an agent, answer a question, run a workflow
+python run_payments_demo.py   # merchant-support agent, anomaly scan, chargeback Q&A
 python -m agent_platform.service   # API on http://127.0.0.1:8080 (demo token: demo-token)
 ```
 
@@ -76,15 +99,49 @@ python -m agent_platform.service   # API on http://127.0.0.1:8080 (demo token: d
   (transient error), succeeds on retry (2 attempts), and all 3 steps are
   checkpointed in the run store.
 
+## Payments agent pack (added Dec 2026 for the Worldpay Senior Associate AI Engineer role, Req R0077896)
+
+The same platform, pointed at payments work — the posting's team builds
+digital agents, conversational AI, intelligent automation and pattern
+recognition for a payments enterprise, with GenAI/RAG and MLOps:
+
+- **Merchant-support agent** (`payments.py`): answers chargeback,
+  settlement, refund, PCI and dispute-evidence questions only from
+  retrieved policy passages and transaction records, with one citation
+  per claim; a question with no matching passage says so instead of
+  guessing. Seeded policy: 120-day chargeback window, 10-business-day
+  evidence deadline, T+1 settlement, tokenized card data.
+- **Pattern recognition** (`flag_anomalies`): deterministic rules over
+  13 seeded transactions — amount over 3x the merchant median ticket,
+  velocity bursts (over 5 transactions by one merchant in one hour),
+  cross-border high-value (card country differs, amount over $200).
+  Demo run flags 8: one $480.00 outlier against a $51.88 median, one
+  $310.00 cross-border transaction, and six transactions in one hour.
+- **Payments tools** (`tools.py`, scope `payments:read`):
+  `search_payments_policy`, `lookup_transaction`, `flag_anomalies`,
+  `settlement_status` — same scope-checked, audited registry as the
+  portfolio tools. Settlement is T+1 business day: a Friday transaction
+  settles Monday.
+- `run_payments_demo.py` deploys the `merchant-support` agent, runs the
+  anomaly scan, and answers a chargeback question grounded in PAY-001.
+
 ## Honest limits
 
 - The agents are deterministic policies, not a live LLM: no prompting,
   tool-use or agent reasoning is demonstrated against a real model.
 - Retrieval uses TF-IDF-weighted token overlap, not a real embedding model, so
   ranking is keyword-driven, not semantic.
+- The payments anomaly detector is deterministic rules, not a trained
+  model: no classification, NLP or computer-vision model is trained or
+  served here, and no real payment data or API is used.
 - The API's demo token is fixed (`demo-token`); never use it in production.
 - The service is single-process with an in-memory store by default; the
   PostgreSQL schema is provided but no live database is connected.
+- The model providers are offline stubs: no Azure or Vertex AI call is
+  made, and an unseeded prompt raises rather than answering. No live
+  cloud-hosted model use is demonstrated.
+- The MCP adapter covers `initialize`, `ping`, `tools/list` and
+  `tools/call` only — no resources, prompts, sampling or stdio transport.
 - TypeScript / Node.js / React (the posting's core stack) are not used:
   this project is Python, matching Dharma's verified Python record. The
   full-stack surface is represented by the HTTP API, not a React UI.

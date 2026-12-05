@@ -17,6 +17,8 @@ from gtm_analytics.dashboards import (deep_dive_segment, finance_revenue_summary
 from gtm_analytics.metrics import compute_metrics
 from gtm_analytics.models import run_models
 from gtm_analytics.quality import all_passed, run_all_checks
+from gtm_analytics.readout import (board_summary, monthly_readout,
+                                   render_board_text, render_readout_text)
 from gtm_analytics.warehouse import (build_dimensions, build_facts, connect,
                                      init_warehouse, load_staging, record_quarantine)
 
@@ -45,9 +47,15 @@ def run(db_path=None):
     report["finance_summary"] = finance_revenue_summary(conn)
     report["product_summary"] = product_usage_summary(conn)
     report["deep_dive_enterprise"] = deep_dive_segment(conn, "Enterprise")
+    report["monthly_readout"] = monthly_readout(conn)
+    report["board_summary"] = board_summary(conn)
     out = BASE / "output" / "run_report.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, indent=2))
+    (BASE / "output" / "monthly_readout.txt").write_text(
+        render_readout_text(report["monthly_readout"]))
+    (BASE / "output" / "board_summary.txt").write_text(
+        render_board_text(report["board_summary"]))
     return report
 
 
@@ -62,4 +70,7 @@ if __name__ == "__main__":
     print(f"open pipeline: ${d['open_pipeline_usd']:,.0f} | win rate: {d['win_rate']:.0%} "
           f"| coverage: {d['pipeline_coverage_vs_quota']}x | avg cycle: {d['avg_sales_cycle_days']} days")
     print(f"revenue by month: {r['finance_summary']}")
+    print(f"monthly readout: {r['monthly_readout']['period']} revenue "
+          f"${r['monthly_readout']['recognised_revenue_usd']:,.2f} "
+          f"({r['monthly_readout']['revenue_mom_change_pct']:+.1f}% MoM)")
     print("report: output/run_report.json")

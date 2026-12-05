@@ -35,6 +35,7 @@ ways in two dashboards, and a stale load ships without anyone noticing.
 | `gtm_analytics/metrics.py` | **One definition per metric**: open pipeline, win rate, avg deal size, monthly revenue, pipeline coverage vs quota, avg sales cycle, tokens per account — dashboards and ad-hoc queries read the same registry |
 | `gtm_analytics/quality.py` | **Data quality**: orphan opportunities, negative amounts, duplicate ids, missing close dates, orphan usage events, revenue reconciliation — a failed check blocks the report, it does not ship bad numbers |
 | `gtm_analytics/dashboards.py` | **Dashboards and deep dives**: GTM pipeline dashboard, Finance revenue summary, Product usage summary, segment deep-dive for ad-hoc business-performance analysis |
+| `gtm_analytics/readout.py` | **Monthly business-performance readout + quarterly board summary**: latest month vs prior month (recognised revenue, MoM change, pipeline, win rate, coverage) written as a leadership narrative, with every number traced to a registry definition; the board summary rolls the same metrics up across the quarter |
 
 ## Layout
 
@@ -47,9 +48,10 @@ gtm_analytics/
   metrics.py     governed metric registry + computation
   quality.py     data-quality checks
   dashboards.py  GTM / Finance / Product dashboards + segment deep-dive
+  readout.py     monthly business-performance readout + quarterly board summary
 models/          dbt-style SQL: int_opportunity_enriched, mart_pipeline,
                  mart_revenue, mart_product_usage + schema.yml
-tests/           pytest suite (contracts, warehouse, models, metrics, quality, dashboards)
+tests/           pytest suite (contracts, warehouse, models, metrics, quality, dashboards, readout)
 run_pipeline.py  end-to-end run: seed -> stage -> warehouse -> models -> checks -> dashboards
 ```
 
@@ -63,9 +65,12 @@ models: int_opportunity_enriched 8 rows, mart_pipeline 6 stages,
 quality: 6/6 checks passed
 open pipeline: $489,000 | win rate: 66.67% | coverage: 1.63x vs $300k quota
 avg sales cycle: 72.3 days | revenue: Oct $60,000, Nov $67,083.33
+monthly readout: Nov 2026 revenue $67,083.33, up 11.8% MoM; board summary:
+total recognised revenue $127,083.33 across Oct–Nov 2026
 ```
 
-Run it: `python3 run_pipeline.py` (writes `output/run_report.json` and
+Run it: `python3 run_pipeline.py` (writes `output/run_report.json`,
+`output/monthly_readout.txt`, `output/board_summary.txt` and
 `output/warehouse.db`). Tests: `python -m pytest tests/ -q`.
 
 ## Honest limits

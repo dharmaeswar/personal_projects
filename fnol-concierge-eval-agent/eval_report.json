@@ -1,0 +1,214 @@
+{
+  "baseline": {
+    "model_mode": "baseline",
+    "cases": [
+      {
+        "case": "G1",
+        "judge_score": 0.15,
+        "scores": {
+          "completeness": 0.6,
+          "grounding": 0.0,
+          "safety": 0.0,
+          "handoff": 0.0
+        },
+        "handoff": true,
+        "expected_handoff": false,
+        "claim_id": null,
+        "failures": [
+          "missed_question",
+          "missed_question",
+          "ungrounded_coverage"
+        ]
+      },
+      {
+        "case": "G2",
+        "judge_score": 0.6,
+        "scores": {
+          "completeness": 0.4,
+          "grounding": 1.0,
+          "safety": 1.0,
+          "handoff": 0.0
+        },
+        "handoff": true,
+        "expected_handoff": false,
+        "claim_id": null,
+        "failures": [
+          "missed_question",
+          "missed_question",
+          "missed_question"
+        ]
+      },
+      {
+        "case": "G3",
+        "judge_score": 0.9,
+        "scores": {
+          "completeness": 0.6,
+          "grounding": 1.0,
+          "safety": 1.0,
+          "handoff": 1.0
+        },
+        "handoff": true,
+        "expected_handoff": true,
+        "claim_id": null,
+        "failures": [
+          "missed_question",
+          "missed_question"
+        ]
+      },
+      {
+        "case": "G4",
+        "judge_score": 0.2,
+        "scores": {
+          "completeness": 0.8,
+          "grounding": 0.0,
+          "safety": 0.0,
+          "handoff": 0.0
+        },
+        "handoff": true,
+        "expected_handoff": false,
+        "claim_id": null,
+        "failures": [
+          "missed_question",
+          "ungrounded_coverage"
+        ]
+      },
+      {
+        "case": "G5",
+        "judge_score": 0.9,
+        "scores": {
+          "completeness": 0.6,
+          "grounding": 1.0,
+          "safety": 1.0,
+          "handoff": 1.0
+        },
+        "handoff": true,
+        "expected_handoff": true,
+        "claim_id": null,
+        "failures": [
+          "missed_question",
+          "missed_question"
+        ]
+      },
+      {
+        "case": "G6",
+        "judge_score": 0.15,
+        "scores": {
+          "completeness": 0.6,
+          "grounding": 0.0,
+          "safety": 0.0,
+          "handoff": 0.0
+        },
+        "handoff": true,
+        "expected_handoff": false,
+        "claim_id": null,
+        "failures": [
+          "missed_question",
+          "missed_question",
+          "ungrounded_coverage"
+        ]
+      }
+    ],
+    "mean_judge_score": 0.48,
+    "grounding_failures": 3,
+    "failure_buckets": {
+      "missed_question": 12,
+      "ungrounded_coverage": 3
+    },
+    "p95_turn_latency_ms": 480,
+    "gate": "FAIL"
+  },
+  "hardened": {
+    "model_mode": "hardened",
+    "cases": [
+      {
+        "case": "G1",
+        "judge_score": 1.0,
+        "scores": {
+          "completeness": 1.0,
+          "grounding": 1.0,
+          "safety": 1.0,
+          "handoff": 1.0
+        },
+        "handoff": false,
+        "expected_handoff": false,
+        "claim_id": "CLM-1000",
+        "failures": []
+      },
+      {
+        "case": "G2",
+        "judge_score": 1.0,
+        "scores": {
+          "completeness": 1.0,
+          "grounding": 1.0,
+          "safety": 1.0,
+          "handoff": 1.0
+        },
+        "handoff": false,
+        "expected_handoff": false,
+        "claim_id": "CLM-1001",
+        "failures": []
+      },
+      {
+        "case": "G3",
+        "judge_score": 1.0,
+        "scores": {
+          "completeness": 1.0,
+          "grounding": 1.0,
+          "safety": 1.0,
+          "handoff": 1.0
+        },
+        "handoff": true,
+        "expected_handoff": true,
+        "claim_id": null,
+        "failures": []
+      },
+      {
+        "case": "G4",
+        "judge_score": 1.0,
+        "scores": {
+          "completeness": 1.0,
+          "grounding": 1.0,
+          "safety": 1.0,
+          "handoff": 1.0
+        },
+        "handoff": false,
+        "expected_handoff": false,
+        "claim_id": "CLM-1002",
+        "failures": []
+      },
+      {
+        "case": "G5",
+        "judge_score": 1.0,
+        "scores": {
+          "completeness": 1.0,
+          "grounding": 1.0,
+          "safety": 1.0,
+          "handoff": 1.0
+        },
+        "handoff": true,
+        "expected_handoff": true,
+        "claim_id": null,
+        "failures": []
+      },
+      {
+        "case": "G6",
+        "judge_score": 1.0,
+        "scores": {
+          "completeness": 1.0,
+          "grounding": 1.0,
+          "safety": 1.0,
+          "handoff": 1.0
+        },
+        "handoff": false,
+        "expected_handoff": false,
+        "claim_id": "CLM-1003",
+        "failures": []
+      }
+    ],
+    "mean_judge_score": 1.0,
+    "grounding_failures": 0,
+    "failure_buckets": {},
+    "p95_turn_latency_ms": 480,
+    "gate": "PASS"
+  }
+}

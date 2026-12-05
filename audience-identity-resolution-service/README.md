@@ -65,12 +65,52 @@ platform as a file the CRM team can load.
   `ctv_heavy` segment exports 2 valid rows, 0 quarantined, channels
   ctv 2 / desktop 1 / mobile 1.
 
+## Added for the IQVIA Senior Software Engineer (React) role (Dec 5, 2026)
+
+Throtle (an IQVIA company) builds the identity layer for healthcare
+marketing: resolve identifiers into people, build audiences, serve
+lookups fast. This project already was that layer; the additions are
+the two halves the posting names that it lacked — a React frontend and
+a PostgreSQL-modeled store, plus the AWS deploy shape.
+
+- **React dashboard** (`frontend/`, React 18 + Vite) — identity
+  lookup by type/value with the cluster and profile shown;
+  cluster table (most events first); segment builder with the
+  `ctv_heavy` / `cross_device` presets evaluated live against
+  `POST /segments/evaluate`; quarantine table with the exact failure
+  reason per row; metrics panel with counters and p50/p95 latencies.
+  A failed load shows the error instead of an empty dashboard. The
+  dev server proxies API paths to the Python service on `:8080`.
+- **PostgreSQL-modeled persistence**
+  (`identity_service/storage.py`) — the production DDL
+  (`POSTGRES_DDL`: `identity_events`, `identity_clusters`,
+  `identity_links`, `audience_exports`, JSONB/TIMESTAMPTZ) plus a
+  `SqliteIdentityStore` implementing the same tables and queries
+  against SQLite for local runs and tests; the dialect differences
+  are documented in the module, not hidden. Identifier lookup is one
+  indexed query on `identity_links`.
+- **Dashboard API** (`identity_service/api.py`) — `GET /clusters`
+  (every cluster with its profile, most events first) and
+  `GET /quarantine` (quarantined rows with reasons, newest first,
+  capped at 500). Ingest now keeps quarantined rows instead of
+  reporting and forgetting them.
+- **AWS deploy notes** (`deploy/aws.md`, `deploy/terraform/main.tf`)
+  — ECS Fargate behind an ALB, RDS Postgres, S3 export bucket with a
+  Lambda notify, API Gateway throttling, and OWASP notes. The
+  Terraform is a skeleton; nothing has been deployed to AWS.
+- Tests: 46 pytest tests (6 new: storage round-trip, export record,
+  DDL tables, cluster ordering, quarantine retention, HTTP endpoints)
+  and 4 Vitest tests for the dashboard.
+
 ## Run it
 
 ```bash
 python run_demo.py            # synthetic cross-device scenario
-python -m identity_service.api  # (or import serve() and run the server)
-pytest                        # full test suite (40 tests, all passing)
+python -m identity_service.api  # API on http://127.0.0.1:8080
+pytest                        # full test suite (46 tests, all passing)
+cd frontend && npm install && npm test   # 4 frontend tests, all passing
+npm run dev                   # Vite dev server on :5173, proxies API to :8080
+npm run build                 # production build into frontend/dist/
 ```
 
 ## Design notes and limits

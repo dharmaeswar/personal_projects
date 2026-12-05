@@ -15,6 +15,8 @@ one to document.
 Endpoints
 ---------
 - ``GET  /health``                    -> {"status": "ok"}
+- ``GET  /clusters``                  -> every cluster with its profile
+- ``GET  /quarantine``                -> quarantined rows with reasons
 - ``GET  /metrics``                   -> counters + latency percentiles
 - ``POST /events``                    -> ingest a batch of raw events;
   returns the ingest report (accepted / quarantined / threshold flag)
@@ -44,11 +46,20 @@ class IdentityService:
         self.profiles: Dict[str, IdentityProfile] = {}
         self.metrics = MetricsRegistry()
         self._accepted_events: List[dict] = []
+        # Quarantined rows, newest first, capped so a bad feed cannot
+        # grow this list without bound. The dashboard reads it back
+        # through GET /quarantine instead of re-running ingest.
+        self._quarantined: List[dict] = []
 
     def ingest_events(self, events: list, quarantine_threshold: float = 0.05) -> dict:
         with self.metrics.timer("ingest_batch_seconds"):
             report = ingest(events, quarantine_threshold=quarantine_threshold)
             self._accepted_events.extend(report.accepted)
+            self._quarantined = [
+                {"event": item.event, "reason": item.reason}
+                for item in report.quarantined
+            ] + self._quarantined
+            self._quarantined = self._quarantined[:500]
             self.graph = IdentityGraph()
             self.profiles = build_profiles(self.graph, self._accepted_events)
         self.metrics.incr("events_accepted", len(report.accepted))
@@ -79,6 +90,18 @@ class IdentityService:
             self.metrics.incr("segment_evaluations")
             return result
 
+    def list_clusters(self) -> List[dict]:
+        """Every resolved cluster with its profile, most events first."""
+        profiles = sorted(
+            self.profiles.values(),
+            key=lambda p: (-p.event_count, p.cluster_id),
+        )
+        return [profile.to_dict() for profile in profiles]
+
+    def quarantined(self) -> List[dict]:
+        """Quarantined rows with their failure reasons, newest first."""
+        return list(self._quarantined)
+
 
 def make_handler(service: IdentityService):
     class Handler(BaseHTTPRequestHandler):
@@ -106,6 +129,10 @@ def make_handler(service: IdentityService):
                 return self._send(200, {"status": "ok"})
             if path == "/metrics":
                 return self._send(200, service.metrics.snapshot())
+            if path == "/clusters":
+                return self._send(200, {"clusters": service.list_clusters()})
+            if path == "/quarantine":
+                return self._send(200, {"quarantined": service.quarantined()})
             parts = [unquote(p) for p in path.split("/") if p]
             if len(parts) == 3 and parts[0] == "identities":
                 try:
@@ -154,3 +181,4 @@ if __name__ == "__main__":
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+

@@ -9,6 +9,12 @@ Built for the Citi — Full Stack Developer (AVP), Inventory Orchestration
 application (Req 261011970, Irving, TX): microservices, REST APIs,
 event-driven messaging, containerisation and CI/CD.
 
+Updated Dec 5, 2026 for the Flexport — Software Engineer II, Warehouse
+Management Systems application (Greenhouse 8448613, Bellevue, WA): a full
+WMS layer on top of the orchestration service — inbound receiving and
+putaway, replenishment, outbound pick / pack / ship, and warehouse
+automation integration. See "Warehouse Management Systems (WMS)" below.
+
 **Demo project. Synthetic data only.** No real retailer, warehouse, order
 history, or customer is involved, and nothing here is a production
 deployment. All stock levels, SKUs, and orders are seeded demo data.
@@ -41,6 +47,41 @@ deployment. All stock levels, SKUs, and orders are seeded demo data.
   `Deployment` + `Service` manifests, and a GitHub Actions workflow that
   runs the tests and builds the image.
 
+## Warehouse Management Systems (WMS) — added Dec 5, 2026
+
+`inventory_orchestration/wms.py` (`WmsService`) wraps the orchestration
+service and models the floor of a fulfillment warehouse, the way the
+Flexport WMS team describes it: inbound, outbound, replenishment, order
+management, inventory management, and warehouse-automation integrations.
+
+- **Inbound** — `receive` books an ASN into the receiving area; `putaway`
+  moves received units into bulk storage and on-hand stock at a named
+  bin location. Putting away more than was received is rejected.
+- **Replenishment** — a minimum level per SKU/warehouse pick face;
+  `check_replenishment` opens one task per low face (capped by bulk
+  stock, never duplicated while one is open), and `replenish` moves units
+  from bulk storage onto the pick face. On-hand totals do not change —
+  the units stay in the warehouse, they just change location.
+- **Outbound** — `pick` takes an allocated order's units off the pick
+  face (and refuses when the face is short, pointing at replenishment),
+  `pack` packs a picked line, and `ship` ships only once every pick for
+  the order is packed — then consumes the reservation and decrements
+  on-hand stock, like fulfilment. Stock drops at ship time, not pick time.
+- **Automation integration** — `dispatch_automation_task` hands a task
+  (`convey`, `asrs_retrieve`, `sort`) to warehouse automation and
+  `ack_automation_task` records its `done` / `failed` answer; a task can
+  only be acked once.
+- **Events** — every step publishes a schema-validated `wms.*` event
+  (`wms.received`, `wms.putaway`, `wms.replenishment_requested`,
+  `wms.replenished`, `wms.picked`, `wms.packed`, `wms.shipped`,
+  `wms.automation_task`, `wms.automation_ack`), so WMS, automation and
+  connected systems stay consistent without calling each other.
+- **API** — `POST /v1/wms/receive`, `/v1/wms/putaway`,
+  `GET /v1/wms/replenishment`, `POST /v1/wms/replenish`,
+  `POST /v1/wms/pick|pack|ship`, `GET/POST /v1/wms/automation/tasks`,
+  `POST /v1/wms/automation/tasks/{id}/ack`, `GET /v1/wms` (receiving /
+  bulk / pick-face / on-hand per SKU and warehouse).
+
 ## Run it
 
 ```bash
@@ -66,3 +107,6 @@ python3 -m pytest tests/ -q
 
 21 tests: service allocation/backorder/idempotency, event-schema
 enforcement and replay, and the live HTTP API on an ephemeral port.
+16 more tests cover the WMS layer (`tests/test_wms.py`): receive/putaway,
+replenishment, the pick/pack/ship flow and its guards, and automation
+dispatch/ack — 37 tests in total, all passing.

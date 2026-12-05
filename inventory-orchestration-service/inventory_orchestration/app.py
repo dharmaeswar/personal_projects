@@ -12,6 +12,17 @@ Endpoints:
   POST /v1/orders/{id}/cancel
   POST /v1/restock          {"sku", "warehouse", "qty"}
   GET  /v1/events?topic=&after=   event log, newest last
+  GET  /v1/wms                receiving / bulk / pick-face view
+  POST /v1/wms/receive        {"asn_id", "sku", "warehouse", "qty"}
+  POST /v1/wms/putaway        {"asn_id", "sku", "warehouse", "qty", "location"}
+  GET  /v1/wms/replenishment  open replenishment tasks (checks pick faces)
+  POST /v1/wms/replenish      {"task_id"}
+  POST /v1/wms/pick           {"order_id", "warehouse"}
+  POST /v1/wms/pack           {"pick_id"}
+  POST /v1/wms/ship           {"order_id"}
+  GET  /v1/wms/automation/tasks
+  POST /v1/wms/automation/tasks        {"kind", "order_id", "warehouse"}
+  POST /v1/wms/automation/tasks/{id}/ack {"result": "done" | "failed"}
 """
 
 import json
@@ -22,11 +33,13 @@ from urllib.parse import parse_qs, urlparse
 from .events import EventValidationError
 from .service import InventoryService, OrderError
 from .store import demo_store
+from .wms import WmsError, WmsService
 
 UI_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.html")
 
 
-def make_handler(service):
+def make_handler(service, wms=None):
+    wms = wms or WmsService(service)
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):  # keep test output clean
             pass
@@ -92,6 +105,12 @@ def make_handler(service):
                 topic = query.get("topic", [None])[0]
                 after = int(query.get("after", ["0"])[0])
                 self._json(200, service.bus.events(topic=topic, after=after))
+            elif parsed.path == "/v1/wms":
+                self._json(200, wms.wms_view())
+            elif parsed.path == "/v1/wms/replenishment":
+                self._json(200, wms.check_replenishment())
+            elif parsed.path == "/v1/wms/automation/tasks":
+                self._json(200, wms.list_automation_tasks())
             else:
                 self._json(404, {"error": "not found"})
 
@@ -118,9 +137,50 @@ def make_handler(service):
                         200,
                         service.restock(body.get("sku"), body.get("warehouse"), body.get("qty")),
                     )
+                elif parsed.path == "/v1/wms/receive":
+                    self._json(
+                        201,
+                        wms.receive(
+                            body.get("asn_id"),
+                            body.get("sku"),
+                            body.get("warehouse"),
+                            body.get("qty"),
+                        ),
+                    )
+                elif parsed.path == "/v1/wms/putaway":
+                    self._json(
+                        200,
+                        wms.putaway(
+                            body.get("asn_id"),
+                            body.get("sku"),
+                            body.get("warehouse"),
+                            body.get("qty"),
+                            body.get("location"),
+                        ),
+                    )
+                elif parsed.path == "/v1/wms/replenish":
+                    self._json(200, wms.replenish(body.get("task_id")))
+                elif parsed.path == "/v1/wms/pick":
+                    self._json(
+                        201, wms.pick(body.get("order_id"), body.get("warehouse"))
+                    )
+                elif parsed.path == "/v1/wms/pack":
+                    self._json(200, wms.pack(body.get("pick_id")))
+                elif parsed.path == "/v1/wms/ship":
+                    self._json(200, wms.ship(body.get("order_id")))
+                elif parsed.path == "/v1/wms/automation/tasks":
+                    self._json(
+                        201,
+                        wms.dispatch_automation_task(
+                            body.get("kind"), body.get("order_id"), body.get("warehouse")
+                        ),
+                    )
+                elif parsed.path.startswith("/v1/wms/automation/tasks/") and parsed.path.endswith("/ack"):
+                    task_id = parsed.path.split("/")[5]
+                    self._json(200, wms.ack_automation_task(task_id, body.get("result")))
                 else:
                     self._json(404, {"error": "not found"})
-            except (OrderError, EventValidationError, KeyError) as exc:
+            except (OrderError, WmsError, EventValidationError, KeyError) as exc:
                 self._json(400, {"error": str(exc)})
 
     return Handler

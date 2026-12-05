@@ -13,6 +13,7 @@ history is involved, and nothing here is a production deployment.
 from .events import EventBus, EventValidationError
 from .service import InventoryService
 from .store import Store, demo_store
+from .wms import WmsError, WmsService
 
 __all__ = [
     "EventBus",
@@ -20,4 +21,6 @@ __all__ = [
     "InventoryService",
     "Store",
     "demo_store",
+    "WmsError",
+    "WmsService",
 ]

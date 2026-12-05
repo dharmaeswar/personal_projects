@@ -18,6 +18,16 @@ TOPIC_SCHEMAS = {
     "order.fulfilled": {"order_id": str, "sku": str, "qty": int},
     "order.backordered": {"order_id": str, "sku": str, "qty": int, "short_qty": int},
     "order.cancelled": {"order_id": str},
+    # Warehouse Management Systems (WMS) topics.
+    "wms.received": {"asn_id": str, "sku": str, "warehouse": str, "qty": int},
+    "wms.putaway": {"asn_id": str, "sku": str, "warehouse": str, "qty": int, "location": str},
+    "wms.replenishment_requested": {"task_id": str, "sku": str, "warehouse": str, "qty": int},
+    "wms.replenished": {"task_id": str, "sku": str, "warehouse": str, "qty": int},
+    "wms.picked": {"pick_id": str, "order_id": str, "sku": str, "warehouse": str, "qty": int},
+    "wms.packed": {"pick_id": str, "order_id": str, "sku": str, "warehouse": str, "qty": int},
+    "wms.shipped": {"order_id": str, "sku": str, "qty": int},
+    "wms.automation_task": {"task_id": str, "kind": str, "order_id": str, "warehouse": str},
+    "wms.automation_ack": {"task_id": str, "result": str},
 }
 
 

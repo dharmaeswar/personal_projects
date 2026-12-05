@@ -34,6 +34,15 @@ same `plan / retrieve / answer / validate` interfaces.
 - **Evaluation harness** (`harness.py`) — run representative cases,
   score them, and write a JSONL observability log (one record per case
   plus a summary record) so runs can be replayed and compared.
+- **Deployment Strategist scoping** (`scoping.py`) — the non-technical
+  half of an FDE engagement, added Dec 5, 2026 for the Databricks
+  Deployment Strategist (P-1634) role: quantify a pilot's business value
+  (TCO/ROI, payback months), draw the MVP scope line with an explicit
+  out-of-scope list, write the PRD that guides the build team, and check
+  pilot readiness (exec sponsor, measurable success criteria, timeline
+  of 12 weeks or less, travel within 50%). The demo scopes the chosen
+  use case at $390,000 gross annual value, 2.25x ROI and a 3.7-month
+  payback, and writes `prd.md`.
 - **Production-readiness gate** (`readiness.py`) — explicit thresholds
   on pass rate, grounding, p95 latency, cost per case and PII leaks.
   The demo exits non-zero while any check fails.

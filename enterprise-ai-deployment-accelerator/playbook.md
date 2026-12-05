@@ -9,7 +9,7 @@ Use case: Answer employee questions from policy documents with citations, escala
 - Passed: 5 (pass rate 100%)
 - Mean correctness: 0.90
 - Mean grounding: 1.00
-- p95 latency: 0.17 ms
+- p95 latency: 0.26 ms
 - Total cost: $0.0007
 - PII leaks: 0
 
@@ -19,7 +19,7 @@ Use case: Answer employee questions from policy documents with citations, escala
 
 - [PASS] eval pass rate: 1.00 vs minimum 0.8
 - [PASS] mean grounding: 1.00 vs minimum 0.9
-- [PASS] p95 latency: 0.17 ms vs maximum 2000.0 ms
+- [PASS] p95 latency: 0.26 ms vs maximum 2000.0 ms
 - [PASS] cost per case: $0.0001 vs maximum $0.05
 - [PASS] PII leaks: 0 leaks vs maximum 0
 

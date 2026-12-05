@@ -13,7 +13,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from enterprise_ai_deployment import (  # noqa: E402
     Agent, DocStore, Document, EvalCase, ReadinessGate,
-    build_enterprise_tools, evaluate_readiness, generate_playbook,
+    build_enterprise_tools, build_prd, check_pilot_readiness,
+    define_mvp, evaluate_readiness, generate_playbook,
+    PilotScope, quantify_value,
     rank_use_cases, run_eval, UseCase,
 )
 
@@ -77,6 +79,35 @@ def main() -> int:
     chosen = ranked[0]["use_case"]
     print(f"Chosen use case: {chosen.name} "
           f"(score {ranked[0]['score']}, tier {ranked[0]['tier']})")
+
+    # Deployment Strategist scoping: quantify the value, draw the MVP
+    # line, write the PRD, and check the pilot is ready to start.
+    scope = PilotScope(
+        use_case=chosen.name,
+        problem="Support staff answer the same policy questions by hand, "
+                "so answers are slow and inconsistent across teams.",
+        annual_hours_saved=4000,
+        loaded_hourly_cost_usd=85.0,
+        error_cost_avoided_usd=50000,
+        deployment_cost_usd=120000,
+        mvp_features=["Answer from policy docs with citations",
+                      "Escalate ungrounded questions to a human"],
+        out_of_scope=["Contract summarisation", "Multi-language support"],
+        success_criteria=[
+            {"metric": "resolution rate", "target": 0.7, "unit": "share"},
+            {"metric": "handle time cut", "target": 30, "unit": "%"},
+        ],
+        timeline_weeks=8, exec_sponsor="CIO", travel_pct=25.0,
+    )
+    value = quantify_value(scope)
+    define_mvp(scope)
+    Path("prd.md").write_text(build_prd(scope, value), encoding="utf-8")
+    pilot = check_pilot_readiness(scope)
+    print(f"Pilot value: ${value['gross_annual_value_usd']:,.0f} gross, "
+          f"{value['roi_multiple']}x ROI, "
+          f"{value['payback_months']}-month payback; "
+          f"pilot ready: {'YES' if pilot['passed'] else 'NO'}")
+    print("Wrote prd.md")
 
     results, summary = run_eval(agent, CASES, log_path="evaluation_log.jsonl")
     for result in results:

@@ -19,6 +19,8 @@ from .agent import Agent, Answer
 from .graders import Grade, grade_answer
 from .harness import EvalCase, EvalResult, EvalSummary, run_eval
 from .readiness import ReadinessGate, ReadinessReport, evaluate_readiness
+from .scoping import (PilotScope, build_prd, check_pilot_readiness,
+                      define_mvp, quantify_value)
 from .playbook import generate_playbook
 
 __all__ = [
@@ -29,5 +31,7 @@ __all__ = [
     "Grade", "grade_answer",
     "EvalCase", "EvalResult", "EvalSummary", "run_eval",
     "ReadinessGate", "ReadinessReport", "evaluate_readiness",
+    "PilotScope", "build_prd", "check_pilot_readiness", "define_mvp",
+    "quantify_value",
     "generate_playbook",
 ]

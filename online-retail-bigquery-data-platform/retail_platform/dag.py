@@ -15,6 +15,9 @@ TASKS = {
     "dataform_models": {"deps": ["build_gold"], "retries": 1},
     "validate": {"deps": ["dataform_models"], "retries": 1},
     "metadata_and_cost": {"deps": ["validate"], "retries": 1},
+    "feature_store": {"deps": ["build_gold"], "retries": 1},
+    "ai_workflow": {"deps": ["feature_store"], "retries": 1},
+    "sdlc_review": {"deps": ["metadata_and_cost"], "retries": 1},
 }
 
 

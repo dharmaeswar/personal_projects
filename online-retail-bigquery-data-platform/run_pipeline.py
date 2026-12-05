@@ -10,8 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from retail_platform import api, cost, dag, dataform_runner, generate, ingest
-from retail_platform import metadata, transforms, validation
+from retail_platform import ai_workflow, api, cost, dag, dataform_runner
+from retail_platform import feature_store, generate, ingest
+from retail_platform import metadata, sdlc_framework, transforms, validation
 
 WORK = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("work")
 DATA = WORK / "data"
@@ -106,6 +107,52 @@ def main():
         state["cost"] = cost_report
         return {"tables": len(registry["tables"])}
 
+    def feature_store_build():
+        conn = ingest.connect(DB)
+        try:
+            report = feature_store.write_report(
+                conn, "2026-11-15", OUT / "feature_store.json")
+        finally:
+            conn.close()
+        state["feature_store"] = report
+        return {"customer_features": report["customer_features"],
+                "product_features": report["product_features"],
+                "leaked": report["leakage"]["leaked"],
+                "mismatches": report["consistency"]["mismatches"]}
+
+    def ai_workflow_run():
+        conn = ingest.connect(DB)
+        try:
+            runs = [ai_workflow.run_agent_workflow(
+                {"intent": "daily revenue by category",
+                 "start_date": "2026-11-01", "end_date": "2026-11-15"}, conn),
+                ai_workflow.run_agent_workflow(
+                {"intent": "customer lifetime value"}, conn)]
+            report = ai_workflow.write_report(runs, OUT / "ai_workflow.json")
+        finally:
+            conn.close()
+        state["ai_workflow"] = report
+        return {"runs": report["runs"], "approved": report["approved"],
+                "needs_review": report["needs_review"]}
+
+    def sdlc_review():
+        reviews = [sdlc_framework.review_new_event({
+            "name": "return_initiated",
+            "fields": {"event_id": "string", "event_ts": "timestamp",
+                       "order_id": "string", "reason": "string",
+                       "customer_email": "string"},
+            "owner": "embedded-data-eng",
+            "retention_days": 365,
+            "pii_fields": ["customer_email"],
+            "pii_handling": {"customer_email": "hash before warehouse load"},
+            "description": "Customer starts a return for an order.",
+        })]
+        report = sdlc_framework.write_report(reviews, OUT / "sdlc_review.json")
+        state["sdlc"] = report
+        return {"reviews": report["reviews"],
+                "approved": report["approved"],
+                "blocked": report["blocked"]}
+
     callables = {
         "ingest_bronze": ingest_bronze,
         "dedupe_and_quarantine": dedupe_and_quarantine,
@@ -115,6 +162,9 @@ def main():
         "dataform_models": dataform_models,
         "validate": validate,
         "metadata_and_cost": metadata_and_cost,
+        "feature_store": feature_store_build,
+        "ai_workflow": ai_workflow_run,
+        "sdlc_review": sdlc_review,
     }
     results = dag.run_dag(dag.TASKS, callables)
     failed = [k for k, v in results.items() if v["status"] == "failed"]
@@ -146,6 +196,18 @@ def main():
         f"{state['validation']['failed']} failed",
         f"- Dataform models: {[(m['table'], m['rows']) for m in state['dataform']]}",
         f"- Metadata registry tables: {state['registry_tables']}",
+        f"- Feature store (as of 2026-11-15): "
+        f"{state['feature_store']['customer_features']} customer features, "
+        f"{state['feature_store']['product_features']} product features, "
+        f"leakage: {state['feature_store']['leakage']['leaked']}, "
+        f"train/serve mismatches: "
+        f"{state['feature_store']['consistency']['mismatches']}",
+        f"- AI workflow runs: {state['ai_workflow']['runs']} "
+        f"({state['ai_workflow']['approved']} approved, "
+        f"{state['ai_workflow']['needs_review']} needs review)",
+        f"- SDLC event reviews: {state['sdlc']['reviews']} "
+        f"({state['sdlc']['approved']} approved, "
+        f"{state['sdlc']['blocked']} blocked)",
         f"- Storage: {state['cost']['total_gb']} GB, "
         f"${state['cost']['storage_cost_usd_per_month']}/month (model)",
         f"- Daily report scan saving, partitioned + clustered: "

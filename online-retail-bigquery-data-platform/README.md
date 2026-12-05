@@ -77,6 +77,38 @@ data platform for a retailer.
   `GET /health`, `GET /orders?limit=`, `GET /customers/<id>`,
   `GET /metrics/daily-revenue`, `GET /quality`.
 
+## Added Dec 5, 2026 — feature store, AI code generation, SDLC data contracts
+
+Updated for a **Thumbtack — Senior Data Engineer** role (Embedded Data
+Engineering, commercial operations). The JD asks for data marts and
+feature stores, AI models for code generation with agents in the
+workflow, and a framework for data-thinking in the SDLC — three new
+modules, all running locally with the standard library only:
+
+- **Feature store** (`retail_platform/feature_store.py`, run with
+  `python run_pipeline.py`) — point-in-time customer features (30d/90d
+  orders and spend, days since last order, lifetime value) and product
+  features (30d orders, revenue, buyers) as of 2026-11-15, computed
+  only from silver rows on or before the cutoff. A serve path
+  recomputes the same features live, and a consistency check compares
+  every stored row with the serve path: **400 customers, 150 products,
+  0 leakage, 0 train/serve mismatches**.
+- **AI-assisted code generation** (`retail_platform/ai_workflow.py`) —
+  a template library turns a spec (intent + date range) into a SQL
+  transform with a written plan; every generated transform is validated
+  before approval (no `SELECT *`, tables and columns must exist, fact
+  scans need a date filter). Clean low-risk transforms are auto-approved;
+  anything flagged waits for human review. Demo run: 2 workflows, both
+  approved, 0 needing review. No hosted model is called — the generator
+  is deterministic; the module is the guardrail around generation.
+- **SDLC data contracts** (`retail_platform/sdlc_framework.py`) — an
+  event-contract review for new product events: snake_case naming, no
+  duplicate of an existing event, required base fields (`event_id`,
+  `event_ts`), allowed types, a named owner, a retention window
+  (30–2555 days), declared handling for every PII field, and a
+  description. Demo review of a `return_initiated` event: approved, 0
+  findings; a proposal with gaps is blocked with each gap named.
+
 ## Run it
 
 ```bash

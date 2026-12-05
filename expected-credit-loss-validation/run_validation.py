@@ -16,6 +16,13 @@ from ecl_model import (
     monitoring_report,
     portfolio_ecl,
 )
+from multifamily import (
+    generate_multifamily_portfolio,
+    loan_ecl,
+    multifamily_validation_report,
+    simulate_portfolio_losses,
+    simulate_realised_defaults,
+)
 from portfolio import generate_portfolio, simulate_realised_losses
 from rating_model import (
     generate_wholesale_portfolio,
@@ -106,6 +113,43 @@ def main():
     for flag in rating["flags"]:
         lines.append(f"    - {flag}")
     if not rating["flags"]:
+        lines.append("    - none")
+    lines.append("")
+
+    mf_loans = generate_multifamily_portfolio(n=200, seed=123)
+    mf_losses = simulate_portfolio_losses(mf_loans, n_scenarios=2000, seed=99)
+    mf_realised = simulate_realised_defaults(mf_loans, seed=7)
+    mf = multifamily_validation_report(mf_loans, mf_losses, mf_realised)
+    bench = mf["benchmark"]
+    lines += [
+        "MULTIFAMILY MORTGAGE CREDIT RISK VALIDATION",
+        "===========================================",
+        "",
+        f"Loans: {mf['total_loans']}, total balance "
+        f"${mf['total_balance']:,.2f}",
+        f"Lifetime ECL (predicted):  ${mf['total_ecl']:,.2f}",
+        f"Simulated expected loss:   ${mf['expected_loss']:,.2f}",
+        f"Coverage ratio:            {mf['coverage_ratio']:.2f}",
+        f"Economic capital (99.9%):  ${mf['economic_capital']:,.2f} "
+        f"({mf['capital_ratio']:.1%} of balance)",
+        f"Top-10 ECL share:          {mf['top10_ecl_share']:.1%}",
+        f"ECL concentration (HHI):   {mf['hhi']:.3f}",
+        f"Grade distribution:        "
+        + ", ".join(
+            f"grade {g}: {c}" for g, c in sorted(mf["grade_distribution"].items())
+        ),
+        "",
+        "PD benchmark (primary DSCR+LTV vs DSCR-only challenger):",
+        f"  Primary MAE:             {bench['primary_mae']:.3f}",
+        f"  Challenger MAE:          {bench['challenger_mae']:.3f}",
+        f"  Winner:                  {bench['winner']}",
+        "",
+        f"Multifamily verdict: {mf['verdict']}",
+        "Flags:",
+    ]
+    for flag in mf["flags"]:
+        lines.append(f"    - {flag}")
+    if not mf["flags"]:
         lines.append("    - none")
     lines.append("")
 

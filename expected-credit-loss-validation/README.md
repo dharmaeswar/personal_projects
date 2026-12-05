@@ -30,6 +30,16 @@ roles covering internal rating systems (Citi Model Validator, AVP).
   rating migration matrix and grade-distribution PSI for stability, and
   exposure concentration (top-10 share, HHI). The default simulation
   stresses the weakest grades, so calibration has a real finding to report.
+- **Multifamily mortgage credit risk** (`multifamily.py`, added for the
+  Freddie Mac Quantitative Analytics Senior — Multifamily Modeling role)
+  — annual PD from DSCR and LTV through a logistic mapping, LGD from
+  LTV (secured recovery), lifetime PD over the loan term, lifetime
+  ECL = PD x LGD x EAD, a 10-grade internal risk rating, and a Monte
+  Carlo portfolio simulation with a one-factor Gaussian copula
+  (asset correlation 0.15) that gives expected loss and economic
+  capital (99.9% VaR less expected loss). A DSCR-only challenger PD
+  model is benchmarked against the primary DSCR+LTV model on the same
+  realised defaults.
 
 ## Files
 
@@ -38,9 +48,13 @@ roles covering internal rating systems (Citi Model Validator, AVP).
   realised-loss simulation.
 - `rating_model.py` — wholesale obligor portfolio, master scale, rating
   validation (discrimination, calibration, migration, PSI, concentration).
+- `multifamily.py` — multifamily mortgage loans: DSCR/LTV PD model,
+  LGD, lifetime ECL, risk grades, one-factor Monte Carlo simulation,
+  economic capital, PD-model benchmarking.
 - `run_validation.py` — entry script; prints and writes `validation_report.txt`.
 - `tests/test_ecl.py` — 36 pytest tests.
 - `tests/test_rating.py` — 15 pytest tests.
+- `tests/test_multifamily.py` — 15 pytest tests.
 
 ## Run
 
@@ -69,6 +83,17 @@ python3 -m pytest tests/ -q
   default rate 25.0% vs calibrated PD 10.0% (z = +2.00, under-predicted),
   grade 9 AMBER. Rating verdict: **FAIL** on that one flag.
 - Top-10 exposure share 6.7% — no concentration flag.
+
+## Example output (200 multifamily loans, seeds 123 / 99 / 7)
+
+- Total balance $6,058,829,977.43; lifetime ECL $330,374,122.77;
+  simulated expected loss $326,448,798.90 — coverage ratio 1.01.
+- Economic capital (99.9% VaR less expected loss) $610,894,631.28,
+  10.1% of balance; top-10 ECL share 37.5%; ECL HHI 0.022.
+- Grade distribution: grade 3: 27, grade 4: 64, grade 5: 42, grade 6: 27,
+  grade 7: 21, grade 8: 6, grade 9: 12, grade 10: 1.
+- PD benchmark: primary (DSCR+LTV) MAE 0.215 beats the DSCR-only
+  challenger (MAE 0.232) — LTV adds predictive value. Verdict: PASS.
 
 ## Honest scope
 

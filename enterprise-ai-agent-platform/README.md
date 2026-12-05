@@ -24,6 +24,16 @@ registry, so agents discover and call tools through a typed, versioned,
 scope-checked protocol) — plus `ToolRegistry.list_tools()` to publish tool
 contracts for discovery.
 
+Updated Dec 5, 2026 for **Target — Sr Engineer, Agentic Developer AI
+Platform / ThinkTank (Req R0000482170)**: the team builds Target's
+enterprise platform for developing, evaluating, deploying, and operating
+intelligent AI agents at scale. Two new modules target that surface
+directly — `evaluation.py` (offline test suites with per-category quality
+metrics plus online sampled evaluation that flags drift against the
+offline baseline) and `observability.py` (per-run tracing spans, dashboard
+aggregates for success rate and p50/p95 latency, and alert rules that fire
+before a degrading agent reaches more users).
+
 ## The problem
 
 An enterprise agent platform has to do four things at once: let teams ship
@@ -78,11 +88,19 @@ as a separate module with tests.
   `tools/list` publishes each tool's typed input schema, `tools/call`
   validates arguments and enforces caller scopes before dispatch.
   Standard error codes; notifications get no response; batches supported.
+- `agent_platform/evaluation.py` — offline evaluation suites: scored test
+  cases with per-category pass rates and average latency, plus online
+  evaluation that samples production runs and flags drift when sampled
+  quality falls below the offline baseline.
+- `agent_platform/observability.py` — per-run tracing spans with a
+  slowest-span lookup, dashboard aggregates (success rate, p50/p95
+  latency, errors by category), and alert rules that fire when a metric
+  crosses its threshold.
 
 ## Run it
 
 ```bash
-python -m pytest -q          # 57 tests
+python -m pytest -q          # 71 tests
 python run_demo.py            # deploy an agent, answer a question, run a workflow
 python run_payments_demo.py   # merchant-support agent, anomaly scan, chargeback Q&A
 python -m agent_platform.service   # API on http://127.0.0.1:8080 (demo token: demo-token)

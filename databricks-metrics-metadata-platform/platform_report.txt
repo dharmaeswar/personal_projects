@@ -1,0 +1,14 @@
+Databricks Metrics & Metadata Platform — demo report
+Metrics registered: 3 (2 certified)
+Registry problems: none
+Tables cataloged: 4
+Catalog problems: ['table bronze.orders has no owner']
+Trust scores: {'gold.daily_revenue': 100, 'silver.orders': 75, 'bronze.orders': 25, 'dim.customer': 50}
+Total DBUs: 531.8, total cost: $212.72
+Cost by workspace: {'analytics': 131.12, 'ml': 81.6}
+Top spenders: [('nightly_revenue', 111.72), ('idle_probe', 71.6), ('ad_hoc', 19.4)]
+Budget alerts: ['workspace analytics spent $131.12 against a $100.00 budget']
+Idle clusters: none
+Team readiness: 60% (next: first_pipeline)
+Assistant eval: 4/4 passed
+Refresh DAG order: validate_metrics, sync_metadata, rollup_cost, publish_report

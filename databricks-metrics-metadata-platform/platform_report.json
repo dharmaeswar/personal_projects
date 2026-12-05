@@ -1,0 +1,105 @@
+{
+  "metrics_registered": 3,
+  "metrics_certified": 2,
+  "registry_problems": [],
+  "tables_cataloged": 4,
+  "catalog_problems": [
+    "table bronze.orders has no owner"
+  ],
+  "trust_scores": {
+    "gold.daily_revenue": 100,
+    "silver.orders": 75,
+    "bronze.orders": 25,
+    "dim.customer": 50
+  },
+  "total_dbus": 531.8,
+  "total_cost_usd": 212.72,
+  "cost_by_workspace": {
+    "analytics": 131.12,
+    "ml": 81.6
+  },
+  "top_spenders": [
+    [
+      "nightly_revenue",
+      111.72
+    ],
+    [
+      "idle_probe",
+      71.6
+    ],
+    [
+      "ad_hoc",
+      19.4
+    ]
+  ],
+  "budget_alerts": [
+    "workspace analytics spent $131.12 against a $100.00 budget"
+  ],
+  "idle_clusters": [],
+  "team": {
+    "team": "Growth Analytics",
+    "readiness": 0.6,
+    "done": [
+      "workspace_access",
+      "catalog_grants",
+      "cluster_policy"
+    ],
+    "missing": [
+      "first_pipeline",
+      "first_metric"
+    ],
+    "next_step": "first_pipeline"
+  },
+  "starter_pipeline": {
+    "dag_id": "golden_path_growth_analytics",
+    "team": "Growth Analytics",
+    "tasks": [
+      {
+        "task_id": "ingest",
+        "depends_on": [],
+        "retries": 2
+      },
+      {
+        "task_id": "validate",
+        "depends_on": [
+          "ingest"
+        ],
+        "retries": 1
+      },
+      {
+        "task_id": "silver",
+        "depends_on": [
+          "validate"
+        ],
+        "retries": 1
+      },
+      {
+        "task_id": "publish_metrics",
+        "depends_on": [
+          "silver"
+        ],
+        "retries": 1
+      }
+    ],
+    "source_table": "bronze.events",
+    "target_table": "gold.daily_revenue",
+    "schedule": "daily"
+  },
+  "assistant_eval": {
+    "passed": 4,
+    "total": 4,
+    "failures": []
+  },
+  "refresh_dag_order": [
+    "validate_metrics",
+    "sync_metadata",
+    "rollup_cost",
+    "publish_report"
+  ],
+  "refresh_dag_executed": [
+    "validate_metrics",
+    "sync_metadata",
+    "rollup_cost",
+    "publish_report"
+  ]
+}

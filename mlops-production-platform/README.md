@@ -8,7 +8,9 @@ infrastructure, monitoring with SLOs, and a GenAI/AgentOps layer (LLM
 evaluation, tracing, guardrails, cost tracking).
 
 Built as a portfolio project for the Unum Senior MLOps Engineer
-application (req 836516). All data is synthetic and seeded; no real
+application (req 836516). Extended Dec 5, 2026 for the Target Senior AI
+Engineer – Advanced AI application (R0000478792) with a prompt
+orchestration, RAG retrieval and model-API layer. All data is synthetic and seeded; no real
 customer, model, or company data is used, and nothing here touches a real
 cloud account, cluster, or model host.
 
@@ -64,6 +66,22 @@ check at every step.
   answers (every claimed number must appear in the cited context), PII
   and prompt-injection guardrails, span tracing for agent runs, and
   per-call token cost tracking against a budget.
+- **Prompt orchestration & RAG** (`mlops/prompt_orchestration.py`) —
+  versioned prompt templates, keyword retrieval over a document store,
+  token-budget context packing that names dropped docs, a model-API
+  client with retries and a fallback backend, and a one-call RAG answer
+  run that is traced, costed, guardrail-screened and gated on
+  groundedness; the model is a deterministic stub, no API calls.
+
+## Update — Dec 5, 2026 (Target Senior AI Engineer – Advanced AI, R0000478792)
+
+The prompt orchestration and RAG module above was added for this role:
+the posting asks for LLM-powered applications, model APIs, prompt
+orchestration, retrieval-augmented generation, evaluation approaches,
+observability, containers and production deployment. The demo now runs a
+full RAG answer (retrieve → pack → render → screen → model call →
+groundedness gate, PASS) alongside the existing path, with 80 pytest
+tests passing.
 
 ## Update — Dec 3, 2026 (Reddit Machine Learning Engineer, req 1016.35.5)
 
@@ -90,7 +108,8 @@ suite instead of a hardcoded count), validates the Terraform and
 Kubernetes definitions, and finishes with tuning (boosted-trees ranker,
 CV AUC 0.9957, holdout AUC 1.0), a fine-tuning evaluation (pass rate
 0.75 → 1.0, SHIP), an LLM groundedness check, guardrail screens and a
-cost summary.
+cost summary, plus a RAG orchestration run (retrieve → pack → render →
+screen → model call → groundedness gate, PASS).
 
 ## Layout
 
@@ -116,6 +135,7 @@ mlops-production-platform/
     tuning.py               # features, boosted trees, CV, search, selection
     finetune.py             # LLM fine-tune eval loop, ship/hold verdict
     agentops.py             # RAG groundedness, guardrails, tracing, cost
+    prompt_orchestration.py # prompt templates, RAG retrieval, model API
   tests/
     test_tracking.py
     test_registry.py
@@ -126,6 +146,7 @@ mlops-production-platform/
     test_tuning.py
     test_finetune.py
     test_agentops.py
+    test_prompt_orchestration.py
 ```
 
 ## Honest limits

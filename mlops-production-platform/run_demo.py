@@ -18,6 +18,9 @@ import tempfile
 
 from mlops.agentops import (AgentTracer, CostTracker, check_grounded,
                             screen_pii, screen_prompt_injection)
+from mlops.prompt_orchestration import (
+    Document, ModelApiClient, PromptRegistry, PromptTemplate, Retriever,
+    StubModelBackend, evaluate_rag_run, run_rag_answer)
 from mlops.cicd import MLPipeline, Stage, validate_workflow
 from mlops.finetune import FineTuneConfig, FineTuneRun
 from mlops.infra import (validate_k8s_deployment, validate_k8s_service,
@@ -180,6 +183,31 @@ def main() -> None:
     print(f"finetune: pass rate {result['baseline_pass_rate']} -> "
           f"{result['finetuned_pass_rate']}, fixes {result['fixes']}, "
           f"regressions {result['regressions']} -> {result['recommendation']}")
+
+    # Prompt orchestration + RAG: retrieve, pack, render, screen, call,
+    # then gate the answer on groundedness, latency and cost.
+    registry = PromptRegistry()
+    registry.register(PromptTemplate(
+        "rag-answer", "1.0",
+        "Answer the question using only the context below.\n"
+        "Question: {question}\nContext:\n{context}"))
+    retriever = Retriever([
+        Document("eval-report",
+                 "Held-out accuracy 0.92; training accuracy 0.95.",
+                 "eval-report"),
+        Document("slo-report",
+                 "Latency p95 is 180 milliseconds under load.",
+                 "slo-report"),
+    ])
+    rag_tracer = AgentTracer()
+    rag_costs = CostTracker(price_per_1k_tokens=0.01, budget_usd=5.0)
+    rag_client = ModelApiClient(StubModelBackend(fail_times=1),
+                                fallback=StubModelBackend(), max_retries=2)
+    rag_report = run_rag_answer(
+        "What is the held-out accuracy?", retriever, registry, "rag-answer",
+        rag_client, rag_tracer, rag_costs)
+    print(f"rag: {rag_report.summary()}")
+    print(f"rag gate: {evaluate_rag_run(rag_report)}")
 
 
 if __name__ == "__main__":

@@ -136,6 +136,40 @@ Run it: `python run_hcm_ontology.py` — 3 seeded HR questions (manager
 chain, leave approval, role skills), all PASS, plus a negative case the
 gate catches. Writes `hcm_ontology_report.txt`.
 
+## Merchant-payments RAG extension (added Dec 4, 2026)
+
+Same plan → retrieve → analyse → validate shape, pointed at a payments
+operations team instead of a lending desk — the domain of the Worldpay /
+Global Payments Senior Associate AI Engineer role. A conversational AI
+assistant answers merchant questions about authorization rates,
+chargeback rates and processing cost from retrieved evidence only, then
+checks every answer against network operating thresholds (maximum
+chargeback rate 1.00%, minimum authorization rate 95.00%).
+
+- **Synthetic merchants** (`bank_rag/payments.py`): three merchants with
+  seeded figures — Harbor Lane Outfitters (retail), Cascade Bistro
+  Group (restaurants), Northpeak Travel Co (travel) — each with a
+  statement document (transactions, approvals, chargebacks, gross
+  volume, interchange fees), an operations memo (settlement lag, fraud
+  patterns, decline causes) and a thresholds document.
+- **Payments agents:** `PaymentsPlanner` (numeric lookup, text lookup,
+  ratio computation, threshold check), `PaymentsAnalyst` (computes
+  authorization rate, chargeback rate and effective processing cost
+  from the packed context only; threshold verdicts are
+  within/outside limits), `PaymentsValidator` (recomputes every rate
+  from the context figures and re-checks the verdict — the analyst's
+  own numbers are never trusted).
+- **Comparison questions** pull every merchant's statement document so
+  the analyst compares from evidence, e.g. "Which merchant has the
+  highest authorization rate?" → Northpeak Travel Co at 97.15%.
+- **Seeded results:** Cascade Bistro Group is outside limits
+  (authorization 94.50% < 95.00% floor, chargeback 1.20% > 1.00% cap);
+  Harbor Lane Outfitters is within limits (96.50% / 0.65%).
+
+Run it: `python run_payments_demo.py` — default question checks
+Cascade Bistro Group against its limits; any question can be passed
+as an argument. Writes `payments_report.txt`.
+
 ## Layout
 
 - `bank_rag/corpus.py` — synthetic borrowers, figures, memos, covenants
@@ -146,8 +180,9 @@ gate catches. Writes `hcm_ontology_report.txt`.
 - `bank_rag/pipeline.py` — plan → retrieve → analyse → validate
 - `bank_rag/evaluate.py` — seeded eval set and metrics
 - `bank_rag/hcm_ontology.py` — synthetic HCM ontology, retrieval injection, grounding gate
-- `run_pipeline.py`, `run_evaluation.py`, `run_assistant.py`, `run_hcm_ontology.py` — CLI entry points
-- `tests/` — 54 pytest tests (14 for the assistant layer, 14 for the HCM ontology layer)
+- `bank_rag/payments.py` — merchant-payments corpus, planner, analyst, validator, pipeline
+- `run_pipeline.py`, `run_evaluation.py`, `run_assistant.py`, `run_hcm_ontology.py`, `run_payments_demo.py` — CLI entry points
+- `tests/` — 66 pytest tests (14 for the assistant layer, 14 for the HCM ontology layer, 12 for the payments extension)
 
 ## Notes and limits
 

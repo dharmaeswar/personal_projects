@@ -1,0 +1,7 @@
+Q: Is Cascade Bistro Group within its chargeback and authorization limits?
+Plan: numeric-lookup, threshold-check
+Retrieved: Cascade Bistro Group|payments, Cascade Bistro Group|thresholds, Harbor Lane Outfitters|thresholds
+Context: 564 chars, 7 chunks, truncated=False
+A: Cascade Bistro Group is outside limits: authorization rate 94.50% against a minimum of 95.00%, chargeback rate 1.20% against a maximum of 1.00%.
+Citations: Cascade Bistro Group|payments, Cascade Bistro Group|thresholds
+Validation: PASS

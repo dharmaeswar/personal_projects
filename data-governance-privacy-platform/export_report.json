@@ -1,0 +1,217 @@
+{
+  "subject_id": "SUBJ-1007",
+  "subject_export": {
+    "subject_id": "SUBJ-1007",
+    "requester_role": "subject",
+    "request_id": "EXP-7DFCA849BF45",
+    "records_total": 5,
+    "datasets_with_records": [
+      "loan_applications",
+      "members",
+      "support_tickets",
+      "transactions"
+    ],
+    "held_datasets": [
+      "loan_applications"
+    ],
+    "audit": {
+      "request_id": "EXP-7DFCA849BF45",
+      "subject_id": "SUBJ-1007",
+      "requester_role": "subject",
+      "datasets_searched": [
+        "loan_applications",
+        "members",
+        "support_tickets",
+        "transactions"
+      ],
+      "records_total": 5,
+      "masked_fields_total": 0
+    },
+    "entries": [
+      {
+        "dataset": "loan_applications",
+        "records_found": 1,
+        "held": true,
+        "masked_fields": 0,
+        "records": [
+          {
+            "subject_id": "SUBJ-1007",
+            "application_id": "L-5001",
+            "full_name": "Jordan Lee",
+            "ssn": "987-65-4321",
+            "income": 85000,
+            "credit_score": 712,
+            "loan_amount": 25000,
+            "street_address": "482 Maple Ave, Buffalo, NY 14201"
+          }
+        ]
+      },
+      {
+        "dataset": "members",
+        "records_found": 1,
+        "held": false,
+        "masked_fields": 0,
+        "records": [
+          {
+            "subject_id": "SUBJ-1007",
+            "member_id": "M-1007",
+            "full_name": "Jordan Lee",
+            "email": "jordan.lee@example.com",
+            "phone": "+1-212-555-0148",
+            "date_of_birth": "1988-11-03",
+            "ssn": "987-65-4321",
+            "account_number": "1000000007654321",
+            "state": "NY",
+            "signup_channel": "web"
+          }
+        ]
+      },
+      {
+        "dataset": "support_tickets",
+        "records_found": 1,
+        "held": false,
+        "masked_fields": 0,
+        "records": [
+          {
+            "subject_id": "SUBJ-1007",
+            "ticket_id": "S-3001",
+            "email": "jordan.lee@example.com",
+            "issue_category": "login",
+            "message": "Cannot reset password on mobile app."
+          }
+        ]
+      },
+      {
+        "dataset": "transactions",
+        "records_found": 2,
+        "held": false,
+        "masked_fields": 0,
+        "records": [
+          {
+            "subject_id": "SUBJ-1007",
+            "transaction_id": "T-9002",
+            "account_number": "1000000007654321",
+            "amount": 129.99,
+            "merchant": "Northwind Books",
+            "transaction_date": "2026-10-05"
+          },
+          {
+            "subject_id": "SUBJ-1007",
+            "transaction_id": "T-9003",
+            "account_number": "1000000007654321",
+            "amount": 18.75,
+            "merchant": "City Transit",
+            "transaction_date": "2026-10-09"
+          }
+        ]
+      }
+    ]
+  },
+  "auditor_export": {
+    "subject_id": "SUBJ-1007",
+    "requester_role": "auditor",
+    "request_id": "EXP-A1D113F4AF68",
+    "records_total": 5,
+    "datasets_with_records": [
+      "loan_applications",
+      "members",
+      "support_tickets",
+      "transactions"
+    ],
+    "held_datasets": [
+      "loan_applications"
+    ],
+    "audit": {
+      "request_id": "EXP-A1D113F4AF68",
+      "subject_id": "SUBJ-1007",
+      "requester_role": "auditor",
+      "datasets_searched": [
+        "loan_applications",
+        "members",
+        "support_tickets",
+        "transactions"
+      ],
+      "records_total": 5,
+      "masked_fields_total": 14
+    },
+    "entries": [
+      {
+        "dataset": "loan_applications",
+        "records_found": 1,
+        "held": true,
+        "masked_fields": 5,
+        "records": [
+          {
+            "subject_id": "SUBJ-1007",
+            "application_id": "L-5001",
+            "full_name": "****** Lee",
+            "ssn": "2ceb1141112e52f86667af0fac2718faa4c8fdcabdc42bad6d0c589796399b99",
+            "income": "*5000",
+            "credit_score": "***",
+            "loan_amount": 25000,
+            "street_address": "****************************4201"
+          }
+        ]
+      },
+      {
+        "dataset": "members",
+        "records_found": 1,
+        "held": false,
+        "masked_fields": 6,
+        "records": [
+          {
+            "subject_id": "SUBJ-1007",
+            "member_id": "M-1007",
+            "full_name": "****** Lee",
+            "email": "******************.com",
+            "phone": "***********0148",
+            "date_of_birth": "******1-03",
+            "ssn": "2ceb1141112e52f86667af0fac2718faa4c8fdcabdc42bad6d0c589796399b99",
+            "account_number": "5525d13c5f60b64951002abd2176c6e5bc40d26cf1b4bdbe029caac8f139fdba",
+            "state": "NY",
+            "signup_channel": "web"
+          }
+        ]
+      },
+      {
+        "dataset": "support_tickets",
+        "records_found": 1,
+        "held": false,
+        "masked_fields": 1,
+        "records": [
+          {
+            "subject_id": "SUBJ-1007",
+            "ticket_id": "S-3001",
+            "email": "******************.com",
+            "issue_category": "login",
+            "message": "Cannot reset password on mobile app."
+          }
+        ]
+      },
+      {
+        "dataset": "transactions",
+        "records_found": 2,
+        "held": false,
+        "masked_fields": 2,
+        "records": [
+          {
+            "subject_id": "SUBJ-1007",
+            "transaction_id": "T-9002",
+            "account_number": "5525d13c5f60b64951002abd2176c6e5bc40d26cf1b4bdbe029caac8f139fdba",
+            "amount": 129.99,
+            "merchant": "Northwind Books",
+            "transaction_date": "2026-10-05"
+          },
+          {
+            "subject_id": "SUBJ-1007",
+            "transaction_id": "T-9003",
+            "account_number": "5525d13c5f60b64951002abd2176c6e5bc40d26cf1b4bdbe029caac8f139fdba",
+            "amount": 18.75,
+            "merchant": "City Transit",
+            "transaction_date": "2026-10-09"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+Subject access/export report — subject SUBJ-1007
+
+Subject (own records) — request EXP-7DFCA849BF45: 5 records across 4 datasets
+  loan_applications: 1 record(s), 0 field(s) masked [LEGAL HOLD]
+  members: 1 record(s), 0 field(s) masked
+  support_tickets: 1 record(s), 0 field(s) masked
+  transactions: 2 record(s), 0 field(s) masked
+
+Auditor (masked view) — request EXP-A1D113F4AF68: 5 records across 4 datasets
+  loan_applications: 1 record(s), 5 field(s) masked [LEGAL HOLD]
+  members: 1 record(s), 6 field(s) masked
+  support_tickets: 1 record(s), 1 field(s) masked
+  transactions: 2 record(s), 2 field(s) masked
+
+Held datasets included and flagged: loan_applications

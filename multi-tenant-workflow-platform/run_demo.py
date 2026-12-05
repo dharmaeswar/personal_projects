@@ -8,6 +8,7 @@ from workflow_platform.catalog import Catalog, Connector
 from workflow_platform.dags import Dag, Task, TenantRegistry
 from workflow_platform.diagnostics import diagnose
 from workflow_platform.k8s import pod_spec
+from workflow_platform.runs import OrchestrationRun, RunQueue, TokenBucket
 from workflow_platform.scheduler import TenantQuota, plan_backfill, plan_run
 
 
@@ -63,6 +64,25 @@ def build_demo() -> None:
 
     diag = diagnose(137, "container OOMKilled", {"extract_events": "success"})
     print("diagnosis:", diag.category, "-", diag.suggested_action)
+
+    # Long-running orchestration run: launch once, pause mid-run, resume
+    # from the checkpoint, and finish — no step runs twice.
+    queue = RunQueue()
+    run = queue.launch(OrchestrationRun(
+        run_id="run-payroll-001", tenant="ml-platform", dag_id="ml_feature_pipeline",
+        idempotency_key="idem-payroll-001", total_steps=3))
+    dispatched = queue.dispatch_next(
+        "ml-platform", TokenBucket(capacity=5, refill_per_second=5.0),
+        running=0, max_concurrent=2)
+    assert dispatched is run
+    run.complete_step("extract_events", "1,204 events")
+    run.pause()
+    run.resume()
+    run.complete_step("build_features", "38 features")
+    run.complete_step("train_model", "model v12")
+    run.succeed()
+    print("orchestration run:", run.run_id, run.state,
+          "checkpoint at step", run.checkpoint.step_index, "of", run.total_steps)
 
 
 if __name__ == "__main__":

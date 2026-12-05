@@ -20,12 +20,41 @@ When one orchestration platform serves many teams, the platform team has to solv
 workflow_platform/
   dags.py         Task/Dag model, validation (cycles, unknown deps), tenant registry
   scheduler.py    Run planning in topo order, backfill planning, retry backoff, quotas
+  runs.py         Long-running orchestration runs: launch, queue, pause/resume, checkpoints,
+                  idempotency, per-tenant rate limits, dead-lettering
   k8s.py          Pod-spec and ResourceQuota generation per tenant namespace
   catalog.py      Dataset catalog, store connectors, lineage and impact analysis
   diagnostics.py  Failure classification with suggested actions and retry advice
-run_demo.py       End-to-end demo: two tenants, run plans, pod spec, lineage, diagnosis
+run_demo.py       End-to-end demo: two tenants, run plans, pod spec, lineage, diagnosis,
+                  plus a long-running orchestration run with pause and resume
 tests/            Pytest suite covering every module
 ```
+
+## Workday Orchestrate update (December 2026)
+
+The runtime side of the platform — the part that launches, executes, queues,
+pauses and resumes orchestrations — was added for a Software Engineer,
+Workday Orchestrate Platform role. `workflow_platform/runs.py` adds:
+
+- **Long-running runs** (`OrchestrationRun`): a run executes step by step and
+  checkpoints after every step, so a run that lasts hours can be paused and
+  resumed from its checkpoint without re-running a finished step.
+- **Idempotent launch** (`RunQueue.launch`): launching with an idempotency key
+  that already exists returns the original run instead of starting a
+  duplicate — the same guarantee a message-broker consumer needs when a
+  delivery is retried.
+- **Back-pressure** (`RunQueue`): each tenant's launch queue has a cap; a full
+  queue rejects new launches instead of growing without bound.
+- **Fairness** (`TokenBucket`, `RunQueue.dispatch_next`): dispatch hands out the
+  next queued run only when a concurrency slot and per-tenant rate budget
+  exist, so one tenant cannot starve the others.
+- **Safe retries and dead-lettering**: failures retry with capped exponential
+  backoff (`retry_schedule`); a run that exhausts its attempts is moved to a
+  dead-letter list instead of being retried forever.
+
+This is a local Python model of those behaviours, not a claim of production
+Scala/Kotlin, Kafka, or AWS experience: the queue and the token bucket are
+in-memory, and the README says so wherever it matters.
 
 ## Run it
 

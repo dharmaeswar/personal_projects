@@ -6,7 +6,12 @@ structured facts, tables and a searchable index — with evaluation,
 versioning and a serving API around the whole lifecycle.
 
 Built as a portfolio project for the **S&P Global / Kensho — Machine
-Learning Engineer II, Document Intelligence (Req 332921)** application.
+Learning Engineer II, Document Intelligence (Req 332921)** application,
+then extended for the **Workday — Machine Learning Engineer III, Document
+Intelligence (Req JR-0107515)** application with entity resolution and
+document classification — the two core features of Workday's Document
+Intelligence Platform as a Service (generic entity extraction, entity
+resolution, document classification).
 All documents are synthetic and seeded. No real company filings,
 invoices or reports are used, and nothing here is a claim about any real
 system.
@@ -32,6 +37,21 @@ evaluated, production pipeline instead of a one-off script.
   confidence and its source block. Tables are the authoritative source
   for money fields. Extraction never invents a value: a field with no
   match is reported missing, and low-confidence fields go to review.
+- **Entity resolution** (`docintel/resolution.py`) — links extracted
+  company mentions to one canonical entity across documents: same
+  ticker, or strong name similarity (token Jaccard + edit similarity
+  on suffix-stripped names), clustered with union-find. The canonical
+  name is the most frequent spelling; the cluster confidence is its
+  weakest link, and shaky clusters are flagged for human review instead
+  of being silently trusted. `link_to_registry` matches a resolved
+  entity to a known-entity registry on normalized name, or leaves it
+  unlinked — it never guesses.
+- **Document classification** (`docintel/classification.py`) — labels
+  each document invoice / earnings release / regulatory filing /
+  research note from title patterns plus extracted-field signals
+  (revenue + EPS, single amount). A document with no signal clearing
+  the threshold is returned as "unclassified" with its weak signals
+  listed, never force-labeled.
 - **Retrieval** (`docintel/retrieval.py`) — a TF-IDF index over the
   extracted machine-readable text, ranked by cosine similarity.
 - **Evaluation** (`docintel/evaluation.py`) — per-field precision /

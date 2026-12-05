@@ -237,3 +237,100 @@ def test_api_endpoints():
         assert metrics["documents"] == 5
     finally:
         server.shutdown()
+
+
+# --- entity resolution ----------------------------------------------------
+
+from docintel.classification import classify_document
+from docintel.resolution import (Mention, link_to_registry, name_similarity,
+                                 normalize_name, resolve_entities)
+
+
+def test_normalize_name_strips_suffixes_and_case():
+    assert normalize_name("Meridian Bancorp Inc.") == "meridian bancorp"
+    assert normalize_name("MERIDIAN  BANCORP, LLC") == "meridian bancorp"
+    assert normalize_name("") == ""
+
+
+def test_name_similarity_identical_and_unrelated():
+    assert name_similarity("Meridian Bancorp", "Meridian Bancorp Inc.") == 1.0
+    assert name_similarity("Meridian Bancorp", "Atlas Industrial Group") < 0.5
+
+
+def test_resolution_merges_spelling_variants():
+    mentions = [
+        Mention("Meridian Bancorp", "doc-01", "b1", ticker="MRB"),
+        Mention("Meridian Bancorp Inc.", "doc-04", "b2", ticker="MRB"),
+        Mention("Atlas Industrial Group", "doc-05", "b3", ticker="AIG"),
+    ]
+    entities = resolve_entities(mentions)
+    assert len(entities) == 2
+    meridian = [e for e in entities if "Meridian" in e.canonical_name][0]
+    assert len(meridian.mentions) == 2
+    assert meridian.needs_review is False
+
+
+def test_resolution_merges_on_ticker_despite_name_drift():
+    mentions = [
+        Mention("Meridian Bancorp", "doc-01", "b1", ticker="MRB"),
+        Mention("Meridian Bank Corp", "doc-09", "b2", ticker="MRB"),
+    ]
+    entities = resolve_entities(mentions)
+    assert len(entities) == 1
+    assert len(entities[0].mentions) == 2
+
+
+def test_resolution_keeps_different_companies_apart():
+    mentions = [
+        Mention("Meridian Bancorp", "doc-01", "b1", ticker="MRB"),
+        Mention("Harbor Freight Lines", "doc-02", "b2", ticker="HFL"),
+        Mention("Northwind Analytics", "doc-03", "b3"),
+    ]
+    assert len(resolve_entities(mentions)) == 3
+
+
+def test_resolution_flags_low_confidence_cluster_for_review():
+    mentions = [
+        Mention("Meridian Bancorp", "doc-01", "b1"),
+        Mention("Meridian Bank", "doc-09", "b2"),
+    ]
+    entities = resolve_entities(mentions, threshold=0.5)
+    assert len(entities) == 1
+    assert entities[0].needs_review is True
+
+
+def test_link_to_registry_matches_normalized_name():
+    entity = resolve_entities(
+        [Mention("Meridian Bancorp Inc.", "doc-01", "b1")])[0]
+    registry = {"ENT-001": "Meridian Bancorp", "ENT-002": "Atlas Industrial"}
+    assert link_to_registry(entity, registry) == "ENT-001"
+    unknown = resolve_entities(
+        [Mention("Unknown Holdings Co", "doc-01", "b1")])[0]
+    assert link_to_registry(unknown, registry) is None
+
+
+# --- document classification ----------------------------------------------
+
+def test_classification_matches_seeded_document_types():
+    expected = {"doc-01": "earnings_release", "doc-02": "earnings_release",
+                "doc-03": "invoice", "doc-04": "research_note",
+                "doc-05": "regulatory_filing"}
+    for doc in DOCS:
+        result = classify_document(doc, extract_fields(doc))
+        assert result.label == expected[doc.doc_id], doc.title
+        assert 0.5 <= result.confidence <= 1.0
+        assert result.signals
+
+
+def test_classification_unclassified_when_no_signal():
+    from docintel.documents import Document, Page
+    blank = Document("doc-x", "unknown", "Quarterly Update", [Page(1, [])], {})
+    result = classify_document(blank)
+    assert result.label == "unclassified"
+    assert result.confidence < 0.5
+
+
+def test_classification_is_json_serializable():
+    result = classify_document(DOCS[2], extract_fields(DOCS[2]))
+    json.dumps(result.to_dict())
+    assert result.label == "invoice"

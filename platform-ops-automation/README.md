@@ -29,7 +29,10 @@ claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
   on `/health`.
 - `k8s/` — deployment (3 replicas, resource requests/limits, readiness
   and liveness probes), service, CPU-based HPA, ConfigMap, ingress
-  (generic `platform-ops.example.com` placeholder host).
+  (generic `platform-ops.example.com` placeholder host), plus
+  `policies.yaml`: default-deny and allow-service NetworkPolicies, a
+  PodDisruptionBudget (minAvailable 2), a namespace ResourceQuota, and
+  a Secrets Store CSI SecretProviderClass for Azure Key Vault.
 - `ci/` — GitHub Actions workflow (test, docker build, manifest
   validation) and a Jenkinsfile (Test / Build / Validate Manifests).
   No real deploy target.
@@ -147,6 +150,30 @@ claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
   repository), plus Terragrunt live configs for prod with S3 remote
   state and DynamoDB locking. Demo HCL only — no Terraform binary is
   invoked and no real AWS account is contacted.
+- `terraform/azure/` — Azure platform module (added Dec 5, 2026, for a
+  Merative Senior DevOps Engineer application): private AKS cluster
+  with workload identity, network policy and autoscaling node pools;
+  Key Vault with RBAC, purge protection and a private endpoint;
+  Container Registry (Premium, admin user disabled, private endpoint);
+  Storage, Redis, Service Bus and Cosmos DB data tiers; Log Analytics
+  and Application Insights; VNet with separate AKS and private-endpoint
+  subnets. Pooled multi-tenant and dedicated single-tenant deployments
+  are both supported through the `tenant_mode` variable. Demo HCL only
+  — no Terraform binary is invoked and no real Azure subscription is
+  contacted.
+- `ops/azure_platform_check.py` — Azure platform configuration checks
+  (added Dec 5, 2026, for the same Merative application): AKS version,
+  private API, workload identity, network policy, multi-zone node
+  pools, autoscaling and control-plane/node upgrade skew; Key Vault
+  RBAC, purge protection, private endpoint and network default-deny;
+  Container Registry admin user, private endpoint and Premium SKU;
+  a dev/test monthly cost model with a budget alert; healthcare
+  data-safety rules (synthetic data only, PHI-safe telemetry, secrets
+  only from Key Vault, audit logging); and pooled vs dedicated
+  tenancy checks. Run it as `python -m ops.azure_platform_check`
+  (25/25 checks pass on the demo config). Demo data only; no real
+  Azure subscription is contacted and no production Azure experience
+  is claimed.
 - `ops/iac_lint.py` — structural linter for the HCL above: balanced
   braces/brackets, no tabs, no hard-coded secrets, every
   resource/module/data block labeled, `required_version` pinned, and

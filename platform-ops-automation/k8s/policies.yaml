@@ -1,0 +1,84 @@
+# Default-deny network policy for the platform-ops namespace, with an
+# explicit allow for traffic to the service. Demo manifests only — no
+# cluster is provisioned here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: platform-ops-default-deny
+  namespace: platform-ops
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: platform-ops-allow-service
+  namespace: platform-ops
+spec:
+  podSelector:
+    matchLabels:
+      app: platform-ops
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: ingress-nginx
+      ports:
+        - port: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: platform-ops-pdb
+  namespace: platform-ops
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: platform-ops
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: platform-ops-quota
+  namespace: platform-ops
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+    pods: "10"
+---
+# Secrets Store CSI driver class pulling application secrets from
+# Azure Key Vault through the workload identity of the service
+# account. Demo manifest only — no vault is contacted here.
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: platform-ops-secrets
+  namespace: platform-ops
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useV2: "true"
+    keyvaultName: merge-dev-kv
+    tenantId: "00000000-0000-0000-0000-000000000000"
+    objects: |
+      array:
+        - |
+          objectName: db-password
+          objectType: secret
+          objectVersion: ""
+  secretObjects:
+    - secretName: platform-ops-secrets
+      type: Opaque
+      data:
+        - objectName: db-password
+          key: DB_PASSWORD

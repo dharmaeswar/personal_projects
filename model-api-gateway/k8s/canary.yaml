@@ -1,0 +1,84 @@
+# Canary Deployment for the Model API Gateway.
+#
+# The canary controller (gateway/canary.py) promotes a new gateway
+# version 5% -> 25% -> 100% while its health gates pass. This manifest
+# is the Kubernetes side of that rollout: the stable Deployment keeps
+# serving, the canary Deployment runs the new image, and the Service
+# splits traffic between them. In a live cluster an Argo Rollouts
+# Rollout resource would drive the split; here the weights are plain
+# annotations the controller's decisions map onto, so the file stays
+# valid kubectl YAML without a Rollouts install.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-api-gateway-stable
+  namespace: model-api-gateway
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: model-api-gateway
+      track: stable
+  template:
+    metadata:
+      labels:
+        app: model-api-gateway
+        track: stable
+    spec:
+      containers:
+        - name: gateway
+          image: ghcr.io/dharmaeswar/model-api-gateway:stable
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-api-gateway-canary
+  namespace: model-api-gateway
+  annotations:
+    # Set by the canary controller: 5 -> 25 -> 100, or 0 on rollback.
+    canary.model-api-gateway/traffic-weight: "5"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: model-api-gateway
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: model-api-gateway
+        track: canary
+    spec:
+      containers:
+        - name: gateway
+          image: ghcr.io/dharmaeswar/model-api-gateway:canary
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-api-gateway
+  namespace: model-api-gateway
+spec:
+  selector:
+    app: model-api-gateway
+  ports:
+    - port: 80
+      targetPort: 8080

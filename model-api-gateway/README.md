@@ -6,9 +6,18 @@ routing across model backends, per-request usage metering, and billing.
 
 Built as a portfolio project for a Software Engineer, Inference Product
 application (backend API layer for hosted model endpoints: auth, rate
-limiting, routing, metering, billing, observability). All keys, models,
-traffic, and usage are synthetic and seeded; nothing here describes a real
-platform, real customers, or real billing data.
+limiting, routing, metering, billing, observability). Extended for a
+Verizon AI Engineer — AI Platform Engineering application (Dec 2026):
+an enterprise AI Platform with model-agnostic routing across providers,
+an MCP Tool Gateway, continuous evaluation, canary rollouts with
+auto-rollback, and Terraform IaC for multi-cloud Kubernetes clusters.
+Updated Dec 5, 2026 for **Verizon — AI Engineer, AI Platform Engineering
+(Req R-1104555; twin Req R-1104556)**: the AI Gateway's token management —
+pre-request token estimation with budget checks, post-response logging,
+and per-business-unit cost attribution (Consumer, Business, GN&T) for
+FinOps — in `gateway/metering.py` (`TokenManager`).
+All keys, models, traffic, and usage are synthetic and seeded; nothing
+here describes a real platform, real customers, or real billing data.
 
 ## What it does
 
@@ -73,6 +82,32 @@ platform, real customers, or real billing data.
   failure absorbed by retry, a breaker tripping and traffic failing over,
   a half-open probe closing the breaker after recovery, and a full
   bulkhead being skipped instead of queued behind.
+- **MCP Tool Gateway** (`gateway/mcp_gateway.py`) — the protocol layer
+  that lets agents discover and call tools through one typed, versioned,
+  access-controlled interface: a versioned tool registry with JSON Schema
+  input/output contracts (a newer version keeps the old one callable),
+  a translation layer from `tools/call` requests to backend calls,
+  scope-based authorization that denies by default, output validation,
+  chain-of-thought tracing per tool call (authorize → validate →
+  translate → execute → validate output), and an append-only audit log.
+- **Continuous evaluation** (`gateway/evaluation.py`) — automated
+  benchmarking of a model version against eval cases (accuracy, weighted
+  accuracy, per-category accuracy, p50/p95 latency, error rate) and a
+  rolling history whose baseline is the mean of earlier runs. An
+  accuracy dip below baseline or an error-rate spike returns a
+  plain-word rollback reason for the canary controller.
+- **Canary rollouts** (`gateway/canary.py`) — a new gateway or model
+  version reaches traffic in stages, 5% → 25% → 100%, advancing only
+  while its health gates pass (error rate, p95 latency, benchmark
+  accuracy). A failed gate rolls traffic back to the previous version
+  and records the reason; every stage change is kept in history for
+  audit. `k8s/canary.yaml` is the Kubernetes side: stable and canary
+  Deployments behind one Service, with the traffic weight as an
+  annotation the controller's decisions map onto.
+- **Terraform IaC** (`terraform/`) — GKE (GCP) and EKS (AWS) clusters
+  with autoscaling node pools, plus the gateway namespace, so the same
+  gateway runs in both clouds. A portfolio template: never applied
+  against a real cloud account, and it holds no credentials.
 
 ## Marketplace partner intelligence
 
@@ -137,6 +172,7 @@ curl -X POST -H "Authorization: Bearer sk-demo-pro-1" \
 ```bash
 pip install -r requirements.txt   # pytest only; the service is stdlib-only
 python run_service.py             # serves on :8000 with seeded keys and models
+python run_platform_demo.py       # AI Gateway + MCP tool call + eval + canary arc
 ```
 
 Then, with a seeded key (printed by `run_service.py`, e.g. `sk-demo-pro-1`):
@@ -164,6 +200,7 @@ curl -H "Authorization: Bearer sk-demo-pro-1" http://127.0.0.1:8000/v1/serving/m
 docker buildx build --platform linux/amd64,linux/arm64 -t model-api-gateway .
 docker run -p 8000:8000 model-api-gateway
 kubectl apply -f k8s/   # 2-replica Deployment + ClusterIP Service, probes on /health
+kubectl apply -f k8s/canary.yaml   # stable + canary Deployments for staged rollouts
 ```
 
 ## CI
@@ -191,4 +228,8 @@ marketplace partner intelligence: schema-validated ingestion with
 per-row rejection, governed metric definition and filtered queries
 with lineage, serving-eval gates (pass, fail, and validation-failure
 cases), agent-eval gates with traces, auth checks, and an HTTP
-end-to-end round trip.
+end-to-end round trip — and the AI Platform additions: MCP tool
+gateway (schema validation, scope denial, versioned registry, output
+validation, audit log), continuous evaluation (benchmark scoring,
+accuracy-dip and error-spike rollback signals), and canary rollouts
+(staged promotion, gate failures rolling back, manual rollback).

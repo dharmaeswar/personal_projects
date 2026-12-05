@@ -11,7 +11,7 @@ import os
 import sqlite3
 import time
 
-from . import analytics, genai, ingest, report, seed
+from . import analytics, experiments, genai, ingest, report, seed
 from .analytics import CLAIMS_MART_SQL
 from .store import ArtifactStore
 
@@ -72,6 +72,18 @@ def run_pipeline(base_dir):
         conn.close()
     explanations = _step(lambda: genai.summarize_claims(rows),
                          "genai_explanations", manifest)
+    exp_results = _step(lambda: experiments.run_all(rows),
+                        "experiments", manifest)
+    exp_text = experiments.render_report(exp_results)
+    store.put("reports/experiments_report.txt", exp_text)
+    store.put_json("reports/experiments_report.json", exp_results)
+    with open(os.path.join(output_dir, "experiments_report.txt"),
+              "w") as fh:
+        fh.write(exp_text)
+    with open(os.path.join(output_dir, "experiments_report.json"),
+              "w") as fh:
+        json.dump(exp_results, fh, indent=2, sort_keys=True)
+    manifest["experiments"] = exp_results
     text = _step(lambda: report.render_report(analysis, explanations),
                  "report", manifest)
     store.put(f"reports/analytics_report.txt", text)

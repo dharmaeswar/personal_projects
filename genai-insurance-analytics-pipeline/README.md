@@ -27,6 +27,7 @@ where the local stand-in ends:
 | `genai.py` — deterministic stand-in generator + groundedness check | Hosted LLM behind the same `generate()` interface |
 | `api.py` — stdlib `http.server` REST API | FastAPI service exposing pipeline runs and summaries |
 | `report.py` — text tables, ASCII charts, CSV/JSON reports | Static data visualization for leadership review |
+| `experiments.py` — seeded A/B test, diff-in-diff, ablation | Online experiments, causal analysis, KPI instrumentation |
 | `pipeline.py` — ordered steps, run manifest, one retry | Automated analytics pipeline orchestration |
 
 ## What it does
@@ -56,15 +57,25 @@ where the local stand-in ends:
   bar charts of claims paid by product, regression and segment
   summaries, plus CSV/JSON reports.
 - **Automation** (`pipeline.py`) — seed -> ingest -> mart view ->
-  analytics -> GenAI explanations -> report, with a run manifest
-  (timings, row counts, retry record) stored as an artifact.
+  analytics -> GenAI explanations -> experiments -> report, with a run
+  manifest (timings, row counts, retry record) stored as an artifact.
+- **Experiments and causal analysis** (`experiments.py`) — a seeded A/B
+  test of the GenAI explanation layer (does showing the explanation
+  change claim-handling time?), a difference-in-differences read of
+  the approval-rate KPI around a staged rollout to one product line,
+  and an ablation over the explanation itself (which cited facts
+  carry the information). Effects are estimated with a bootstrap 95%
+  confidence interval and a permutation p-value; the seeded true
+  effects are stated in the module so the estimators can be checked
+  against them.
 
 ## How to run
 
 ```bash
 pip install -r requirements.txt   # pytest only
 python run_pipeline.py            # full pipeline + printed report
-python -m pytest -q               # 18 tests
+python run_experiments.py         # A/B, diff-in-diff, ablation only
+python -m pytest -q               # 24 tests
 ```
 
 `run_pipeline.py` writes `output/warehouse.db`,
@@ -87,7 +98,21 @@ Feature ranking (correlation with duration): premium_monthly -0.2035,
 Claim segments (k-means, k=3): sizes [52, 63, 65]
 GenAI explanations: 180/180 grounded
 Reconciliation: row counts PASS, amounts PASS, all claims have a policy PASS
-Tests: 18 passed, 0 failed
+Tests: 24 passed, 0 failed
+
+Experiments (seeded simulation — see the module for the true effects):
+
+```
+A/B test (n=180, treatment 90 / control 90):
+  Mean handling days: treatment 85.15, control 88.25
+  Effect: -8.03 days (95% CI -10.58 to -5.58, permutation p=0.0005)
+  Seeded true effect: -6.0 days
+Diff-in-diff on approval rate (LTD rollout vs STD/Life):
+  Treated change: 0.0571, control change: 0.0066, DiD: 0.0505
+  (seeded lift 0.05)
+Explanation ablation (mean completeness, 4 required facts):
+  full: 1.000, grounded 1.000; no_premium: 0.750; no_duration: 0.750
+```
 ```
 
 ## Honest limits (stated in the code)
@@ -102,3 +127,10 @@ Tests: 18 passed, 0 failed
   workflow; it is NOT claimed as job experience — production GenAI
   ownership and insurance-domain job experience stay gaps (see the
   application package NOTES.md).
+- The experiments are simulations, not real experiments: the A/B
+  outcomes and the KPI panel are seeded synthetic data with stated
+  true effects, no real users were assigned, and the -8.03-day
+  estimate is one noisy draw around the seeded -6.0-day effect. The
+  project demonstrates the experimental method (random assignment,
+  baseline adjustment, bootstrap CIs, permutation tests, diff-in-diff,
+  ablations), not a finding about any real product change.

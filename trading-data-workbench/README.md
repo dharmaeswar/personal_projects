@@ -84,6 +84,14 @@ cd frontend && npm test
 
 The production build also passes: `cd frontend && npm run build`.
 
+## CI
+
+A CI workflow definition ships with the project at
+`.github/workflows/ci.yml`: backend pytest, frontend Vitest, and the
+production build on every push or pull request touching this project.
+GitHub Actions only runs workflows stored in the repository root
+`.github/workflows/`, so copy the file there to enable it as repo CI.
+
 ## Honest limits
 
 - Data is synthetic and seeded; this is not a live market feed and not a

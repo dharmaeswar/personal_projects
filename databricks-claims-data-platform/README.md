@@ -142,6 +142,33 @@ GET /gold/daily?service_date=2026-10-05
 GET /gold/monthly?service_month=2026-10
 ```
 
+## Platform operations: Unity Catalog, cluster policy, cost, parity, DR (added Dec 5, 2026)
+
+`claims_platform/platform_ops.py` adds the platform-engineering side of the
+same lakehouse, for a Data Platform Engineer role: a `Governance` registry
+mirroring Unity Catalog (catalogs, schemas, medallion tables, users/groups/
+service principals, grants — including group grants flowing to members — and
+medallion lineage); `validate_cluster_policy` mirroring Databricks cluster
+policies (node-type allowlist, worker cap, auto-termination ceiling, pinned
+Spark version, single-user mode); `delta_maintenance` scheduling OPTIMIZE /
+ZORDER / VACUUM per table; `dbu_cost` pricing job runs and flagging budget
+breaches; `env_parity` detecting dev/staging/prod drift against prod;
+`detect_anomalies` flagging outlier run durations (mean + 2σ) and `sla_risk`
+projecting SLA breaches from the duration trend — the AI-observability
+surface; and `dr_readiness` checking RTO/RPO, geo-redundant storage, a
+recovery runbook, and a recovery test within 90 days. `infra/main.tf` now
+also declares the matching Terraform: `databricks_catalog` + schemas,
+`databricks_grants`, the ingest service principal, and a
+`databricks_cluster_policy` (plan-only, nothing is applied). Run it with
+`python run_platform_ops.py` — the demo grants analysts SELECT on gold,
+finds 0 cluster-policy violations, schedules OPTIMIZE ZORDER on silver,
+prices the demo runs at $9.90 against a $10.00 budget (under budget),
+flags 1 staging drift (cluster policy v2 vs prod v3), 1 anomalous run
+(180 min, z = 2.45), an at-risk SLA trend, and a fully-ready DR checklist.
+**22 new tests** (`tests/test_platform_ops.py`) cover every function
+including grant denial, group inheritance, each policy violation, VACUUM
+priority over OPTIMIZE, budget breach, drift, anomaly and DR gaps.
+
 ## How to run
 
 ```bash
@@ -150,7 +177,8 @@ python run_pipeline.py            # bronze -> silver -> gold + ML scores + valid
 python run_streaming.py           # Autoloader-style micro-batches -> DLT expectations -> silver_streaming
 python run_orchestrated.py        # same load through the ADF-style DAG runner
 python run_api.py 8080            # serve the read API on port 8080
-python -m pytest -q               # 45 tests
+python run_platform_ops.py        # Unity Catalog governance, cluster policy, DBU cost, parity, DR report
+python -m pytest -q               # 67 tests
 ```
 
 Or use the automation scripts (PowerShell + Bash — same steps, tests first):

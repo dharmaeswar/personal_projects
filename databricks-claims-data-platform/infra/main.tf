@@ -63,3 +63,50 @@ resource "databricks_workspace" "claims" {
   location            = var.location
   sku                 = "standard"
 }
+
+# Platform administration (added Dec 5, 2026) — Unity Catalog governance and
+# cluster-policy enforcement for the lakehouse. Plan-only, like the rest of
+# infra/: nothing here provisions real cloud resources.
+resource "databricks_catalog" "claims" {
+  name         = "claims"
+  comment      = "Governed lakehouse catalog: bronze, silver, gold schemas"
+  force_destroy = true
+}
+
+resource "databricks_schema" "bronze" {
+  catalog_name = databricks_catalog.claims.name
+  name         = "bronze"
+}
+
+resource "databricks_schema" "silver" {
+  catalog_name = databricks_catalog.claims.name
+  name         = "silver"
+}
+
+resource "databricks_schema" "gold" {
+  catalog_name = databricks_catalog.claims.name
+  name         = "gold"
+}
+
+resource "databricks_grants" "gold_read" {
+  catalog = databricks_catalog.claims.name
+  grant {
+    principal  = "analysts"
+    privileges = ["USE CATALOG", "USE SCHEMA", "SELECT"]
+  }
+}
+
+resource "databricks_service_principal" "ingest" {
+  display_name = "claims-ingest-sp"
+}
+
+resource "databricks_cluster_policy" "standard" {
+  name = "claims-standard-policy"
+  definition = jsonencode({
+    "node_type_id" : { "type" : "allowlist", "values" : ["Standard_DS3_v2", "Standard_DS4_v2"] },
+    "num_workers" : { "type" : "range", "maxValue" : 8, "defaultValue" : 4 },
+    "autotermination_minutes" : { "type" : "range", "maxValue" : 60, "defaultValue" : 30 },
+    "spark_version" : { "type" : "fixed", "value" : "14.3.x-gpu-ml-scala2.12", "hidden" : true },
+    "data_security_mode" : { "type" : "fixed", "value" : "SINGLE_USER" }
+  })
+}

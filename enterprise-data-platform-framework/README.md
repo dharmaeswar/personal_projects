@@ -15,6 +15,51 @@ files, the "S3 / Glue / Step Functions / EventBridge" pieces are
 local stand-ins that name the AWS service they mirror, and the README
 says so wherever the mapping is made. Standard library only.
 
+## Abbott update (Dec 5, 2026) — Commercial Data Engineer (Req 31166487)
+
+Updated for **Abbott — Commercial Data Engineer, Maple Grove MN /
+Austin TX (Electrophysiology division)**: the posting asks for
+enterprise data architecture, integration frameworks, data governance
+and Data Lifecycle Management (data quality, stewardship, retention,
+auditing, validation, change control) over commercial data assets,
+plus platform administration (Microsoft Fabric, Azure Data Factory,
+Azure SQL Server). The new `data_platform/lifecycle.py` module is
+that governance layer, and `run_lifecycle.py` demos it over synthetic
+commercial territory-sales data (84 rows ingested, 20 written to
+silver after dedupe, 2 quarantined by the quality gate):
+
+- **Retention** — per-dataset `RetentionPolicy` (retain / archive /
+  delete-candidate by partition age); a legal hold blocks both archive
+  and delete. Mirrors Fabric retention and Purview retention labels.
+- **Stewardship** — one named steward per dataset; only the steward
+  can approve a change. Unowned datasets have no approver.
+- **Audit** — append-only `AuditLog`: every policy set, proposal,
+  approval and application is recorded with actor and timestamp.
+- **Change control** — `ChangeControl` moves a change proposed ->
+  approved -> applied; applying an unapproved change, or applying
+  twice, raises. The demo refuses a non-steward approval, then the
+  steward approves and the change applies.
+- **Lifecycle report** — one row per dataset (retention action,
+  steward, pending changes); a dataset with no policy is reported
+  as `no_policy` so the gap is visible, not silently retained.
+
+## Microsoft Fabric mapping (what each piece stands in for)
+
+| Local piece | Fabric / Azure service it mirrors |
+|---|---|
+| `DataLake` zones + manifest | Fabric OneLake + lakehouse |
+| `Pipeline` retries + run records | Azure Data Factory pipelines |
+| `lifecycle.py` retention / stewardship / audit | Fabric governance + Purview |
+| `query` filter | Azure SQL / Fabric SQL endpoint (subset: equality filters) |
+| `quality.py` gates + quarantine | Fabric data-quality rules |
+| `service.py` HTTP API | Fabric / Azure-hosted platform service |
+
+Honest limits, stated plainly: Fabric, Azure Data Factory, Azure SQL
+Server, Power BI and Azure itself are not installed or called here —
+the project runs locally in Python and models their patterns. It does
+not claim production Fabric, ADF, or Azure SQL experience. Power BI
+is not used in this project.
+
 ## The problem
 
 Enterprise data teams need one governed place to build pipelines, not
@@ -89,13 +134,29 @@ to silver after dedupe, 2 quarantined (negative quantity, zero price).
 ## Tests
 
 ```bash
-python -m pytest -q tests/   # 25 tests
+python -m pytest -q tests/   # 40 tests
 ```
 
 Covers connectors (CSV/JSONL/pagination/errors), every transform,
 lake versioning and lineage, quality quarantine, event publish /
 subscribe / replay, pipeline end-to-end plus retry-then-fail, the SDK
-and the HTTP service (health, datasets, events, pipeline run).
+and the HTTP service (health, datasets, events, pipeline run), and
+the lifecycle module: retention windows and legal holds, stewardship
+and non-steward approval refusal, append-only audit sequencing, and
+the full change-control path (propose -> approve -> apply) plus its
+rejections and the lifecycle report.
+
+```bash
+python run_lifecycle.py   # commercial-sales pipeline + lifecycle demo
+```
+
+Runs the `commercial-sales-daily` pipeline on 80 seeded synthetic
+territory-sales rows (84 with 4 planted defects): 84 ingested, 20
+written to silver after dedupe, 2 quarantined (negative units, zero
+revenue); then retention actions (400-day partition -> archive,
+3000-day -> delete_candidate), a refused non-steward approval, a
+steward-approved and applied change (CHG-101, add channel column),
+and a 4-entry audit log.
 
 ## Skills used
 

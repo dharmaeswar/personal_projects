@@ -88,12 +88,52 @@ HEALTHY: no alerts
 - Re-running the month is idempotent (bronze is replaced, gold rows for
   the month are replaced, vendor file rewritten with the same content).
 
+## Abbott update — Commercial Data Engineer (Dec 5, 2026)
+
+Extended for the Abbott Commercial Data Engineer role (Electrophysiology,
+Maple Grove MN / Austin TX, req 31166487): the JD adds the governance and
+platform-administration side of the same Fabric stack, so three new
+modules sit on top of the pipeline above.
+
+- **Governance + Data Lifecycle Management** (`fabric_hedis/governance.py`)
+  — data standards (not-null, allowed values, range, pattern) checked per
+  row, a named steward per dataset, retention windows by layer (bronze
+  90 days, silver 365, gold 7 years) that flag partitions due for purge,
+  an append-only audit trail, and change control: a change applies only
+  after it is proposed and approved.
+- **Platform administration** (`fabric_hedis/platform_admin.py`) —
+  Fabric capacity checks (usage warnings over 80%, breach over 90%),
+  gateway status (up / degraded / down), access granted only through
+  groups and service principals (never direct user grants on production),
+  DR / business-continuity readiness (RTO/RPO defined, backup enabled,
+  geo-redundant storage, recovery test within 90 days, runbook present),
+  and dev/staging vs prod environment parity.
+- **Integration + migration** (`fabric_hedis/integration.py`) — a source
+  registry (SFTP, API, Azure SQL, Fabric), transform rules (rename, cast,
+  default, drop), migration validation by row count + key-column checksum
+  (a missing row or a changed value fails the migration), and an Azure SQL
+  staging-table DDL generator (production T-SQL, validated structurally).
+- **Demo** (`run_platform.py`) — exercises all three modules and writes
+  `work/platform_report.json` + `work/platform_report.txt`.
+
+## Results (platform demo, Dec 5, 2026)
+
+```
+governance: 2 standards, steward commercial data steward, 2 row problems
+change CHG-1: applied; audit entries: 6
+capacity problems: none; gateway: up
+DR gaps: none
+env drift: ["dev: capacity_sku is 'F2', prod is 'F64'"]
+migration ok: True (2 source rows, 2 target rows)
+```
+
 ## How to run
 
 ```bash
 pip install -r requirements.txt
 python run_pipeline.py            # monthly run for 2026-10 into ./work
-python -m pytest -q               # 29 tests
+python run_platform.py            # governance / admin / migration demo
+python -m pytest -q               # 50 tests
 ```
 
 `run_pipeline.py` writes `work/hedis_report.json` + `hedis_report.txt`,
@@ -110,6 +150,11 @@ Delta Lake — the T-SQL in `fabric_hedis/sql/` is validated structurally,
 not executed against Fabric. The SFTP exchange is local folders, not a
 real SFTP server; the vendor acknowledgement is simulated in-process,
 not a live vendor integration. The Power BI model is a JSON export, not
-a published dataset. FHIR/HL7 parsing is not implemented — the inbound
+a published dataset, and is not claimed as production Power BI
+experience. The governance, platform-admin, and integration modules
+model Fabric/Purview/ADF/Azure SQL behaviour in Python against plain
+dicts — no Fabric, Azure, or Azure SQL service is called, and no
+production Fabric capacity, gateway, or workspace was administered.
+FHIR/HL7 parsing is not implemented — the inbound
 feeds are flat CSVs, as the JD's file-transfer work describes.
 Demonstrated on 60 members and 186 claims, not at production scale.

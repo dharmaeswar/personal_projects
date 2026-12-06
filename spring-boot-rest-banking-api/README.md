@@ -82,6 +82,24 @@ of the account service — `POST /api/payments/authorize`, `POST
   processing — storage is in-memory, amounts are synthetic, and no real payment
   is ever sent.
 
+## Event-log replay (Mastercard R-287313 update, Dec 6, 2026)
+
+Added for the same Senior Software Engineer role: the investigation view the JD's
+production-troubleshooting and root-cause-analysis duties ask for. Every outbox
+event now carries its `accountId`, and `partitionKey()` returns that account id —
+the same ordering contract a Kafka producer gets from a keyed record (same key,
+same partition, order preserved), so the log can be drained into a real topic
+without changing the event shape. No broker is claimed.
+
+- `GET /api/payments/{id}/events` replays one payment's lifecycle in write order
+  (authorize, then capture or void); an unknown payment id returns an empty list.
+- `PaymentService.eventsForAccount(accountId)` returns one account's events in
+  write order across all of its payments — the "what happened to this account"
+  replay for root-cause analysis — without scanning the whole outbox. An unknown
+  account returns an empty list.
+- A declined authorization still records its event with the account id, so a
+  decline is visible in the replay instead of vanishing.
+
 ## Card payments & transaction-switch routing
 
 `POST /api/payments/authorize` authorizes a card payment against an account: the
@@ -110,6 +128,7 @@ Decision counts by network and status are exposed at
 | POST | `/api/payments/{id}/void` | — | `VOIDED` |
 | GET | `/api/payments/{id}` | — | authorization, or 400 when unknown |
 | GET | `/api/payments/events` | — | outbox events in write order |
+| GET | `/api/payments/{id}/events` | — | one payment's lifecycle replay, in write order |
 | GET | `/api/payments/switch/metrics` | — | decision counts by network and status |
 
 ## Cart & checkout (Walgreens Senior Software Engineer, Cart & Checkout, Dec 6, 2026)
@@ -209,6 +228,10 @@ curl -X POST localhost:8080/api/accounts \
 - `RateLimiterTest` (2 tests): capacity is enforced, and limits are per client.
 - `GatewayFiltersTest` (4 tests, MockMvc): request-id echo and generation, 429 after the
   per-client limit, health `UP`, and metrics counting requests.
+- `PaymentEventLogTest` (5 tests): per-account replay in write order with interleaved
+  accounts, per-payment lifecycle replay, empty lists for unknown account/payment,
+  partition key equals the account id, and a declined authorization still recorded
+  with its account id.
 - `PaymentServiceTest` (14 tests): hold/capture/void lifecycle, declines without a hold,
   idempotent replay, state-machine rejections, outbox ordering, plus the switch
   additions: Mastercard routing with masked PAN, unknown-network decline with reason
@@ -259,7 +282,8 @@ src/main/java/com/dharma/banking/
                AddCartItemRequest, CheckoutRequest, CartResponse, OrderResponse
   repository/  AccountRepository (interface) + InMemoryAccountRepository
   service/     AccountService + AccountNotFoundException + InsufficientFundsException
-               + PaymentService (authorize / capture / void, idempotency, outbox, switch metrics)
+               + PaymentService (authorize / capture / void, idempotency, outbox, switch metrics,
+               per-account / per-payment event replay)
                + CheckoutService (carts, checkout, idempotent orders, capture)
   controller/  AccountController + PaymentController + CheckoutController
   switching/   SwitchRouter (BIN-based network routing, PAN masking)

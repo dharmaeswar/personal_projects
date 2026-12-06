@@ -137,6 +137,40 @@ public class PaymentService {
     }
 
     /**
+     * Investigation view for one account: that account's events in write
+     * order, across all of its payments. This is the replay an engineer uses
+     * for root-cause analysis — what happened to this account, in order —
+     * without scanning the whole outbox. Events for other accounts are never
+     * included, and the order is the write order, never re-sorted.
+     */
+    public synchronized List<PaymentEvent> eventsForAccount(String accountId) {
+        List<PaymentEvent> result = new ArrayList<>();
+        for (PaymentEvent event : outbox) {
+            if (accountId != null && accountId.equals(event.getAccountId())) {
+                result.add(event);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Lifecycle replay for one payment: authorize -> capture (or void) in
+     * write order. A declined authorization replays as a single DECLINED
+     * event; an unknown payment id replays as an empty list, never an error,
+     * so a lookup for a payment that never existed is distinguishable from
+     * a payment with no events.
+     */
+    public synchronized List<PaymentEvent> eventsForPayment(String paymentId) {
+        List<PaymentEvent> result = new ArrayList<>();
+        for (PaymentEvent event : outbox) {
+            if (paymentId != null && paymentId.equals(event.getPaymentId())) {
+                result.add(event);
+            }
+        }
+        return result;
+    }
+
+    /**
      * Switch decision counts grouped by network, then by status — the
      * observability view for the switch: how many authorizations each network
      * approved or declined. Replayed idempotency keys are not counted twice.
@@ -157,7 +191,8 @@ public class PaymentService {
     }
 
     private synchronized void appendEvent(PaymentAuthorization payment, String type) {
-        outbox.add(new PaymentEvent(type, payment.getId(), type + " " + payment.getStatus()));
+        outbox.add(new PaymentEvent(type, payment.getId(), payment.getAccountId(),
+                type + " " + payment.getStatus()));
     }
 
     private void requireAuthorized(PaymentAuthorization payment) {

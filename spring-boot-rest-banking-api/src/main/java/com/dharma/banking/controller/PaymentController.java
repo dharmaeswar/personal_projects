@@ -48,6 +48,11 @@ public class PaymentController {
         return service.listEvents();
     }
 
+    @GetMapping("/{id}/events")
+    public List<PaymentEvent> eventsForPayment(@PathVariable String id) {
+        return service.eventsForPayment(id);
+    }
+
     @GetMapping("/switch/metrics")
     public Map<String, Map<String, Integer>> switchMetrics() {
         return service.switchMetrics();

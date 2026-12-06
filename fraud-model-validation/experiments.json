@@ -1,0 +1,38 @@
+[
+  {
+    "run_id": "fraud-scorer-v1",
+    "model_name": "fraud-scorer",
+    "version": 1,
+    "params": {
+      "model": "logistic_regression"
+    },
+    "metrics": {
+      "roc_auc": 0.710273408386616,
+      "ks": 0.3498411328600008,
+      "n_train": 16000,
+      "n_test": 4000
+    },
+    "stage": "production",
+    "logged_at": "2026-12-06T19:47:07+00:00"
+  },
+  {
+    "run_id": "fraud-scorer-v2",
+    "model_name": "fraud-scorer",
+    "version": 2,
+    "params": {
+      "model": "mlp",
+      "hidden_layer_sizes": [
+        16
+      ],
+      "activation": "relu"
+    },
+    "metrics": {
+      "roc_auc": 0.6702101230403117,
+      "ks": 0.2884451941055715,
+      "n_train": 16000,
+      "n_test": 4000
+    },
+    "stage": "staging",
+    "logged_at": "2026-12-06T19:47:07+00:00"
+  }
+]

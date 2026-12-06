@@ -90,6 +90,20 @@ institution.
   Seeded run: tuned challenger ROC-AUC 0.750 vs champion 0.710 (+0.040,
   so a challenger-promotion review is flagged); champion calibration gap
   0.015 with 4 minor decile inversions, no escalation.
+- **ML lifecycle** (new, Dec 2026, for a Machine Learning Engineer /
+  fraud-platform role): a feature pipeline over transaction, device, and
+  behavioral events (log amount, amount z-score, night and new-device
+  flags, 1h/24h velocity ratio, cross-border x card-not-present
+  interaction, log account age) — a pandas implementation of the pipeline
+  that would run as a Spark / Databricks job in production; a
+  neural-network fraud scorer (scikit-learn MLP, one hidden layer of 16,
+  class-balanced sample weights for the ~2% fraud rate); a JSON-backed
+  experiment registry with versioned runs and a promotion gate that only
+  promotes a run beating the live model by 0.01 ROC-AUC; scoring-latency
+  measurement; and a PSI-based retraining signal. Seeded run: champion
+  ROC-AUC 0.710 vs neural network 0.670, so the network is NOT promoted
+  (gain -0.040) and stays in staging; scoring takes 0.94 ms per 1,000
+  transactions; no retraining triggered (worst PSI 0.007).
 - **Delivery-driver fraud-signal analytics** (new, Nov 2026): seeded
   synthetic driver activity for a Spark Driver-style delivery
   platform — behavioral signals (delivery velocity, night share,
@@ -119,6 +133,15 @@ python run_driver_signals.py
 This prints the driver fraud-signal report and writes it to
 `driver_fraud_signals_report.txt`, plus the BI summary CSV
 `driver_fraud_signals_bi_summary.csv`.
+
+```bash
+python run_ml_lifecycle.py
+```
+
+This runs the ML lifecycle demo — feature pipeline, champion vs
+neural-network training, experiment tracking with a promotion gate,
+scoring latency, and a drift-triggered retraining check — and writes
+`ml_lifecycle_report.txt` and `experiments.json` (the run registry).
 
 ## Tests
 
@@ -163,8 +186,16 @@ PYTHONPATH=. python -m pytest -q
   data-quality profiling / cleansing / validation, fraud rate by
   signal bucket (behavioral, geolocation, metadata), BI summary
   table by region and night band, report section builder
+- `fraud_validation/ml_lifecycle.py` — ML lifecycle: feature
+  pipeline (transaction / device / behavioral events), neural-network
+  fraud scorer (scikit-learn MLP with class-balanced sample weights),
+  JSON-backed experiment registry with versioned runs and a
+  promotion gate, scoring-latency measurement, PSI-based
+  retraining signal, report section builder
 - `fraud_validation/report.py` — plain-text validation report writer
 - `run_validation.py` — CLI entry point
+- `run_ml_lifecycle.py` — CLI entry point for the ML lifecycle
+  demo (writes `ml_lifecycle_report.txt` and `experiments.json`)
 - `run_driver_signals.py` — CLI entry point for the driver
   fraud-signal analytics (writes `driver_fraud_signals_report.txt`
   and `driver_fraud_signals_bi_summary.csv`)

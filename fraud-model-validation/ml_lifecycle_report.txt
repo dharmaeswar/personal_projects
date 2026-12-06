@@ -1,0 +1,26 @@
+FRAUD-SCORING ML LIFECYCLE (Adobe Risk Platform demo)
+Transactions: 20000 synthetic, seeded
+
+======================================================================
+15. ML LIFECYCLE (feature pipeline, neural-network model, experiment tracking,
+    model versioning, scoring latency, drift-triggered retraining)
+======================================================================
+
+Feature pipeline (transaction / device / behavioral events):
+  Engineered features: log amount, amount z-score, night flag,
+  new-device flag, 1h/24h velocity ratio, cross-border x
+  card-not-present interaction, log account age.
+
+Model comparison (test set):
+  champion (logistic regression)  ROC-AUC 0.710  KS 0.350
+  neural network (MLP 16)         ROC-AUC 0.670  KS 0.288
+
+Experiment tracking (registry):
+  Runs logged: 2 | production run: fraud-scorer-v1
+  Promotion: NOT PROMOTED — ROC-AUC gain -0.040 is below the 0.01 promotion margin — stays in staging.
+
+Scoring latency (neural network):
+  0.94 ms per 1,000 transactions (4000 transactions, mean of 3 runs)
+
+Drift-triggered retraining:
+  Retrain: NO — All monitored features within the PSI 0.25 limit (worst: account_age_days PSI 0.007) — no retraining needed.

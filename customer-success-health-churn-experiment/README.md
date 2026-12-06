@@ -125,6 +125,36 @@ from-scratch logistic regression as the retention models above.
     are demo assumptions, not real Farmers figures, and nothing here is a
     claim about any real book of business.
 
+## Added for the Lowe's Analyst, Customer Analytics role (Dec 6, 2026)
+
+The customer-behaviour questions a Customer Analytics team asks — who the
+customers are, what drives their behaviour, and which segments to act on —
+answered with the supervised and unsupervised classification models the
+posting names, plus a descriptive driver model and a segment summary a team
+can put in an executive brief:
+
+12. **Customer segmentation** (`customer_success/segmentation.py`) —
+    k-means (from scratch, standard library only: k-means++ seeding, Lloyd
+    iterations, empty clusters re-seeded) over adoption, logins, tickets,
+    NPS, tenure and time-to-value, k = 4, with a per-segment profile (size,
+    share, retention and churn rate, mean NPS, mean adoption, logins,
+    tickets, time-to-value) and data-driven names assigned by retention
+    rank: Loyal core, Steady base, Watch list, At-risk. Seeded run: Loyal
+    core 608 customers, 75.7% retention, mean NPS 7.86; At-risk 508
+    customers, 32.9% retention, mean NPS 3.66, mean tickets 3.49.
+13. **Decision tree** (same module, from scratch: Gini splits, depth
+    capped at 3, minimum leaf 50) predicting churn from the same six
+    features, with feature importance as total Gini gain. Seeded run:
+    tickets_90d carries 0.73 of the importance, features_adopted 0.13,
+    time-to-value 0.12 — support load is the clearest churn driver in the
+    data, matching the satisfaction finding in the narrative section.
+14. **Descriptive OLS drivers of NPS** (same module, normal equations with
+    Gaussian elimination) — standardised coefficients so drivers on
+    different scales are comparable. Seeded run: R² 0.34; features_adopted
+    +0.42 and weekly_logins +0.18 are the positive drivers, tickets_90d
+    −0.06 and time-to-value −0.06 the drags. NPS itself is excluded from
+    the driver features so it cannot leak into its own explanation.
+
 ## Results (seeded run — `python run_analysis.py`)
 
 - 2,400 synthetic SMB customers; median time-to-value 11 days; adoption 68.5%.
@@ -135,12 +165,16 @@ from-scratch logistic regression as the retention models above.
 - DiD +0.077 and synthetic control +0.078 vs planted coverage effect +0.08.
 - Lead conversion model held-out: AUC 0.697; top-300 follow-up list captures
   14.4% of expected conversions with $542,079 expected premium for $20,145 cost.
+- Segments (k-means, k = 4): Loyal core 608 customers, 75.7% retention,
+  mean NPS 7.86; Steady base 660, 64.2%, 5.46; Watch list 624, 61.9%, 6.23;
+  At-risk 508, 32.9%, 3.66. Decision tree: tickets_90d 0.73 importance.
+  OLS drivers of NPS: R² 0.34, features_adopted +0.42, weekly_logins +0.18.
 
 ## Run it
 
 ```bash
 python run_analysis.py        # full end-to-end run, prints every result above
-python -m pytest tests/ -q    # 36 tests, all passing
+python -m pytest tests/ -q    # 45 tests, all passing
 ```
 
 Python 3.10+ standard library only; pytest is the only dev dependency.

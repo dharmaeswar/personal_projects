@@ -12,6 +12,7 @@ import os
 from customer_success import data, health, propensity, experiments, kpis
 from customer_success import databricks_pipeline, narrative, dashboard
 from customer_success import member_experience, lead_optimization
+from customer_success import segmentation
 from customer_success.next_best_action import next_best_actions
 
 
@@ -92,6 +93,27 @@ def main():
           f"{lead_top['capture_share']:.1%} of expected conversions, "
           f"expected premium ${lead_top['expected_premium']:,.0f}, "
           f"cost ${lead_top['followup_cost']:,.0f}")
+
+    print("== Customer segmentation (Lowe's addition) ==")
+    seg_rows = segmentation.feature_rows(customers)
+    seg_assign, _, _, _ = segmentation.kmeans(seg_rows, k=4)
+    seg_table = segmentation.segment_summary(customers, seg_assign, k=4)
+    for p in seg_table:
+        print(f"  {p['name']}: {p['size']} customers ({p['share']:.1%}), "
+              f"retention {p['retention_rate']:.1%}, mean NPS {p['mean_nps']}, "
+              f"mean logins {p['mean_weekly_logins']}, "
+              f"mean tickets {p['mean_tickets_90d']}")
+    churn_labels_all = [0 if c["retained"] else 1 for c in customers]
+    seg_tree, seg_importance = segmentation.fit_decision_tree(
+        seg_rows, churn_labels_all, list(segmentation.SEGMENT_FEATURES), max_depth=3
+    )
+    print("  Decision-tree churn drivers (importance):", seg_importance)
+    driver_features = [f for f in segmentation.SEGMENT_FEATURES if f != "nps"]
+    driver_rows = segmentation.feature_rows(customers, driver_features)
+    ols = segmentation.fit_ols(
+        driver_rows, [c["nps"] for c in customers], driver_features
+    )
+    print(f"  OLS drivers of NPS (R² {ols['r_squared']}):", ols["drivers_ranked"])
 
     print("== Next best action (sample) ==")
     churn_p = propensity.predict_proba(churn_model, rows)

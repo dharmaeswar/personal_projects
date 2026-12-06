@@ -57,6 +57,7 @@ python run_governance.py          # demo: writes governance_report.txt + governa
 python run_dlp.py                 # DLP demo: writes dlp_report.txt + dlp_report.json
 python run_lakehouse.py           # lakehouse demo: writes lakehouse_report.txt + lakehouse_report.json
 python run_export.py              # export demo: writes export_report.txt + export_report.json
+python run_workflow.py            # privacy-rights workflow demo: writes workflow_report.txt + workflow_report.json
 python -m pytest -q               # tests
 ```
 
@@ -86,10 +87,12 @@ Seeded catalog: **4 datasets** (`members`, `transactions`,
   (1 in `members`, 2 in `transactions`, 1 in `support_tickets`); the
   subject's 1 record in `loan_applications` was **kept under legal hold**
   and reported as held.
-- **Tests:** **107 passed** (`python -m pytest -q`) — 48 governance
-  tests plus 30 DLP tests plus 21 lakehouse tests plus 8 export tests — including a
-  determinism test — running each demo twice produces byte-identical
-  reports.
+- **Tests:** **129 passed** (`python -m pytest -q`) — 48 governance
+  tests plus 30 DLP tests plus 21 lakehouse tests plus 8 export tests
+  plus 22 workflow tests — including a determinism test — running
+  each demo twice produces byte-identical reports. (The workflow
+  report carries a random export request id, so its JSON differs run
+  to run; the workflow *results* are identical.)
 
 ## Subject access / export — GDPR & CCPA rights requests (added Dec 2026)
 
@@ -117,6 +120,44 @@ Subject `SUBJ-1007`: **5 records across 4 datasets** (`members` 1,
   `members` 6, `transactions` 2, `support_tickets` 1.
 - **Tests:** 8 export tests, including determinism — two auditor
   exports of the same subject produce identical output.
+
+## Privacy-rights workflow — CCPA/GDPR requests, orchestrated (added Dec 2026)
+
+Built for SoFi's **Software Engineer, Data Platform** role (Privacy
+Engineering, Data Trust, Greenhouse 8223788003): the request
+orchestration around the access/erasure modules — the JD's "services
+supporting CCPA/GDPR access and deletion workflows", "tests,
+monitoring, alerts, and operational documentation", and its
+nice-to-haves (workflow orchestration, monitoring/observability).
+
+| Piece | What it does |
+|---|---|
+| `governance/workflow.py` — `PrivacyRequest` / `WorkflowRunner` | **Request lifecycle** — received → identity-verified → in-progress → fulfilled, with `failed` (a step exhausted its retries) and `rejected` (identity not verified) as terminal states; **SLA deadlines** — CCPA 45 days, GDPR 30 days |
+| `governance/workflow.py` — `run_step` | **Idempotency + retries** — each step runs under a `request_id:step_name` key; re-running a completed step returns its stored result, so a crashed workflow can never erase or export the same subject twice; a raising step is retried up to 3 times |
+| `governance/workflow.py` — `fulfill` | **Fulfilment** — erasure through `process_erasure`, access through `process_export`; legal holds still block deletion, held datasets are exported and flagged |
+| `governance/ops.py` | **Monitoring and alerts** — SLA breach is `critical`, ≤ 5 days left is a `warning`; a failed request is `critical`, a rejected one a `warning`; `health_summary` gives the on-call dashboard counts by state, overdue requests, and the alert list |
+| `run_workflow.py` | End-to-end demo over 4 requests; writes `workflow_report.txt` and `workflow_report.json` |
+
+## Workflow demo results (real run)
+
+4 requests on day 28: **REQ-001** CCPA erasure fulfilled — **2 records
+erased** (`members`, `support_tickets`), the subject's record in
+`loan_applications` **kept under legal hold**; **REQ-002** GDPR access
+fulfilled — **1 record exported** (only the held record remained after
+the erasure); **REQ-003** CCPA erasure for an unknown subject —
+**rejected**, identity not verified, nothing deleted; **REQ-004** GDPR
+erasure left open — **2 days to its deadline**, firing the SLA
+warning. A flaky downstream step failed twice and **recovered on
+attempt 3 of 3**; re-running REQ-001's verify step returned the stored
+result without re-executing. Health: **2 alerts, 0 critical,
+2 warning**.
+
+**Honest limits:** the runner is an in-process step executor, not
+Airflow or Temporal — step order, retries, idempotency keys and the
+audit trail are the tested logic. A production deployment would run
+each step as a task in a real orchestrator with the same keys and
+state machine, read from Snowflake / Postgres / S3 instead of the
+in-memory catalog, and feed the alerts into the team's pager.
 
 ## Open lakehouse foundation — governed tables (added Dec 2026)
 
@@ -172,6 +213,8 @@ governance/
   retention.py   # retention windows + legal holds
   erasure.py     # CCPA/GDPR subject erasure + audit report
   export.py      # GDPR/CCPA subject access/export + audit record
+  workflow.py    # privacy-rights request lifecycle, retries, idempotency
+  ops.py         # SLA monitoring, alerts, health summary
   dlp.py         # inline DLP: detection, scoring, policy enforcement
   lakehouse.py   # open lakehouse tables: snapshots, schema evolution,
                  # governed scans, cost tracking, compaction
@@ -179,11 +222,13 @@ run_governance.py
 run_dlp.py       # DLP demo over synthetic in-line traffic
 run_lakehouse.py # lakehouse demo: governed scans, cost, compaction
 run_export.py    # subject access/export demo for one subject, two roles
-tests/           # pytest suite (classify, masking, access, retention/erasure, export, demo, DLP, lakehouse)
+run_workflow.py  # privacy-rights workflow demo: 4 requests, SLA alerts
+tests/           # pytest suite (classify, masking, access, retention/erasure, export, demo, DLP, lakehouse, workflow)
 governance_report.txt / .json   # generated by the demo run
 dlp_report.txt / .json          # generated by the DLP demo run
 lakehouse_report.txt / .json    # generated by the lakehouse demo run
 export_report.txt / .json       # generated by the export demo run
+workflow_report.txt / .json     # generated by the workflow demo run
 ```
 
 ## Honest limits

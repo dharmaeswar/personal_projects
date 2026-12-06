@@ -1,0 +1,17 @@
+Privacy-rights workflow report
+today: day 28
+
+Requests:
+  REQ-001 CCPA erasure subject SUBJ-1007: fulfilled (deadline day 45, 17 day(s) left)
+  REQ-002 GDPR access subject SUBJ-1007: fulfilled (deadline day 30, 2 day(s) left)
+  REQ-003 CCPA erasure subject SUBJ-9999: rejected (deadline day 50, 22 day(s) left)
+  REQ-004 GDPR erasure subject SUBJ-1007: received (deadline day 30, 2 day(s) left)
+
+REQ-001 erasure: 2 record(s) erased, held in ['loan_applications']
+REQ-002 access export: 1 record(s) exported
+REQ-003: rejected (unknown subject, identity not verified)
+Flaky step: recovered on attempt 3 of 3
+
+Health: 4 requests, 2 alert(s) (0 critical, 2 warning)
+  [warning] request-rejected: request REQ-003 was rejected: identity could not be verified
+  [warning] sla-at-risk: request REQ-004 has 2 day(s) left before its GDPR deadline

@@ -1,0 +1,141 @@
+{
+  "access_req002_records": 1,
+  "erasure_req001": {
+    "entries": [
+      {
+        "dataset": "loan_applications",
+        "detail": "1 record(s) kept: dataset under legal hold",
+        "outcome": "held",
+        "records_removed": 0
+      },
+      {
+        "dataset": "members",
+        "detail": "deleted 1 record(s) for subject SUBJ-1007",
+        "outcome": "erased",
+        "records_removed": 1
+      },
+      {
+        "dataset": "support_tickets",
+        "detail": "deleted 1 record(s) for subject SUBJ-1007",
+        "outcome": "erased",
+        "records_removed": 1
+      }
+    ],
+    "erased_total": 2,
+    "held_datasets": [
+      "loan_applications"
+    ],
+    "subject_id": "SUBJ-1007"
+  },
+  "flaky_step": {
+    "attempts": 3,
+    "result": {
+      "attempts": 3,
+      "recovered": true
+    }
+  },
+  "health": {
+    "alerts": [
+      {
+        "message": "request REQ-003 was rejected: identity could not be verified",
+        "request_id": "REQ-003",
+        "rule": "request-rejected",
+        "severity": "warning"
+      },
+      {
+        "message": "request REQ-004 has 2 day(s) left before its GDPR deadline",
+        "request_id": "REQ-004",
+        "rule": "sla-at-risk",
+        "severity": "warning"
+      }
+    ],
+    "alerts_critical": 0,
+    "alerts_total": 2,
+    "alerts_warning": 2,
+    "by_state": {
+      "fulfilled": 2,
+      "received": 1,
+      "rejected": 1
+    },
+    "overdue": 0,
+    "total_requests": 4
+  },
+  "rejected_req003_state": "rejected",
+  "requests": [
+    {
+      "audit_trail": [
+        "verify_identity: completed on attempt 1",
+        "locate_records: completed on attempt 1",
+        "fulfil: completed on attempt 1",
+        "request fulfilled; audit record written",
+        "verify_identity: skipped, already completed (idempotency key REQ-001:verify_identity)",
+        "flaky_downstream_call: completed on attempt 3"
+      ],
+      "completed_steps": [
+        "verify_identity",
+        "locate_records",
+        "fulfil",
+        "flaky_downstream_call"
+      ],
+      "days_remaining": 17,
+      "kind": "erasure",
+      "received_day": 0,
+      "regulation": "CCPA",
+      "request_id": "REQ-001",
+      "sla_deadline_day": 45,
+      "state": "fulfilled",
+      "subject_id": "SUBJ-1007"
+    },
+    {
+      "audit_trail": [
+        "verify_identity: completed on attempt 1",
+        "locate_records: completed on attempt 1",
+        "fulfil: completed on attempt 1",
+        "request fulfilled; audit record written"
+      ],
+      "completed_steps": [
+        "verify_identity",
+        "locate_records",
+        "fulfil"
+      ],
+      "days_remaining": 2,
+      "kind": "access",
+      "received_day": 0,
+      "regulation": "GDPR",
+      "request_id": "REQ-002",
+      "sla_deadline_day": 30,
+      "state": "fulfilled",
+      "subject_id": "SUBJ-1007"
+    },
+    {
+      "audit_trail": [
+        "verify_identity: completed on attempt 1",
+        "request rejected: identity could not be verified"
+      ],
+      "completed_steps": [
+        "verify_identity"
+      ],
+      "days_remaining": 22,
+      "kind": "erasure",
+      "received_day": 5,
+      "regulation": "CCPA",
+      "request_id": "REQ-003",
+      "sla_deadline_day": 50,
+      "state": "rejected",
+      "subject_id": "SUBJ-9999"
+    },
+    {
+      "audit_trail": [],
+      "completed_steps": [],
+      "days_remaining": 2,
+      "kind": "erasure",
+      "received_day": 0,
+      "regulation": "GDPR",
+      "request_id": "REQ-004",
+      "sla_deadline_day": 30,
+      "state": "received",
+      "subject_id": "SUBJ-1007"
+    }
+  ],
+  "today_day": 28
+}

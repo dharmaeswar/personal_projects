@@ -112,6 +112,40 @@ Decision counts by network and status are exposed at
 | GET | `/api/payments/events` | — | outbox events in write order |
 | GET | `/api/payments/switch/metrics` | — | decision counts by network and status |
 
+## Cart & checkout (Walgreens Senior Software Engineer, Cart & Checkout, Dec 6, 2026)
+
+Added for the Walgreens Senior Software Engineer, Cart & Checkout role (Deerfield, IL):
+a cart-to-order flow on top of the payment service — `POST /api/carts`,
+`POST /api/carts/{id}/items`, `GET /api/carts/{id}`, `POST /api/checkout`,
+`POST /api/checkout/{id}/capture`, `GET /api/checkout/{id}`.
+
+- A cart holds priced items in one currency; adding the same SKU merges lines
+  instead of duplicating them, and the subtotal is BigDecimal at scale 2.
+- Checkout authorizes the cart total through `PaymentService`: card payments
+  (`CARD`, cardNumber required) route by BIN through the switch, and digital
+  wallets (`WALLET`, walletId required) authorize against the account without
+  a card number. The order stores only a masked reference — the masked PAN for
+  cards, the wallet token's last four characters for wallets.
+- A declined authorization records a `PAYMENT_DECLINED` order — a decline is a
+  business outcome, not an error — and places no order. An authorized checkout
+  places the order (`PLACED`, funds held); capturing it settles the payment and
+  marks the order `COMPLETED`. Only a `PLACED` order can be captured.
+- Replaying an idempotency key returns the original order instead of charging
+  twice; the underlying payment authorization is itself idempotent.
+- A checkout with a currency that does not match the cart, an empty cart, a
+  CARD checkout without a card number, or a WALLET checkout without a walletId
+  is rejected. Storage is in-memory and amounts are synthetic; no real payment
+  is ever sent and no Walgreens affiliation is claimed.
+
+| Method | Endpoint | Body | Result |
+|---|---|---|---|
+| POST | `/api/carts` | `{"currency"}` | cart with empty items and subtotal 0.00 |
+| POST | `/api/carts/{id}/items` | `{"sku","name","unitPrice","quantity"}` | cart with updated subtotal |
+| GET | `/api/carts/{id}` | — | cart, or 400 when unknown |
+| POST | `/api/checkout` | `{"cartId","accountId","currency","paymentMethod","cardNumber?","walletId?","idempotencyKey?"}` | order (`PLACED` / `PAYMENT_DECLINED`) |
+| POST | `/api/checkout/{id}/capture` | — | order `COMPLETED` |
+| GET | `/api/checkout/{id}` | — | order, or 400 when unknown |
+
 ## API routing & observability layer
 
 Every request passes through two filters, registered in `gateway/GatewayConfig.java`:
@@ -160,7 +194,7 @@ curl -X POST localhost:8080/api/accounts \
 
 ## Tests
 
-`mvn test` — 60 tests, all passing:
+`mvn test` — 82 tests, all passing:
 
 - `AccountServiceTest` (14 tests): opening-balance rules, deposit/withdraw, overdraft
   rejection with unchanged balance, exact-balance withdrawal, transfer legs and
@@ -187,6 +221,14 @@ curl -X POST localhost:8080/api/accounts \
 - `SwitchRouterTest` (8 tests): Mastercard BINs (51–55, 2221–2720), Visa, Amex,
   unknown BINs, no-card routes to LOCAL, invalid card numbers rejected, and PAN
   masking showing only the last four digits.
+- `CheckoutServiceTest` (16 tests): cart subtotals, same-SKU merge, quantity and
+  unknown-cart rejection, card checkout placing an order and holding funds, wallet
+  checkout without a card, declines on short funds and unknown networks, idempotent
+  replay moving money once, empty-cart / missing-payment-detail / currency-mismatch
+  rejection, capture settling a placed order, and capture of a declined order rejected.
+- `CheckoutControllerTest` (6 tests, MockMvc): card checkout end to end then capture
+  settling the balance, wallet checkout end to end, declined order on short funds,
+  invalid quantity rejected, and unknown cart/order returning 400.
 
 ## CI / quality
 
@@ -209,14 +251,17 @@ instead of only claiming it.
 ```
 src/main/java/com/dharma/banking/
   BankingApiApplication.java        # Spring Boot entry point
-  model/       Account, Transaction, TransactionType, PaymentAuthorization, PaymentEvent
+  model/       Account, Transaction, TransactionType, PaymentAuthorization, PaymentEvent,
+               Cart, CartItem, Order
   dto/         CreateAccountRequest, MoneyRequest, TransferRequest,
                AccountResponse, TransactionResponse, ErrorResponse,
-               AuthorizePaymentRequest, PaymentResponse
+               AuthorizePaymentRequest, PaymentResponse,
+               AddCartItemRequest, CheckoutRequest, CartResponse, OrderResponse
   repository/  AccountRepository (interface) + InMemoryAccountRepository
   service/     AccountService + AccountNotFoundException + InsufficientFundsException
                + PaymentService (authorize / capture / void, idempotency, outbox, switch metrics)
-  controller/  AccountController + PaymentController
+               + CheckoutService (carts, checkout, idempotent orders, capture)
+  controller/  AccountController + PaymentController + CheckoutController
   switching/   SwitchRouter (BIN-based network routing, PAN masking)
   exception/   GlobalExceptionHandler (one error shape for every failure)
   gateway/     RequestContextFilter, RateLimitFilter, RateLimiter, RequestMetrics,
@@ -225,6 +270,7 @@ src/main/java/com/dharma/banking/
 src/test/java/com/dharma/banking/
   AccountServiceTest.java  AccountControllerTest.java
   PaymentServiceTest.java  PaymentControllerTest.java
+  CheckoutServiceTest.java  CheckoutControllerTest.java
   switching/SwitchRouterTest.java
   gateway/RateLimiterTest.java  gateway/GatewayFiltersTest.java
 ```

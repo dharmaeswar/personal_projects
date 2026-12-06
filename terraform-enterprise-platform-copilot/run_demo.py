@@ -1,6 +1,16 @@
 """Demo: draft a module with the copilot, check it, and provision it."""
 
-from platform_copilot import Platform, draft_module_call, explain_plan, render_plan, suggest_fixes
+from platform_copilot import (
+    Platform,
+    draft_module_call,
+    evaluate_azure,
+    explain_plan,
+    render_azure_plan,
+    render_ci_workflow,
+    render_plan,
+    suggest_fixes,
+    validate_workflow,
+)
 
 if __name__ == "__main__":
     draft = draft_module_call("I need a private S3 bucket for team data")
@@ -45,3 +55,15 @@ if __name__ == "__main__":
     )
     print("silent monitor provision:", silent["status"])
     print("audit entries:", len(platform.audit()))
+
+    print()
+    print("== Azure track: AKS plan passes policy ==")
+    aks = render_azure_plan("aks-cluster", tags={"owner": "platform-team"})
+    print("aks plan passed:", evaluate_azure(aks)["passed"])
+    bad_vault = render_azure_plan("key-vault", inputs={"purge_protection_enabled": False})
+    print("key-vault without purge protection violations:",
+          len(evaluate_azure(bad_vault)["violations"]))
+    print()
+    print("== CI workflow: all required checks present ==")
+    print("missing checks:", validate_workflow(render_ci_workflow()))
+    print(render_ci_workflow().splitlines()[0])

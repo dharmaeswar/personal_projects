@@ -38,6 +38,41 @@ about any real company's systems.
 - **Self-service provisioning** (`platform_copilot/provision.py`) — a
   request flows plan → policy check → apply (simulated) or block, with
   state per request and an append-only audit log of every decision.
+- **Pre-deploy validation** (`platform_copilot/validation.py`) — added
+  Dec 6, 2026 for the Salesforce Software Engineering MTS, Public Cloud
+  role: before a plan ships to AWS, GCP, Azure or Alibaba it is checked
+  against the rules that keep a large distributed system up — known,
+  versioned modules only, an allowed region, at least 3 nodes and 2
+  replicas, a health check, a rollback plan, and multi-region coverage
+  for critical services. Any blocking failure stops the deploy; a
+  single-module plan is a non-blocking warning.
+
+## Azure track (added Dec 5, 2026, for a Senior DevOps Engineer role on Azure)
+
+The same registry/policy/provisioning pattern, now for Azure:
+
+- **Azure module registry** (`platform_copilot/azure_modules.py`) — seven
+  versioned modules with safe defaults: AKS cluster (workload identity,
+  network policy, private cluster), Key Vault (RBAC authorization, purge
+  protection, private endpoint), Service Bus, Storage account (TLS 1.2
+  minimum, no public blob access), Redis cache (TLS-only), Container
+  Registry (admin user disabled, content trust on), and Azure Monitor
+  (Log Analytics, Application Insights, alert rules and a 99.9% SLO).
+- **Azure policy engine** (`platform_copilot/azure_policies.py`) — nine
+  guardrails: required tags, approved locations, private endpoints for
+  sensitive data tiers, AKS identity and networking, Key Vault hardening,
+  TLS-only access, registry trust, cost cap, and monitor alerts with an
+  SLO floor. A clean AKS plan passes; a Key Vault without purge
+  protection is blocked.
+- **CI/CD pipeline** (`platform_copilot/ci.py`) — renders the GitHub
+  Actions workflow that is the enforced route to release: Terraform
+  fmt/validate/plan, policy checks, secret scanning, container scanning,
+  SBOM generation, unit tests, then a Kustomize build of the dev and
+  test overlays. `validate_workflow` reports any missing required check.
+  The same module renders the AKS Deployment (readiness/liveness
+  probes, resource limits, Secrets Store CSI mount from Key Vault),
+  NetworkPolicy (ingress only from the ingress controller), PodDisruptionBudget,
+  and the per-environment Kustomize overlay (image tag + replica count).
 
 ## Run it
 
@@ -57,6 +92,11 @@ decisions land in the audit log. The multi-cloud demo drafts an
 `datadog-monitor` on `error.rate` with a PagerDuty channel applies, while
 the same monitor with an empty notify channel is blocked by the
 `monitor-notification` policy.
+
+On the Azure track, a clean AKS plan passes all nine policies, a
+Key Vault plan with purge protection off is blocked with one violation,
+and the rendered GitHub Actions workflow contains every required check
+with zero missing.
 
 ## Honest limits
 

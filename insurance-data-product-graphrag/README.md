@@ -52,9 +52,29 @@ python -m graphrag_product.run_demo   # ingest, sample answers, approach table
 python -m pytest -q                   # test suite
 ```
 
-## Run report (Nov 29, 2026)
+## Agentic workflow (`agent_workflow.py`) — added Dec 6, 2026 for the Manulife / John Hancock Data Scientist, AI & Generative AI application (req JR26111144)
+
+An event-driven agent loop over the MCP tool surface, matching the role's
+agentic-AI work: `question_received -> plan_ready -> tool_called` (one
+structured tool call per event, with validated arguments and citations)
+`-> draft_ready -> review_required -> review_decided -> published |
+refused | rejected`. The planner picks `get_product_facts` when the
+question names a known entity, then `search_products`, then
+`ask_data_product` for the grounded draft. Two gates guard publishing:
+a groundedness check (every number cited must appear in the retrieved
+evidence) and a human-in-the-loop review — any draft carrying a regulated
+figure (fee, charge, percentage, dollar amount) or resting on text-only
+evidence with no graph facts waits for a human approve/reject decision
+and never self-publishes. Every step is written to a run trace with the
+workflow version, so runs are replayable and auditable (the LLMOps /
+AgentOps side: tool and workflow versions, evaluation inputs, quality
+gates, rollout decision). Example: the GLWB rider-fee question is held
+for review and publishes only after human approval; the unknown "Mars
+Colony annuity" question is refused outright.
+
+## Run report (Dec 6, 2026 update)
 
 - Ingest: 8/8 synthetic docs accepted, 0 quarantined; graph holds 14 entities, 25 triples, 21 predicates.
 - Sample answers are grounded with citations (cap rate 5.25%, rider fee 0.95%, employer match 100% of first 3% + 50% of next 2%); an unknown product ("Mars Colony annuity") is refused, not invented.
 - Approach evaluation on 8 representative questions — evidence recall / citation precision: graph 0.750 / 0.396, vector 1.000 / 0.688, rules 0.875 / 0.625, hybrid (GraphRAG) 1.000 / 0.562; all four approaches refuse the unknown-product question.
-- Tests: 18 passed, 0 failed (`python -m pytest -q`). Full numbers in `run_report.txt`.
+- Tests: 25 passed, 0 failed (`python -m pytest -q`), including 7 new tests for the agentic workflow (structured tool calls, groundedness gate, human-in-the-loop hold/approve/reject, refusal, full trace). Full numbers in `run_report.txt`.

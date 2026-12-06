@@ -97,6 +97,53 @@ The methods are statistical and rule-based on purpose: every flag can
 be traced to the numbers behind it. Run output adds
 `reports/anomalies.csv` and `reports/triage.csv`.
 
+## Credit Risk Review (CRR) reporting (added Dec 2026)
+
+`risk_reporting/crr_review.py` adds the independent-review reporting a
+Credit Risk Review team runs over a synthetic loan portfolio — the
+second-line counterpart to the market-risk reporting above:
+
+- **Loan portfolio** — 244 synthetic loans (240 seeded plus 4 planted
+  defect rows) across 4 segments (Commercial Banking, Leveraged
+  Lending, Commercial Real Estate, Consumer Credit) with borrower,
+  facility type, committed / outstanding / exposure, collateral,
+  risk rating (1–10), days past due, performance status and source
+  system (Loan System A / B).
+- **ETL with lineage** — segment labels are standardized, loans and
+  reviews load into SQLite (`crr_loans`, `crr_reviews`), and a
+  15-field lineage map traces every governed field from its source
+  table (LOAN_MASTER, FACILITY, COLLATERAL, RISK_RATING, PERFORMANCE,
+  CREDIT_REVIEW) to its target.
+- **Data-quality controls** — 7 checks (loan-id uniqueness,
+  non-negative exposure and collateral, rating present and in 1–10,
+  outstanding within committed, reviews pointing at real loans,
+  cycle days in 1–90). The run scores 42.9% (3/7 pass) because the
+  planted defects fail 4 of the 7 checks: duplicate LN-0001
+  (uniqueness), negative exposure LN-9001, missing rating LN-9002 and
+  rating 14 on LN-9003 (rating check), and orphan review RV-9001
+  pointing at missing loan LN-9999 (referential integrity). The
+  failures are reported, not hidden.
+- **Reconciliation** — Python aggregates by segment must match the SQL
+  `GROUP BY` aggregates exactly (within 0.01); this run passes on all
+  4 segments.
+- **Portfolio monitoring** — total exposure $21,775.97m; watchlist
+  share 31.21%; top-10 concentration 9.70%; HHI 57.3; exposure by
+  segment and by risk rating.
+- **Trend analysis** — 4 seeded quarters flag 3 emerging risks in
+  2026Q4: CRE exposure up 16.2% quarter-on-quarter, watchlist share
+  up 2.5pp to 10.4%, delinquency rate 3.4% above the 3.0% watch level.
+- **Risk indicators** — 6 KRIs with thresholds: RED on watchlist share
+  and data-quality score, AMBER on delinquency and downgrade rates,
+  GREEN on top-10 concentration and HHI.
+- **AI-enabled challenge notes** — a draft independent-challenge note
+  cites only verified metrics; a validator checks every number in
+  the draft against the metric values and found 0 invented numbers.
+  The draft stays DRAFT until a named human reviewer signs it off —
+  finalizing unsigned raises an error.
+
+Run output adds `reports/crr_review.txt`, `crr_portfolio.csv`,
+`crr_kri.csv`, `crr_data_quality.csv` and `crr_lineage.csv`.
+
 ## What it validates
 
 - **Completeness**: every position has a desk, risk type, and exposure.
@@ -137,6 +184,7 @@ Liquidity stress (coverage ratio = liquid assets / stressed outflows):
 ```bash
 pip install -r requirements.txt   # pytest only; everything else is stdlib
 python run_report.py
+python run_crr_review.py
 python -m pytest -q
 ```
 
@@ -167,9 +215,11 @@ risk_reporting/
   report.py      text report + CSV outputs
   workflow.py    exception queue, sign-off checklist, scheduled-run summary
   ai_monitor.py  utilisation anomaly detection, exception triage
+  crr_review.py  CRR loan-portfolio monitoring, lineage, KRIs, AI drafts
   fpa.py         FP&A forecasting, expense plans, variance, business cases
 run_report.py    runner
-tests/           49 pytest tests
+run_crr_review.py    CRR reporting runner
+tests/           65 pytest tests (49 existing + 16 CRR)
 ```
 
 ## Honest limits
@@ -183,5 +233,7 @@ tests/           49 pytest tests
   real scheduler; the sign-off checklist is a CSV, not a workflow
   system with approvals or audit trails.
 - Built with Python, SQL (sqlite3), pytest, and data validation only.
+- The CRR portfolio, KRI thresholds and quarterly trends are synthetic
+  and illustrative; they are not regulatory calculations or real book data.
   It does not use Alteryx, UiPath, or Tableau, and it claims no
   people-leadership experience.

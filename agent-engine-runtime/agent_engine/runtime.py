@@ -26,6 +26,7 @@ class AgentStep:
     fn: StepFn
     max_retries: int = 2
     backoff_seconds: float = 0.05
+    interactive: bool = False  # True when the step needs a human present
 
 
 @dataclass
@@ -44,6 +45,7 @@ class RunResult:
     status: str  # "completed" | "failed" | "budget_exceeded"
     steps: List[StepResult] = field(default_factory=list)
     elapsed_seconds: float = 0.0
+    environment: str = "local"  # executor that ran it: local | headless | custom
 
     @property
     def ok(self) -> bool:

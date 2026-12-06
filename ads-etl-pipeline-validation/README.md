@@ -111,6 +111,7 @@ Privacy-safe rollup: 12 of 12 groups published, 0 suppressed, reconciliation PAS
 pip install -r requirements.txt   # pytest only; everything else is stdlib
 python run_pipeline.py
 python run_agent.py
+python run_engagement_pipeline.py
 python -m pytest -q
 ```
 
@@ -234,7 +235,39 @@ reach bronze, 240 land in silver, 11 are quarantined, and the report
 reconciles. 13 new tests cover pagination, retry/backoff, exhaustion,
 dedup across and inside pages, malformed records and pages, resume
 from a cursor, empty sources, and the full extract → bronze → silver
-flow. Full suite: 120 tests passing.
+flow. Full suite: 132 tests passing.
+
+## Content-engagement batch pipeline (new, Dec 6, 2026)
+
+Built for a data-infrastructure role on a content feed (NewsBreak —
+Data Infrastructure Engineer, New Grad): the same streaming ingest,
+quality gates, and warehouse discipline, applied to user engagement
+events (clicks, reads, impressions, shares) instead of ad events.
+
+- **Streaming ingest** — synthetic content events are produced to the
+  `content_events` topic and consumed through the same `EventConsumer`
+  (poll / commit / at-least-once replay) as the ad pipeline.
+- **ODS → DWD → DWS layers** — ODS keeps raw events; DWD holds
+  validated, deduplicated events partitioned by `event_date`, with
+  late-arriving rows flagged instead of dropped; DWS holds daily
+  per-content aggregates (impressions, clicks, reads, shares, CTR,
+  average read dwell) plus a per-user feature table (total events,
+  distinct content, total dwell, active days).
+- **Backfills** — `backfill(events, start, end)` reprocesses a date
+  range; it is idempotent because DWD deduplicates by `event_id`
+  before aggregating, and the runner verifies the backfill reproduces
+  the DWS rows exactly.
+- **Freshness monitors** — `FreshnessMonitor` records when each layer
+  last completed and raises an alert when a layer misses its SLA
+  (ODS 60 min, DWD 120 min, DWS 180 min), so stale tables are caught
+  before they reach dashboards.
+
+Sample run (`python run_engagement_pipeline.py`): 130 events streamed,
+122 DWD rows, 8 quarantined (2 duplicate event ids, 2 unknown event
+types, 2 negative dwell, 2 null user ids), 2 late-arriving rows kept
+and flagged, 56 DWS daily-content rows, 20 user-feature rows,
+backfill matches DWS. Full suite: 132 tests passing (120 existing +
+12 engagement tests).
 
 ## Honest limits
 

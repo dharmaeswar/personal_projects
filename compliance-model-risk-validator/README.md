@@ -57,13 +57,22 @@ fairness, and governance.
   under 1-SE coefficient noise, and assumption-deviation scenarios (7-day
   velocity +1, log amount +0.5, structuring proximity +0.2), reported as a
   baseline-vs-stress table of ROC-AUC, recall, alert count and recall delta.
+- **Commercial credit risk-rating validation** (`credit_risk.py`, new
+  Dec 2026): validates the risk-rating model behind a commercial loan
+  book — rank-ordering of grades against 1-year defaults (ROC-AUC, KS),
+  calibration of observed vs expected PD per grade (flags grades outside
+  a 2x band with 20+ borrowers), covenant compliance (DSCR floor 1.20,
+  leverage cap 4.0x, current-ratio floor 1.00), a financial-spread
+  challenge that recomputes leverage and coverage from raw statement
+  items, and base/downside projection validation against actual DSCR.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 PYTHONPATH=. python3 run_validation.py   # prints the report, writes validation_report.txt
-PYTHONPATH=. python3 -m pytest -q        # 46 tests (incl. 11 SR 11-7 tests, 12 limitation-impact tests)
+PYTHONPATH=. python3 run_credit_validation.py  # credit pack, writes credit_validation_report.txt
+PYTHONPATH=. python3 -m pytest -q        # 61 tests (incl. 11 SR 11-7 tests, 12 limitation-impact tests, 15 credit-risk tests)
 ```
 
 ## Results (seeded demo, 6,000 synthetic transactions)
@@ -90,6 +99,22 @@ PYTHONPATH=. python3 -m pytest -q        # 46 tests (incl. 11 SR 11-7 tests, 12 
   in 7-day velocity lifts recall to 0.213 with 102 alerts — the costliest
   broken assumption is the velocity shift, not parameter error.
 
+## Results — credit pack (seeded demo, 4,000 synthetic borrowers)
+
+- Risk-rating rank order: ROC-AUC **0.872**, KS **0.604**; overall
+  1-year default rate 16.2%.
+- Calibration: grades 3–10 track their published PDs; grades 1–2 are
+  flagged (grade 1: observed PD 0.003 vs expected 0.001; grade 2:
+  0.015 vs 0.003) — the thin-grade tail the validator is meant to catch.
+- Covenants: 1,172 of 4,000 borrowers (29.3%) breach at least one test —
+  3 DSCR, 445 leverage, 821 liquidity breaches.
+- Spread challenge: 0 mismatches in 4,000 — every spread ratio
+  recomputes exactly from the raw statement items.
+- Projections: base-case DSCR within 10% of actual for 95.5% of
+  borrowers; the downside case covers actual DSCR 100% of the time.
+- Verdict: **CONDITIONAL** — rank order is strong, but grades 1–2
+  calibration needs a review before the rating model is re-approved.
+
 ## Why this project is different from the others in the repo
 
 `fraud-model-validation` validates a card-fraud scorer; `ccar-stress-loss-validation`
@@ -97,4 +122,5 @@ validates a loan-loss forecaster; `investment-model-governance-validator` govern
 investment models. This one validates **compliance** models: AML alert triage with
 SAR conversion, threshold-vs-review-burden pricing, fair-lending disparate-impact
 checks, and a compliance-model inventory — the work of a Compliance Model Risk
-team, not a fraud or credit-risk team.
+team — plus the commercial **credit risk-rating** validation above, the
+underwriting-side check a Senior Credit Analyst runs on rating models.

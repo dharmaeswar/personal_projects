@@ -1,0 +1,35 @@
+COMMERCIAL CREDIT RISK-RATING VALIDATION
+Borrowers: 4000 (synthetic, seeded)
+Verdict: CONDITIONAL
+
+Rank order (grade vs 1-year default):
+  ROC-AUC 0.872  KS 0.604
+  Overall default rate 0.162
+
+Calibration (observed vs expected PD per grade):
+  grade  1: n= 400  expected 0.001  observed 0.003 FLAGGED
+  grade  2: n= 400  expected 0.003  observed 0.015 FLAGGED
+  grade  3: n= 400  expected 0.008  observed 0.007
+  grade  4: n= 400  expected 0.020  observed 0.018
+  grade  5: n= 400  expected 0.045  observed 0.062
+  grade  6: n= 400  expected 0.090  observed 0.072
+  grade  7: n= 400  expected 0.160  observed 0.138
+  grade  8: n= 400  expected 0.260  observed 0.270
+  grade  9: n= 400  expected 0.400  observed 0.395
+  grade 10: n= 400  expected 0.600  observed 0.642
+Flagged grades: [1, 2]
+
+Covenant compliance (DSCR >= 1.20, leverage <= 4.0x, current ratio >= 1.00):
+  DSCR breaches: 3
+  Leverage breaches: 445
+  Liquidity breaches: 821
+  Borrowers with any breach: 1172 (29.3%)
+
+Financial-spread challenge (ratios recomputed from raw statements):
+  Mismatches: 0 of 4000
+  Max leverage gap: 0.00e+00
+
+Projection validation (base vs downside vs actual DSCR):
+  Base-case MAE: 0.371
+  Downside covers actual: 100.0%
+  Base within 10% of actual: 95.5%

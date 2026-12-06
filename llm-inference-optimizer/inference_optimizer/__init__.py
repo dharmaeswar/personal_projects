@@ -19,6 +19,14 @@ from .distillation import kd_loss, softmax, train_student, make_synthetic_datase
 from .pruning import magnitude_prune, prune_gate, sparsity, structured_prune_rows
 from .sharding import plan_tensor_parallel
 from .batching import InferenceRequest, simulate
+from .speculative import (
+    SpeculativeConfig,
+    SpeculativeResult,
+    acceptance_gate,
+    compare_lookaheads,
+    expected_tokens_per_pass,
+    simulate_speculative,
+)
 from .profiler import HardwareProfile, HARDWARE_PRESETS, profile
 from .serving_monitor import (
     LatencySLO,
@@ -44,6 +52,12 @@ __all__ = [
     "plan_tensor_parallel",
     "InferenceRequest",
     "simulate",
+    "SpeculativeConfig",
+    "SpeculativeResult",
+    "acceptance_gate",
+    "compare_lookaheads",
+    "expected_tokens_per_pass",
+    "simulate_speculative",
     "HardwareProfile",
     "HARDWARE_PRESETS",
     "profile",

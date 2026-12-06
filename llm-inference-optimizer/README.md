@@ -13,7 +13,9 @@ enablement on Trainium: sharding, kernels, accuracy, distributed
 inference), and extended Dec 2, 2026 for a Cosmic Labs Member of
 Technical Staff, ML Engineer application (production ML systems:
 quantization, distillation, pruning, compilation, model serving and
-scaling). All models, hardware profiles, weights, and traffic here are
+scaling). Extended Dec 6, 2026 for a Zoom AI Engineer, AI Infrastructure
+application (inference serving: speculative decoding, reproducible
+serving benchmarks). All models, hardware profiles, weights, and traffic here are
 synthetic and illustrative — no real accelerator specs, no real model
 weights, no real customer data. Python standard library only at runtime;
 pytest for tests.
@@ -55,6 +57,23 @@ pytest for tests.
   deterministic step simulator: prefill batched up to a token budget,
   one decode token per active request per step, KV-cache blocks reserved
   per request. Reports time-to-first-token, total steps, and throughput.
+- **Speculative decoding** (`inference_optimizer/speculative.py`) —
+  added Dec 6, 2026 for the Zoom AI Engineer role: a seeded simulator
+  where a small draft model proposes up to k tokens and the target model
+  verifies them in one forward pass, plus one bonus token per step. The
+  measured tokens per target pass is checked against the closed-form
+  expectation (1 - p**(k+1)) / (1 - p); a `compare_lookaheads` helper
+  ranks lookaheads by speedup, and an `acceptance_gate` ships a config
+  only when its measured speedup clears a threshold. Seeded run at
+  k=4, p=0.80, 20,000 tokens: 3.36 tokens per target pass, matching the
+  closed form 3.3616.
+- **Serving benchmark** (`run_benchmark.py`) — added Dec 6, 2026 for the
+  Zoom AI Engineer role: one fixed workload (small-2b on accel-80gb,
+  batch 16, seq 2048, seed 7) run through baseline FP16, INT8,
+  speculative, and speculative+INT8, printed as a reproducible table so
+  an optimisation is only claimed when the numbers move. Seeded run:
+  baseline 2,711.9 tokens/sec, INT8 5,423.9, speculative 8,975.5,
+  speculative+INT8 17,951.4 — speculative+INT8 is 6.62x baseline.
 - **Profiler** (`inference_optimizer/profiler.py`) — end-to-end: weight
   + KV memory, does the model fit, roofline latency per decode step, and
   throughput; `compare_configs` ranks dtype / tensor-parallel choices.

@@ -44,6 +44,15 @@ speaks the vendor API behind the same interface. Python standard library only
   detected), change records that must pass review and approval before
   implementation, and a workflow-standards check (owner, SLA policy, audit
   logging, steps).
+- **AI-assisted troubleshooting** (`support_automation/ai_workflows.py`) —
+  added Dec 6, 2026 for the Salesforce Software Engineer, Customer Centric
+  Engineering role: a versioned shared prompt library (rendered per product
+  area), log diagnosis that matches known-error signatures and returns a
+  ranked fix with its KB article, and a transparent escalation score
+  (priority + SLA breach + repeat count, escalating at 50). The "AI" is a
+  deterministic rule-based stand-in — no real LLM is called — so every run
+  is reproducible offline; a model-backed diagnosis plugs into the same
+  interface.
 
 ## Run it
 

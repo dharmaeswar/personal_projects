@@ -1,0 +1,128 @@
+{
+  "feed_rows": 65,
+  "valid_rows": 61,
+  "quarantined_rows": 4,
+  "quarantine_reasons": [
+    [
+      "missing price"
+    ],
+    [
+      "price must be a positive number, got -12.5"
+    ],
+    [
+      "unknown category: Spaceships"
+    ],
+    [
+      "missing title"
+    ]
+  ],
+  "duplicate_rows": 1,
+  "indexed_docs": 60,
+  "stream_events": 15,
+  "stream_applied": 14,
+  "stream_skipped": [],
+  "dead_letter": [
+    {
+      "offset": 14,
+      "event": {
+        "type": "price_update",
+        "sku": "SKU-9999"
+      },
+      "reason": "bad price_update event: {'type': 'price_update', 'sku': 'SKU-9999'}"
+    }
+  ],
+  "index_stats": {
+    "doc_count": 60,
+    "vocabulary_size": 144,
+    "avg_terms_per_doc": 5.23
+  },
+  "sync": {
+    "missing": [],
+    "stale": [],
+    "orphaned": []
+  },
+  "smoke_searches": {
+    "cordless drill": [
+      {
+        "score": 2,
+        "sku": "SKU-1039",
+        "title": "Cordless Drill Kit 40"
+      },
+      {
+        "score": 2,
+        "sku": "SKU-1007",
+        "title": "Cordless Drill Kit 8"
+      },
+      {
+        "score": 1,
+        "sku": "SKU-1031",
+        "title": "Hammer Drill 32"
+      }
+    ],
+    "paint": [
+      {
+        "score": 1,
+        "sku": "SKU-1053",
+        "title": "Spray Paint 54"
+      },
+      {
+        "score": 1,
+        "sku": "SKU-1029",
+        "title": "Wood Stain 30"
+      },
+      {
+        "score": 1,
+        "sku": "SKU-1037",
+        "title": "Interior Latex Paint 38"
+      },
+      {
+        "score": 1,
+        "sku": "SKU-1013",
+        "title": "Exterior Primer 14"
+      },
+      {
+        "score": 1,
+        "sku": "SKU-1045",
+        "title": "Exterior Primer 46"
+      }
+    ],
+    "faucet": [
+      {
+        "score": 1,
+        "sku": "SKU-1038",
+        "title": "Faucet Set 39"
+      },
+      {
+        "score": 1,
+        "sku": "SKU-1006",
+        "title": "Faucet Set 7"
+      }
+    ],
+    "thermostat": [
+      {
+        "score": 1,
+        "sku": "SKU-2001",
+        "title": "Smart Thermostat Pro"
+      }
+    ]
+  },
+  "metrics": {
+    "feed_rows": 65,
+    "valid_rows": 61,
+    "quarantined_rows": 4,
+    "duplicate_rows": 1,
+    "indexed_docs": 60,
+    "stream_events": 15,
+    "stream_applied": 14,
+    "stream_dead_letter": 1,
+    "batch_validate_ms_p50_ms": 0.12251400016793923,
+    "batch_validate_ms_p95_ms": 0.12251400016793923,
+    "batch_validate_ms_count": 1,
+    "bulk_index_ms_p50_ms": 0.36144300020168885,
+    "bulk_index_ms_p95_ms": 0.36144300020168885,
+    "bulk_index_ms_count": 1,
+    "stream_apply_ms_p50_ms": 0.18823200002771046,
+    "stream_apply_ms_p95_ms": 0.18823200002771046,
+    "stream_apply_ms_count": 1
+  }
+}

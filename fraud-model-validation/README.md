@@ -77,6 +77,19 @@ institution.
   baseline; A/B lift +2.48pp (p=0.0118) with the approval guardrail
   breached — conversion-only targeting pulled in more marginal
   members, so offers are ranked by conversion x approval probability.
+- **Predictive-model development** (new, Dec 2026): a documented grid
+  search that tunes the gradient-boosting challenger (8 trials over
+  n_estimators, learning rate, max depth, scored by validation ROC-AUC);
+  assumption-reliability checks on the champion — max decile calibration
+  gap, decile rank-order inversions, and per-feature sensitivity to a +1
+  standard-deviation shift, with a documented escalation flag when a
+  calibration or top-decile check breaches its limit; and a side-by-side
+  comparison of champion, tuned challenger, and benchmark with a
+  recommendation — a challenger-promotion review is flagged when the
+  tuned challenger beats the champion by more than 0.01 ROC-AUC.
+  Seeded run: tuned challenger ROC-AUC 0.750 vs champion 0.710 (+0.040,
+  so a challenger-promotion review is flagged); champion calibration gap
+  0.015 with 4 minor decile inversions, no escalation.
 - **Delivery-driver fraud-signal analytics** (new, Nov 2026): seeded
   synthetic driver activity for a Spark Driver-style delivery
   platform — behavioral signals (delivery velocity, night share,
@@ -140,6 +153,11 @@ PYTHONPATH=. python -m pytest -q
   Platt-calibrated approval model with certainty split, next-best-offer
   ranking (NDCG@3 vs popularity baseline), A/B readout with Welch
   t-test, bootstrap CI and approval-rate guardrail
+- `fraud_validation/model_development.py` — predictive-model
+  development: challenger grid-search optimization, champion
+  assumption-reliability checks (calibration, rank ordering, feature-shift
+  sensitivity, escalation flag), champion / tuned challenger / benchmark
+  comparison with a recommendation, report section builder
 - `fraud_validation/driver_fraud_signals.py` — delivery-driver
   fraud-signal analytics: seeded driver-activity generator,
   data-quality profiling / cleansing / validation, fraud rate by

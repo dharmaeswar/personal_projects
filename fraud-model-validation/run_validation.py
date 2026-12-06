@@ -82,6 +82,13 @@ from fraud_validation.targeting import (
     rank_offers,
 )
 from fraud_validation.metrics import calibration_by_decile
+from fraud_validation.model_development import (
+    assumption_reliability,
+    build_model_development_section,
+    compare_approaches,
+    fit_challenger,
+    optimize_challenger,
+)
 
 
 def run_validation(output: str = "validation_report.txt") -> str:
@@ -255,6 +262,27 @@ def run_validation(output: str = "validation_report.txt") -> str:
         ranking, experiment,
     )
     report = report.rstrip("\n") + "\n" + targeting_section + "\n" + "=" * 70 + "\n"
+
+    # 14. Predictive-model development (new module, Dec 2026): tune the
+    # challenger with a documented grid search, stress the champion's
+    # assumptions (calibration, rank ordering, feature-shift sensitivity),
+    # then compare champion, tuned challenger, and benchmark and recommend
+    # one approach — with an escalation flag when a result needs review.
+    fit_split, val_split = train_test_split(train, test_size=0.25)
+    optimization = optimize_challenger(fit_split, val_split)
+    optimized_model = fit_challenger(optimization["best_params"], train)
+    optimized_scores = optimized_model.predict_proba(
+        test[FEATURES].to_numpy(dtype=float)
+    )[:, 1]
+    optimized_eval = evaluate_model(y_true, optimized_scores, threshold=threshold)
+    assumptions = assumption_reliability(
+        y_true, scores["champion"], test, models["champion"], train
+    )
+    comparison = compare_approaches(results, optimized_eval)
+    dev_section = build_model_development_section(
+        optimization, assumptions, comparison
+    )
+    report = report.rstrip("\n") + "\n" + dev_section + "\n" + "=" * 70 + "\n"
 
     write_report(report, output)
     return report

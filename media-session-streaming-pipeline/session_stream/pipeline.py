@@ -18,6 +18,7 @@ from . import cdn as cdn_mod
 from . import cost as cost_mod
 from . import events as events_mod
 from . import governance as gov_mod
+from . import measurement as measure_mod
 from . import quality as quality_mod
 from . import streaming as stream_mod
 from . import warehouse as wh_mod
@@ -201,6 +202,28 @@ def run_pipeline(n_sessions: int = 40, seed: int = 42,
                  "partition_sizes_gb": [0.09, 0.11, 0.10, 0.12]}
         return cost_mod.advise(stats)
 
+    def _measure(ctx):
+        sessions = ctx["_stream"]["session_rows"]
+        good = ctx["_cleanse"]["events"]
+        events_df = stream_mod.to_frame(good)
+        report = ctx["_deliver"]["report"]
+        summary = measure_mod.daily_measurement(sessions, events_df, report)
+        written = measure_mod.write_measurement(summary, out / "measurement")
+        ddl_fact = measure_mod.bigquery_ddl(
+            "media_gold", "fact_session", measure_mod.GOLD_FACT_COLUMNS,
+            partition_column="session_start")
+        ddl_agg = measure_mod.bigquery_ddl(
+            "media_gold", "agg_15min_by_title", measure_mod.GOLD_AGG_COLUMNS,
+            partition_column="window_start")
+        ddl_dir = out / "bigquery"
+        ddl_dir.mkdir(parents=True, exist_ok=True)
+        (ddl_dir / "fact_session.sql").write_text(ddl_fact)
+        (ddl_dir / "agg_15min_by_title.sql").write_text(ddl_agg)
+        return {"dates": len(summary), "metrics": written["metrics"],
+                "summary": summary,
+                "ddl_files": ["bigquery/fact_session.sql",
+                              "bigquery/agg_15min_by_title.sql"]}
+
     dag = Dag("media-session-streaming", tasks=[
         Task("_generate", _generate),
         Task("_cleanse", _cleanse, depends_on=["_generate"]),
@@ -209,6 +232,8 @@ def run_pipeline(n_sessions: int = 40, seed: int = 42,
         Task("_warehouse", _warehouse, depends_on=["_stream"]),
         Task("_govern", _govern, depends_on=["_warehouse"]),
         Task("_advise", _advise, depends_on=["_govern"]),
+        Task("_measure", _measure,
+             depends_on=["_stream", "_deliver", "_warehouse"]),
     ])
     result = dag.run()
     finished = datetime.now(timezone.utc)
@@ -232,6 +257,9 @@ def run_pipeline(n_sessions: int = 40, seed: int = 42,
         "delivery_worst_pop": result["tasks"]["_deliver"]["result"]["worst_pop"],
         "fact_rows": result["tasks"]["_warehouse"]["result"]["fact_rows"],
         "tables_registered": result["tasks"]["_govern"]["result"]["tables"],
+        "measurement_dates": result["tasks"]["_measure"]["result"]["dates"],
+        "measurement_metrics": result["tasks"]["_measure"]["result"]["metrics"],
+        "measurement_summary": result["tasks"]["_measure"]["result"]["summary"],
         "cost_advice": result["tasks"]["_advise"]["result"],
         "workflow_job": databricks_workflow_job(
             "media-session-streaming",

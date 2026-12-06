@@ -45,6 +45,31 @@ that stays cheap as volume grows.
 | `session_stream/governance.py` | **Unity Catalog** — `catalog.schema.table` registry, PII column tagging, column lineage, audit log; user IDs hashed before gold |
 | `session_stream/cost.py` | **Cluster & cost optimization** — target 128 MB files, skew detection (max/median partition ratio), DBU cost estimate, tuning advice |
 | `session_stream/pipeline.py` | **Orchestration** — Airflow-style DAG with retries and dependency order; Databricks Workflows job spec (job cluster, autoscale, schedule) |
+| `session_stream/measurement.py` | **Measurement & analytics** — daily aggregates from the gold fact (sessions, unique viewers, watch minutes, error rate, ad-break completion) as a dashboard-ready CSV + JSON; BigQuery DDL for the gold tables (see below) |
+
+## Measurement & GCP / BigQuery mapping
+
+The `_measure` DAG task runs after the warehouse and delivery stages. It
+turns the gold session fact and the CDN delivery report into the daily
+numbers a product / BI team reads — sessions, unique viewers, total watch
+minutes, average session length, error rate, sessions with errors, ad
+starts / ends and ad-break completion rate, plus cache-hit ratio, total
+rebuffer seconds and worst PoP from the delivery report — written to
+`data/measurement/measurement_summary.json` and a dashboard-ready
+`data/measurement/measurement_dashboard.csv` (one row per date × metric).
+
+The same task emits BigQuery DDL for the gold tables into
+`data/bigquery/` (`fact_session.sql`, `agg_15min_by_title.sql`), with
+`PARTITION BY DATE(session_start)` / `DATE(window_start)`. The DDL is a
+config artifact: no GCP account, BigQuery, or cloud call is made, and
+the run does not pretend one happened. The mapping:
+
+| This project (pandas) | GCP / BigQuery equivalent |
+|---|---|
+| gold `fact_session` Parquet, partitioned by date | BigQuery table `media_gold.fact_session`, `PARTITION BY DATE(session_start)` |
+| 15-min tumbling aggregates per title | BigQuery table `media_gold.agg_15min_by_title`, `PARTITION BY DATE(window_start)` |
+| `measurement_dashboard.csv` (date × metric rows) | dashboard source table / Looker Studio input |
+| Airflow-style DAG task `_measure` | Cloud Composer (Airflow) DAG task / scheduled query |
 
 ## Spark / Databricks mapping
 
@@ -76,6 +101,7 @@ session_stream/
   warehouse.py    bronze/silver/gold writes, SCD2 dimension, fact table
   governance.py   Unity Catalog-style registry, lineage, PII masking
   cost.py         partition sizing, skew detection, DBU cost estimate
+  measurement.py  daily measurement aggregates, dashboard CSV, BigQuery DDL
   pipeline.py     Airflow-style DAG + Databricks Workflows job spec
 tests/            pytest suite (one file per module)
 run_pipeline.py   CLI entry point

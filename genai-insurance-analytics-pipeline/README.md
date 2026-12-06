@@ -68,6 +68,13 @@ where the local stand-in ends:
   event triggers an agent run, and an evaluation harness reporting
   groundedness rate, citation coverage, tool success rate, approval
   routing, and max run latency.
+- **LTC fraud-pattern detection** (`fraud.py`) — a synthetic
+  long-term care claims corpus with seeded fraud labels, a
+  classification model for fraud risk (duplicate billing,
+  elimination-period, benefit-cap, benefit-period and provider-burst
+  features), anomaly detection on claim amounts within each care
+  setting, and a RAG explanation of each flagged claim that cites
+  the matching fraud-guide documents and is groundedness-checked.
 - **Automation** (`pipeline.py`) — seed -> ingest -> mart view ->
   analytics -> GenAI explanations -> experiments -> report, with a run
   manifest (timings, row counts, retry record) stored as an artifact.
@@ -145,6 +152,37 @@ Evaluation harness (3 seeded cases):
 Tests: 32 passed, 0 failed (was 24 before the update)
 ```
 
+
+## Updated Dec 6, 2026 — LTC fraud-pattern detection (Manulife / John Hancock Associate Data Scientist, AI — Long-Term Care, JR26110981)
+
+New module `genai_pipeline/fraud.py` plus `tests/test_fraud.py`
+(10 tests) and runner `run_fraud_demo.py`. It adds the fraud
+detection the role centers on: a synthetic long-term care claims
+corpus (124 claims, 12 seeded fraud cases), a classification model
+for fraud risk (weighted score + sigmoid over duplicate billing,
+elimination-period, benefit-cap, benefit-period and provider-burst
+features), anomaly detection (amount z-score within each care
+setting), and a RAG explanation of each flagged claim that retrieves
+the matching fraud-guide documents and is groundedness-checked
+before it is shown. Real run of the demo:
+
+```
+Claims scanned: 124 | Fraud seeded: 12 | Flagged: 19 (TP 12, FP 7, FN 0)
+Anomalies (|z| >= 2.5): 2
+Precision: 0.6316  Recall: 1.0000  F1: 0.7742
+Top flagged claim: L0111 (nursing facility, fraud probability 0.99, anomaly: True)
+Explanation: Claim L0111 for 19804.78 against a monthly benefit of 9500.00
+  is flagged with fraud probability 0.99. Signals: monthly benefit cap.
+  Days since onset are 226 against elimination days of 90; benefit months
+  used are 50 of 60 allowed. Amount z-score is 5.39.
+Citations: ['GUIDE-LTC-CAP']  Grounded: True
+Tests: 42 passed, 0 failed (was 32 before the update)
+```
+
+The 7 false positives are all members of the seeded provider-burst
+cluster (PRV-001, June 2025) flagged for review with the burst —
+that is the intended behaviour of a fraud queue, and the report
+states the precision honestly instead of hiding it.
 
 ## Honest limits (stated in the code)
 

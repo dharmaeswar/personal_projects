@@ -2,6 +2,10 @@
 
 from .agents import InvoiceTriageAgent, OnboardingAgent
 from .build_vs_buy import evaluate
+from .connectivity import Dashboard, DataverseStore, build_demo_store
+from .copilot_agents import CopilotAgent
+from .desktop_flows import DesktopFlow, build_invoice_flow
+from .governance import DeploymentPipeline, Environment, Gateway
 from .mcp_server import ToolServer
 from .observability import Metrics, Tracer, health_summary
 from .sre import (
@@ -14,10 +18,14 @@ from .sre import (
 )
 from .sync import SyncEngine
 from .systems import build_registry
+from .virtual_desktops import DesktopPool, package_executable, install_package_on_machine
 
 __all__ = [
     "OnboardingAgent", "InvoiceTriageAgent", "ToolServer", "SyncEngine",
     "build_registry", "evaluate", "Tracer", "Metrics", "health_summary",
     "IntegrationSLO", "IncidentTracker", "ResilienceCheck", "ChangeGate",
     "evaluate_burn_rate", "reliability_dashboard",
+    "DesktopFlow", "build_invoice_flow", "Environment", "DeploymentPipeline",
+    "Gateway", "DesktopPool", "package_executable", "install_package_on_machine",
+    "DataverseStore", "build_demo_store", "Dashboard", "CopilotAgent",
 ]

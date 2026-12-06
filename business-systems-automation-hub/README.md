@@ -104,3 +104,44 @@ dead-lettered records. The SRE demo then records a hire-to-provision SLO,
 evaluates burn rate, opens and triages a sync-outage incident, runs the
 four resilience checks, evaluates a change gate, and prints the reliability
 dashboard rollup.
+
+## Update for AT&T — Senior Data/AI Engineering, Req R-127780 (Dec 6, 2026)
+
+The AT&T posting is an enterprise automation role: Power Automate Desktop
+flows and Hosted Virtual Desktop environments, Power Platform tenant
+governance (environments, DLP policies, deployment pipelines, RBAC,
+on-premises gateways), Dataverse connectivity and Power BI monitoring,
+and Copilot Studio chatbots. Five new modules model that surface in
+standard-library Python over synthetic data (23 new tests in
+`tests/test_att_automation.py`, 75 tests total):
+
+- **Desktop flows** (`bizhub/desktop_flows.py`) — ordered launch/type/click/
+  extract/condition steps over deterministic stand-in applications, 3
+  retries per step, idempotent run keys, and an append-only run log. The
+  seeded invoice flow extracts a $1,840.50 total from the billing portal
+  and submits it when the amount matches.
+- **Governance** (`bizhub/governance.py`) — environments with DLP policy
+  checks (a flow using a blocked connector is rejected before it runs),
+  RBAC roles (admin / maker / viewer) where only an admin may change DLP,
+  deployment pipelines (dev → test → prod, admin approval for prod), and
+  an on-premises gateway with health and DLP-aware routing.
+- **Virtual desktops** (`bizhub/virtual_desktops.py`) — pool provisioning
+  with machine registration, disk-space verdicts (OK / WARN / FULL), and
+  packaging executables for version updates (SHA-256 checksum, test
+  verdict) with a test install that checks free disk first.
+- **Connectivity** (`bizhub/connectivity.py`) — a Dataverse-shaped table
+  store (create/insert/query/update with column checks and an audit log)
+  and a Power BI-shaped dashboard over a seeded 5-run table: 4 completed,
+  1 failed, 80.0% success rate, 54.0 s average completed duration.
+- **Copilot agents** (`bizhub/copilot_agents.py`) — rule-based chatbot
+  intents (password reset, failed flow, access request, invoice status)
+  with escalation to a human on unknown requests or when asked, plus an
+  escalation-rate metric for the admin flow.
+
+Honest limits: this models the *shape* of the AT&T platform work in local
+Python. It does not call Power Automate, Power Platform, Dataverse,
+Power BI, or Copilot Studio, does not drive a real desktop, and no real
+tenant, gateway, or virtual desktop is involved. Dharma has not used
+Power Automate Desktop, Power Platform, or HVD in a production role —
+that stays a gap in the application package's NOTES.md, and the resume
+does not claim those tools.

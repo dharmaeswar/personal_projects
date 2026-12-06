@@ -82,6 +82,57 @@ def main():
     }))
     print("Dashboard:", reliability_dashboard([slo], tracker, metrics))
 
+    # AT&T layer (added for AT&T Senior Data/AI Engineering R-127780):
+    # desktop flows, governance, virtual desktops, data connectivity,
+    # dashboard, and Copilot agents.
+    from bizhub import (
+        CopilotAgent,
+        Dashboard,
+        DeploymentPipeline,
+        DesktopPool,
+        Environment,
+        Gateway,
+        build_demo_store,
+        build_invoice_flow,
+        package_executable,
+        install_package_on_machine,
+    )
+
+    # Desktop flow: pull an invoice total out of the billing portal.
+    flow = build_invoice_flow()
+    print("Desktop flow:", flow.run("demo-run-1", inputs={"account_id": "AC-1042"}))
+
+    # Governance: DLP blocks Twitter in prod; a maker may not change DLP;
+    # the pipeline promotes dev -> test, then an admin approves prod.
+    env = Environment("att-prod", "prod", owner="automation-admins")
+    env.add_member("amy", "maker")
+    env.add_member("boss", "admin")
+    print("DLP check (twitter):", env.check_flow(["dataverse", "twitter"]))
+    pipe = DeploymentPipeline("invoice-automation")
+    pipe.promote("amy", "maker")
+    print("Pipeline stage:", pipe.promote("boss", "admin"))
+
+    # Virtual desktops: provision a pool, package the PAD runtime update,
+    # and test-install it on one machine.
+    pool = DesktopPool("pad-pool", image="win11-pad-2.4")
+    pool.provision(2)
+    pkg = package_executable("pad-runtime", "2.4.1", "fake-binary-bytes")
+    machine = pool.machines["pad-pool-001"]
+    print("Package test:", install_package_on_machine(machine, pkg))
+    print("Disk report:", pool.disk_report())
+    gw = Gateway("onprem-gw-01")
+    print("Gateway route:", gw.route("dataverse", env))
+
+    # Data connectivity + dashboard: seeded Dataverse run table, Power BI
+    # shaped summary (5 runs, 4 completed, 1 failed, 80.0% success).
+    print("Automation dashboard:", Dashboard(build_demo_store()).summary())
+
+    # Copilot agent: answers a failed-flow question, escalates a human ask.
+    copilot = CopilotAgent()
+    print("Copilot (flow failed):", copilot.reply("My flow failed again this morning"))
+    print("Copilot (human):", copilot.reply("Can I speak to a human?"))
+    print("Copilot escalation rate:", copilot.escalation_rate(), "%")
+
 
 if __name__ == "__main__":
     main()

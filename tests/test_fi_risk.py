@@ -7,7 +7,10 @@ import pytest
 
 from fi_risk import (Bond, Portfolio, ZeroCurve, bootstrap_curve,
                      load_portfolio, run_scenarios, historical_var,
-                     capital_summary, build_report, render_text)
+                     capital_summary, build_report, render_text,
+                     decompose_scenario_pnl, risk_driver_attribution,
+                     backtest_dv01)
+from fi_risk.scenarios import SCENARIOS
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TENORS = [0.5, 1, 2, 3, 5, 7, 10, 20, 30]
@@ -197,3 +200,71 @@ def test_curve_shift_shapes(curve):
     assert flat.zero_rate(30) < curve.zero_rate(30)
     with pytest.raises(ValueError):
         curve.shifted(bps=100, shape="sideways")
+
+
+def test_decomposition_reconciles(portfolio, curve):
+    spec = SCENARIOS["Rates -100bp + spreads +50bp"]
+    parts = decompose_scenario_pnl(portfolio, curve, spec)
+    assert parts["rate_pnl"] + parts["spread_pnl"] \
+        + parts["interaction_pnl"] == pytest.approx(parts["total_pnl"],
+                                                    rel=1e-9)
+    by_name = {r["name"]: r for r in run_scenarios(portfolio, curve)}
+    assert parts["total_pnl"] == pytest.approx(
+        by_name["Rates -100bp + spreads +50bp"]["pnl"], rel=1e-9)
+
+
+def test_pure_rate_scenario_has_no_spread_leg(portfolio, curve):
+    parts = decompose_scenario_pnl(portfolio, curve,
+                                   SCENARIOS["Parallel +100bp"])
+    assert parts["spread_pnl"] == pytest.approx(0.0, abs=1e-6)
+    assert parts["interaction_pnl"] == pytest.approx(0.0, abs=1e-6)
+    assert parts["total_pnl"] < 0
+
+
+def test_pure_spread_scenario_has_no_rate_leg(portfolio, curve):
+    parts = decompose_scenario_pnl(portfolio, curve,
+                                   SCENARIOS["Credit spreads +100bp"])
+    assert parts["rate_pnl"] == pytest.approx(0.0, abs=1e-6)
+    assert parts["total_pnl"] < 0
+
+
+def test_driver_attribution_sums(portfolio, curve):
+    attr = risk_driver_attribution(portfolio, curve)
+    assert attr["total_rate_dv01"] == pytest.approx(
+        portfolio.aggregate_dv01(curve), rel=1e-4)
+    assert attr["total_spread_dv01"] > 0
+    for value in attr["spread_dv01_by_sector"].values():
+        assert value > 0
+    assert set(attr["spread_dv01_by_sector"]) == {
+        "Treasury", "Investment Grade Corporate", "Agency MBS",
+        "Municipal"}
+
+
+def test_backtest_is_deterministic_and_accurate(portfolio, curve):
+    first = backtest_dv01(portfolio, curve)
+    second = backtest_dv01(portfolio, curve)
+    assert first == second
+    assert first["days"] == 60
+    assert first["sign_accuracy"] >= 0.9
+    # DV01 predicts repriced P&L closely for small parallel moves.
+    assert first["mean_abs_error"] < 0.05 * portfolio.aggregate_dv01(curve) * 6
+    assert first["worst_daily_loss"] < 0
+
+
+def test_report_renders_attribution(portfolio, curve):
+    from fi_risk import risk_driver_attribution as drivers
+    results = run_scenarios(portfolio, curve)
+    var = historical_var(portfolio, curve)
+    cap = capital_summary(portfolio, curve, results)
+    attribution = {
+        "drivers": drivers(portfolio, curve),
+        "combined_decomposition": decompose_scenario_pnl(
+            portfolio, curve, SCENARIOS["Rates -100bp + spreads +50bp"]),
+        "backtest": backtest_dv01(portfolio, curve),
+    }
+    report = build_report(portfolio, curve, results, var, cap,
+                          attribution=attribution)
+    text = render_text(report)
+    assert "Risk-driver attribution" in text
+    assert "Combined scenario decomposition" in text
+    assert "DV01 backtest" in text

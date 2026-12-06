@@ -40,6 +40,14 @@ built, not sent.
   Reviewers are suggested from a longest-prefix ownership map.
 - **Reports** (`src/report.ts`) — Markdown for a human reviewer and JSON
   for a bot.
+- **First-call quickstarts** (`src/quickstart.ts`) — builds a "first API
+  call" guide from an endpoint's own contract (curl + JavaScript fetch),
+  so the example in the docs can never drift from the code that ships.
+  A DevEx team is measured by time-to-first-successful-call.
+- **Developer feedback loop** (`src/feedback.ts`) — records where developers
+  get stuck, rolls feedback up per area (average rating, recurring tags),
+  and ranks an improvement backlog by low ratings and tags that recur.
+  A tag only becomes guidance when it recurs.
 - **CLI** (`src/cli.ts`) — `node src/cli.ts analyze <diff-file>
   [--format md|json] [--owners owners.json] [--prompt]`; exit code 2
   when the verdict is BLOCK.
@@ -47,8 +55,8 @@ built, not sent.
 ## Run it
 
 ```bash
-node --test tests/*.test.ts   # 19 tests, zero dependencies
-node run_demo.ts              # sample change with a secret in it
+node --test tests/*.test.ts   # 28 tests, zero dependencies
+node run_demo.ts              # sample change with a secret in it, plus a quickstart and a feedback backlog
 node src/cli.ts analyze examples/sample.diff --owners examples/owners.json --prompt
 ```
 
@@ -60,6 +68,8 @@ step, no dependencies to install).
 The JD asks for clean, scalable, reusable code with code reviews and unit
 testing, plus experience integrating AI into work processes. This project
 answers both halves directly: the deterministic layer is the reusable,
-tested engineering (19 tests, every rule and verdict pinned), and the
+tested engineering (28 tests, every rule and verdict pinned), and the
 prompt layer is the AI integration — structured, grounded, and honest
-about what the model may and may not claim.
+about what the model may and may not claim. The quickstart generator and
+the feedback backlog are the DevEx half: they measure and shorten the
+path from a developer's first API call to production.

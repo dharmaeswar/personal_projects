@@ -10,3 +10,7 @@ export type { PromptOptions } from "./prompt.ts";
 export { reviewChange } from "./review.ts";
 export type { ReviewResult, ReviewOptions, Verdict } from "./review.ts";
 export { reportMarkdown, reportJson } from "./report.ts";
+export { buildQuickstart } from "./quickstart.ts";
+export type { EndpointSpec, HttpMethod, AuthScheme, Quickstart } from "./quickstart.ts";
+export { summarizeFeedback, improvementBacklog } from "./feedback.ts";
+export type { DeveloperFeedback, AreaSummary, BacklogItem, TagCount } from "./feedback.ts";

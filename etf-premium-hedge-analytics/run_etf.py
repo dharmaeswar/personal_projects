@@ -11,6 +11,14 @@ from etf_analytics.execution import (
     vwap_slippage_bps,
 )
 from etf_analytics.hedge import fit_hedge_ratios, residual_risk_pct
+from etf_analytics.in_kind import (
+    InKindLine,
+    MonitoredOrder,
+    OrderMonitor,
+    capture_order,
+    rebalance_trades,
+    rebalance_turnover,
+)
 from etf_analytics.nav import BasketBond, premium_summary
 from etf_analytics.report import json_report, text_report
 
@@ -70,6 +78,37 @@ def main():
           f"{residual_risk_pct(hedge['r_squared']):.2f}%")
     print()
     print(json_report(premium, signal, edge, hedge, execution))
+    print()
+    # In-kind order: negotiate the creation-unit basket with brokers,
+    # then rebalance the book toward the target weights and monitor fills.
+    order = capture_order([
+        InKindLine("UST 4.25% 2030", 12_000_000, 12_000_000, 99.50, 99.50),
+        InKindLine("IG Corp 5.10% 2029", 8_000_000, 8_000_000, 101.90, 101.75),
+        InKindLine("HY Corp 6.80% 2028", 5_000_000, 2_000_000, 97.10, 97.10),
+    ])
+    print(f"In-kind capture: {order['captured']} captured, "
+          f"{order['renegotiate']} to renegotiate, {order['rejected']} rejected, "
+          f"fill rate {order['fill_rate']:.0%}")
+    current = {"UST 4.25% 2030": 12_000_000, "IG Corp 5.10% 2029": 8_000_000}
+    prices = {"UST 4.25% 2030": 99.50, "IG Corp 5.10% 2029": 101.75}
+    trades = rebalance_trades(current, {"UST 4.25% 2030": 0.7,
+                                        "IG Corp 5.10% 2029": 0.3}, prices)
+    total_par = sum(current.values())
+    print(f"Rebalance: {len(trades)} trades, turnover "
+          f"{rebalance_turnover(trades, total_par):.1%}")
+    for trade in trades:
+        print(f"  {trade.action} {trade.par:,.0f} par of {trade.name}")
+    monitor = OrderMonitor()
+    monitor.add(MonitoredOrder("ORD-1", "UST 4.25% 2030", placed_min=0.0,
+                               target_par=12_000_000, filled_par=12_000_000,
+                               last_price=99.50, reference_price=99.50))
+    monitor.add(MonitoredOrder("ORD-2", "IG Corp 5.10% 2029", placed_min=0.0,
+                               target_par=8_000_000, filled_par=4_000_000,
+                               last_price=101.75, reference_price=101.75))
+    monitor.update("ORD-1", state="FILLED")
+    print(f"Order monitor: {len(monitor.stale_orders(now_min=45.0))} stale, "
+          f"{len(monitor.price_breaches())} price breaches; "
+          f"ORD-2 fill rate {monitor.fill_rate('ORD-2'):.0%}")
 
 
 if __name__ == "__main__":

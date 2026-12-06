@@ -24,6 +24,7 @@ here was used in production or by any real company.
 | `etf_analytics/hedge.py` | **Hedge selection** — OLS hedge ratios on rates, credit and securitized factors, residual risk, hedge-effectiveness (R-squared) |
 | `etf_analytics/execution.py` | **Execution costs** — effective spread, VWAP slippage, square-root-law market-impact estimate, venue comparison |
 | `etf_analytics/report.py` | **Desk report** — plain-text and JSON summary of premium, arbitrage signal, hedges and execution costs |
+| `etf_analytics/in_kind.py` | **In-kind orders & monitoring** — broker negotiation and capture per basket line, greedy rebalance to target weights, order monitor flagging stale or off-price orders |
 
 ## How it differs from the other projects in this repo
 
@@ -52,4 +53,24 @@ python run_etf.py
 
 The demo builds a synthetic 8-bond fixed-income ETF basket, prices the
 iNAV, measures the premium, tests the arbitrage signal, fits hedge ratios
-on 60 seeded days of returns, and compares execution venues.
+on 60 seeded days of returns, and compares execution venues. It then
+negotiates a 3-line in-kind creation order with brokers (2 lines captured,
+1 rejected on thin broker par, 80% fill rate), rebalances the book toward
+70/30 target weights (2 trades, 21.0% turnover) and monitors the orders
+to fill (1 stale unfilled order flagged at 45 minutes, 0 price breaches).
+
+## Invesco update (Dec 6, 2026)
+
+Built for Invesco's Associate Quant Developer–Fixed Income role
+(Req R-15991, Downers Grove IL): the JD's core work is developing and
+supporting a proprietary risk, flow and order optimization/monitoring
+system, owning the In-Kind Order negotiation and capture process with
+brokers, portfolio management, trading and technology, and handling ETF
+orders and rebalances across Europe, Asia and the US. The new
+`in_kind.py` module covers exactly that: per-line broker negotiation
+(CAPTURED / RENEGOTIATE / REJECTED on price tolerance and par coverage),
+a greedy rebalance to target weights with turnover measurement, and an
+order monitor that flags stale unfilled orders and price breaches. The
+rebalance is a deterministic greedy pass in standard-library Python —
+not a Gurobi/CPLEX/SCIP linear-programming solve, which the JD lists as
+a plus and this author has not used.

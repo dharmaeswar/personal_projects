@@ -15,7 +15,10 @@ Technical Staff, ML Engineer application (production ML systems:
 quantization, distillation, pruning, compilation, model serving and
 scaling). Extended Dec 6, 2026 for a Zoom AI Engineer, AI Infrastructure
 application (inference serving: speculative decoding, reproducible
-serving benchmarks). All models, hardware profiles, weights, and traffic here are
+serving benchmarks). Extended Dec 6, 2026 for a Snap Software
+Engineer, ML Infrastructure, Core Inference application (model
+export and optimization for recommendation, embedding-generation and
+LLM models; canary serving with latency/error gates). All models, hardware profiles, weights, and traffic here are
 synthetic and illustrative — no real accelerator specs, no real model
 weights, no real customer data. Python standard library only at runtime;
 pytest for tests.
@@ -87,6 +90,37 @@ pytest for tests.
   nondeterminism, kernel change) with the check that would confirm
   each, and a serving-health snapshot (GPU memory pressure,
   utilisation, error rate, SLO state).
+- **Model export** (`inference_optimizer/export.py`) — added Dec 6,
+  2026 for the Snap ML Infrastructure, Core Inference role: prepare
+  a recommendation model (two-tower: user tower + item tower over
+  fp32 embedding tables), an embedding-generation model (transformer
+  backbone + mean/cls/last pooling), or an LLM for production use.
+  `plan_export` picks a dtype and runtime and runs four gates
+  (supported dtype, supported runtime, fits serving hardware, under
+  the artifact size budget) and records an artifact manifest with a
+  checksum; `optimize_for_serving` gives the quantization size and
+  memory-traffic speedup for a dtype (the INT8 accuracy gate still
+  decides whether the model may serve in INT8).
+- **Canary serving** (`inference_optimizer/canary_serving.py`) —
+  added Dec 6, 2026 for the Snap ML Infrastructure, Core Inference
+  role: staged rollout of a new inference component, 5% → 25% →
+  100%, each advance gated on the latency SLO and an error-rate
+  budget, with rollback to the stable version. Routing is
+  deterministic (SHA-256 of the request id), so the same request
+  always lands on the same version; `compare_versions` ships a
+  candidate only when its p95 is inside the SLO and at least as
+  fast as the stable version.
+- **Core Inference benchmark** (`run_core_inference_benchmark.py`)
+  — added Dec 6, 2026 for the Snap ML Infrastructure, Core
+  Inference role: one fixed workload per model kind on the
+  accel-80gb profile — recommendation scoring (fp32 vs fp16 export),
+  embedding generation (fp16 vs INT8 export), LLM decode (fp16 vs
+  INT8) — plus a canary-rollout demo that advances rec-small v2
+  from 5% to 100% and counts how sampled requests route. Seeded
+  run: recommendation fp32 10,146,104 candidates/sec, fp16
+  20,239,637; embedding fp16 7,316 items/sec, INT8 8,573; LLM fp16
+  1,568.1 tokens/sec, INT8 3,136.1; canary advanced 5% → 25% → 100%,
+  1000/1000 sampled requests route to the candidate at 100%.
 
 ## Why it is new — distinctness check
 
@@ -118,6 +152,7 @@ training data.
 python3 -m pytest tests/ -q
 python3 run_demo.py
 python3 run_serving_monitor.py
+python3 run_core_inference_benchmark.py
 python3 -m inference_optimizer.cli optimize --model glm-4b --hardware accel-80gb --batch 8 --seq 2048
 ```
 
@@ -137,7 +172,8 @@ Magnitude prune demo: kept mask [0, 1, 0, 1, 0, 1] (smallest-magnitude weights r
 
 ## Tests
 
-- **105 pytest tests, all passing** (`python3 -m pytest tests/ -q` from
+- **144 pytest tests, all passing** (`python3 -m pytest tests/ -q` from
   the project directory): model shapes (12), quantization (11),
   sharding (7), kernels (13), batching (9), profiler (9),
-  serving monitor (16), distillation (15), pruning (13).
+  serving monitor (16), distillation (15), pruning (13),
+  speculative decoding (12), export (14), canary serving (13).

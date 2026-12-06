@@ -35,6 +35,16 @@ from .serving_monitor import (
     compare_outputs,
     investigate_discrepancy,
 )
+from .export import (
+    EMBEDDING_PRESETS,
+    RECOMMENDATION_PRESETS,
+    EmbeddingModel,
+    ExportPlan,
+    RecommendationModel,
+    optimize_for_serving,
+    plan_export,
+)
+from .canary_serving import CanaryRollout, compare_versions, route
 
 __all__ = [
     "ModelConfig",
@@ -66,4 +76,14 @@ __all__ = [
     "check_latency",
     "compare_outputs",
     "investigate_discrepancy",
+    "EMBEDDING_PRESETS",
+    "RECOMMENDATION_PRESETS",
+    "EmbeddingModel",
+    "ExportPlan",
+    "RecommendationModel",
+    "optimize_for_serving",
+    "plan_export",
+    "CanaryRollout",
+    "compare_versions",
+    "route",
 ]

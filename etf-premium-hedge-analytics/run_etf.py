@@ -19,6 +19,15 @@ from etf_analytics.in_kind import (
     rebalance_trades,
     rebalance_turnover,
 )
+from etf_analytics.inventory import (
+    InventoryPosition,
+    concentration,
+    inventory_value,
+    max_additional_par,
+    pnl_attribution,
+    sector_exposure,
+    size_check,
+)
 from etf_analytics.nav import BasketBond, premium_summary
 from etf_analytics.report import json_report, text_report
 
@@ -109,6 +118,33 @@ def main():
     print(f"Order monitor: {len(monitor.stale_orders(now_min=45.0))} stale, "
           f"{len(monitor.price_breaches())} price breaches; "
           f"ORD-2 fill rate {monitor.fill_rate('ORD-2'):.0%}")
+    print()
+    # Inventory: the residual desk book left over from voice trades —
+    # exposure by sector, concentration, one-day P&L split into carry
+    # and mark moves, and headroom inside the desk's DV01 limit.
+    book = [
+        InventoryPosition("UST 4.25% 2030", "rates", 12_000_000, 99.40, 99.50, 4.25, 9_600.0),
+        InventoryPosition("UST 3.75% 2033", "rates", 10_000_000, 96.10, 96.25, 3.75, 8_800.0),
+        InventoryPosition("IG Corp 5.10% 2029", "credit", 8_000_000, 101.60, 101.75, 5.10, 6_400.0),
+        InventoryPosition("HY Corp 6.80% 2028", "credit", 5_000_000, 97.00, 97.10, 6.80, 2_500.0),
+        InventoryPosition("MBS 5.50% 2054", "securitized", 9_000_000, 99.70, 99.80, 5.50, 7_200.0),
+    ]
+    exposures = sector_exposure(book)
+    conc = concentration(book)
+    pnl = pnl_attribution(book, days=1)
+    sizing = size_check(book, 50_000.0)
+    print(f"Inventory: ${inventory_value(book):,.0f} across "
+          f"{len(book)} positions; largest {conc['largest_name']} "
+          f"({conc['largest_share_pct']}% of book, HHI {conc['hhi']})")
+    print("Sector exposure: " + "; ".join(
+        f"{sector} {slot['share_pct']}% (${slot['value']:,.0f}, "
+        f"DV01 ${slot['dv01']:,.0f})" for sector, slot in exposures.items()))
+    print(f"One-day P&L: ${pnl['total']:,.2f} "
+          f"(carry ${pnl['carry']:,.2f}, mark ${pnl['mark']:,.2f})")
+    print(f"DV01 ${sizing['total_dv01']:,.0f} of ${sizing['limit']:,.0f} limit "
+          f"({sizing['utilization_pct']}% used); headroom fits "
+          f"${max_additional_par(sizing['headroom'], 0.0008):,.0f} more par "
+          f"at $0.0008 DV01 per $1 par")
 
 
 if __name__ == "__main__":

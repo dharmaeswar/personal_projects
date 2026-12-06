@@ -25,6 +25,7 @@ here was used in production or by any real company.
 | `etf_analytics/execution.py` | **Execution costs** — effective spread, VWAP slippage, square-root-law market-impact estimate, venue comparison |
 | `etf_analytics/report.py` | **Desk report** — plain-text and JSON summary of premium, arbitrage signal, hedges and execution costs |
 | `etf_analytics/in_kind.py` | **In-kind orders & monitoring** — broker negotiation and capture per basket line, greedy rebalance to target weights, order monitor flagging stale or off-price orders |
+| `etf_analytics/inventory.py` | **Inventory exposure & P&L** — sector exposure and concentration (HHI), one-day P&L split into carry and mark moves, DV01-limit sizing for new positions |
 
 ## How it differs from the other projects in this repo
 
@@ -74,3 +75,20 @@ order monitor that flags stale unfilled orders and price breaches. The
 rebalance is a deterministic greedy pass in standard-library Python —
 not a Gurobi/CPLEX/SCIP linear-programming solve, which the JD lists as
 a plus and this author has not used.
+
+## Morgan Stanley update (Dec 6, 2026)
+
+Built for a second application to Morgan Stanley's ETF Desk Quantitative
+Strategist role (Req JR046962, New York): the JD asks the strategist to
+analyze inventory exposures, trading activity and P&L, and to evaluate
+hedge selection and position sizing. The new `inventory.py` module
+covers exactly that on the residual desk book: market value and DV01
+by sector, concentration (HHI and largest position), one-day P&L split
+into carry (coupon accrued, actual/360) and mark-to-market, and a
+DV01-limit check with headroom sized into the largest extra par that
+fits. The demo book is a 5-position, $43,542,000 slice of the basket:
+rates 49.53%, credit 29.84%, securitized 20.63%; largest position
+UST 4.25% 2030 at 27.42% (HHI 0.2140); one-day P&L $58,911.11
+(carry $5,911.11, mark $53,000.00); DV01 $34,500 of a $50,000 limit
+(69.0% used), headroom fitting $19,375,000 more par at $0.0008 DV01
+per $1 par.

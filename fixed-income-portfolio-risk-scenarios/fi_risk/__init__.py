@@ -14,6 +14,10 @@ from .attribution import (backtest_dv01, decompose_scenario_pnl,
 from .bonds import Bond
 from .curves import ZeroCurve, bootstrap_curve
 from .portfolio import Portfolio, load_portfolio
+from .pretrade import (evaluate_trade, implied_spread,
+                       load_market_prices, pnl_attribution,
+                       relative_value_screen, seeded_spread_history,
+                       spread_zscore, trade_flow_summary)
 from .scenarios import run_scenarios
 from .var import historical_var, capital_summary
 from .report import build_report, render_text, render_json

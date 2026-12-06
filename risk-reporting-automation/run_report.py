@@ -16,6 +16,17 @@ from risk_reporting.ai_monitor import (
     triage_exceptions,
 )
 from risk_reporting.data import AS_OF_DATE, generate_all
+from risk_reporting.fpa import (
+    ExpenseAssumptions,
+    build_business_case,
+    commentary,
+    expense_plan,
+    forecast_accuracy,
+    generate_quarterly_pnl,
+    mape,
+    quarterly_forecast,
+    variance_decomposition,
+)
 from risk_reporting.limits import aggregate_exposures, breaches
 from risk_reporting.pipeline import (
     connect,
@@ -97,6 +108,61 @@ def main() -> dict:
           t.priority, t.recommended_action] for t in triaged],
     )
 
+    # FP&A: quarterly forecast update, 2025Q4 accuracy with root-cause
+    # decomposition, expense plan, and a business case.
+    pnl_rows = generate_quarterly_pnl()
+    forecasts_2026q1 = quarterly_forecast(pnl_rows)
+    forecasts_2025q4 = quarterly_forecast(pnl_rows, "2025Q4")
+    actuals_2025q4 = {
+        unit: next(r.revenue_usd_m for r in pnl_rows
+                   if r.unit == unit and r.quarter == "2025Q4")
+        for unit in ["Stores", "Online", "Supply Chain", "Corporate"]
+    }
+    accuracy = forecast_accuracy(forecasts_2025q4, actuals_2025q4, "2025Q4")
+    breakdowns = {}
+    for unit in ["Stores", "Online", "Supply Chain", "Corporate"]:
+        plan_row = next(r for r in pnl_rows
+                        if r.unit == unit and r.quarter == "2024Q4")
+        actual_row = next(r for r in pnl_rows
+                          if r.unit == unit and r.quarter == "2025Q4")
+        # Plan volume is the forecast revenue at the year-ago ticket, so
+        # the decomposition explains the forecast miss, not the YoY move.
+        plan_volume = int(forecasts_2025q4[unit] * 1_000_000
+                          / plan_row.avg_ticket_usd) if plan_row.avg_ticket_usd else 0
+        breakdowns[unit] = variance_decomposition(
+            plan_volume, plan_row.avg_ticket_usd,
+            actual_row.volume_units, actual_row.avg_ticket_usd)
+    themes = commentary(accuracy, breakdowns)
+    stores_opex = next(r.opex_usd_m for r in pnl_rows
+                       if r.unit == "Stores" and r.quarter == "2025Q4")
+    planned_opex = expense_plan(
+        stores_opex,
+        ExpenseAssumptions(volume_growth=0.04, rate_change=0.02,
+                           transport_cost_usd_m=1.5),
+    )
+    case = build_business_case(
+        "Distribution cost automation", 6.0, 3.0, horizon_years=3)
+    write_csv(
+        REPORTS_DIR / "forecast.csv",
+        ["unit", "quarter", "forecast_revenue_usd_m"],
+        [[unit, "2026Q1", forecasts_2026q1[unit]]
+         for unit in sorted(forecasts_2026q1)],
+    )
+    write_csv(
+        REPORTS_DIR / "forecast_accuracy.csv",
+        ["unit", "quarter", "forecast_usd_m", "actual_usd_m",
+         "variance_pct", "abs_pct_error"],
+        [[a.unit, a.quarter, a.forecast_usd_m, a.actual_usd_m,
+          a.variance_pct, a.abs_pct_error] for a in accuracy],
+    )
+    write_csv(
+        REPORTS_DIR / "business_case.csv",
+        ["name", "investment_usd_m", "annual_benefit_usd_m",
+         "horizon_years", "payback_years", "npv_usd_m"],
+        [[case.name, case.investment_usd_m, case.annual_benefit_usd_m,
+          case.horizon_years, case.payback_years, case.npv_usd_m]],
+    )
+
     text = render_report(AS_OF_DATE, limit_results, stress_results,
                          queue.sorted(), reconciliation)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -124,8 +190,24 @@ def main() -> dict:
         "anomalies_detected": len(anomalies),
         "triaged_exceptions": len(triaged),
         "breach_rate_pct": metrics["breach_rate_pct"],
+        "fpa_forecast_2026q1": forecasts_2026q1,
+        "fpa_mape_2025q4_pct": mape(accuracy),
+        "fpa_stores_2025q4_variance_pct": next(
+            a.variance_pct for a in accuracy if a.unit == "Stores"),
+        "fpa_stores_root_cause": breakdowns["Stores"].root_cause,
+        "fpa_planned_opex_usd_m": planned_opex,
+        "fpa_business_case": case.trigger_summary(),
     }
     print(text)
+    print("FP&A forecast 2026Q1:", forecasts_2026q1)
+    print(f"FP&A 2025Q4 accuracy: MAPE {mape(accuracy)}%; "
+          f"Stores variance "
+          f"{summary['fpa_stores_2025q4_variance_pct']}% "
+          f"(root cause {breakdowns['Stores'].root_cause})")
+    print(f"FP&A expense plan (Stores 2026Q1): ${planned_opex}m")
+    print(f"FP&A business case: {case.trigger_summary()}")
+    for theme in themes:
+        print(f"FP&A theme: {theme}")
     print(f"AI monitor: {len(anomalies)} utilisation anomal(ies) detected, "
           f"{len(triaged)} exception(s) triaged, "
           f"breach rate {metrics['breach_rate_pct']}%")

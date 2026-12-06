@@ -36,6 +36,43 @@ real company or its systems.
   (`limit_breaches.csv`, `stress_results.csv`, `exceptions.csv`,
   `signoff_checklist.csv`) that open directly in Excel.
 
+## FP&A: forecasting, planning and P&L analysis (added Dec 2026)
+
+`risk_reporting/fpa.py` adds the forecasting and planning work a Senior
+Financial Analyst — Reporting & Insights does, over synthetic quarterly
+P&L data (8 quarters, 2024Q1–2025Q4, 4 business units: Stores, Online,
+Supply Chain, Corporate; fixed seed, so every run is identical):
+
+- **Quarterly forecast update** — same quarter last year x (1 + average
+  year-on-year growth of the trailing quarters). 2026Q1 forecast: Stores
+  $624.7m, Online $364.72m, Supply Chain $69.2m, Corporate $15.17m.
+- **P&L queries** — `pl_query(unit, metric, quarter)` answers one metric
+  for one unit and quarter (revenue, volume, average ticket, opex, gross
+  profit at a stated 32% margin); unknown units, metrics or quarters
+  raise an error instead of returning a silent zero.
+- **Expense plans** — planned opex = base x (1 + volume growth) x
+  (1 + rate change) + transportation cost, with every input an explicit
+  assumption. Stores 2026Q1 plan: $134.61m from a $125.48m 2025Q4 base
+  at +4% volume, +2% rate, +$1.5m transport.
+- **Forecast accuracy and root cause** — 2025Q4 forecast vs actual has
+  MAPE 5.18% across the 4 units. Largest miss: Stores came in -6.76%
+  ($570.36m vs $611.68m forecast); variance decomposition (revenue =
+  volume x rate) puts the whole -$41.32m on volume, rate $0.0m, so the
+  root cause is VOLUME, not price. Online beat forecast +11.1%
+  ($333.31m vs $300.02m), also a volume story (+$33.29m).
+- **Business cases** — `build_business_case` returns payback, NPV at an
+  8% discount rate, and leading vs final trigger metrics. Worked case:
+  distribution cost automation, $6.0m investment, $3.0m annual benefit,
+  3-year horizon: payback 2.0 years, NPV $1.73m; leading indicators are
+  pilot adoption rate and unit cost per order, final indicators are
+  annual opex saved and forecast accuracy (MAPE).
+- **Commentary** — `commentary()` turns the accuracy and decomposition
+  results into plain-language themes for leaders (largest miss, root
+  cause per unit, overall MAPE).
+
+Run output adds `reports/forecast.csv`, `reports/forecast_accuracy.csv`
+and `reports/business_case.csv` (all open directly in Excel).
+
 ## AI-enabled monitoring (added Dec 2026)
 
 `risk_reporting/ai_monitor.py` adds the automation a first-line risk
@@ -129,8 +166,10 @@ risk_reporting/
   pipeline.py    SQLite load, SQL GROUP BY aggregates, reconciliation
   report.py      text report + CSV outputs
   workflow.py    exception queue, sign-off checklist, scheduled-run summary
+  ai_monitor.py  utilisation anomaly detection, exception triage
+  fpa.py         FP&A forecasting, expense plans, variance, business cases
 run_report.py    runner
-tests/           20 pytest tests
+tests/           49 pytest tests
 ```
 
 ## Honest limits

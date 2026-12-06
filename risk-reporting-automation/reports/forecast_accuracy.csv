@@ -1,0 +1,5 @@
+unit,quarter,forecast_usd_m,actual_usd_m,variance_pct,abs_pct_error
+Corporate,2025Q4,15.16,15.17,0.07,0.07
+Online,2025Q4,300.02,333.31,11.1,11.1
+Stores,2025Q4,611.68,570.36,-6.76,6.76
+Supply Chain,2025Q4,66.22,68.07,2.79,2.79

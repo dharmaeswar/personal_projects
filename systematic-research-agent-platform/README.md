@@ -45,6 +45,19 @@ and silently get worse at grounding its answers.
   reproducibility; plus a baseline-vs-improved regression report with a
   release gate.
 - `research_platform/observability.py` — JSONL run log of every research run.
+- `research_platform/self_improvement.py` — added Dec 6, 2026 for the Zoom
+  AI Scientist, Agentic Verticals application: a self-improving agent loop
+  for a virtual-agent product. `generate_synthetic_scenarios` builds seeded
+  synthetic eval scenarios that reproduce 5 production error patterns
+  (uncited figures, wrong/missed escalation, stale knowledge, hallucinated
+  policy); `redact` strips PII-shaped tokens (email, phone, account, SSN-like)
+  from agent answers; `aggregate_feedback` keeps per-pattern counts and rates
+  only — no raw customer text is ever retained; `score_agent` reports novel
+  metrics beyond LLM-as-judge scoring (resolution rate, escalation accuracy,
+  grounding rate, figure accuracy, privacy leak rate, error-pattern
+  coverage); `improvement_loop` evaluates, aggregates feedback, improves the
+  agent, re-evaluates on scenarios targeted at the worst pattern, and gates
+  the release on no metric regressing beyond tolerance.
 
 ## How to run it
 
@@ -52,7 +65,8 @@ and silently get worse at grounding its answers.
 pip install -r requirements.txt
 python run_research_demo.py     # one multi-agent research question
 python run_evaluation.py        # baseline vs improved regression report
-python -m pytest tests/ -q      # 25 tests
+python run_self_improvement.py  # self-improving agent loop + release gate
+python -m pytest tests/ -q      # 42 tests
 ```
 
 ## Measured results (seeded 6-task eval, `research_eval_report.json`)
@@ -64,6 +78,19 @@ python -m pytest tests/ -q      # 25 tests
 
 Release gate passed: the improved config does not regress groundedness or
 citation coverage (grounded rate +1.00, citation coverage +0.00).
+
+## Measured results (self-improvement loop, seeded, `self_improvement_report.json`)
+
+| Round | Resolution | Escalation accuracy | Grounding | Figures correct | Privacy leak rate |
+|---|---|---|---|---|---|
+| 0 — baseline stand-in agent | 0.92 | 0.75 | 1.00 | 0.92 | 1.00 |
+| 1 — improved (redaction + escalation + stale-figure fix) | 1.00 | 1.00 | 1.00 | 1.00 | 0.00 |
+
+Release gate passed: no metric regressed beyond the 0.05 tolerance; the
+loop targeted the worst pattern from round 0 (STALE-KNOWLEDGE) with extra
+synthetic scenarios in round 1. The baseline leak rate of 1.00 is by design:
+the stand-in echoes the customer note into its answer, which is exactly the
+failure the redaction step is built to catch.
 
 Note on the baseline grounded rate of 0.00: groundedness is defined as
 "the validator passed". The baseline runs no validator, so no run can claim
@@ -82,3 +109,6 @@ baseline answers were wrong (its figures were correct in 6/6 tasks).
   independent evidence.
 - The validator re-checks numbers against seeded ground truth; it is not a
   compliance review and does not judge research quality.
+- The self-improvement loop's agents are deterministic rule-based stand-ins,
+  not LLM agents; its 5 error patterns are modelled templates, not real
+  production traffic; all PII-shaped tokens in scenarios are synthetic.

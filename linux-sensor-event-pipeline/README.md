@@ -23,9 +23,35 @@ A Linux sensor processes thousands of events per second from core OS subsystems 
 ## Run it
 
 ```bash
-python3 -m pytest tests/ -q       # 29 tests
+python3 -m pytest tests/ -q       # 54 tests
 python3 run_demo.py               # end-to-end demo (500 events)
+python3 run_device_demo.py        # embedded device demo (watchdog + OTA)
 python3 -m linux_sensor.cli --events 500 --workers 2
+```
+
+## Embedded device extension (Verkada — Embedded Software Engineer, University Graduate 2027)
+
+Added Dec 6, 2026 for the Verkada application (Greenhouse 5298961007, San Mateo, CA). The device side of the same sensor story, as a Python model in `linux_sensor/device.py`:
+
+6. **Device** (`linux_sensor/device.py`) — a simulated camera-class embedded device: an I2C-style register map (`RegisterMap`: byte-wide registers, read-only device-id/revision, every access logged, out-of-range and read-only writes rejected); a USB interface (`UsbDevice`/`UsbEndpoint`: attach, enumerate, transfers validated against endpoint direction and max packet size, oversized or misdirected transfers rejected, never silently truncated); an OTA firmware update (`OtaUpdate`: download in chunks, CRC-32 verify, apply only a staged image, a failed verify keeps the old version — rollback); and a hardware watchdog (`Watchdog`: the main loop must pet it, a stall past the timeout trips a reset). `EmbeddedDevice.tick()` advances simulated time, samples a seeded temperature sensor, and emits device events.
+7. **Tests** (`tests/test_device.py`) — 26 tests: register read/write/errors/block reads/transaction log, USB enumerate/transfer/direction/packet-size/duplicate-endpoint errors, OTA happy path/bad checksum/apply-before-verify/download-before-start, watchdog expiry/pet, device tick determinism, stalled-loop reset, healthy-loop zero resets, health report.
+
+**Honest scope for this extension:** the register map is a dict, USB transfers are validated calls, and the OTA image is a byte string — there is no I2C bus, no USB stack, no real flash, and no kernel driver. Embedded Linux, Yocto, C, Linux device drivers and kernel patches are gaps on the author's record and are not claimed here.
+
+## Device demo output (`python3 run_device_demo.py`)
+
+```
+healthy ticks: 10, resets: 0
+[16s] temperature: temperature 23.43 C
+[16s] watchdog_reset: watchdog expired after 5.0s; device reset #1
+resets after stall: 1
+USB endpoints enumerated: 3
+USB bulk IN transfer: 12 bytes
+OTA verify (good image): True
+OTA apply: version 2.0.0
+OTA verify (bad image): False
+OTA rollback version: 1.0.0
+health: {'device_id': 'cam-01', 'uptime_s': 16.0, 'resets': 1, 'register_transactions': 11, 'usb_transfers': 1, 'events': 12}
 ```
 
 ## Demo output (500 events, seed 7)

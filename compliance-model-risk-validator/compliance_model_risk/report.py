@@ -9,6 +9,7 @@ from .fairness import (
     equal_opportunity_gap,
     flag_rates_by_group,
 )
+from .limitation_impact import scenario_table
 from .monitoring import mean_drift_pct, psi
 from .outcomes import calibration_by_decile, decile_capture, outcomes_summary
 from .sr117 import (
@@ -69,6 +70,7 @@ def build_report(train, test, later, champion, challenger, benchmark, inventory,
         "sr117": sr117,
         "threshold": threshold,
         "outcomes": outcomes,
+        "limitation_impact": scenario_table(y_test, champion, test, threshold, train=train),
         "decile_capture": decile_capture(y_test, scores["champion"]),
         "calibration": calibration_by_decile(y_test, scores["champion"]),
         "threshold_table": threshold_table(y_test, scores["champion"]),
@@ -96,6 +98,14 @@ def render_text(report):
         lines.append(
             f"  {name:11s} ROC-AUC {o['roc_auc']:.3f}  KS {o['ks']:.3f}  "
             f"precision {o['precision']:.3f}  recall {o['recall']:.3f}  F1 {o['f1']:.3f}"
+        )
+    lines.append("")
+    lines.append("Limitation impact (champion, how outcomes move when assumptions break):")
+    for row in report["limitation_impact"]:
+        alerts = f"{row['alerts']:5d} alerts" if row["alerts"] is not None else "alerts n/a    "
+        lines.append(
+            f"  {row['scenario'][:42]:42s} ROC-AUC {row['roc_auc']:.3f}  "
+            f"recall {row['recall']:.3f}  {alerts}  dRecall {row['delta_recall']:+.3f}"
         )
     lines.append("")
     lines.append("Decile capture (champion, decile 10 = highest scored):")

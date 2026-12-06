@@ -51,13 +51,19 @@ fairness, and governance.
   data quality, limitations), ongoing monitoring (PSI, score drift,
   validation cadence), outcomes analysis (ROC-AUC / KS floors,
   challenger comparison) — and rolls them into one verdict.
+- **Limitation impact** (`limitation_impact.py`, new Dec 2026): measures
+  how far outcomes move when a model's limitations bite — Fisher-information
+  standard errors on the champion's coefficients, Monte Carlo re-scoring
+  under 1-SE coefficient noise, and assumption-deviation scenarios (7-day
+  velocity +1, log amount +0.5, structuring proximity +0.2), reported as a
+  baseline-vs-stress table of ROC-AUC, recall, alert count and recall delta.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 PYTHONPATH=. python3 run_validation.py   # prints the report, writes validation_report.txt
-PYTHONPATH=. python3 -m pytest -q        # 34 tests (incl. 11 SR 11-7 tests)
+PYTHONPATH=. python3 -m pytest -q        # 46 tests (incl. 11 SR 11-7 tests, 12 limitation-impact tests)
 ```
 
 ## Results (seeded demo, 6,000 synthetic transactions)
@@ -79,6 +85,10 @@ PYTHONPATH=. python3 -m pytest -q        # 34 tests (incl. 11 SR 11-7 tests)
   outcomes analysis PASS, ongoing monitoring CONDITIONAL because the
   AML alert model is 400 days past validation against a 365-day
   High-tier cadence.
+- Limitation impact (new Dec 2026): 1-SE coefficient noise moves recall
+  by −0.003 on average (worst of 200 draws −0.059, 34 alerts); a +1 shift
+  in 7-day velocity lifts recall to 0.213 with 102 alerts — the costliest
+  broken assumption is the velocity shift, not parameter error.
 
 ## Why this project is different from the others in the repo
 

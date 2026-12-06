@@ -6,6 +6,14 @@ Outcomes analysis (test set):
   challenger  ROC-AUC 0.776  KS 0.428  precision 0.545  recall 0.119  F1 0.195
   benchmark   ROC-AUC 0.500  KS 0.000  precision 0.000  recall 0.000  F1 0.000
 
+Limitation impact (champion, how outcomes move when assumptions break):
+  baseline                                   ROC-AUC 0.787  recall 0.146     60 alerts  dRecall +0.000
+  coefficient noise (1 SE, mean of draws)    ROC-AUC 0.786  recall 0.143     59 alerts  dRecall -0.003
+  coefficient noise (1 SE, worst draw)       ROC-AUC 0.787  recall 0.087     34 alerts  dRecall -0.059
+  velocity assumption +1 txn / 7d            ROC-AUC 0.787  recall 0.213    102 alerts  dRecall +0.067
+  amount assumption +0.5 log                 ROC-AUC 0.787  recall 0.182     80 alerts  dRecall +0.036
+  structuring assumption +0.2                ROC-AUC 0.787  recall 0.190     84 alerts  dRecall +0.043
+
 Decile capture (champion, decile 10 = highest scored):
   decile  1:    4 positives,   1.6% of all SAR-worthy cases
   decile  2:    6 positives,   2.4% of all SAR-worthy cases

@@ -9,6 +9,8 @@ asks for compiler translations and optimizations targeting GPUs, performance
 measurement and workload analysis, and hardware/software interaction. This
 project is a hands-on, end-to-end version of that pipeline at small scale —
 not a production compiler, and it does not claim LLVM or GPU-driver depth.
+Extended Dec 6, 2026 for the Amazon SDE, AWS Neuron Graph Compiler
+application (graph-level fusion, constant folding, lowering to kernels).
 
 ## The DSL
 
@@ -46,12 +48,21 @@ reads, `+ - * / %`, parentheses, unary minus.
    each work-item runs the kernel body; the result is compared against an
    independent NumPy reference so a wrong optimization shows up as a numeric
    mismatch.
+6. **Graph front end** (`gpu_kernel_compiler/graph.py`) — added Dec 6,
+   2026 for the Amazon SDE, AWS Neuron Graph Compiler application: a
+   compute-graph IR with constant folding, elementwise fusion (a
+   single-consumer intermediate is inlined into its consumer so it
+   costs no kernel launch or memory round trip; multi-consumer nodes
+   stay materialised as `let` bindings), and lowering to the DSL above,
+   so a fused graph flows through the same parse/optimize/codegen
+   pipeline. Seeded demo: `out = a * s + b` folds and fuses 2 ops into
+   1 kernel, verified against NumPy at N=64 with max abs error < 1e-5.
 
 ## Run it
 
 ```bash
 python3 run_demo.py            # prints both OpenCL kernels, verifies vs NumPy
-python3 -m pytest tests/ -q    # 23 tests
+python3 -m pytest tests/ -q    # 35 tests
 ```
 
 Demo output (seeded): SAXPY N=1024 max abs error vs NumPy `0.0`; GEMV

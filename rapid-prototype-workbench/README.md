@@ -50,17 +50,44 @@ credentials. Standard library only, plus pytest for tests.
   promoters means iterate; avg ≤ 2.5 means kill; anything in between
   means pivot — change one thing and re-test.
 - **AI-agent tool surface** (`prototype_lab/agent_tools.py`) — a stdio
-  JSON-RPC 2.0 server (MCP-style) exposing four tools an AI agent can
+  JSON-RPC 2.0 server (MCP-style) exposing five tools an AI agent can
   call: `list_ideas`, `scaffold_prototype`, `submit_feedback`,
-  `prototype_metrics`. It only runs these fixed handlers, so a tool
-  call can never write arbitrary state or run arbitrary code.
+  `prototype_metrics`, and `run_agent_loop`. It only runs these fixed
+  handlers, so a tool call can never write arbitrary state or run
+  arbitrary code.
+
+## Kensho update (Dec 6, 2026 — S&P Global / Kensho, Senior Full-Stack Software Engineer, req 324984-1)
+
+The Kensho role builds AI-centric web apps from proof of concept to
+flagship product, with LangGraph, AI SDK, and Langfuse / Prometheus /
+Sentry observability. Two modules were added to cover exactly that,
+as an update to this project rather than a new one:
+
+- **Agent loop** (`prototype_lab/agent_loop.py`) — a LangGraph-style
+  graph: `plan → scaffold → validate → decide`, with a conditional
+  edge back to `plan` when validation fails (one retry, then the run
+  stops failed instead of looping forever). It streams AI SDK-style
+  step events (`step-start` / `step-finish` / `run-finish`) a frontend
+  can render live. The planner is a deterministic stand-in derived
+  from the brief — no model call, no network.
+- **Observability** (`prototype_lab/observability.py`) — Langfuse-style
+  nested trace spans with scores, Prometheus-style counter text
+  (`render_prometheus()`), and Sentry-style structured error capture,
+  all in memory. The loop records a span per node, a decision score,
+  run/retry/decision counters, and one error event per failed
+  validation.
+- The workbench exposes the loop as a fifth agent tool,
+  `run_agent_loop`, and the demo runs it for a third idea.
+- **New tests:** `tests/test_kensho_agent_loop.py` — 13 tests (graph
+  shape, end-to-end loop, one-retry path, traces, metrics, error
+  capture, JSON-RPC tool). Suite total is now **44 tests**.
 
 ## Run it
 
 ```bash
 python3 run_demo.py            # seed 2 ideas, scaffold, feedback, decisions
 python3 run_demo.py --port 8000  # also serve the API + prototype pages
-python3 -m pytest tests -q     # 31 tests
+python3 -m pytest tests -q     # 44 tests
 ```
 
 ## Results (seeded demo run)
@@ -74,6 +101,9 @@ python3 -m pytest tests -q     # 31 tests
 - Live smoke test: `GET /api/health` → `{"status": "ok"}`;
   `GET /prototypes/devtool-error-explainer` renders the prototype page;
   `POST /api/feedback` round-trips and updates metrics.
+- Agent loop (third idea, `invoice-line-explainer`): plan → scaffold →
+  validate → decide in one run, `not_enough_data` with no feedback yet;
+  5 trace spans, `agent_loop_runs_total 1` in Prometheus text.
 
 ## Honest limits
 
@@ -95,7 +125,10 @@ prototype_lab/
   pipeline.py     feedback ingest -> metrics
   feedback.py     iterate / pivot / kill rules
   agent_tools.py  stdio JSON-RPC tool server for AI agents
+  agent_loop.py   LangGraph-style plan-scaffold-validate-decide graph
+  observability.py  Langfuse-style traces, Prometheus metrics, error capture
 run_demo.py       seeded end-to-end demo (+ optional server)
 tests/
   test_prototype_lab.py   31 tests
+  test_kensho_agent_loop.py   13 tests
 ```

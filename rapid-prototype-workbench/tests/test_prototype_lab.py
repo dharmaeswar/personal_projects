@@ -280,7 +280,8 @@ def test_agent_tools_list():
     wb = Workbench()
     resp = wb.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
     names = [t["name"] for t in resp["result"]["tools"]]
-    assert names == ["list_ideas", "scaffold_prototype", "submit_feedback", "prototype_metrics"]
+    assert names == ["list_ideas", "scaffold_prototype", "submit_feedback", "prototype_metrics",
+                     "run_agent_loop"]
 
 
 def test_agent_full_loop_end_to_end():

@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import sys
 
+from .agent_loop import AgentLoop
 from .feedback import decide
 from .ideas import IdeaStore
 from .pipeline import FeedbackPipeline
@@ -26,6 +27,7 @@ class Workbench:
         self.ideas = IdeaStore()
         self.prototypes = PrototypeStore()
         self.pipeline = FeedbackPipeline()
+        self.agent_loop = AgentLoop(self.ideas, self.prototypes, self.pipeline)
 
     def tool_list_ideas(self, params):
         status = params.get("status") if isinstance(params, dict) else None
@@ -57,6 +59,13 @@ class Workbench:
         decision, reason = decide(metrics)
         return {**metrics, "decision": decision, "reason": reason}
 
+    def tool_run_agent_loop(self, params):
+        slug = params.get("idea_slug")
+        if not isinstance(slug, str) or not slug.strip():
+            raise ValueError("idea_slug is required")
+        events, state = self.agent_loop.run(slug.strip())
+        return {"events": events, "final_state": state}
+
     def handle(self, request):
         """Handle one JSON-RPC 2.0 request dict; return the response dict."""
         method = request.get("method")
@@ -67,6 +76,7 @@ class Workbench:
             "scaffold_prototype": self.tool_scaffold_prototype,
             "submit_feedback": self.tool_submit_feedback,
             "prototype_metrics": self.tool_prototype_metrics,
+            "run_agent_loop": self.tool_run_agent_loop,
         }
         if method == "tools/list":
             return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": [
@@ -74,6 +84,7 @@ class Workbench:
                 {"name": "scaffold_prototype", "description": "Scaffold a working prototype from an idea brief"},
                 {"name": "submit_feedback", "description": "Submit one user feedback event for a prototype"},
                 {"name": "prototype_metrics", "description": "Feedback metrics and iterate/pivot/kill decision for a prototype"},
+                {"name": "run_agent_loop", "description": "Run the plan-scaffold-validate-decide agent graph for an idea brief"},
             ]}}
         if method == "tools/call":
             name = params.get("name")

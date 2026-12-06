@@ -37,6 +37,15 @@ SEED_IDEAS = [
     },
 ]
 
+LOOP_IDEA = {
+    "slug": "invoice-line-explainer",
+    "title": "Plain-language invoice line explainer",
+    "problem": "Finance teams waste time decoding cryptic invoice line items before approving payment.",
+    "target_user": "Finance approvers reviewing vendor invoices",
+    "hypothesis": "A plain-language line explanation with a one-click approve raises on-time approvals.",
+    "success_metric": "80% of test approvers clear an invoice without asking finance within 5 minutes",
+}
+
 SEED_FEEDBACK = [
     # error explainer: users love it (iterate)
     *[{"user_id": f"dev-{i:02d}", "prototype_slug": "devtool-error-explainer-v1",
@@ -73,6 +82,17 @@ def main():
         decision, reason = decide(metrics)
         print(f"\n{slug}: {json.dumps(metrics)}")
         print(f"decision: {decision} — {reason}")
+
+    # Agent loop (Kensho update): plan -> scaffold -> validate -> decide
+    # for a third idea, with traces and Prometheus metrics printed.
+    wb.ideas.create(**LOOP_IDEA)
+    events, state = wb.agent_loop.run(LOOP_IDEA["slug"])
+    print(f"\nagent loop ({LOOP_IDEA['slug']}): status={state['status']}, "
+          f"decision={state['decision']}, "
+          f"prototype={state['prototype_slug']}")
+    print("events: " + ", ".join(
+        f"{e['type']}:{e['node']}" for e in events if e["node"]))
+    print("metrics:\n" + wb.agent_loop.metrics.render_prometheus().rstrip())
 
     if args.port:
         server = serve(wb.ideas, wb.prototypes, wb.pipeline, port=args.port)

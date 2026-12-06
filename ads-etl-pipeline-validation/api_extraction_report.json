@@ -1,0 +1,14 @@
+{
+  "extraction": {
+    "pages_fetched": 6,
+    "records_received": 254,
+    "records_kept": 251,
+    "duplicates_skipped": 3,
+    "malformed_skipped": 0,
+    "retries": 1
+  },
+  "bronze_rows": 251,
+  "silver_rows": 240,
+  "quarantine_rows": 11,
+  "reconciles": true
+}

@@ -130,12 +130,14 @@ ads_etl/
   agent.py       deterministic data-ops agent (tools, agents, orchestrator)
   streaming.py   in-memory event consumer (offsets, batches, commit/replay)
   pipeline.py    bronze -> silver -> gold in SQLite, lineage, transaction log
+  api_extract.py paginated API extraction: cursor pages, retry/backoff, dedup
   monitoring.py  per-stage timings, failure/late rates, throughput
   privacy.py     minimum-cell-size gate for privacy-safe published aggregates
   report.py      renders validation_report.txt
 run_pipeline.py  runner
+run_api_extract.py runner: API extraction into bronze, writes api_extraction_report.json
 run_agent.py     runner: pipeline + data-ops agent, writes agent_report.*
-tests/           85 pytest tests
+tests/           120 pytest tests
 ```
 
 ## ML infrastructure — feature serving (new, Dec 2026)
@@ -200,10 +202,46 @@ that delivery path on top of the ad-serving core (see
   impressions and latency per break.
 
 Run: `python -m pytest tests/test_live_delivery.py -q` — 22 tests
-passing. Full suite: 107 tests passing.
+passing. Full suite: 120 tests passing.
+
+## API extraction into bronze (new, Dec 6, 2026)
+
+Built for the AbbVie Associate Data Engineer II role, which lists
+"interacting with APIs to extract data" as a preferred qualification:
+`ads_etl/api_extract.py` adds a paginated source-API extraction path
+on top of the bronze → silver → gold pipeline (run with
+`python run_api_extract.py`, report in `api_extraction_report.json`).
+
+- **Cursor pagination** — `SimulatedAdApi` serves the seeded events in
+  pages of 50 by cursor; `extract_all` walks the chain to the end.
+- **Retry with exponential backoff** — a transient failure on a page
+  (timeout, 429, 5xx) is retried up to 3 times with delays of 0.5 s,
+  1 s, 2 s; a page that still fails raises instead of silently
+  accepting partial data. A malformed page (wrong shape) is not
+  retried — it is a contract bug, so it raises `ApiResponseError`.
+- **Idempotent load** — re-delivered records are deduplicated by
+  `event_id`, so a retried page can never double-load bronze; malformed
+  records are counted and skipped, not crashed on. The report always
+  reconciles: received = kept + duplicates + malformed.
+- **Same downstream path** — extracted rows enter bronze through the
+  normal loader, so they pass through the same silver quality checks,
+  quarantine, and gold build as any other source.
+
+Results of a run (`python run_api_extract.py`): 254 records received
+in 6 pages with 1 retry (an injected transient failure on page 1); 3
+planted duplicate event_ids deduplicated at extraction, so 251 rows
+reach bronze, 240 land in silver, 11 are quarantined, and the report
+reconciles. 13 new tests cover pagination, retry/backoff, exhaustion,
+dedup across and inside pages, malformed records and pages, resume
+from a cursor, empty sources, and the full extract → bronze → silver
+flow. Full suite: 120 tests passing.
 
 ## Honest limits
 
+- The API source is simulated in-process (seeded, deterministic): it
+  proves the pagination, retry, dedup, and resume logic, not a live
+  vendor API, and there is no HTTP client, auth, or rate-limit header
+  handling behind it.
 - The data is synthetic and small (254 events); nothing here proves
   performance at advertising scale.
 - The "streaming" consumer is in-memory and single-process: it shows

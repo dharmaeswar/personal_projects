@@ -20,6 +20,8 @@ from .surveillance import Surveillance
 from .fix import FIXSession, execution_report, new_order_single, parse_message
 from .pretrade import OrderRequest, PreTradeChecks, PreTradeLimits
 from .execution_quality import ExecutionQuality, QualityFill
+from .credit_research import CreditSpreadSeries, relative_value, seed_credit_universe
+from .research_retrieval import RetrievalIndex, build_brief, seed_research_notes
 
 __all__ = [
     "FixedIncomeInstrument",
@@ -45,4 +47,10 @@ __all__ = [
     "PreTradeLimits",
     "ExecutionQuality",
     "QualityFill",
+    "CreditSpreadSeries",
+    "relative_value",
+    "seed_credit_universe",
+    "RetrievalIndex",
+    "build_brief",
+    "seed_research_notes",
 ]

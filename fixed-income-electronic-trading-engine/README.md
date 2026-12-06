@@ -63,6 +63,16 @@ in the language the author uses daily.
   trader), breach alerts above a threshold, fill rate, and a per-algo
   ranking (TWAP / VWAP / LIMIT) so the router can pick the best algo
   for the next slice.
+- **Credit research** (`fi_trading/credit_research.py`) — spread
+  histories per issuer, one-step change, mean/volatility, change
+  z-score, widening and stress flags, and relative value vs the
+  sector peer median (CHEAP / FAIR / RICH labels).
+- **Grounded retrieval** (`fi_trading/research_retrieval.py`) — a
+  deterministic TF-IDF index over seeded credit research notes plus
+  an agent-style brief builder: it retrieves the top notes for a
+  question and only states claims that cite a retrieved note, saying
+  "insufficient evidence" when nothing is close enough. No live LLM
+  is called; this is a stand-in for the retrieval/agent workflow.
 
 Extended Nov 29, 2026 for the TIAA (Nuveen) — Trade Engineer,
 Brooklyn Direct Indexing application (Req R260600509): the JD's
@@ -73,6 +83,17 @@ surveillance cover the rest of the workflow. C# and Rust are the JD's
 production languages and are gaps in the author's record — this
 project demonstrates the trading-domain logic in Python, the language
 the author uses daily.
+
+Extended Dec 6, 2026 for the UBS — Senior Quantitative Researcher
+(Data & AI), Principal Flow Trading application (Ref 343798BR, New
+York): the JD's front-office quant research + AI brief maps onto two
+new modules — credit spread research (`credit_research.py`) and
+grounded retrieval over research notes (`research_retrieval.py`) —
+built on the existing FI trading, execution analytics and RFQ
+modules. KDB+/q and production LLM/agent systems are the JD's
+requirements and are gaps in the author's record — the retrieval
+module is a deterministic TF-IDF stand-in, not a production LLM
+system, and front-office credit trading experience is not claimed.
 
 ## Demo result (seed 7)
 
@@ -95,21 +116,39 @@ python run_demo.py
 - Execution quality: 3 fills, average slippage 5.47 bps, 1 breach
   above the 10 bps threshold (LIMIT fill at 10.26 bps), best algo TWAP.
 
+## Credit research demo result
+
+```bash
+python run_credit_research_demo.py
+```
+
+- 10 issuers across 5 sectors; HY-EN-5Y latest 430 bps (+12 bps,
+  stress YES), HY-RET-5Y latest 492 bps (+7 bps, stress YES);
+  IG-TECH-5Y latest 94 bps, no stress flag.
+- Relative value vs sector peer median: HY-EN-5Y CHEAP (+30.00 bps),
+  HY-RET-5Y CHEAP (+32.00 bps), IG-FIN-5Y FAIR (-5.00 bps).
+- Retrieval brief for "high yield energy spreads stress liquidity":
+  top note CR-02 (score 0.526), all 3 claims cited from retrieved
+  notes; an unrelated question returns insufficient evidence.
+
 ## Run it
 
 ```bash
 pip install -r requirements.txt   # pytest only; runtime is stdlib
-python -m pytest tests -q         # 66 tests, all passing
+python -m pytest tests -q         # 86 tests, all passing
 python run_demo.py
+python run_credit_research_demo.py
 ```
 
 ## Files
 
 - `fi_trading/` — `instruments.py`, `market_data.py`, `order_book.py`,
   `rfq.py`, `oms.py`, `execution.py`, `surveillance.py`, `fix.py`,
-  `pretrade.py`, `execution_quality.py`, `__init__.py`
-- `tests/` — 11 test modules, 66 tests
-- `README.md`, `requirements.txt`, `run_demo.py`
+  `pretrade.py`, `execution_quality.py`, `credit_research.py`,
+  `research_retrieval.py`, `__init__.py`
+- `tests/` — 13 test modules, 86 tests
+- `README.md`, `requirements.txt`, `run_demo.py`,
+  `run_credit_research_demo.py`
 
 ## Honest limits
 
@@ -126,3 +165,8 @@ python run_demo.py
   session, and no Rust code is included: Rust and production FIX
   connectivity are gaps in the author's record — see the TIAA
   application package NOTES.md.
+- No KDB+/q or time-series database code is included: the retrieval
+  and spread modules use in-memory Python structures on synthetic
+  data. No live LLM is called: the retrieval module is a
+  deterministic TF-IDF stand-in for an LLM/agent workflow, and the
+  author has no production LLM/agent deployment on record.

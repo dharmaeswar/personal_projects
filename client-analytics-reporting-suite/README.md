@@ -31,6 +31,18 @@ affiliation with Bank of America or any real company.
   `ops_summary.csv`, `exceptions.csv`), a plain HTML dashboard
   (`dashboards/dashboard.html`), and a short stakeholder summary
   (`dashboards/summary.txt`).
+- **Model** (`client_analytics/bi_measures.py`, added Dec 6, 2026 for a
+  Business Intelligence Developer role) — exports a star schema
+  (`dashboards/star_schema/`: `fact_transactions.csv` plus
+  `dim_client`, `dim_account`, `dim_channel`, `dim_month`) and a
+  measures catalogue (`measures_by_month.csv`,
+  `measures_by_channel.csv`, `measures_catalogue.csv`) with five
+  DAX-style measures: Total Volume, MoM % Change, Running Total,
+  Channel Share %, Avg Ticket. The catalogue records each measure's
+  DAX-style definition; values are computed in Python from valid rows
+  only and cross-checked against SQL aggregates — the run fails on any
+  mismatch. This module produces model-ready CSVs and measure
+  definitions; it does not open or drive Power BI or any BI product.
 
 ## What it validates
 
@@ -60,4 +72,10 @@ Total valid volume: $2,559,161.42 across 593 transactions.
 Dashboard files written to dashboards: dashboard.html, exceptions.csv,
 kpi_by_channel.csv, kpi_by_month.csv, ops_summary.csv, summary.txt,
 top_clients.csv
+Star schema files: dim_account.csv, dim_channel.csv, dim_client.csv,
+dim_month.csv, fact_transactions.csv; measure files:
+measures_by_channel.csv, measures_by_month.csv, measures_catalogue.csv
+Total valid volume: $2,559,161.42; measure check vs SQL: 0 mismatches.
 ```
+
+Tests: 21 passed (`python -m pytest -q` → `21 passed in 0.34s`).

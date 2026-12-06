@@ -1,0 +1,6 @@
+measure,definition,dax_style
+Total Volume,SUM of valid transaction amounts,Total Volume = SUM(fact_transactions[amount])
+MoM % Change,"Volume change vs the prior month, as a percent","MoM % Change = DIVIDE([Total Volume] - [Prior Month Volume], [Prior Month Volume])"
+Running Total,Cumulative volume from the first month to this month,"Running Total = CALCULATE([Total Volume], FILTER(ALL(dim_month), dim_month[month] <= MAX(dim_month[month])))"
+Channel Share %,Channel volume as a percent of total volume,"Channel Share % = DIVIDE([Total Volume], CALCULATE([Total Volume], ALL(dim_channel)))"
+Avg Ticket,Average valid transaction amount,"Avg Ticket = DIVIDE([Total Volume], COUNTROWS(fact_transactions))"

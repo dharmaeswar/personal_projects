@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from client_analytics import analysis, dashboard, data, ingest, report, validate
+from client_analytics import analysis, bi_measures, dashboard, data, ingest, report, validate
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE, "client_analytics.db")
@@ -39,8 +39,19 @@ def main():
     channels = analysis.kpi_by_channel(valid)
     top = analysis.top_clients(conn, valid)
     ops = analysis.ops_summary(conn)
+    measures = bi_measures.compute_measures(monthly, channels)
+    measure_mismatches = bi_measures.validate_measures_against_sql(conn, measures)
+    if measure_mismatches:
+        print(f"MEASURE CHECK FAILED: {len(measure_mismatches)} mismatches",
+              file=sys.stderr)
+        for m in measure_mismatches:
+            print(" ", m, file=sys.stderr)
+        return 1
     files = dashboard.build(OUT_DIR, monthly, channels, top, ops,
                             exceptions, mismatches)
+    star_files = bi_measures.export_star_schema(
+        conn, valid, os.path.join(OUT_DIR, "star_schema"))
+    measure_files = bi_measures.write_measures_csv(measures, OUT_DIR)
     summary = report.build(monthly, channels, top, ops,
                            len(valid), len(dataset["transactions"]),
                            exceptions, mismatches)
@@ -48,6 +59,10 @@ def main():
         f.write(summary)
     print(summary)
     print(f"Dashboard files written to {OUT_DIR}: {', '.join(files)}")
+    print(f"Star schema files: {', '.join(star_files)}; "
+          f"measure files: {', '.join(measure_files)}")
+    print(f"Total valid volume: ${measures['total_volume']:,.2f}; "
+          f"measure check vs SQL: {len(measure_mismatches)} mismatches.")
     print(f"Exceptions queued: {len(exceptions)} "
           f"({len(txn_exceptions)} transaction, {len(acct_exceptions)} account).")
     return 0

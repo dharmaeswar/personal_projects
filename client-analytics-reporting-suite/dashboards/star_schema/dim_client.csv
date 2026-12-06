@@ -1,0 +1,61 @@
+client_id,segment,region,join_month
+CL-0001,Retail,Northeast,2026-07
+CL-0002,Small Business,Southeast,2026-05
+CL-0003,Wealth,Midwest,2026-05
+CL-0004,Retail,West,2026-07
+CL-0005,Small Business,Northeast,2026-06
+CL-0006,Wealth,Southeast,2026-05
+CL-0007,Retail,Midwest,2026-05
+CL-0008,Small Business,West,2026-05
+CL-0009,Wealth,Northeast,2026-07
+CL-0010,Retail,Southeast,2026-05
+CL-0011,Small Business,Midwest,2026-07
+CL-0012,Wealth,West,2026-07
+CL-0013,Retail,Northeast,2026-07
+CL-0014,Small Business,Southeast,2026-05
+CL-0015,Wealth,Midwest,2026-07
+CL-0016,Retail,West,2026-06
+CL-0017,Small Business,Northeast,2026-05
+CL-0018,Wealth,Southeast,2026-05
+CL-0019,Retail,Midwest,2026-05
+CL-0020,Small Business,West,2026-05
+CL-0021,Wealth,Northeast,2026-05
+CL-0022,Retail,Southeast,2026-07
+CL-0023,Small Business,Midwest,2026-07
+CL-0024,Wealth,West,2026-05
+CL-0025,Retail,Northeast,2026-07
+CL-0026,Small Business,Southeast,2026-05
+CL-0027,Wealth,Midwest,2026-07
+CL-0028,Retail,West,2026-07
+CL-0029,Small Business,Northeast,2026-07
+CL-0030,Wealth,Southeast,2026-07
+CL-0031,Retail,Midwest,2026-06
+CL-0032,Small Business,West,2026-05
+CL-0033,Wealth,Northeast,2026-06
+CL-0034,Retail,Southeast,2026-07
+CL-0035,Small Business,Midwest,2026-06
+CL-0036,Wealth,West,2026-05
+CL-0037,Retail,Northeast,2026-05
+CL-0038,Small Business,Southeast,2026-07
+CL-0039,Wealth,Midwest,2026-06
+CL-0040,Retail,West,2026-06
+CL-0041,Small Business,Northeast,2026-06
+CL-0042,Wealth,Southeast,2026-05
+CL-0043,Retail,Midwest,2026-05
+CL-0044,Small Business,West,2026-06
+CL-0045,Wealth,Northeast,2026-05
+CL-0046,Retail,Southeast,2026-05
+CL-0047,Small Business,Midwest,2026-06
+CL-0048,Wealth,West,2026-05
+CL-0049,Retail,Northeast,2026-06
+CL-0050,Small Business,Southeast,2026-06
+CL-0051,Wealth,Midwest,2026-07
+CL-0052,Retail,West,2026-06
+CL-0053,Small Business,Northeast,2026-05
+CL-0054,Wealth,Southeast,2026-07
+CL-0055,Retail,Midwest,2026-06
+CL-0056,Small Business,West,2026-07
+CL-0057,Wealth,Northeast,2026-05
+CL-0058,Retail,Southeast,2026-06
+CL-0059,Small Business,Midwest,2026-05
+CL-0060,Wealth,West,2026-07

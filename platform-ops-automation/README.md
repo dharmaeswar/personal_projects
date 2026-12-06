@@ -174,6 +174,27 @@ claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
   (25/25 checks pass on the demo config). Demo data only; no real
   Azure subscription is contacted and no production Azure experience
   is claimed.
+- `ops/cloud_enablement.py` — Cloud Operations Enablement layer (added
+  Dec 6, 2026, for an Adobe Software Development Engineer 3
+  application, Req R173821): Terraform Enterprise workspace runs with
+  policy checks (required tags, approved regions, no public ingress,
+  monthly cost cap) that block a run when any check fails; GitHub
+  Enterprise CI/CD pipeline runs that stop at the first failed stage;
+  Vault-style secret leases with issue/renew/revoke and expiry;
+  Teleport-style short-lived privileged-access grants that never
+  authorize after expiry; a weekly 24x7 on-call rotation with
+  primary → secondary → manager escalation; compliance control
+  reporting across FedRAMP, SOC2, ISO27001, HIPAA and PCI; and
+  multi-datacenter / multi-cloud capacity headroom checks. Run the
+  demo with `python run_cloud_enablement_demo.py` (run applied, 4/4
+  pipeline stages pass, 6/7 controls pass, AWS us-west-2 flagged
+  tight at 87.5% used). Demo data only; no Terraform binary is
+  invoked, no GitHub/Vault/Teleport service is contacted, and no
+  production Vault/Teleport operations experience is claimed.
+- `terraform/tfe/workspace.tf` — Terraform Enterprise workspace example
+  for the same application: cloud block, variables and required tags.
+  Demo HCL only — no Terraform binary is invoked and no Terraform
+  Enterprise account is contacted.
 - `ops/iac_lint.py` — structural linter for the HCL above: balanced
   braces/brackets, no tabs, no hard-coded secrets, every
   resource/module/data block labeled, `required_version` pinned, and

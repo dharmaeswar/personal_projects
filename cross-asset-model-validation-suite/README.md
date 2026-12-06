@@ -36,9 +36,16 @@ cross-asset-model-validation-suite/
 │   │   ├── fx_invariants.py
 │   │   └── equity_invariants.py
 │   ├── scenarios.py            # YAML loading + grid expansion
-│   └── report.py               # JSON / CSV pass-fail summaries
+│   ├── report.py               # JSON / CSV pass-fail summaries
+│   ├── market_risk/            # VaR, stress tests, daily exposure report
+│   │   ├── portfolio.py        # positions, sensitivities, VaR, expected shortfall
+│   │   ├── stress.py           # named stress scenarios + what-if shocks
+│   │   └── report.py           # daily exposure summary (JSON / CSV)
+│   └── monitoring/             # PSI / KS drift checks on live model outputs
 ├── tests/                      # pytest suite (models, framework, reporting)
 ├── run_validation.py           # convenience wrapper around the CLI
+├── run_market_risk_demo.py     # seeded daily market-risk review
+├── run_monitoring_demo.py      # seeded drift-monitoring demo
 └── requirements.txt
 ```
 
@@ -58,6 +65,60 @@ python -m pytest tests/ -q
 
 The CLI exits with status 1 if any check fails, so it can gate a CI pipeline
 or a pre-merge hook.
+
+## Ongoing monitoring (added Dec 2026)
+
+Validation proves a model is correct on the day it ships; monitoring proves
+it stays correct. `model_validation_suite/monitoring/` compares a model's
+current outputs against the baseline recorded at validation time:
+
+- **Population Stability Index (PSI)** — below 0.10 the output population
+  is stable, 0.10–0.25 warns, above 0.25 breaches and the model needs review.
+- **Two-sample Kolmogorov–Smirnov statistic** — the largest gap between the
+  baseline and current empirical distributions, a second, scale-free view.
+- `drift_check(baseline, current)` returns one pass / warn / breach verdict
+  per model; `monitor_models` runs it across models and `monitoring_report`
+  summarises counts and breaches as a plain dict for JSON or a dashboard.
+
+```bash
+# Seeded demo: rates stable, FX drifted mildly, equity drifted badly
+python run_monitoring_demo.py   # writes reports/monitoring.json; exits 1 on breach
+```
+
+All demo data is synthetic and seeded (seed 42). Nothing here describes a
+real model, portfolio, or production number.
+
+## Market-risk analytics (added Dec 2026)
+
+Validation checks the models; this module reviews the book those models
+price. `model_validation_suite/market_risk/` turns a cross-asset
+portfolio (rates, equities, FX, securitized, crypto) into the numbers a
+Market Risk associate reviews every morning:
+
+- **Factor sensitivities** — DV01 for rates and securitized books, delta
+  for equities, FX and crypto, vega for volatility, aggregated across
+  the book and by asset class.
+- **Value-at-Risk** — historical VaR (95% / 99%) and parametric VaR from
+  a seeded 250-day return history, plus expected shortfall, the average
+  loss beyond VaR.
+- **Stress testing and what-if scenarios** — seven named shocks (rate
+  moves, equity sell-off, FX move, vol spike, combined and stagflation
+  shocks) applied through the linear sensitivities, with the P&L impact
+  per asset class and in total; the worst scenario is named explicitly.
+- **Daily exposure report** — one plain-dict summary (exposures, VaR,
+  expected shortfall, worst scenario) written as JSON and CSV for
+  senior-stakeholder reporting.
+
+```bash
+# Seeded demo: $115m five-asset-class book, 250 daily returns
+python run_market_risk_demo.py   # writes reports/daily_exposure.json + .csv
+```
+
+Seeded demo output: 95% VaR $1,393,359 (1.21% of market value), 95%
+expected shortfall $1,776,130, 99% VaR $2,185,803; worst stress scenario
+is a 100bp rate drop at -$5,900,000, ahead of a 20% equity sell-off at
+-$5,600,000. All demo data is synthetic and seeded (seed 42). Nothing
+here describes a real portfolio, position, or production number.
 
 ### Example output
 

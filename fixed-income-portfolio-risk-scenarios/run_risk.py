@@ -10,9 +10,12 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from fi_risk import (bootstrap_curve, load_portfolio, Portfolio,
-                     run_scenarios, historical_var, capital_summary,
-                     build_report, render_text, render_json)
+from fi_risk import (backtest_dv01, bootstrap_curve,
+                     decompose_scenario_pnl, load_portfolio, Portfolio,
+                     risk_driver_attribution, run_scenarios, historical_var,
+                     capital_summary, build_report, render_text,
+                     render_json)
+from fi_risk.scenarios import SCENARIOS
 
 # Seeded par-yield curve (synthetic — not real market data).
 TENORS = [0.5, 1, 2, 3, 5, 7, 10, 20, 30]
@@ -35,7 +38,15 @@ def main():
     scenarios = run_scenarios(portfolio, curve)
     var = historical_var(portfolio, curve)
     capital = capital_summary(portfolio, curve, scenarios)
-    report = build_report(portfolio, curve, scenarios, var, capital)
+    attribution = {
+        "drivers": risk_driver_attribution(portfolio, curve),
+        "combined_decomposition": decompose_scenario_pnl(
+            portfolio, curve,
+            SCENARIOS["Rates -100bp + spreads +50bp"]),
+        "backtest": backtest_dv01(portfolio, curve),
+    }
+    report = build_report(portfolio, curve, scenarios, var, capital,
+                          attribution=attribution)
 
     text = render_text(report)
     if args.json:

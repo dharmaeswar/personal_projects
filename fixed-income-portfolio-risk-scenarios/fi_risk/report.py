@@ -10,10 +10,11 @@ def fmt_money(value):
     return f"{sign}${abs(value):,.0f}"
 
 
-def build_report(portfolio, curve, scenarios, var, capital):
+def build_report(portfolio, curve, scenarios, var, capital,
+                 attribution=None):
     """Assemble the full risk report as a dict."""
     mv = portfolio.market_value(curve)
-    return {
+    report = {
         "market_value": mv,
         "duration": portfolio.aggregate_duration(curve),
         "dv01": portfolio.aggregate_dv01(curve),
@@ -28,6 +29,9 @@ def build_report(portfolio, curve, scenarios, var, capital):
         "var": var,
         "capital": capital,
     }
+    if attribution is not None:
+        report["attribution"] = attribution
+    return report
 
 
 def render_text(report):
@@ -74,6 +78,30 @@ def render_text(report):
     lines.append(f"  Capital requirement: {fmt_money(cap['requirement'])}")
     lines.append(f"  Capital held: {fmt_money(cap['capital_held'])}")
     lines.append(f"  Coverage ratio: {cap['coverage_ratio']:.2f}x")
+    attr = report.get("attribution")
+    if attr:
+        lines.append("")
+        lines.append("Risk-driver attribution (DV01 per 1bp):")
+        for bucket, value in attr["drivers"]["rate_dv01_by_bucket"].items():
+            lines.append(f"  Rates {bucket:>8}: {fmt_money(value)}")
+        for sector, value in sorted(
+                attr["drivers"]["spread_dv01_by_sector"].items()):
+            lines.append(f"  Spread {sector:<28} {fmt_money(value)}")
+        combined = attr["combined_decomposition"]
+        lines.append("")
+        lines.append("Combined scenario decomposition "
+                     "(Rates -100bp + spreads +50bp):")
+        lines.append(f"  Rate leg:        {fmt_money(combined['rate_pnl'])}")
+        lines.append(f"  Spread leg:      {fmt_money(combined['spread_pnl'])}")
+        lines.append(f"  Interaction:     {fmt_money(combined['interaction_pnl'])}")
+        lines.append(f"  Total:           {fmt_money(combined['total_pnl'])}")
+        bt = attr["backtest"]
+        lines.append("")
+        lines.append(f"DV01 backtest ({bt['days']} seeded days):")
+        lines.append(f"  Mean abs error:  {fmt_money(bt['mean_abs_error'])}")
+        lines.append(f"  Max abs error:   {fmt_money(bt['max_abs_error'])}")
+        lines.append(f"  Sign accuracy:   {bt['sign_accuracy']:.0%}")
+        lines.append(f"  Worst daily loss: {fmt_money(bt['worst_daily_loss'])}")
     return "\n".join(lines) + "\n"
 
 

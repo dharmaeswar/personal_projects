@@ -8,7 +8,10 @@ shortfall, and a stress-loss capital view. It was built for Franklin
 Templeton's Software Engineer role in Pasadena (Req 867658): production-
 grade fixed-income risk solutions for customized client needs, covering
 portfolio risk, scenario analysis and regulatory capital, in Python, SQL
-and Linux.
+and Linux. Updated Dec 6, 2026 for Nomura's Senior Quantitative Analyst
+(Fixed Income) role (Req 1348533000): added risk-driver attribution,
+scenario P&L decomposition and a DV01 backtest for the portfolio risk
+management, performance attribution and backtesting duties in that JD.
 
 **All market data is synthetic and seeded in code.** No real issuer,
 CUSIP, position or market data appears anywhere, and nothing here was
@@ -23,6 +26,7 @@ used in production or by any real company.
 | `fi_risk/portfolio.py` | **Book** — loads the portfolio from CSV (SQL-style tabular source), market value, value-weighted duration/DV01, sector breakdown |
 | `fi_risk/scenarios.py` | **Scenario analysis** — 9 named scenarios: parallel ±100bp, steepener, flattener, credit spreads +50/+100bp and a severe +200bp widening, MBS prepayment surge, combined rates-down/spreads-wide |
 | `fi_risk/var.py` | **VaR & capital** — seeded 1-day historical VaR 95/99 and expected shortfall from DV01-implied P&L volatility; stress-loss capital requirement with concentration add-on |
+| `fi_risk/attribution.py` | **Risk drivers, attribution & backtest** — DV01 split into rate (key-rate bucket) and spread (per-sector) drivers; combined-scenario P&L decomposed into rate, spread and interaction legs that reconcile to the total; 60-day seeded DV01 backtest against full repricing |
 | `fi_risk/report.py` | **Reporting** — plain-text and JSON risk reports for the business team |
 
 ## How it differs from the other projects in this repo
@@ -41,7 +45,7 @@ losses into a capital number.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests/   # 22 tests
+python -m pytest -q tests/   # 28 tests
 python run_risk.py            # text report on the seeded $90.6mm book
 python run_risk.py --json     # JSON report
 python run_risk.py --out risk_report.txt
@@ -57,6 +61,9 @@ investment-grade corporates, 4 agency MBS, 4 municipals):
 - Worst scenario: Parallel +100bp, -$7,649,869 (-8.44%); severe credit spreads +200bp, -$7,052,686 (-7.78%); credit spreads +100bp, -$3,708,181 (-4.09%)
 - 1-day VaR 95% $752,395, VaR 99% $1,141,629, expected shortfall 99% $1,373,799
 - Capital requirement $14,702,555 (worst rate loss + severe spread stress loss, no concentration add-on); capital held at 5% of market value covers 0.31x — the report shows the shortfall plainly rather than hiding it
+- Risk-driver attribution: rate DV01 $2,096 (0–2y), $10,351 (2–5y), $33,403 (5–10y), $36,575 (10–30y); spread DV01 $34,326 Agency MBS, $14,451 IG corporates, $7,424 municipals, $26,157 Treasuries
+- Combined scenario (rates -100bp + spreads +50bp) decomposes exactly: rate leg +$8,922,262, spread leg -$1,902,612, interaction -$317,749, total +$6,701,901
+- DV01 backtest over 60 seeded days: mean absolute error $2,100, max error $19,754, sign accuracy 100%, worst daily loss -$1,441,795
 
 ## Honesty notes
 

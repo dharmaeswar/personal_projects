@@ -28,6 +28,7 @@ where the local stand-in ends:
 | `api.py` — stdlib `http.server` REST API | FastAPI service exposing pipeline runs and summaries |
 | `report.py` — text tables, ASCII charts, CSV/JSON reports | Static data visualization for leadership review |
 | `experiments.py` — seeded A/B test, diff-in-diff, ablation | Online experiments, causal analysis, KPI instrumentation |
+| `agentic.py` — retrieval, tools, orchestration, HITL, events, eval | Agentic AI: RAG, structured tool use, human-in-the-loop, LLMOps |
 | `pipeline.py` — ordered steps, run manifest, one retry | Automated analytics pipeline orchestration |
 
 ## What it does
@@ -56,6 +57,17 @@ where the local stand-in ends:
 - **Static visualization** (`report.py`) — loss-ratio tables, ASCII
   bar charts of claims paid by product, regression and segment
   summaries, plus CSV/JSON reports.
+- **Agentic claims servicing** (`agentic.py`) — a deterministic agent
+  over the same seeded book: retrieval over policy wording and claims
+  guides with per-claim citations, structured tool use through a
+  scope-checked registry (`lookup_policy`, `claim_summary`,
+  `premium_summary`) with an audit log, orchestration
+  (plan → retrieve → tools → compose → validate), a human-in-the-loop
+  gate that pauses payment recommendations at or above $10,000 until
+  a reviewer approves or rejects, an event queue where a `claim_filed`
+  event triggers an agent run, and an evaluation harness reporting
+  groundedness rate, citation coverage, tool success rate, approval
+  routing, and max run latency.
 - **Automation** (`pipeline.py`) — seed -> ingest -> mart view ->
   analytics -> GenAI explanations -> experiments -> report, with a run
   manifest (timings, row counts, retry record) stored as an artifact.
@@ -75,7 +87,8 @@ where the local stand-in ends:
 pip install -r requirements.txt   # pytest only
 python run_pipeline.py            # full pipeline + printed report
 python run_experiments.py         # A/B, diff-in-diff, ablation only
-python -m pytest -q               # 24 tests
+python run_agent_demo.py          # agentic claims-servicing demo + eval
+python -m pytest -q               # 32 tests
 ```
 
 `run_pipeline.py` writes `output/warehouse.db`,
@@ -114,6 +127,24 @@ Explanation ablation (mean completeness, 4 required facts):
   full: 1.000, grounded 1.000; no_premium: 0.750; no_duration: 0.750
 ```
 ```
+
+## Updated Dec 6, 2026 — agentic claims servicing (Manulife / John Hancock Senior ML Engineer, JR26111143)
+
+New module `genai_pipeline/agentic.py` plus `tests/test_agentic.py`
+(8 tests) and runner `run_agent_demo.py`. Real run of the demo:
+
+```
+Q: What is the status of claim C0001?
+Status: complete | grounded: True | citations: ['GUIDE-CLAIMS-004']
+Q: ... (amount raised to $25000.00)
+Status: awaiting_approval (human-in-the-loop gate) -> approved
+Event claim_filed C0002 -> run status: awaiting_approval
+Evaluation harness (3 seeded cases):
+  groundedness_rate: 1.0, citation_coverage: 1.0,
+  tool_success_rate: 1.0, approval_routing_correct: True
+Tests: 32 passed, 0 failed (was 24 before the update)
+```
+
 
 ## Honest limits (stated in the code)
 

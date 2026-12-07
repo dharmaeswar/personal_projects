@@ -4,6 +4,21 @@ hedge ratios and execution costs.  All data is synthetic and seeded."""
 import random
 
 from etf_analytics.arbitrage import CreationCosts, arbitrage_signal
+from etf_analytics.backtest import (
+    BacktestCosts,
+    position_cap,
+    run_backtest,
+    stress_costs,
+)
+from etf_analytics.credit_basis import (
+    IndexConstituent,
+    basis_signal,
+    basis_table,
+    etf_vs_index_basis_bps,
+    index_basis_bps,
+    index_spread_bps,
+    roll_cost_bps,
+)
 from etf_analytics.execution import (
     effective_spread_bps,
     market_impact_bps,
@@ -145,6 +160,44 @@ def main():
           f"({sizing['utilization_pct']}% used); headroom fits "
           f"${max_additional_par(sizing['headroom'], 0.0008):,.0f} more par "
           f"at $0.0008 DV01 per $1 par")
+    print()
+    # Credit basis & backtest: a seeded 3-name CDX-style index versus its
+    # constituents, the ETF premium net of the index basis, and a 60-day
+    # backtest of the basis signal with execution costs and stress cases.
+    constituents = [
+        IndexConstituent("IG Corp A", 0.40, 80.0, 85.0, 0.0008),
+        IndexConstituent("IG Corp B", 0.35, 120.0, 110.0, 0.0006),
+        IndexConstituent("IG Corp C", 0.25, 200.0, 215.0, 0.0005),
+    ]
+    idx_spread = index_spread_bps(constituents)
+    idx_basis = index_basis_bps(constituents, 130.0)
+    rows = basis_table(constituents)
+    print(f"Credit index: spread {idx_spread} bps vs index {130.0} bps, "
+          f"index basis {idx_basis} bps; ETF premium net of basis "
+          f"{etf_vs_index_basis_bps(premium['premium_bps'], idx_basis)} bps")
+    for row in rows:
+        print(f"  {row['name']}: CDS {row['cds_spread_bps']} bps, cash "
+              f"{row['bond_spread_bps']} bps, basis {row['basis_bps']} bps "
+              f"-> {basis_signal(row['basis_bps'])}")
+    print(f"  Index roll cost: {roll_cost_bps(120.0, 126.0, 3)} bps/month; "
+          f"liquidity cap on $1m vs $5m ADV: "
+          f"${position_cap(1_000_000.0, 5_000_000.0):,.0f}")
+    rng = random.Random(11)
+    basis_series, returns = [], []
+    for _ in range(60):
+        b = rng.gauss(2.0, 8.0)
+        basis_series.append(b)
+        returns.append(0.0001 * b + rng.gauss(0, 0.006))
+    signals = [1 if b > 5.0 else (-1 if b < -5.0 else 0) for b in basis_series]
+    bt = run_backtest(signals, returns, BacktestCosts())
+    stressed = stress_costs(signals, returns, {"1x": 1.0, "2x": 2.0, "4x": 4.0})
+    print(f"Backtest (60 days, basis signal): {bt['trades']} trades, "
+          f"total {bt['total_return_pct']}%, annualised "
+          f"{bt['annualised_return_pct']}%, Sharpe {bt['sharpe_ratio']}, "
+          f"max drawdown {bt['max_drawdown_pct']}%, hit rate "
+          f"{bt['hit_rate_pct']}%, final equity ${bt['final_equity']:,.2f}")
+    print("  Stressed execution costs (total return %): " + "; ".join(
+        f"{k} {v}%" for k, v in stressed.items()))
 
 
 if __name__ == "__main__":

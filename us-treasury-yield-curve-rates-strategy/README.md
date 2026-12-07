@@ -33,6 +33,7 @@ seeded data; live use would re-fit on real market data.
 | `rates/supply.py` | **Supply & demand** — auction calendar (size, bid-to-cover, tail), gross vs maturing vs net issuance, per-tenor demand flags, 0–100 supply-pressure score |
 | `rates/positioning.py` | **Positioning & technicals** — z-scores vs history, 5-day momentum, RSI-style 0–100 oscillator, plain-words level/momentum reads |
 | `rates/trades.py` | **Trade recommendations** — relative-value screen (CHEAP/RICH/FAIR vs fitted curve), 2s10s steepener/flattener, 2s5s10s butterfly, duration-underweight on heavy supply |
+| `rates/basis.py` | **Cash-futures basis** — gross/net basis, carry, implied repo, cheapest-to-deliver, CTD switch when repo specialness is lost, DV01 hedge ratio, repo specialness, LONG/SHORT/FLAT basis signal |
 | `rates/report.py` | **Research note** — plain-text strategy note: summary, fitted curve table, supply table, relative-value screen, trade ideas, risks |
 
 ## How it differs from the other projects in this repo
@@ -64,3 +65,19 @@ production strategy platform. It is NOT claimed as job experience on
 the resume: the macro-markets sales/trading/research job experience,
 deep US rates-market knowledge and client research-note writing the JD
 asks for stay gaps (see the application NOTES.md).
+
+## Optiver update (Dec 7, 2026)
+
+Built for Optiver — Quantitative Strategist, Systematic US Treasuries,
+New York (Greenhouse 8938591002, posted Dec 1, 2026). New module
+`rates/basis.py` prices the Treasury cash-futures basis: gross basis
+(cash price minus futures price times the conversion factor), carry
+(coupon earned minus repo funding, actual/360), net basis, implied repo
+rate, cheapest-to-deliver selection, CTD-switch analysis when a bond
+loses repo specialness, DV01 hedge ratios, repo specialness in bps, and
+a LONG/SHORT/FLAT basis signal. Verified Dec 7, 2026 on the seeded
+3-bond deliverable basket (futures 108.00, 60 days to delivery): net
+bases +17.79 / +130.69 / -134.42 bps; CTD is the special 5.00% 2028
+(implied repo 9.93% vs 2.0% actual repo, 250 bps of specialness); if its
+specialness is lost (+9pp repo) the CTD switches to the 4.25% 2030;
+DV01 hedge ratio 1.3333. 31 pytest tests pass (21 earlier + 10 new).

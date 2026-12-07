@@ -1,14 +1,19 @@
 """Demo: three tenants share a 3-node fleet; a node dies mid-run and its
 tasks are rescheduled without cascading; an AV2O-style simulation suite
-runs virtual-vehicle integration tests through the same engine.
+runs virtual-vehicle integration tests through the same engine. Then a
+4-GPU burst job arrives that fits on no existing node, the autoscaler
+provisions a node for it, and the empty node is consolidated away once
+it has sat idle past its TTL; queue-wait and placement SLOs are reported.
 """
 import json
 
+from batch_engine.autoscaler import Autoscaler
 from batch_engine.engine import Engine
 from batch_engine.monitoring import check_alerts, render_metrics
 from batch_engine.scheduler import Node
 from batch_engine.sdk import BatchSDK
 from batch_engine.simtest import Scenario, SimulationSuite
+from batch_engine.slo import SLOTracker
 
 
 def main() -> None:
@@ -17,7 +22,11 @@ def main() -> None:
         Node("node-b", cpu_total=8, mem_total_gb=32, gpu_total=2),
         Node("node-c", cpu_total=4, mem_total_gb=16, gpu_total=0),
     ]
-    engine = Engine(nodes)
+    engine = Engine(
+        nodes,
+        autoscaler=Autoscaler(idle_ttl_ticks=5),
+        slo=SLOTracker(),
+    )
     sdk = BatchSDK(engine)
 
     # Three tenants, bursty heterogeneous workloads.
@@ -53,14 +62,32 @@ def main() -> None:
         print(f"  {r.scenario} ({r.vehicle_id} vs {r.service}): "
               f"{r.state} in {r.ticks_used} ticks — {'PASS' if r.passed else 'FAIL'}")
 
+    # A 4-GPU burst job fits on no node in the fleet (max 2 GPUs each):
+    # the autoscaler provisions a node for it instead of stranding the job.
+    burst_id = sdk.submit_job("gpu-burst", "ml-training", cpu=8, mem_gb=32,
+                              gpu=4, priority=8, duration_ticks=2)
+    burst = sdk.wait(burst_id, max_ticks=20)
+    print(f"Burst job {burst.name}: {burst.state.value}; "
+          f"nodes provisioned: {engine.autoscaler.nodes_provisioned}; "
+          f"fleet now: {sorted(engine.cluster.nodes)}")
+
     # Drain any remaining work.
     for _ in range(30):
         if not [t for t in engine.tasks.values() if not t.is_terminal]:
             break
         engine.tick()
 
+    # Let the empty provisioned node sit idle past its TTL: consolidation
+    # removes it, leaving the static 3-node fleet intact.
+    for _ in range(8):
+        engine.tick()
+    print(f"After consolidation: nodes removed: "
+          f"{engine.autoscaler.nodes_removed}; "
+          f"fleet now: {sorted(engine.cluster.nodes)}")
+
     print(f"Final counts: {engine.counts_by_state()}")
     print(f"Preemptions: {engine.preemptions}, node failures: {engine.node_failures}")
+    print("SLOs:", engine.slo.evaluate())
     print("Alerts:", check_alerts(engine) or "none")
     print("--- metrics ---")
     print(render_metrics(engine))
@@ -69,6 +96,10 @@ def main() -> None:
         "final_counts": engine.counts_by_state(),
         "preemptions": engine.preemptions,
         "node_failures": engine.node_failures,
+        "nodes_provisioned": engine.autoscaler.nodes_provisioned,
+        "nodes_removed": engine.autoscaler.nodes_removed,
+        "final_nodes": sorted(engine.cluster.nodes),
+        "slo": engine.slo.evaluate(),
         "sim_suite": suite.summary(results),
         "sim_results": [
             {"scenario": r.scenario, "state": r.state, "passed": r.passed}

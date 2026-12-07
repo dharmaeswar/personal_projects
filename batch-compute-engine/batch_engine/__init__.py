@@ -5,7 +5,8 @@ Modules: tasks (lifecycle), scheduler (fair-share + bin-packing + preemption),
 cluster (heartbeats, failure isolation), locks (leases + throttling),
 engine (admission/scheduling/execution loop), sdk (Python client),
 monitoring (Prometheus metrics + alerts), simtest (AV2O-style simulation
-test harness).
+test harness), autoscaler (Karpenter-style provisioning + consolidation),
+slo (queue-wait and placement-success objectives).
 """
 
 from .engine import Engine

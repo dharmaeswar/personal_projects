@@ -1,0 +1,49 @@
+{
+  "final_counts": {
+    "succeeded": 10
+  },
+  "preemptions": 0,
+  "node_failures": 1,
+  "nodes_provisioned": 2,
+  "nodes_removed": 2,
+  "final_nodes": [
+    "node-a",
+    "node-b",
+    "node-c"
+  ],
+  "slo": {
+    "p50_queue_wait_ticks": 1,
+    "p95_queue_wait_ticks": 1,
+    "p95_queue_wait_slo_ticks": 10,
+    "p95_within_slo": true,
+    "placement_success_rate": 1.0,
+    "placement_success_slo": 0.95,
+    "placement_within_slo": true
+  },
+  "sim_suite": {
+    "suite": "av2o-nightly",
+    "scenarios": 3,
+    "passed": 3,
+    "failed": 0
+  },
+  "sim_results": [
+    {
+      "scenario": "highway-merge",
+      "state": "succeeded",
+      "passed": true
+    },
+    {
+      "scenario": "urban-intersection",
+      "state": "succeeded",
+      "passed": true
+    },
+    {
+      "scenario": "depot-docking",
+      "state": "succeeded",
+      "passed": true
+    }
+  ],
+  "alerts": [
+    "NODE_DOWN: node node-b is not alive"
+  ]
+}

@@ -22,6 +22,14 @@ def render_metrics(engine: Engine) -> str:
         lines.append(f'batch_tenant_dominant_share{{tenant="{tenant}"}} {share:.3f}')
     lines.append(f"batch_preemptions_total {engine.preemptions}")
     lines.append(f"batch_node_failures_total {engine.node_failures}")
+    if engine.autoscaler is not None:
+        lines.append(f"batch_nodes_total {len(engine.cluster.nodes)}")
+        lines.append(
+            f"batch_nodes_provisioned_total {engine.autoscaler.nodes_provisioned}"
+        )
+        lines.append(f"batch_nodes_removed_total {engine.autoscaler.nodes_removed}")
+    if engine.slo is not None:
+        lines.append(engine.slo.render_prometheus().rstrip("\n"))
     return "\n".join(lines) + "\n"
 
 

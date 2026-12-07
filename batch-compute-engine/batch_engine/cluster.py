@@ -21,6 +21,26 @@ class Cluster:
             raise KeyError(f"unknown node {node_id}")
         self.last_heartbeat[node_id] = now_tick
 
+    def add_node(self, node: Node, now_tick: int) -> None:
+        """Register a node provisioned by the autoscaler."""
+        if node.id in self.nodes:
+            raise KeyError(f"node {node.id} already exists")
+        self.nodes[node.id] = node
+        self.last_heartbeat[node.id] = now_tick
+
+    def remove_node(self, node_id: str) -> None:
+        """Deregister a node consolidated away by the autoscaler.
+
+        Callers must only remove nodes with no tasks allocated; the
+        autoscaler guarantees this.
+        """
+        if node_id not in self.nodes:
+            raise KeyError(f"unknown node {node_id}")
+        if self.nodes[node_id].tasks:
+            raise ValueError(f"node {node_id} still has tasks allocated")
+        del self.nodes[node_id]
+        self.last_heartbeat.pop(node_id, None)
+
     def stale_nodes(self, now_tick: int, timeout_ticks: int) -> list[Node]:
         return [
             n

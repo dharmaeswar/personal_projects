@@ -12,9 +12,11 @@ handling — not real process execution.
 """
 from __future__ import annotations
 
+from .autoscaler import Autoscaler
 from .cluster import Cluster
 from .locks import LockManager, TenantThrottles
 from .scheduler import Node, Scheduler
+from .slo import SLOTracker
 from .tasks import Task, TaskState
 
 
@@ -25,12 +27,17 @@ class Engine:
         heartbeat_timeout_ticks: int = 3,
         throttle_rate: float = 1.0,
         throttle_burst: int = 5,
+        autoscaler: Autoscaler | None = None,
+        slo: SLOTracker | None = None,
     ) -> None:
         self.cluster = Cluster(nodes)
         self.scheduler = Scheduler()
         self.locks = LockManager()
         self.throttles = TenantThrottles(throttle_rate, throttle_burst)
         self.heartbeat_timeout = heartbeat_timeout_ticks
+        # Optional platform layers; None keeps the original engine behaviour.
+        self.autoscaler = autoscaler
+        self.slo = slo
         self.tasks: dict[str, Task] = {}
         self.now = 0
         self.preemptions = 0
@@ -45,6 +52,8 @@ class Engine:
     # -- submission ------------------------------------------------------
     def submit(self, task: Task) -> str:
         self.tasks[task.id] = task
+        if self.slo is not None:
+            self.slo.record_submitted(task.id, self.now)
         return task.id
 
     def get(self, task_id: str) -> Task:
@@ -83,7 +92,14 @@ class Engine:
         self._advance_running()
         self._recover_stale_nodes()
         self._admit_queued()
+        if self.autoscaler is not None:
+            admitted = [t for t in self.tasks.values() if t.state is TaskState.ADMITTED]
+            self.autoscaler.provision_for_pending(admitted, self.cluster, self.now)
         self._schedule_admitted()
+        if self.autoscaler is not None:
+            self.autoscaler.consolidate(
+                self.cluster, list(self.tasks.values()), self.now
+            )
 
     def _advance_running(self) -> None:
         for task in list(self.tasks.values()):
@@ -145,8 +161,15 @@ class Engine:
                 task.node_id = node.id
                 task.transition(TaskState.RUNNING)
                 self._release_admission_lock(task.id)
+                if self.slo is not None:
+                    self.slo.record_started(task.id, self.now)
+                    self.slo.record_placement_attempt(True)
                 placed_any = True
             if not placed_any:
+                if self.slo is not None:
+                    for task in admitted:
+                        if task.state is TaskState.ADMITTED:
+                            self.slo.record_placement_attempt(False)
                 return
 
     # -- inspection --------------------------------------------------------

@@ -70,6 +70,6 @@ def test_unknown_patient_is_reported_not_crash():
 
 def test_all_eval_cases_pass():
     results = run_evals()
-    assert len(results) == 6
+    assert len(results) == 8
     failed = [r for r in results if not r["passed"]]
     assert failed == []

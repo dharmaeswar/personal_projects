@@ -9,6 +9,8 @@ context is de-identified by design (conditions and medications only).
 
 import time
 
+from .genomics import (differential_expression, expression_quality,
+                       pathway_summary, top_markers)
 from .kb import PATIENTS
 from .phi import redact
 from .retrieval import search
@@ -136,6 +138,22 @@ class ToolServer:
             "patient_id": patient_id,
             "message": message,
             "status": "delivered after clinician approval",
+        }
+
+    def _tool_analyze_transcriptomics(self, query=None, top_n=5):
+        """Transcriptomics analytics over synthetic expression data.
+
+        Returns the top differentially expressed genes, the per-pathway
+        roll-up and data-quality flags. All values are seeded synthetic
+        data -- no real genomic assay is involved.
+        """
+        de = differential_expression()
+        return {
+            "top_markers": top_markers(n=top_n),
+            "n_significant": sum(1 for r in de if r["significant"]),
+            "n_genes_tested": len(de),
+            "pathways": pathway_summary(),
+            "quality": expression_quality(),
         }
 
     def _tool_analyze_rwd(self, condition=None, patient_id=None):

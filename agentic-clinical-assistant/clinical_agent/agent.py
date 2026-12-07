@@ -7,7 +7,9 @@ Planning is keyword-based and deterministic (a stand-in for an LLM planner):
 - "summary" requests draft a summary for clinician review;
 - urgent symptoms ("chest pain", "breathless", "confusion") or a referral
   request draft an escalation, which only goes out with approval;
-- "send"/"message" requests draft a patient message, sent only with approval.
+- "send"/"message" requests draft a patient message, sent only with approval;
+- gene / genomics / pathway / biomarker requests run a transcriptomics
+  review over the seeded expression table.
 
 The agent never sends or escalates without approval, never exceeds the step
 budget, and every decision lands in the audit log.
@@ -45,6 +47,8 @@ class Agent:
             )
         if any(k in lowered for k in ("cohort", "claims", "real-world", "real world", "utilization", "treatment pattern", "patient journey")):
             steps.append(("analyze_rwd", {"patient_id": patient_id}))
+        if any(k in lowered for k in ("gene", "genomic", "transcriptomic", "expression", "differential", "multiomic", "multi-omic", "pathway", "biomarker")):
+            steps.append(("analyze_transcriptomics", {"query": request}))
         if ("send" in lowered or "message" in lowered) and patient_id:
             steps.append(
                 (
@@ -96,6 +100,18 @@ class Agent:
                 answer_parts.append(
                     f"RWD cohort built: {len(result['cohort'])} patients; "
                     f"{result['utilization']['n_claims']} synthetic claims analysed."
+                )
+            elif tool == "analyze_transcriptomics":
+                markers = result["top_markers"]
+                top = markers[0] if markers else None
+                top_text = (
+                    f"top marker {top['gene']} (log2FC {top['log2fc']})"
+                    if top
+                    else "no markers"
+                )
+                answer_parts.append(
+                    f"Transcriptomics reviewed: {result['n_genes_tested']} genes tested, "
+                    f"{result['n_significant']} significant; {top_text}."
                 )
             elif tool == "draft_summary":
                 answer_parts.append("Draft summary ready for clinician review.")

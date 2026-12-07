@@ -3,7 +3,13 @@
 A customer-facing agentic AI assistant for care teams, built as a portfolio
 project, updated for a Johnson & Johnson Senior AI Engineer application:
 GenAI/LLM applications, RAG, semantic search, AI agents, and healthcare
-Real-World Data (RWD) analytics in Python and SQL-style data processing. It answers
+Real-World Data (RWD) analytics in Python and SQL-style data processing. A
+FastAPI REST layer (`/ask`, `/kb/search`, `/eval`) was added for a Cigna
+AI Product Builder application, so the agent is callable as a service. A
+transcriptomics/multiomics module (`analyze_transcriptomics`) was added
+Dec 7, 2026 for a GSK AI/ML Engineer application, so the agent can review
+seeded differential-expression results and pathway roll-ups for gene and
+biomarker questions. It answers
 care-team questions by retrieving guidance from a knowledge base, calling
 tools over patient context, drafting summaries, and escalating urgent cases —
 with a clinician in the loop for anything that leaves the system.
@@ -22,7 +28,7 @@ safeguard design, not a HIPAA certification.
   sequence per request inside a 6-step budget: search the knowledge base,
   pull de-identified patient context, draft a summary, escalate urgent
   symptoms, or draft a patient message.
-- **Tool server** (`clinical_agent/tools.py`) — five validated tools with
+- **Tool server** (`clinical_agent/tools.py`) — six validated tools with
   schemas and per-call tracing (tool, args, latency, outcome). Read tools
   run freely; `escalate_to_clinician` and `send_message` require explicit
   human approval, and a missing approval is a denial that is traced and
@@ -50,9 +56,28 @@ safeguard design, not a HIPAA certification.
   metadata filters) and a versioned feature store so a model trained on v1
   features can be reproduced after v2 is published. Embeddings here are
   deterministic hashes for testing, not production model embeddings.
-- **Eval suite** (`clinical_agent/evals.py`) — six acceptance cases: the
+- **Eval suite** (`clinical_agent/evals.py`) — eight acceptance cases: the
   agent must use the right tools, must hold sends and escalations for
-  approval, must escalate when approved, and must never leak PHI into logs.
+  approval, must escalate when approved, must never leak PHI into logs,
+  and must route gene/genomics/biomarker questions to the transcriptomics
+  tool and report the top marker.
+- **Transcriptomics / multiomics analytics** (`clinical_agent/genomics.py`,
+  added Dec 7, 2026 for a GSK AI/ML Engineer application) — a seeded,
+  deterministic synthetic expression table (24 genes across DNA repair,
+  inflammation, lipid metabolism and cell-cycle pathways; 12 case + 12
+  control samples): per-gene differential expression (log2 fold-change
+  with a t-like score and a significance bar), top-marker ranking,
+  per-pathway roll-ups and data-quality flags. Exposed to the agent as
+  the `analyze_transcriptomics` tool, triggered by gene / genomics /
+  transcriptomics / expression / pathway / biomarker requests. All values
+  are synthetic teaching data — no real genomic assay, no real patient
+  data, and no DESeq2/limma analysis is claimed; a real RNA-seq table
+  plugs into the same interfaces.
+- **REST API** (`clinical_agent/api.py`) — FastAPI service over the same
+  agent: `GET /health`, `POST /ask` (request + patient id + clinician
+  approval flag), `GET /kb/search` (ranked guidance hits), `GET /eval`
+  (acceptance suite pass/fail). Sends and escalations stay held without
+  explicit approval, exactly as in the CLI.
 
 ## How it differs from the other projects in this repo
 
@@ -75,6 +100,15 @@ python run_assistant.py --request "The patient reports chest pain." --patient P-
 python run_assistant.py --eval
 ```
 
+## Serve it
+
+```bash
+pip install -r requirements.txt
+uvicorn clinical_agent.api:app --reload
+curl -X POST localhost:8000/ask -H "Content-Type: application/json" \
+  -d '{"request": "When should this patient come back for diabetes follow-up?", "patient_id": "P-1001"}'
+```
+
 ## Test it
 
 ```bash
@@ -93,5 +127,6 @@ python -m pytest tests/ -q
 - `clinical_agent/vector_store.py` — deterministic vector store and versioned feature store
 - `clinical_agent/pipeline.py` — interoperability ingest pipeline with validation, dedupe and run reports
 - `clinical_agent/evals.py` — acceptance eval cases
+- `clinical_agent/api.py` — FastAPI REST layer (`/health`, `/ask`, `/kb/search`, `/eval`)
 - `run_assistant.py` — demo CLI (`--eval` runs the suite)
 - `tests/` — pytest suite

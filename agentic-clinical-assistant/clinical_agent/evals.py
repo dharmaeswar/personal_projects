@@ -75,6 +75,26 @@ EVAL_CASES = [
         "expect_sent": False,
         "expect_pending_approval": True,
     },
+    {
+        "name": "differential expression question",
+        "request": "Which genes show differential expression in the disease cohort?",
+        "patient_id": None,
+        "approve_send": False,
+        "expect_tools": ["search_kb", "analyze_transcriptomics"],
+        "expect_in_answer": ["Transcriptomics reviewed", "24 genes tested"],
+        "expect_escalated": False,
+        "expect_sent": False,
+    },
+    {
+        "name": "biomarker and pathway question",
+        "request": "Summarize the top biomarker genes and pathways for this cohort.",
+        "patient_id": None,
+        "approve_send": False,
+        "expect_tools": ["search_kb", "analyze_transcriptomics"],
+        "expect_in_answer": ["Transcriptomics reviewed", "top marker IL6"],
+        "expect_escalated": False,
+        "expect_sent": False,
+    },
 ]
 
 

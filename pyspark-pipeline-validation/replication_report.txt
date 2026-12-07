@@ -1,0 +1,25 @@
+{
+  "source_rows": 48,
+  "batch_landed": 44,
+  "batch_quarantined": 4,
+  "quarantine_reasons": [
+    "missing customer_email",
+    "order_amount must be > 0",
+    "unknown source_system 'unknown-legacy'"
+  ],
+  "masked_sample": "***@example.com",
+  "audit_events": 6,
+  "batch_cost_usd": 0.48,
+  "stream_landed": 44,
+  "stream_quarantined": 4,
+  "stream_cost_usd": 0.48,
+  "partition_plan": {
+    "total_bytes": 11020,
+    "target_mb": 128,
+    "partitions": 1,
+    "cache_recommended": true,
+    "advice": "cache"
+  },
+  "spark_connect_job": "orders-replication",
+  "job_status": "validated-not-submitted"
+}

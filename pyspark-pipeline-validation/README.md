@@ -345,3 +345,52 @@ Honest limits: runs locally on pandas, not on a Spark cluster; no real
 ClickHouse or Doris engine is run here — the project demonstrates the
 engine-tuning, diagnosis, and integrity patterns those engines need, and
 the resume does NOT claim ClickHouse or Doris experience.
+
+## Added Dec 7, 2026 — Replication Service: governed ingestion for AI-ready data (SAP AI Data Engineer)
+
+New module `spark_pipeline/replication.py` + runner `run_replication.py` + 19 tests in
+`tests/test_replication.py`, for the work a Replication Service engineer does on SAP
+Business Data Cloud (batch + streaming ingestion into a governed data fabric):
+
+- **PII masking** — `mask_value` / `apply_masking` with per-column policies (mask, SHA-256
+  hash, redact): emails keep their domain (`***@example.com`), phones keep the last 4
+  digits, anything else hashes deterministically.
+- **Access control** — `check_access` enforces role-to-table grants before any row lands;
+  a denied role lands nothing and the denial is audit-logged.
+- **Audit logging** — `audit_event` writes append-only, sequenced entries for every
+  pipeline action (start, quarantine, finish, access denial).
+- **Cost metering** — `estimate_cost` prices compute, storage and egress per run
+  ($0.12/compute-minute, $0.023/GB-month, $0.09/GB egress).
+- **Partition + caching advice** — `partition_plan` sizes target tables to ~128 MB
+  partitions and recommends caching only for tables under 512 MB.
+- **Spark Connect jobs** — `spark_connect_job` builds and validates a job spec (batch or
+  streaming); nothing is submitted to a cluster — the spec is validated, not run.
+- **Batch + streaming runs** — `replicate_batch` validates, masks and lands rows with a
+  quality gate (4 of 48 seeded rows quarantined: 2 bad amounts, 1 missing email,
+  1 unknown source system); `replicate_stream` rolls the same logic up over micro-batches.
+
+### Replication results (real run, Dec 7, 2026)
+
+```
+source_rows=48 batch_landed=44 batch_quarantined=4
+stream_landed=44 stream_quarantined=4 audit_events=6 batch_cost_usd=0.48
+partition_plan: 1 partition, 11,020 bytes, cache recommended
+spark_connect_job: orders-replication, validated-not-submitted
+```
+
+- Full suite: `python -m pytest -q` — **94 passed** (75 existing + 19 new
+  in `tests/test_replication.py`).
+
+### How to run the replication job
+
+```bash
+pip install -r requirements.txt
+python run_replication.py
+python -m pytest tests/test_replication.py -q
+```
+
+Honest limits: runs locally on plain Python dicts, not on a Spark cluster or any SAP
+system; no real SAP HANA, ABAP, or Business Data Cloud service is used here — the
+project demonstrates the ingestion, masking, governance and cost patterns those
+systems need, and the resume does NOT claim SAP ABAP, SAP HANA, Go, or Spark-cluster
+experience.

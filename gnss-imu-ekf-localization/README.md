@@ -7,6 +7,13 @@ in an error-state Extended Kalman Filter, rejecting bad GNSS fixes, riding
 through a GNSS outage on inertial data alone, and smoothing the result
 with a small pose-graph pass.
 
+Updated Dec 7, 2026 for the **Caterpillar — Senior Autonomy Positioning
+Engineer** application (Req R0000395608, Irving, TX): added the vehicle
+dynamics and coordinate-frame module (`localization/vehicle_dynamics.py`)
+— a kinematic bicycle model (physics-based vehicle modeling) plus
+ENU/body/NED frame transforms, the Senior JD's extra requirements. The
+filter, smoother, and validation are unchanged.
+
 **All data is synthetic and seeded.** No real vehicle, sensor, or driving
 data is used, and nothing here describes a real Caterpillar system. There
 is no ROS, no real GNSS/IMU hardware, no C++, and no production
@@ -41,9 +48,12 @@ localization/
   smoother.py    Pose-graph Gauss-Newton smoother over 1 Hz EKF nodes:
                  odometry edges + accepted-GNSS prior edges
   metrics.py     RMSE / mean / p95 / max / final error, outage drift
+  vehicle_dynamics.py  Kinematic bicycle model (wheelbase 2.8 m) +
+                 ENU/body/NED frame transforms + scripted drives
 run_demo.py      End-to-end demo: build truth, sense, filter, smooth, report
-tests/           Pytest suite (10 tests) covering trajectory, sensors,
-                 filter accuracy, outlier rejection, outage, smoother
+tests/           Pytest suite (26 tests) covering trajectory, sensors,
+                 filter accuracy, outlier rejection, outage, smoother,
+                 bicycle model, and frame transforms
 ```
 
 ## Run it
@@ -65,6 +75,10 @@ EKF position RMSE: 1.064 m | mean 0.964 m | p95 1.796 m | max 2.409 m | final 0.
 Worst error inside GNSS outage: 2.409 m
 GNSS fixes: 53 (5 outliers planted) | accepted 48 | rejected 5 | mean NIS 5.17
 Pose-graph smoother, 1 Hz nodes: EKF RMSE 0.870 m -> smoothed 0.836 m
+
+Vehicle dynamics + frames (bicycle model, wheelbase 2.8 m)
+10 s at 5 m/s, steering 0.1 rad: ends at (26.92, 34.26) m, yaw 1.792 rad, turn radius 27.91 m
+ENU (3, 4) -> body at yaw 0.5: (4.55, 2.07); ENU (3, 4) -> NED (4.0, 3.0)
 ```
 
 For reference, the raw GNSS fixes alone score 3.813 m RMSE at the fix

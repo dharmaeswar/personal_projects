@@ -8,7 +8,8 @@ effect on the 1 Hz node RMSE.
 import numpy as np
 
 from localization import (Trajectory, Sensors, run_filter,
-                          smooth_positions, summarize)
+                          smooth_positions, summarize, BicycleModel,
+                          enu_to_body, enu_to_ned, simulate_drive)
 
 
 def main(seed=7):
@@ -48,6 +49,16 @@ def main(seed=7):
           "smoothed %.3f m (max %.3f m)" % (
               node_rmse, report["smoothed_rmse_m"],
               report["smoothed_max_m"]))
+
+    print("\nVehicle dynamics + frames (bicycle model, wheelbase 2.8 m)")
+    model = BicycleModel(wheelbase_m=2.8)
+    drive = simulate_drive(model, steps=100, steering_rad=0.1, dt=0.1)
+    x, y, yaw, speed = drive[-1]
+    print("10 s at 5 m/s, steering 0.1 rad: ends at (%.2f, %.2f) m, "
+          "yaw %.3f rad, turn radius %.2f m" % (
+              x, y, yaw, model.turn_radius(0.1)))
+    print("ENU (3, 4) -> body at yaw 0.5: (%.2f, %.2f); ENU (3, 4) -> NED %s" % (
+        enu_to_body((3.0, 4.0), 0.5) + (enu_to_ned((3.0, 4.0)),)))
     return report
 
 

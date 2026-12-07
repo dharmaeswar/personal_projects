@@ -98,6 +98,17 @@ claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
   per-namespace CPU/memory capacity headroom with a scale-out hint.
   Synthetic cluster state only; no real cluster is contacted and no
   production Kubernetes operations experience is claimed.
+- `ops/node_autoscaler.py` — Karpenter-style node autoscaling (added
+  Dec 5, 2026, for a DoorDash Software Engineer, Compute application):
+  best-fit placement of pending pods on existing nodes, provisioning
+  of the cheapest node-pool instance type when nothing fits, reporting
+  of pods larger than every instance type as unplaceable, and
+  consolidation of under-used nodes whose pods can move elsewhere,
+  with do-not-disrupt pods never consolidated. Run the demo with
+  `python run_autoscaler_demo.py` (3 pods placed, 1 node consolidated,
+  $0.20/hr saved on the synthetic fleet). Synthetic cluster state
+  only; no real cluster is contacted and no production Kubernetes
+  operations experience is claimed.
 - `ops/gitops_drift.py` — GitOps drift detection: compares the desired
   state declared in the `k8s/` manifests with a live-state snapshot and
   reports drift in image tags, replica counts, environment variables and
@@ -161,6 +172,19 @@ claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
   are both supported through the `tenant_mode` variable. Demo HCL only
   — no Terraform binary is invoked and no real Azure subscription is
   contacted.
+- `ops/agent_platform.py` — multi-tenant agent platform service component
+  (added Dec 7, 2026, for an Oracle Senior Platform Software Engineer
+  application, Generative AI Agent Platform Service): versioned service
+  contracts with a compatibility check (removing a required field or
+  making an optional field required is breaking), compatibility-safe
+  remediation plans (wave rollout when compatible, pin-and-migrate with
+  dual-run when breaking), per-tenant adoption guidance, per-surface
+  error budgets with page/ticket thresholds, a retry policy with bounded
+  exponential backoff, a deterministic circuit breaker, and capacity
+  headroom forecasts from daily usage. Run it as
+  `python -m pytest tests/test_agent_platform.py -q` (20/20 tests pass).
+  Synthetic tenants, services and traffic only; no real OCI service is
+  contacted and no production platform operation is claimed.
 - `ops/azure_platform_check.py` — Azure platform configuration checks
   (added Dec 5, 2026, for the same Merative application): AKS version,
   private API, workload identity, network policy, multi-zone node

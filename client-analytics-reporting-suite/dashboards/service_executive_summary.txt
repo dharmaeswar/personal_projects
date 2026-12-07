@@ -1,0 +1,10 @@
+Service Spares Supply Chain — Executive Summary (May–Oct 2026)
+All figures use valid orders only; invalid rows are quarantined and excluded from every KPI.
+
+Fill rate 95.40% across 237 orders; on-time delivery 48.52%; backorder rate 15.61%; average lead time 8.30 days.
+Trend: fill rate improved by 2.31 percentage points from the first half (94.26%) to the second half (96.57%) of the period.
+Strongest category: Robotics at 99.44% fill and 61.29% on-time. Weakest: Optics at 92.07% fill with a 20.00% backorder rate.
+Risks: no category falls below a 90% fill rate.
+Risks: on-time delivery is only 48.52% — average lead time 8.30 days runs past promised dates on more than half of orders, so lead-time promises need re-setting or supplier follow-up.
+Opportunity: the categories with the longest lead times are the best candidates for planning and process improvements, since shorter lead times lift both fill rate and on-time delivery.
+Data quality: 3 invalid orders quarantined (over-fulfilled, missing lead time, or bad quantity) and excluded from every figure above.

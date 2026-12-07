@@ -79,6 +79,25 @@ Each brief states the answer in one line, lists the supporting numbers, and
 carries the caveat that invalid rows are excluded from every figure. Empty
 inputs produce an explicit "Insufficient data" answer instead of a crash.
 
+## Service spares-supply-chain KPIs (`client_analytics/service_kpis.py`)
+
+Added Dec 7, 2026 for the KLA **Business Intelligence Analyst** role
+(Workday req 2642916-1, Ann Arbor MI): the executive reporting a services
+BI team delivers from spares-supply-chain data — fill rate, backorder rate,
+on-time delivery and lead time, by part category and by month, with the
+trend, the risks and the opportunities stated in plain language. Over 240
+seeded synthetic spares orders (May–Oct 2026) across 6 part categories:
+237 valid, 3 quarantined (one over-fulfilled, one missing lead time, one
+bad quantity) and excluded from every figure. On the seeded data: fill rate
+95.40%, on-time delivery 48.52%, backorder rate 15.61%, average lead time
+8.30 days; fill rate improved 2.31 points from the first half (94.26%) to
+the second half (96.57%); Robotics strongest at 99.44% fill, Optics
+weakest at 92.07% fill with a 20.00% backorder rate. Exports are an
+Excel-ready CSV (`dashboards/service_kpis.csv`) plus a plain-language
+executive summary (`dashboards/service_executive_summary.txt`). All part
+ids, orders and figures are invented; nothing here uses real KLA data or
+claims any affiliation with KLA or any real company.
+
 ## Emerging biopharma commercial analytics (`client_analytics/biopharma.py`)
 
 Added Dec 7, 2026 for the IQVIA **Analyst, Emerging BioPharma Analytics**
@@ -134,4 +153,4 @@ Decile 9–10 prescribers (24 HCPs) drive 19.32% of valid sales.
 Data quality: 4 exceptions queued; Python/SQL reconciliation mismatches: 0.
 ```
 
-Tests: 40 passed (`python -m pytest -q` → `40 passed in 0.53s`).
+Tests: 48 passed (`python -m pytest -q` → `48 passed in 0.47s`).

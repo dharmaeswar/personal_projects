@@ -1,0 +1,7 @@
+category,orders,fill_rate_pct,backorder_rate_pct,on_time_pct,avg_lead_days
+Consumables,33,96.34,21.21,54.55,9.27
+Optics,55,92.07,20.0,49.09,8.62
+Power Supplies,45,92.78,20.0,44.44,8.87
+Robotics,31,99.44,6.45,61.29,7.45
+Sensors,39,98.24,7.69,41.03,7.72
+Vacuum Pumps,34,96.11,14.71,44.12,7.53

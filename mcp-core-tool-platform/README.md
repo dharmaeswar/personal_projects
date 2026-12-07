@@ -92,6 +92,30 @@ python run_demo.py   # also runs a good-agent eval, a hallucinating-agent eval,
                      # Access token issue
 ```
 
+## Cortex Tools update (Dec 7, 2026)
+
+Updated for the **Snowflake — Software Engineer, Cortex Tools** role
+(REQ21759): the team builds the systems that let Cortex agents take action
+— discovering tools, accessing data, calling APIs, and completing workflows
+securely and reliably across environments, geographies, and compliance
+jurisdictions. The new layer is `mcp_core/cortex.py`:
+
+- **Scoped discovery** — a tool is visible only in the environments and
+  jurisdictions it is enabled for, so an EU agent never sees a US-only
+  tool and a dev agent never sees a prod-only one. Deprecated versions
+  stay listed so existing callers can migrate instead of breaking.
+- **Fault-tolerant execution** — transient, rate-limited, and timeout
+  failures retry with exponential backoff (1s, 2s, 4s — recorded, never
+  slept); validation and authorization failures fail fast. An idempotency
+  key makes a retried call return the first result instead of running the
+  tool twice.
+- **Typed errors** — every failure carries a code (`TRANSIENT`,
+  `VALIDATION`, `AUTHZ`, `NOT_FOUND`, `TIMEOUT`, `RATE_LIMITED`,
+  `INTERNAL`) and a `retryable` flag, so callers and on-call can tell a
+  bad call from a sick dependency at a glance.
+- **Observability** — per-tool call counts, errors by code, latency, and
+  error rates in a health snapshot for on-call triage.
+
 ## Run it
 
 ```bash
@@ -116,6 +140,9 @@ mcp_core/
   transport.py  stdio + in-memory transports
   demo_tools.py synthetic demo tools over seeded data
   partner.py    Partner Integrations: evals, guardrails, Cross App Access
+  cortex.py     Cortex Tools: scoped discovery, fault-tolerant execution,
+                typed errors, idempotency, per-tool observability
   cli.py        demo CLI
-tests/          73 tests across the protocol, registry, authz, server, and partner surface
+tests/          93 tests across the protocol, registry, authz, server, partner,
+                and Cortex Tools surfaces
 ```

@@ -10,7 +10,16 @@ and Logistics team uses operations research, simulation and machine learning for
 inventory, distribution, fulfillment and planning decisions across SKUs and
 distribution networks: a service-level / safety-stock planning layer was added
 (`inventory_ds/service_levels.py`), and the README now frames the same pipeline
-in retail supply-chain terms. It answers the core question: how do we put the right inventory in the
+in retail supply-chain terms. Updated Dec 7, 2026 for the Rivian — Sr. Data
+Scientist, Demand Planning (Forecasting & Execution) role (Req 35981, Irvine,
+CA), whose demand plan needs statistical forecasting, reservation-to-order
+conversion by customer cohort, unit-level price sensitivity by variant and
+option, backtesting and production accuracy monitoring: a demand-planning
+layer was added (`inventory_ds/demand_planning.py`, `run_demand_planning.py`)
+— cohort conversion rates with Wilson intervals, a logistic conversion model
+scored on later cohorts, per-variant log-log price elasticity, a
+rolling-origin conversion backtest, and expected orders from open
+reservations. The earlier modules are unchanged. It answers the core question: how do we put the right inventory in the
 right places at the right times, and prove the sourcing policy works?
 
 **Demo project. Synthetic data only.** Nothing here contacts Stitch Fix, a real
@@ -46,15 +55,23 @@ are generated from a fixed seed for demonstration.
    stockout penalty. The MILP optimum is benchmark-compared with the greedy and
    LP policies in the tests — the validation pattern of benchmark comparison,
    sensitivity/scenario analysis and regression testing.
-6. **Report** (`inventory_ds/report.py`, `run_analysis.py`) — runs the whole pipeline
-   and writes charts (matplotlib) plus `report.md` under `output/`.
-7. **Service levels — safety stock & reorder points** (`inventory_ds/service_levels.py`,
+6. **Service levels — safety stock & reorder points** (`inventory_ds/service_levels.py`,
    added Dec 5, 2026) — per style–region, safety stock = z × weekly demand SD ×
    √(lead time), reorder point = mean demand over lead time + safety stock, and
    expected shortage per cycle from the standard normal loss function. Evaluated
    at 90% / 95% / 98% cycle service levels; the recommended level per series is
    the one minimising holding cost ($0.50/unit/week) + expected stockout cost
    ($25/unmet unit), so the answer is a cost tradeoff, not simply the highest level.
+7. **Demand planning — conversion & price sensitivity**
+   (`inventory_ds/demand_planning.py`, added Dec 7, 2026) — reservation-to-order
+   conversion by cohort with Wilson intervals; a logistic conversion model on
+   log-price and variant, trained on early cohorts and scored on later ones;
+   per-variant log-log price elasticity of reservation volume (trend and
+   seasonality controlled); a rolling-origin backtest of the conversion model;
+   and expected orders from still-open reservations weighted by their
+   variant's conversion rate.
+8. **Report** (`inventory_ds/report.py`, `run_analysis.py`) — runs the whole pipeline
+   and writes charts (matplotlib) plus `report.md` under `output/`.
 
 ## Layout
 
@@ -64,6 +81,9 @@ are generated from a fixed seed for demonstration.
 - `inventory_ds/ab_test.py` — A/B test statistics for the two sourcing policies.
 - `inventory_ds/optimize.py` — LP/MILP formulation (scipy.optimize.milp), scenario and sensitivity analysis.
 - `inventory_ds/service_levels.py` — safety stock, reorder points, expected shortage and cost-optimal service level per series.
+- `inventory_ds/demand_planning.py` — cohort conversion (Wilson intervals),
+  logistic conversion model, log-log price elasticity, conversion backtest,
+  expected orders from open reservations.
 - `inventory_ds/report.py` — charts and the markdown summary report.
 - `inventory_ds/data_gen.py` — deterministic synthetic data generator (seeded).
 - `run_analysis.py` — CLI entry point: generate data, forecast, allocate, simulate, A/B test, report.
@@ -75,6 +95,7 @@ are generated from a fixed seed for demonstration.
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python run_analysis.py
+.venv/bin/python run_demand_planning.py
 .venv/bin/python -m pytest -q
 ```
 
@@ -100,5 +121,12 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
   cost-optimal level is 98% for all 12 series on the seeded data — the $25
   stockout penalty dominates the $0.50/unit/week holding cost. Total recommended
   cost is $27.40/week across all 12 series.
-- Tests: 23 passed (16 original + 7 new for the service-level layer), run with the
-  project venv's pytest.
+- Demand planning (Dec 7, 2026): 28,200 reservations over 52 cohorts, overall
+  conversion 61.0%. Logistic conversion model, time-based holdout: accuracy
+  0.610, AUC 0.582, log-price coefficient −1.71 (higher price converts less).
+  Per-variant log-log elasticity: style_A −1.24 (R² 0.78), style_B −1.24
+  (R² 0.65), style_C −0.93 (R² 0.70), style_D −0.80 (R² 0.43), all p < 0.001.
+  Rolling-origin conversion backtest: mean absolute error 0.011 across 3 folds.
+  Expected orders from 2,158 open reservations: 1,279 (95% range 1,230–1,327).
+- Tests: 32 passed (23 earlier + 9 new for the demand-planning layer), run with
+  the project venv's pytest.

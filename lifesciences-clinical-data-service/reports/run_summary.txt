@@ -1,0 +1,8 @@
+Life Sciences Clinical Data Service — run summary
+studies: 3
+subjects: 48
+visits: 240
+lab_results: 720
+quarantine: 6
+quarantine by rule: {'duplicate_visit': 1, 'missing_subject': 1, 'missing_value': 1, 'negative_value': 1, 'out_of_range_date': 1, 'unknown_lab_code': 1}
+reconciliation mismatches: 0

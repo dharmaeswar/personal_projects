@@ -1,0 +1,51 @@
+# GitLab CI/CD pipeline for the Life Sciences Clinical Data Service.
+# Stages: test -> lint -> build -> deploy. The deploy job is gated to
+# the main branch and validates the Terraform config; it does NOT apply
+# it (no real AWS resources are created by this project).
+stages:
+  - test
+  - lint
+  - build
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+test:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - pip install -r requirements.txt
+    - python -m pytest -q
+  artifacts:
+    reports:
+      junit: reports/junit.xml
+    paths:
+      - reports/
+
+lint:
+  stage: lint
+  image: python:3.12-slim
+  script:
+    - python -m compileall -q clinical_service run_service.py
+
+build:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  image: hashicorp/terraform:1.5
+  script:
+    - cd infra
+    - terraform init -backend=false
+    - terraform validate
+  only:
+    - main
+  when: manual

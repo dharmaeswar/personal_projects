@@ -185,6 +185,19 @@ claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
   `python -m pytest tests/test_agent_platform.py -q` (20/20 tests pass).
   Synthetic tenants, services and traffic only; no real OCI service is
   contacted and no production platform operation is claimed.
+- `ops/sdk_compat.py` — SDK and integration-framework compatibility
+  (added Dec 7, 2026, for an Oracle Senior Platform Software Engineer
+  application, req 351125, Seattle): semantic-version parsing and
+  comparison, compatibility checks between SDK releases (removing a
+  required field, removing a non-deprecated optional field, or making an
+  optional field required is breaking; adding fields and dropping
+  already-deprecated optional fields is compatible), a registry of SDK
+  releases and pinned downstream consumers, step-by-step upgrade paths
+  that never jump over a major version, and per-consumer migration
+  guidance. Run it as `python -m pytest tests/test_sdk_compat.py -q`
+  (21/21 tests pass). Synthetic SDKs, services and consumers only; no
+  real Oracle SDK or customer is contacted and no production platform
+  operation is claimed.
 - `ops/azure_platform_check.py` — Azure platform configuration checks
   (added Dec 5, 2026, for the same Merative application): AKS version,
   private API, workload identity, network policy, multi-zone node

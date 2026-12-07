@@ -35,13 +35,23 @@ uses these models day to day:
   a risk-based list of the model's limitations. Run it with
   `python run_validation_report.py` (writes `output/validation_report.txt`
   and `.json`).
+- **PnL attribution** (`pnl_attribution.py`) — desk-style attribution of a
+  holding-period PnL into carry, rates, spread (OAS) and prepayment, plus
+  a residual. Each component reprices the same pool with one input changed,
+  so the components sum exactly to the total PnL and the residual is zero
+  up to floating-point noise. Run it with `python run_pnl_attribution.py`.
+- **Prepayment-model tuning** (`prepay_tuning.py`) — fits the PSA speed
+  that best reproduces observed monthly CPRs by deterministic grid search,
+  reporting RMSE against the 100 PSA baseline so the tuning quality is
+  visible.
 
 ## Run
 
 ```bash
 pip install -r requirements.txt
 python run_valuation.py   # fits a sample curve and values a $250mm pool
-pytest                    # 42 tests
+python run_pnl_attribution.py   # one quarter of PnL attribution + PSA fit
+pytest                    # 57 tests
 ```
 
 ## Validation report (sample run)

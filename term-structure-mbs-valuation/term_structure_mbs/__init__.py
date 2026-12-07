@@ -9,6 +9,8 @@ from .validation_report import validate_pool, write_report
 from .prepay_validation import (backtest, burnout_factor, decompose_cpr,
                                incentive_response_curve, seasoning_factor,
                                validate_model)
+from .pnl_attribution import attribute_pnl, attribution_table
+from .prepay_tuning import fit_psa, model_cprs
 
 __all__ = [
     "NelsonSiegelCurve",
@@ -36,4 +38,8 @@ __all__ = [
     "incentive_response_curve",
     "seasoning_factor",
     "validate_model",
+    "attribute_pnl",
+    "attribution_table",
+    "fit_psa",
+    "model_cprs",
 ]

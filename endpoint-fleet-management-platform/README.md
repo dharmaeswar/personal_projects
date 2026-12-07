@@ -7,6 +7,15 @@ configuration profiles (Wi-Fi, VPN, security controls); staged app
 deployment; OS update / patch compliance; certificate issuance and
 rotation for Wi-Fi and VPN; and a fleet compliance report.
 
+Updated Dec 7, 2026 for the Amazon Systems Development Engineer,
+Managed Edge Compute (Amazon Robotics) application (Job ID 10621963):
+an edge-compute provisioning module (`fleet/edge_provisioning.py`) that
+assigns Yocto/mkosi OS images per hardware platform (x86, ARM, NVIDIA
+GPU, embedded), runs devices through imaging, certificate issuance,
+configuration and health-check stages in canary-first waves, tracks
+provisioning time, and surfaces devices that fail a stage or report
+degraded disk I/O.
+
 **Demo project. All devices, people, partners, apps and certificates
 are synthetic examples.** Nothing here describes a real company's
 fleet, a real MDM vendor (Jamf, JumpCloud, Hexnode, Iru or any other),
@@ -47,8 +56,17 @@ Linux administration, automation, testing and data pipelines.
 - `fleet/compliance.py` — per-device security-control checks (disk
   encryption, firewall, OS version, live Wi-Fi/VPN certs) and a fleet
   report naming every failing device and the exact control that failed.
+- `fleet/edge_provisioning.py` — edge compute provisioning: OS images
+  per hardware platform (x86, ARM, NVIDIA GPU, embedded) built with
+  Yocto or mkosi; image assignment rejected when hardware mismatches;
+  staged provisioning (imaging, certifying, configuring, health-check)
+  in canary-first waves per site; provisioning time tracked per device;
+  devices failing a stage or reporting degraded disk I/O or a bad
+  kernel fail at the health check and surface in `needs_attention()`.
 - `run_fleet_demo.py` — demo over a synthetic 12-device fleet; writes
   `fleet_demo_report.json`.
+- `run_edge_provisioning_demo.py` — demo provisioning a synthetic
+  8-device edge fleet across two sites.
 
 ## Demo results
 
@@ -70,7 +88,7 @@ Linux administration, automation, testing and data pipelines.
 
 ## Tests
 
-`python3 -m pytest tests/ -q` — 18 tests, all passing:
+`python3 -m pytest tests/ -q` — 36 tests, all passing:
 
 - Devices: enrollment, duplicate rejection, unsupported platform,
   unenroll/retire, partner scoping, per-platform counts.
@@ -83,6 +101,17 @@ Linux administration, automation, testing and data pipelines.
 - Certs: duplicate live cert blocked, renewal, expiry window,
   expired detection, invalid dates rejected.
 - Compliance: report names each failing control per device.
+- Edge provisioning: image rejected for wrong hardware or build tool,
+  provisioning needs an image before it can start, full run reaches
+  ready with a certificate issued in 10 minutes, degraded disk I/O
+  and bad kernel fail at the health check, canary wave split, per-site
+  waves, failed-device attention list, summary counts and average
+  provisioning time.
+
+`python3 run_edge_provisioning_demo.py` on the synthetic 8-device edge
+fleet across two sites: canary wave of 2 devices, then the other 6;
+7 devices ready in 10 minutes each, 1 failed (EDGE-106, degraded disk
+I/O at the health check) and listed under needs attention.
 
 ## Honest limits
 

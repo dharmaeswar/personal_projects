@@ -1,0 +1,1 @@
+{"description":"One driver, one speeding violation seen by both providers; dedupe collapses the pair into a single delivered record.","name":"clean-driver","orders":[["ORD-1001","NY1234567","Alice Johnson"]]}

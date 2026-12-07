@@ -1,0 +1,1 @@
+{"description":"Duplicate sightings, a suspension, a DUI delivered 9 days late, an unknown violation code, and a missing violation date: dedupe, quarantine, and stale-feed handling all fire.","name":"messy-provider","orders":[["ORD-1002","CA9876543","Bob Martinez"],["ORD-1003","TX5551212","Carol Lee"]]}

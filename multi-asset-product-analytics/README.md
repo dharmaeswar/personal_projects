@@ -66,6 +66,35 @@ python3 run_product_analytics.py output
 - Top strategy by health score: US Large Cap Core Equity (69.4)
 - 3 strategies flagged At Risk, each with a plain-language next step
 
+## BXMA AI & Quantitative Analytics update (Dec 7, 2026)
+
+New module `product_analytics/llm_workflows.py` (+ `tests/test_llm_workflows.py`,
+11 tests) models the AI & Quantitative Analytics work: turning an
+open-ended investment question into a governed analytical workstream,
+drafting the prompt an LLM would receive, and checking the LLM's answer
+against the computed KPIs before anything is published.
+
+- `translate_question` maps a free-text question to a workstream
+  (product health, peer positioning, flow analysis, risk review,
+  executive reporting) by keyword; unknown questions map to a general
+  review instead of being dropped.
+- `build_prompt` embeds the computed KPI facts as ground truth with an
+  explicit "use only these numbers, else say not in the data" rule, and
+  stamps the prompt version for audit.
+- `validate_summary` extracts every number from a summary and requires
+  each to match a computed KPI within 0.01; invented numbers are
+  reported as unmatched, never silently accepted.
+- `summarize_offline` is a deterministic template stand-in for the
+  model call, so the pipeline runs without API keys; a real model
+  answer goes through the same validation check.
+- `run_llm_workflow` runs the full chain and returns an audit record
+  (prompt version, model, workstream, validation outcome); a summary
+  is publishable only when validation passes.
+
+Honest limits: no live LLM is called here and no production LLM
+deployment is claimed — the module is the governance and validation
+scaffolding around a model call, proven on seeded data.
+
 ## Honest limits
 
 - The peer universes are small seeded lists (10 peers per asset

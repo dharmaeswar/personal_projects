@@ -1,3 +1,3 @@
 """Multi-Asset Product Analytics package."""
 
-__all__ = ["data", "kpi", "positioning", "validation", "reporting"]
+__all__ = ["data", "kpi", "llm_workflows", "positioning", "validation", "reporting"]

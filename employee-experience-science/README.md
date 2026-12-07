@@ -46,7 +46,16 @@ money on a fix.
    observed annual attrition rate with a seasonal pattern, a trend
    forecast with 95% prediction intervals, and a backtest that fits on
    months 1–9 and scores months 10–12 before the forecast is trusted.
-6. **Builds the governed People data layer** (`experience_science/people_data_layer.py`, added Dec 2026 for a People
+7. **Survival analysis** (`experience_science/survival.py`, added Dec 2026
+   for a People Analytics data-science role): Kaplan-Meier retention
+   curves and log-rank tests on time-to-attrition — the survival method
+   in the job description, next to the segmentation, regression and
+   time-series methods above. Time under observation is tenure; the
+   attrition flag is the event; employees still employed are
+   right-censored at their tenure (assumption stated in the module).
+   Night shift and heavy overtime both leave significantly sooner;
+   a new manager does not move retention once the test is run.
+8. **Builds the governed People data layer** (`experience_science/people_data_layer.py`, added Dec 2026 for a People
    Analytics data-solutions role): synthetic Workday-like roster and Greenhouse-like recruiting sources are staged,
    cleaned and modelled in SQL (dbt shape: staging → `dim_employee` → `fct_headcount_monthly` /
    `fct_attrition_monthly` / `fct_hiring_funnel` → `mart_people_metrics`) with one governed metric definition per
@@ -60,7 +69,8 @@ money on a fix.
 pip install -r requirements.txt
 python run_analysis.py        # prints the report, writes experience_report.txt
 python run_data_layer.py      # builds the People data layer, writes people_data_layer_report.txt and people_dashboard.json
-python -m pytest -q           # 31 tests
+python run_survival.py        # survival analysis, writes survival_report.txt
+python -m pytest -q           # 39 tests
 ```
 
 ## What the data shows (1,200 synthetic employees, seed fixed)
@@ -106,6 +116,14 @@ GenAI summariser would need to close.
 - Applications per requisition: 14.7. Offer-accept rate: 58.4% on average across months with offers.
 - Exact monthly numbers are in `people_data_layer_report.txt` after a run; dashboard aggregates are in
   `people_dashboard.json`.
+
+## Survival (time-to-attrition, 1,200 synthetic employees, seed fixed)
+
+- Night vs Day shift: 1-year retention 98.5% vs 99.4% (59/352 vs 79/848 left); log-rank chi2=15.961, p=0.0001 — significant.
+- Overtime >10h vs ≤10h: 1-year retention 98.7% vs 99.2% (37/162 vs 101/1038 left); log-rank chi2=20.532, p<0.0001 — significant.
+- New manager (<1y) vs experienced: 1-year retention 99.1% vs 99.1% (15/113 vs 123/1087 left); log-rank chi2=0.561, p=0.4539 — not significant.
+- Medians sit in the thin tail (few employees observed past 11 years of tenure), so they are indicative only; the 1-year retention
+  figures and log-rank tests are the reliable read. Full numbers are in `survival_report.txt` after a run.
 
 ## Limits
 

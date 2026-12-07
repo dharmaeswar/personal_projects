@@ -1,0 +1,12 @@
+Employee Experience Science — Survival (time-to-attrition) report
+Synthetic workforce of 1,200 employees (seed fixed). Time under
+observation is tenure_years; attrition is the event; employees
+still employed are right-censored at their tenure. See
+experience_science/survival.py for the stated assumption.
+
+Night shift vs Day shift: 1-year retention 98.5% vs 99.4% (59/352 vs 79/848 left); median stay 11.6 yrs vs not reached in window; log-rank chi2=15.961, p=0.0001 (significant).
+Overtime >10h vs <=10h: 1-year retention 98.7% vs 99.2% (37/162 vs 101/1038 left); median stay 11.6 yrs vs not reached in window; log-rank chi2=20.532, p=0.0000 (significant).
+New manager (<1y) vs experienced: 1-year retention 99.1% vs 99.1% (15/113 vs 123/1087 left); median stay not reached in window vs not reached in window; log-rank chi2=0.561, p=0.4539 (not significant).
+
+Read it as retention, not headcount: a group can have the same overall attrition rate as another and still lose people sooner, which is what the log-rank test checks.
+Caveat: medians sit in the thin tail of the curve — few employees are observed past 11 years of tenure, so one late departure moves the curve a lot there. Treat medians as indicative, not precise; the 1-year retention figures and the log-rank tests are the reliable read.

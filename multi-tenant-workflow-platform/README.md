@@ -56,6 +56,37 @@ This is a local Python model of those behaviours, not a claim of production
 Scala/Kotlin, Kafka, or AWS experience: the queue and the token bucket are
 in-memory, and the README says so wherever it matters.
 
+## Maintenance lifecycle update (December 2026)
+
+Built for a Senior Software Engineer, Full Stack .NET / Azure / Power
+Platform role (Marathon Petroleum, req 00023291): the posting modernises
+the end-to-end maintenance lifecycle through a unified, data-driven
+platform. `workflow_platform/maintenance.py` adds that shape in Python:
+
+- **Guarded work-order lifecycle** (`WorkOrder`): draft → planned →
+  scheduled → in_progress → completed → closed, with illegal moves
+  rejected, high/critical work gated on an approver before execution,
+  and actual hours/cost recorded on completion.
+- **Maintenance plans** (`MaintenancePlan`): groups work orders per
+  asset and site inside a crew-hour budget, orders the open backlog
+  critical-first, and reports the on-time completion rate (share of
+  finished work at or under estimate).
+- **Entity store** (`EntityStore`): Dataverse-style typed tables with
+  required fields, choice fields, an audit trail, and row-level
+  security by business unit (a unit writes only its own rows; admin
+  writes any row).
+- **REST connectors** (`RestConnector`): deterministic stand-ins that
+  record outbound calls and dedupe retries by idempotency key — no
+  network, no credentials.
+- **Solution pipeline** (`SolutionPipeline`): ALM promotion dev → test
+  → prod, one environment at a time, gated on passing tests (test/prod)
+  and approval (prod).
+
+Honest limits: this is a Python model of those behaviours, not a claim
+of production Power Platform, Dataverse, C#, .NET, or Azure experience
+— the store is in-memory and the connectors record calls instead of
+sending them, and the README says so wherever it matters.
+
 ## Run it
 
 ```bash

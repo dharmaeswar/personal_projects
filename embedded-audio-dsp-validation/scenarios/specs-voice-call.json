@@ -1,0 +1,84 @@
+[
+  {
+    "aec_filter_len": 32,
+    "aec_mu": 0.05,
+    "duration_s": 0.5,
+    "echo_path": [
+      0.8,
+      0.4,
+      0.2,
+      0.1,
+      0.05
+    ],
+    "far_seed": 7,
+    "fir_cutoff_hz": 8000,
+    "fir_taps": 65,
+    "frame_size": 128,
+    "name": "specs-voice-call",
+    "near_freq_hz": 440,
+    "sample_rate": 48000,
+    "stage_cost_ns_per_sample": {
+      "aec": 40,
+      "fir": 65,
+      "resample": 8
+    },
+    "thresholds": {
+      "clipping_ratio": [
+        "max",
+        0.01
+      ],
+      "erle_db": [
+        "min",
+        10
+      ],
+      "frame_margin_us": [
+        "min",
+        0
+      ],
+      "output_snr_db": [
+        "min",
+        5
+      ]
+    }
+  },
+  {
+    "aec_filter_len": 32,
+    "aec_mu": 0.05,
+    "duration_s": 0.5,
+    "echo_path": [
+      0.5,
+      0.25,
+      0.1
+    ],
+    "far_seed": 11,
+    "fir_cutoff_hz": 8000,
+    "fir_taps": 65,
+    "frame_size": 256,
+    "name": "specs-quiet-room",
+    "near_freq_hz": 880,
+    "sample_rate": 48000,
+    "stage_cost_ns_per_sample": {
+      "aec": 40,
+      "fir": 65,
+      "resample": 8
+    },
+    "thresholds": {
+      "clipping_ratio": [
+        "max",
+        0.01
+      ],
+      "erle_db": [
+        "min",
+        5
+      ],
+      "frame_margin_us": [
+        "min",
+        0
+      ],
+      "output_snr_db": [
+        "min",
+        5
+      ]
+    }
+  }
+]

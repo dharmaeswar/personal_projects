@@ -99,9 +99,10 @@ scaffolding around a model call, proven on seeded data.
 
 - The peer universes are small seeded lists (10 peers per asset
   class), not a real Morningstar or eVestment peer group.
-- Dashboards are built with Python and HTML here, not Power BI or
-  Tableau — those tools are named in the job posting and are a gap
-  in the author's verified skills, not claimed here. The scorecard
+- Dashboards are built with Python and HTML here, not Power BI — that
+  tool is named in the job posting and is a gap in the author's verified
+  skills, not claimed here. Tableau experience is claimed on the resume
+  (confirmed Dec 7, 2026) but this project does not use it. The scorecard
   CSV opens in Excel, and the KPI logic is tool-agnostic.
 - Snowflake and Alteryx are also named in the posting and are gaps;
   the pipeline here uses SQLite-free in-memory data and plain CSV

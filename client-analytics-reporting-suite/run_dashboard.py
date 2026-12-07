@@ -11,7 +11,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from client_analytics import analysis, bi_measures, dashboard, data, ingest, report, validate
+from client_analytics import (analysis, bi_measures, brief, dashboard, data,
+                            ingest, report, validate)
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE, "client_analytics.db")
@@ -57,12 +58,19 @@ def main():
                            exceptions, mismatches)
     with open(os.path.join(OUT_DIR, "summary.txt"), "w") as f:
         f.write(summary)
+    account_client = {r["account_id"]: r["client_id"]
+                      for r in conn.execute("SELECT account_id, client_id FROM accounts")}
+    segments = {r["client_id"]: r["segment"]
+                for r in conn.execute("SELECT client_id, segment FROM clients")}
+    briefs = brief.build_briefs(valid, account_client, segments, ops)
+    brief_files = brief.write_briefs(os.path.join(OUT_DIR, "briefs"), briefs)
     print(summary)
     print(f"Dashboard files written to {OUT_DIR}: {', '.join(files)}")
     print(f"Star schema files: {', '.join(star_files)}; "
           f"measure files: {', '.join(measure_files)}")
     print(f"Total valid volume: ${measures['total_volume']:,.2f}; "
           f"measure check vs SQL: {len(measure_mismatches)} mismatches.")
+    print(f"Business-question briefs written: {', '.join(brief_files)}.")
     print(f"Exceptions queued: {len(exceptions)} "
           f"({len(txn_exceptions)} transaction, {len(acct_exceptions)} account).")
     return 0

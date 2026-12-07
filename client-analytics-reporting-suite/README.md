@@ -57,6 +57,28 @@ The fixture plants 3 bad transactions on purpose (one negative amount,
 one missing amount, one duplicate id) plus one orphan account. The
 pipeline must flag all of them and exclude them from every KPI.
 
+## Business-question briefs (`client_analytics/brief.py`)
+
+Added Dec 7, 2026 for the Verizon **Business Intelligence Consultant**
+role (Req R-1103315): a BI consultant's core job is translating a business
+question into just the right analysis and sharing the answer as a written
+report. Three seeded questions are answered from the same valid-only data
+and written as Markdown reports in `dashboards/briefs/`:
+
+- **Which channel is growing fastest?** — per-channel volume, first half of
+  the period vs second half. On the seeded data: Phone +34.91%, Branch
+  +23.66%, Online -13.12%, Mobile -29.15%.
+- **Which client segment drives volume?** — per-segment share of valid
+  volume. On the seeded data: Wealth $947,765.56 (37.03%, 215 txns),
+  Small Business 32.10%, Retail 30.86%.
+- **Where are operations delays longest?** — event types by mean resolution
+  days. On the seeded data: Dispute 8.04 days (24 events), slowest of the
+  four types.
+
+Each brief states the answer in one line, lists the supporting numbers, and
+carries the caveat that invalid rows are excluded from every figure. Empty
+inputs produce an explicit "Insufficient data" answer instead of a crash.
+
 ## Run it
 
 ```bash
@@ -78,4 +100,4 @@ measures_by_channel.csv, measures_by_month.csv, measures_catalogue.csv
 Total valid volume: $2,559,161.42; measure check vs SQL: 0 mismatches.
 ```
 
-Tests: 21 passed (`python -m pytest -q` → `21 passed in 0.34s`).
+Tests: 31 passed (`python -m pytest -q` → `31 passed in 0.31s`).

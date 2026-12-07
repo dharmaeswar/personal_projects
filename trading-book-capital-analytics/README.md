@@ -42,10 +42,15 @@ capital/
   validation.py    12 invariant checks (identities, not fitted numbers)
   var_risk.py      VaR / ES, P&L explain, factor attribution, scenarios,
                    VaR backtest (Millennium Quant Risk Researcher extension)
+  frs_resources.py funding / collateral / margin / limits / RWA attribution
+                   (Morgan Stanley FRS Quants/Strats extension, Dec 2026)
 run_capital.py     demo runner: book summary, desk capital, optimisation
+run_frs_demo.py    demo runner: funding LVA, collateral, cross-CCP margin,
+                   limits, RWA attribution
 tests/
   test_capital.py  13 pytest tests
   test_var_risk.py 9 pytest tests
+  test_frs_resources.py 21 pytest tests
 ```
 
 ## VaR, P&L explain and scenarios (new, Nov 2026 — built for a Millennium Quant Risk Researcher role)
@@ -94,8 +99,45 @@ driven by the long commodities sleeve.
 
 ```bash
 python run_capital.py
+python run_frs_demo.py
 python -m pytest -q
 ```
+
+## Financial Resources & Strategy (new, Dec 2026 — built for a Morgan Stanley FRS Quants/Strats role)
+
+The JD's work is deciding how funding, collateral, margin, capital
+and liquidity are sourced, priced and allocated across the
+Institutional Securities Group. `capital/frs_resources.py` adds
+exactly that on the same synthetic book:
+
+- **Liquidity valuation adjustment (LVA)** — funding cost of carrying
+  an expected exposure: spread x expected exposure x expected funded
+  life. A callable funding trade carries embedded optionality: at the
+  call date it is repaid early when the funding rate falls below the
+  call rate, so its expected life (and its LVA) is shorter. The
+  embedded option is valued as the LVA the call saves.
+- **Collateral allocation under liquidity stress** — a collateral pool
+  is allocated across netting sets in descending funding-cost order;
+  a posted dollar covers (1 - haircut) of exposure. Under stress the
+  haircuts rise, the same pool covers less, and the unmet exposure
+  grows — the allocation shows where the shortfall lands.
+- **Cross-CCP margin netting** — margin with no netting is the sum of
+  |exposure| x rate per CCP; cross-margined it is |net exposure| at
+  the highest rate, so offsetting positions across CCPs cancel and
+  the benefit is reported as a fraction of the separate margin.
+- **Exposure monitoring against limits** — per-business exposure vs
+  limit, with utilisation and a breach flag; a business with no limit
+  is reported, not dropped.
+- **RWA and capital attribution by business** — RWA and 8% capital
+  per desk, each desk treated as its own book, so a desk head sees
+  the capital their business consumes.
+
+Honest limit: funding spreads are flat inputs, the embedded option
+uses a one-step call model over a deterministic scenario set (no
+calibrated rate process), and haircuts are inputs rather than
+calibrated risk measures. The workflow — price the resource, allocate
+the scarce one, watch the limit — is the point, not a production
+funding number.
 
 ## Demo output (real run, Nov 27, 2026)
 

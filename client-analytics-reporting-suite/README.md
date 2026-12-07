@@ -79,10 +79,32 @@ Each brief states the answer in one line, lists the supporting numbers, and
 carries the caveat that invalid rows are excluded from every figure. Empty
 inputs produce an explicit "Insufficient data" answer instead of a crash.
 
+## Emerging biopharma commercial analytics (`client_analytics/biopharma.py`)
+
+Added Dec 7, 2026 for the IQVIA **Analyst, Emerging BioPharma Analytics**
+role (Req R1572215): the commercial analytics a biopharma consulting team
+delivers from syndicated-style sales data — market share by product and
+therapy area, period-over-period growth, and prescriber (HCP) targeting
+by decile — over 6 synthetic products (3 oncology, 3 specialty), 120 HCPs
+and 1,444 monthly sales rows (May–Oct 2026), with the same validation,
+quarantine and Python/SQL reconciliation as the rest of the suite. The
+fixture plants 4 bad rows on purpose (negative sales, missing sales, a
+duplicate sale id, a sale for an unknown product); all 4 are quarantined
+and excluded from every figure. On the seeded data: $182,039,400.00 valid
+sales; ONC-C (myeloma) leads oncology at 40.12% of the therapy area;
+SPC-C (neurology) grows +19.08% second half vs first half; decile 9–10
+prescribers (24 HCPs) drive 19.32% of valid sales. Exports are Excel-ready
+CSVs (`biopharma_market_share.csv`, `biopharma_growth.csv`,
+`biopharma_prescriber_targets.csv`, `biopharma_exceptions.csv`) plus a
+stakeholder summary (`biopharma_summary.txt`). All product names, HCP ids
+and sales figures are invented; nothing here uses real IQVIA syndicated
+data or real drug names. Run it standalone with `python run_biopharma.py`.
+
 ## Run it
 
 ```bash
 python run_dashboard.py
+python run_biopharma.py
 python -m pytest -q
 ```
 
@@ -100,4 +122,16 @@ measures_by_channel.csv, measures_by_month.csv, measures_catalogue.csv
 Total valid volume: $2,559,161.42; measure check vs SQL: 0 mismatches.
 ```
 
-Tests: 31 passed (`python -m pytest -q` → `31 passed in 0.31s`).
+Biopharma run (`python run_biopharma.py`):
+
+```
+Sales rows processed: 1444 (1440 valid, 4 exceptions queued for review).
+Total valid sales: $182,039,400.00 across 6 products and 2 therapy areas.
+Market share by product (% of its therapy area):
+  PRD-03 ONC-C (myeloma) leads oncology at 40.12%; SPC-C (neurology) leads
+  specialty at 38.57% and grows +19.08% second half vs first half.
+Decile 9–10 prescribers (24 HCPs) drive 19.32% of valid sales.
+Data quality: 4 exceptions queued; Python/SQL reconciliation mismatches: 0.
+```
+
+Tests: 40 passed (`python -m pytest -q` → `40 passed in 0.53s`).

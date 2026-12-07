@@ -1,0 +1,11 @@
+hcp_id,specialty,region,decile,sales,sale_rows
+HCP-0001,Oncology,Northeast,6,2989400.0,18
+HCP-0026,Oncology,Southeast,4,2639500.0,18
+HCP-0020,Rare Disease,West,9,2605400.0,17
+HCP-0101,Oncology,Northeast,3,2494300.0,15
+HCP-0084,Neurology,West,1,2478500.0,17
+HCP-0056,Oncology,West,7,2478300.0,14
+HCP-0034,Neurology,Southeast,4,2458000.0,14
+HCP-0019,Neurology,Midwest,3,2319200.0,17
+HCP-0030,Rare Disease,Southeast,3,2269400.0,14
+HCP-0108,Immunology,West,6,2245700.0,14

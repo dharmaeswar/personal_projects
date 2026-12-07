@@ -1,0 +1,5 @@
+sale_id,check,detail
+SAL-999901,negative_sales,sales=-41000.0 product=PRD-01
+SAL-999902,missing_sales,sales=None product=PRD-02
+SAL-000001,duplicate_sale_id,sales=73800.0 product=PRD-01
+SAL-999904,unknown_product,sales=12800.0 product=PRD-99

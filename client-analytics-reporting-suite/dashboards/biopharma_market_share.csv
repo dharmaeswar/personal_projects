@@ -1,0 +1,7 @@
+product_id,name,therapy_area,total_sales,area_share_pct,overall_share_pct
+PRD-03,ONC-C (myeloma),Oncology,45628500.0,40.12,25.07
+PRD-01,ONC-A (NSCLC),Oncology,38318600.0,33.69,21.05
+PRD-02,ONC-B (breast),Oncology,29785600.0,26.19,16.36
+PRD-06,SPC-C (neurology),Specialty,26346600.0,38.57,14.47
+PRD-04,SPC-A (rare disease),Specialty,23150400.0,33.89,12.72
+PRD-05,SPC-B (immunology),Specialty,18809700.0,27.54,10.33

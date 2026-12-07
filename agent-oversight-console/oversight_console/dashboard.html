@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Oversight Console</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+  .cards { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .card { border: 1px solid #ccc; border-radius: 8px; padding: 0.75rem 1rem; min-width: 130px; }
+  .card b { font-size: 1.4rem; display: block; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #ddd; padding: 0.4rem 0.5rem; text-align: left; }
+  .done { color: #1a7f37; } .failed { color: #b3261e; }
+  .bar { background: #eee; border-radius: 4px; height: 12px; overflow: hidden; }
+  .bar > div { background: #1a7f37; height: 100%; }
+  .muted { color: #666; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1>Agent Oversight Console</h1>
+<p class="muted">Long-running agent work, overseen by sampling: review a fraction of steps,
+estimate the error rate, and see where the agent gets stuck.</p>
+
+<h2>Usage</h2>
+<div class="cards" id="metrics"></div>
+
+<h2>Tasks</h2>
+<table>
+  <thead><tr><th>Task</th><th>Template</th><th>Status</th><th>Steps</th><th>Progress</th><th>Cost</th></tr></thead>
+  <tbody id="tasks"></tbody>
+</table>
+
+<h2>Where the agent gets stuck</h2>
+<div id="diagnostics"></div>
+
+<h2>Sampled review (first task)</h2>
+<div id="review"></div>
+
+<script>
+async function load() {
+  const m = await (await fetch('/api/metrics')).json();
+  document.getElementById('metrics').innerHTML = [
+    ['Tasks run', m.tasks_run], ['Completed', m.tasks_completed],
+    ['Success rate', (m.success_rate * 100).toFixed(1) + '%'],
+    ['Total steps', m.total_steps],
+    ['Total cost', '$' + m.total_cost_usd.toFixed(4)],
+  ].map(([k, v]) => `<div class="card"><span class="muted">${k}</span><b>${v}</b></div>`).join('');
+
+  const tasks = await (await fetch('/api/tasks')).json();
+  document.getElementById('tasks').innerHTML = tasks.map(t => {
+    const doneSteps = t.status === 'done' ? t.steps : Math.max(0, t.steps - 1);
+    const pct = t.steps ? Math.round(100 * doneSteps / t.steps) : 0;
+    return `<tr><td>${t.task_id}</td><td>${t.template}</td>` +
+      `<td class="${t.status}">${t.status}</td><td>${t.steps}</td>` +
+      `<td><div class="bar"><div style="width:${pct}%"></div></div></td>` +
+      `<td>$${t.cost_usd.toFixed(4)}</td></tr>`;
+  }).join('');
+
+  const d = await (await fetch('/api/diagnostics')).json();
+  const rows = Object.entries(d.stalls_by_reason || {})
+    .map(([r, n]) => `<tr><td>${r}</td><td>${n}</td></tr>`).join('');
+  document.getElementById('diagnostics').innerHTML =
+    `<p>Top stall reason: <b>${d.top_reason || 'none'}</b> ` +
+    `(${d.total_stalls} stalls across ${d.tasks} tasks).</p>` +
+    (rows ? `<table><thead><tr><th>Reason</th><th>Stalls</th></tr></thead><tbody>${rows}</tbody></table>` : '');
+
+  if (tasks.length) {
+    const r = await (await fetch('/api/review/' + tasks[0].task_id)).json();
+    document.getElementById('review').innerHTML =
+      `<p>Task <b>${r.task_id}</b>: reviewed ${r.steps_reviewed} of ${r.steps_total} steps ` +
+      `(${r.review_burden_saved_pct}% of review work saved). Errors found: ${r.errors_found}. ` +
+      `Estimated error rate 95% CI: ${r.estimated_error_rate_ci[0]}–${r.estimated_error_rate_ci[1]} ` +
+      `(true rate ${r.true_error_rate}).</p>`;
+  }
+}
+load();
+</script>
+</body>
+</html>

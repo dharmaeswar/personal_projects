@@ -1,0 +1,6 @@
+Agent Oversight Console — report
+Tasks: 90 baseline + 90 fixed (seed 0)
+Success rate: 0.944 -> 1.0 (+0.056)
+Top stall reason (baseline): context_loop (60% of stalls)
+Sampled review of research-brief-2: 1 of 6 steps reviewed, 83.3% of review work saved, estimated error rate 95% CI [0.0, 0.793]
+Total cost across all runs: $16.7418

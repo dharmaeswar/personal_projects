@@ -15,6 +15,13 @@ OH): added the EDI 852/867 supplier sales and inventory reporting module
 data-quality validation, reconciliation against internal inventory, and
 per-supplier scorecards. The original Chewy modules are unchanged.
 
+Updated Dec 7, 2026 for the **Chewy — Software Engineer II, AI Applications
+and Platforms** application (Req R31415, Bellevue, WA): added the enterprise
+integrations gateway (`ai_ops/integrations.py`) — role-based access control
+over enterprise systems, write operations gated on human-approved workflow
+tasks, and latency/cost tracking for the eval balance of quality, task
+completion, latency, and cost. The earlier modules are unchanged.
+
 **Demo project. Synthetic data only.** No real Chewy system, warehouse,
 order, or employee data is involved. All SKUs, runbooks, inventory numbers,
 and eval tasks are seeded demo data. No network calls and no real model
@@ -66,6 +73,16 @@ representative tasks so bad answers are caught before operators trust them.
   variance flag, and builds a per-supplier scorecard (units sold, units
   resold, reported on-hand, weeks of supply, reconciliation flags). Seeded
   with synthetic healthcare-distribution products and suppliers.
+- **Enterprise integrations** (`ai_ops/integrations.py`) — a gateway to
+  seeded enterprise systems (WMS, ERP, carrier API, identity provider).
+  Each system offers a fixed set of operations and each caller role
+  (operator, supervisor, admin) holds a fixed set of scopes, so a call is
+  refused when the system does not offer the operation or the role lacks
+  the scope. Write operations (create a purchase order, book an expedite)
+  only run against a workflow task a human has approved. Every successful
+  call records its seeded latency and cost, and a usage summary reports
+  totals plus p50/p95 latency — the cost/latency side of evaluating AI
+  features. No real enterprise API is called.
 - **Service + UI** (`ai_ops/service.py`) — a standard-library HTTP API
   (`/ask`, `/workflows`, `/eval`, `/health`) and a small browser dashboard
   at `/` that calls the API: ask a question, see sources, draft and approve
@@ -74,7 +91,7 @@ representative tasks so bad answers are caught before operators trust them.
 ## Run it
 
 ```bash
-python3 run_demo.py        # knowledge + analytics + EDI reporting + workflow + eval, printed
+python3 run_demo.py        # knowledge + analytics + EDI reporting + workflow + eval + integrations, printed
 python3 run_service.py     # serves the API + dashboard on http://localhost:8080
 python3 -m pytest tests/ -q
 ```
@@ -88,6 +105,7 @@ ai_ops/
   edi_reporting.py  EDI 852/867 parsing, validation, reconciliation, scorecards
   workflows.py    draft/approve/reject tasks + audit log + idempotency
   evaluate.py     representative-task eval harness
+  integrations.py enterprise gateway: access control, human-review gate, latency/cost
   service.py      stdlib HTTP API + dashboard
 tests/            pytest suite covering every module
 run_demo.py       end-to-end demo
@@ -100,5 +118,8 @@ run_service.py    serves the API + dashboard
   search; the design (cite sources, abstain when unsure, human review
   before action) is what transfers to the real product.
 - The seeded data is synthetic; fill rates and stockouts are demo numbers.
+- Enterprise systems, latencies, and costs are seeded stand-ins, not real
+  API calls; the gateway rules (scopes, approval gate, usage summary) are
+  what transfers to the real product.
 - No live cloud, CI/CD, or monitoring is claimed — the code is structured
   so those layers can be added without changing the core logic.

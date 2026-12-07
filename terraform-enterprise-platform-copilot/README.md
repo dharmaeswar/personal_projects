@@ -74,6 +74,29 @@ The same registry/policy/provisioning pattern, now for Azure:
   NetworkPolicy (ingress only from the ingress controller), PodDisruptionBudget,
   and the per-environment Kustomize overlay (image tag + replica count).
 
+## DevSecOps layer (added Dec 7, 2026, for the Marathon Petroleum DevSecOps Engineer role, Req 00025499)
+
+The platform side of a DevSecOps team — the reusable pipelines, the AI
+developer tooling, and the MCP integrations the job description names:
+
+- **Reusable pipeline templates** (`platform_copilot/github_actions.py`)
+  — three paved-road GitHub Actions templates (`python-service`,
+  `terraform-platform`, `container-service`). Every template runs the
+  same six stages in order — build, test, secret scan, container scan,
+  SBOM, deploy — and `validate_pipeline` reports any missing gate.
+  Prod deploys render with a manual-approval environment, and
+  `promotion_path` steps a service through dev → test → staging → prod.
+- **Copilot administration** (`platform_copilot/copilot_admin.py`) —
+  per-team feature policies (code suggestions, chat, CLI, code review,
+  agents), an approved-model allow-list, paid-seat assignment and
+  revocation, and usage tracking with an acceptance rate (demo: 200
+  suggestions, 90 accepted, 45.0% acceptance, 1 active seat).
+- **MCP registry** (`platform_copilot/mcp_registry.py`) — approved MCP
+  servers with their tools and transports (`stdio`, `http` only). Every
+  tool call is checked against the registry: unknown servers and
+  unregistered tools are denied, and every decision lands in an audit
+  log with a denied-calls view.
+
 ## Run it
 
 ```bash
@@ -97,6 +120,13 @@ On the Azure track, a clean AKS plan passes all nine policies, a
 Key Vault plan with purge protection off is blocked with one violation,
 and the rendered GitHub Actions workflow contains every required check
 with zero missing.
+
+On the DevSecOps layer, all three pipeline templates pass validation
+with no missing stage; a `python-service` pipeline for `billing-api`
+renders with every gate and a test target environment. Copilot admin
+tracks one active seat on the payments team with a 45.0% suggestion
+acceptance rate, and the MCP registry allows an approved `search_docs`
+call while denying an unregistered `delete_everything` tool.
 
 ## Honest limits
 

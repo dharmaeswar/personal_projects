@@ -1,14 +1,19 @@
 """Demo: draft a module with the copilot, check it, and provision it."""
 
 from platform_copilot import (
+    CopilotAdmin,
+    MCPRegistry,
     Platform,
     draft_module_call,
     evaluate_azure,
     explain_plan,
+    list_templates,
     render_azure_plan,
     render_ci_workflow,
+    render_pipeline_template,
     render_plan,
     suggest_fixes,
+    validate_pipeline,
     validate_workflow,
 )
 
@@ -67,3 +72,30 @@ if __name__ == "__main__":
     print("== CI workflow: all required checks present ==")
     print("missing checks:", validate_workflow(render_ci_workflow()))
     print(render_ci_workflow().splitlines()[0])
+
+    print()
+    print("== DevSecOps layer: paved-road pipelines, Copilot admin, MCP registry ==")
+    print("pipeline templates:", list_templates())
+    pipeline = render_pipeline_template("python-service", "billing-api", "test")
+    print("pipeline missing stages:", validate_pipeline(
+        ["build", "test", "secret-scan", "container-scan", "sbom", "deploy"]
+    ))
+    print(pipeline.splitlines()[0])
+
+    admin = CopilotAdmin()
+    admin.approve_model("payments", "gpt-5")
+    admin.assign_seat("payments", "seat-1", "ana@example.com")
+    admin.record_usage("payments", suggestions=200, acceptances=90, chat_turns=40)
+    print("copilot models for payments:", admin.models("payments"))
+    print("copilot usage for payments:", admin.usage_summary("payments"))
+
+    registry = MCPRegistry()
+    registry.register_server(
+        "docs-search",
+        "http",
+        {"search_docs": "Search the internal docs index"},
+        owner="platform-team",
+    )
+    print("mcp call allowed:", registry.evaluate_call("docs-search", "search_docs"))
+    print("mcp call denied:", registry.evaluate_call("docs-search", "delete_everything"))
+    print("mcp denied calls:", len(registry.denied_calls()))

@@ -1,0 +1,36 @@
+PySpark Pipeline Validation - Data Engine Report
+============================================================
+raw=240 duplicates=4 quarantined=14 cleansed=222 gold=48
+
+Partition sizing (cleansed layer, Spark repartition/coalesce, 128 MB target)
+  rows=222 bytes=30780 recommended_partitions=1 bytes_per_partition=30780
+  note: single partition: output smaller than one target partition
+
+Skew check (real per-region partitions)
+  partition 0: rows=55 share=0.2477 ratio=0.99 skewed=False
+  partition 1: rows=56 share=0.2523 ratio=1.01 skewed=False
+  partition 2: rows=56 share=0.2523 ratio=1.01 skewed=False
+  partition 3: rows=55 share=0.2477 ratio=0.99 skewed=False
+Planted skewed case [400, 40, 30, 30]: 1 skewed partition(s), max share=0.8
+
+Join advice (product dimension, 4 rows): BROADCAST - dimension fits the broadcast threshold: no shuffle needed
+
+Failure diagnosis (rule-based scoring over stage metrics)
+  shuffle_join: class=OOM score=3
+    evidence: error text reports out-of-memory
+    evidence: shuffle spill 2048 MB exceeds 1024 MB
+    recommended: retry with more executor memory, then split the stage
+    self-heal: RETRY_WITH_FIX - attempt 1 of 3: retry with more executor memory, then split the stage
+  keyed_agg: class=SKEW score=3
+    evidence: one partition holds 62% of rows: skew
+    recommended: salt the skewed key or repartition before the join
+    self-heal: RETRY_WITH_FIX - attempt 1 of 3: salt the skewed key or repartition before the join
+  quality_gate: class=DATA_QUALITY score=3
+    evidence: quarantine rate 18.0% exceeds 10%
+    recommended: quarantine the bad rows and rerun on the clean set
+    self-heal: QUARANTINE_AND_RERUN - bad rows quarantined; rerun on the clean set only
+
+Disaster-recovery integrity (cleansed layer snapshot vs restore)
+  snapshot checksum: 47895291baaf8eed...
+  shuffled restore: rows 222 vs 222, checksum_match=True, verdict=PASS
+  corrupted restore: checksum_match=False, verdict=FAIL

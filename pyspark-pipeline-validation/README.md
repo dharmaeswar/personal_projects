@@ -288,3 +288,60 @@ store; the mart is Parquet + pandas, not a Snowflake / Databricks /
 BigQuery warehouse. The resume does NOT claim Hadoop, Hive, Impala,
 Snowflake, or Scala — the project demonstrates the pipeline,
 monitoring, and dimensional-modeling patterns those tools implement.
+
+## Added Dec 6, 2026 — Data-engine performance, diagnosis, self-healing, integrity (TikTok USDS SWE, Data Foundation)
+
+New module `spark_pipeline/engine.py` + runner `run_engine.py` + 19 tests in
+`tests/test_engine.py`, for the work a Data Foundation engineer does on the
+core engines (Spark, Kafka, ClickHouse, Doris in the posting):
+
+- **Partition sizing** — `recommend_partitions` targets ~128 MB per partition
+  (Spark `repartition`/`coalesce`, AQE `coalescePartitions`): the cleansed
+  layer (222 rows, 30,780 bytes) needs a single partition, reported honestly.
+- **Skew detection** — `detect_skew` flags partitions holding >3x the mean
+  share (AQE skew-join handling): the real per-region partitions are even
+  (55/56/56/55 rows, no skew); a planted [400, 40, 30, 30] case flags the
+  80%-share partition.
+- **Broadcast advice** — `broadcast_advice` mirrors
+  `spark.sql.autoBroadcastJoinThreshold`: the 4-row product dimension is a
+  broadcast join, no shuffle.
+- **Job diagnosis** — `diagnose_failure` classifies failed stages from
+  metrics (exit code, spill, partition share, quarantine rate, duration)
+  with rule-based scoring: OOM (heap error + 2,048 MB spill), SKEW (62%
+  partition share), DATA_QUALITY (18% quarantine rate). It is deterministic
+  rules, not a trained ML model, and says so in the code.
+- **Self-healing** — `self_heal_plan` retries a fixable failure up to 3
+  times, quarantines and reruns on data-quality failures instead of
+  retrying the same input, and escalates unknown failures and exhausted
+  retries to on-call.
+- **Disaster-recovery integrity** — `snapshot_checksum` / `verify_restore`
+  hash the cleansed layer deterministically: a shuffled restore passes
+  (222 vs 222 rows, checksum match), a corrupted restore fails.
+
+### Engine results (real run, Dec 6, 2026)
+
+```
+raw=240 duplicates=4 quarantined=14 cleansed=222 gold=48
+partition sizing: 1 partition, 30,780 bytes per partition
+skew: real partitions even; planted case flags 1 skewed partition (share 0.8)
+join advice: BROADCAST for the 4-row product dimension
+diagnosis: OOM, SKEW, DATA_QUALITY each classified with evidence
+self-heal: RETRY_WITH_FIX, RETRY_WITH_FIX, QUARANTINE_AND_RERUN
+restore check: shuffled restore PASS, corrupted restore FAIL
+```
+
+- Full suite: `python -m pytest -q` — **75 passed** (56 existing + 19 new
+  in `tests/test_engine.py`).
+
+### How to run the engine job
+
+```bash
+pip install -r requirements.txt
+python run_engine.py
+python -m pytest tests/test_engine.py -q
+```
+
+Honest limits: runs locally on pandas, not on a Spark cluster; no real
+ClickHouse or Doris engine is run here — the project demonstrates the
+engine-tuning, diagnosis, and integrity patterns those engines need, and
+the resume does NOT claim ClickHouse or Doris experience.

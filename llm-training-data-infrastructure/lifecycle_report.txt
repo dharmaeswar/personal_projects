@@ -1,0 +1,23 @@
+{
+  "experiments_logged": 2,
+  "best_run_accuracy": 0.85,
+  "models_registered": 2,
+  "promotion": {
+    "promoted": true,
+    "reason": "promoted: gain 0.0400 on accuracy"
+  },
+  "eval_champion_accuracy": 0.7,
+  "eval_challenger_accuracy": 1.0,
+  "eval_challenger_p95_ms": 52,
+  "eval_gate_passed": true,
+  "drift_score_shifted": 4.419,
+  "drift_verdict_shifted": "drift",
+  "drift_score_identical": 0.0,
+  "serving_ready": true,
+  "rollout_stages": [
+    5,
+    25,
+    100
+  ],
+  "rollback_on_regression_at_pct": 25
+}

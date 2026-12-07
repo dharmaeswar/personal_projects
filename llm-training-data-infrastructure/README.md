@@ -74,7 +74,7 @@ python run_demo.py            # seeds synthetic data, prints the summary
 python run_training_loader.py # parallel sharded load, crash, resume; writes training_loader_report.json
 python run_tiering_demo.py    # tiering, quotas, telemetry; writes tiering_demo_report.json
 python run_curation_demo.py   # informativeness curation; writes curation_demo_report.json
-python -m pytest tests/ -q    # 41 tests
+python -m pytest tests/ -q    # 59 tests
 ```
 
 Tiering demo (`run_tiering_demo.py`): 8 synthetic objects across 3
@@ -121,3 +121,52 @@ left over budget. See `curation_demo_report.json`.
   synthetic objects in-process. They are not a real distributed file
   system, object store, Kubernetes operator or Slurm integration, and
   claim no production multi-cloud deployment.
+
+## Added Dec 7, 2026 — Model lifecycle: ML platform tooling for data-science teams (Chewy SWE II, Data Science & AI)
+
+New module `llm_data_infra/model_lifecycle.py` + runner `run_lifecycle_demo.py` + 18 tests in
+`tests/test_model_lifecycle.py`, for the platform work behind Chewy's Data Science & AI
+capabilities (develop, evaluate, and deploy ML and generative-AI solutions at scale):
+
+- **Experiment tracking** — `log_experiment` / `best_run` record runs with params and
+  metrics and pick the best run on any metric.
+- **Model registry** — `register_model` versions models with metrics and artifacts;
+  duplicate versions are rejected.
+- **Champion/challenger promotion** — `promote_challenger` promotes only when the
+  challenger beats the champion on the primary metric by at least 0.01 AND its eval
+  gate passed.
+- **Evaluation harness** — `evaluate_model` scores a model version over a seeded 60-item
+  eval set (accuracy + latency p95) with a pass/fail gate (accuracy >= 0.80, p95 <= 100ms).
+- **Drift monitoring** — `drift_score` is a PSI-style binned score: <0.1 stable, 0.1–0.25
+  watch, >0.25 drift. The shifted seeded sample scores 4.419 (drift); an identical
+  sample scores 0.0 (stable).
+- **Serving readiness** — `serving_readiness` is a deploy/no-deploy decision over the eval
+  gate, drift verdict, and latency budget; any failed gate blocks the deploy.
+- **Staged rollout** — `rollout` plans 5% → 25% → 100% stages and rolls back at the stage
+  where the metric regresses.
+
+### Lifecycle results (real run, Dec 7, 2026)
+
+```
+experiments_logged=2 best_run_accuracy=0.85 models_registered=2
+promotion: v2 promoted over v1 (gain 0.0400 on accuracy)
+eval: champion 0.70, challenger 1.00, challenger p95 52ms, gate passed
+drift: shifted 4.419 (drift), identical 0.0 (stable); serving_ready=true
+rollout: 5 -> 25 -> 100; regression at 25% rolls back
+```
+
+- Full suite: `python -m pytest tests/ -q` — **59 passed** (41 existing + 18 new
+  in `tests/test_model_lifecycle.py`).
+
+### How to run the lifecycle demo
+
+```bash
+python run_lifecycle_demo.py
+python -m pytest tests/test_model_lifecycle.py -q
+```
+
+Honest limits: runs locally on the standard library over seeded demo data; no real model
+is trained and no real service is deployed — the project demonstrates the experiment,
+registry, evaluation, drift and rollout patterns an ML platform needs, and the resume
+does NOT claim MLflow, Airflow, Kubeflow, SageMaker, Kubernetes, or production model
+serving.

@@ -43,6 +43,7 @@ and profiling and tuning frame rate, latency, power, and thermals.
 pip install -r requirements.txt   # pytest only; the library is stdlib-only
 python -m pytest -q
 python run_demo.py scenes/home-view.json 0 0 -1.5
+python run_specs_demo.py scenes/home-view.json   # Specs device/mobile/cloud + anchors
 python -c "from spatial_ui.animation import SpringConfig, settle_time, max_overshoot; c = SpringConfig(damping_ratio=0.7); print(settle_time(c), max_overshoot(c))"
 ```
 
@@ -75,13 +76,49 @@ The `bad-layout.json` scene (a panel 0.3 m from the viewer plus two
 overlapping panels) is correctly reported as not shippable, with
 `min-distance` and `overlap` errors.
 
+## Specs extension (Dec 7, 2026 — Snap Software Engineer, C++, Specs, R0047693)
+
+The Specs role is device + mobile app + cloud, not a headset alone, so
+two modules were added for it:
+
+- **Device / mobile / cloud delivery** (`spatial_ui/specs_device.py`)
+  — `SpecsFeature` + `deliver_feature`: a feature (e.g. placing a Lens
+  in the room) is delivered across the glasses, the companion mobile app
+  and the cloud, each against its own latency budget, with deterministic
+  cloud-fetch retries (fixed 50 ms backoff, capped by `max_retries`) and
+  a motion-to-photon figure for the photon path. `specs_profile`
+  re-checks a scene against standalone-glasses budgets: 60/90 Hz frame
+  budgets with a 2.5 W sustained power limit, so a scene that fits the
+  90 Hz headset budget can still fail the glasses power budget — a
+  12-panel scene draws 4.22 W and does not fit.
+- **Spatial anchor store** (`spatial_ui/anchor_store.py`) — `AnchorStore`:
+  pin content to 3D positions with embeddings and tags; filtered lookup
+  (by tag, surface, or distance — the SQL/NoSQL query shape) and
+  cosine-similarity nearest-neighbour search (the vector-DB shape), plus
+  a JSON file round-trip. The store is a dict plus a JSON file, not
+  PostgreSQL, DynamoDB or Pinecone; it models their query semantics so
+  the logic is testable offline.
+
+`run_specs_demo.py` runs the whole Specs story end to end on
+`scenes/home-view.json`: the 3-panel home view fits both the 60 Hz and
+90 Hz glasses budgets (mean frame 5.07 ms, p95 5.15 ms, 1.97 W, 0
+over-budget frames); a Lens-placement feature delivered across device /
+mobile / cloud survives 1 failed cloud fetch and delivers in 81.0 ms
+total (motion-to-photon 6.0 ms); the nearest anchor to (1, 0, 0) is
+`sofa` at cosine 1.000, then `table` at 0.994.
+
+Honest scope for the extension: the delivery timings are an analytic
+cost model, not measurements on SnapOS or Specs hardware, and the code
+is Python, not C++ — the author's C++ depth is studies-basis (BTech
+coursework), stated plainly in the application notes.
+
 ## Tests
 
-44 tests (`tests/test_spatial_ui.py`), covering geometry, layout rules,
-hit-testing (including occlusion and dwell selection), profiler math and
-determinism, spring animation (overshoot, settle time, easing), the
-gesture state machine (valid flows and illegal transitions), and the
-end-to-end report. All pass.
+69 tests — 44 in `tests/test_spatial_ui.py`, 13 new in
+`tests/test_specs_device.py` (delivery, retries, budgets, glasses
+profiles) and 12 new in `tests/test_anchor_store.py` (insert/get/delete,
+filtered lookup, vector search, JSON round-trip). All pass
+(`python -m pytest -q`).
 hit-testing (including occlusion and dwell selection), profiler math and
 determinism, and the end-to-end report. All pass.
 

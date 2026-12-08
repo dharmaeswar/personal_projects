@@ -1,0 +1,32 @@
+Employee Experience Science — Workforce scorecard report
+Synthetic workforce of 1,200 employees (seed fixed). Annual
+targets are the scorecard's stated goals; RAG is Green on target,
+Amber within 10% of target, Red beyond that. See
+experience_science/scorecard.py for the targets and the rule.
+
+WORKFORCE SCORECARD — ANNUAL REVIEW
+Employees scored: 1200
+- Attrition rate: 11.5% vs annual target at most 8.0% — Red.
+- Mean experience score (1-5): 3.49 vs annual target at least 3.60 — Amber.
+- Mean wellbeing score (1-5): 3.80 vs annual target at least 3.70 — Green.
+- Share working >10 overtime hours/week: 13.5% vs annual target at most 15.0% — Green.
+- Share with 4+ schedule changes/month: 13.2% vs annual target at most 10.0% — Red.
+Annual review: 2 Red, 1 Amber of 5 metrics.
+Red metrics to act on first: Attrition rate, Share with 4+ schedule changes/month.
+
+QUARTERLY INTERPRETATION (Q4 vs Q3)
+- Attrition rate: Q4 10.0% vs Q3 8.7% (+1.3 percentage points) — worsened.
+- Mean experience score (1-5): Q4 3.49 vs Q3 3.44 (+0.05) — improved.
+- Mean wellbeing score (1-5): Q4 3.80 vs Q3 3.77 (+0.03) — improved.
+- Share working >10 overtime hours/week: Q4 11.3% vs Q3 18.7% (-7.3 percentage points) — improved.
+- Share with 4+ schedule changes/month: Q4 11.3% vs Q3 14.7% (-3.3 percentage points) — improved.
+
+BY ORGANISATION (annual attrition rate)
+- Corporate: attrition 12.0%, experience 3.38.
+- Delivery: attrition 13.0%, experience 3.53.
+- Fulfillment: attrition 12.2%, experience 3.49.
+- Sortation: attrition 10.1%, experience 3.50.
+- Tech: attrition 9.3%, experience 3.47.
+Highest attrition is Delivery at 13.0% — check it against the experience-defect findings before setting its target.
+
+Caveat: quarters are seeded random slices of one cross-sectional snapshot, used to exercise the scorecard machinery — the Q4-vs-Q3 changes are sampling slices, not real trends. With real quarterly snapshots the same code compares actual quarters.

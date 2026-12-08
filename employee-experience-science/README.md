@@ -62,6 +62,13 @@ money on a fix.
    metric (headcount, attrition rate, offer-accept rate, time to fill, time to hire, applications per requisition),
    10 data-quality checks that run on the raw sources so bad rows are never silently dropped, and dashboard-ready
    monthly aggregates (headcount and attrition by org, hiring funnel) written as JSON for a Hex dashboard to read.
+9. **Scores the workforce against annual targets** (`experience_science/scorecard.py`, added Dec 2026
+   for a People Analytics business-analytics role): five metrics with one target each (attrition ≤8%, experience
+   ≥3.60, wellbeing ≥3.70, overtime >10h share ≤15%, 4+ schedule changes share ≤10%), a Green/Amber/Red rule
+   (Amber within 10% of target, Red beyond it), a per-organisation table, and a quarterly interpretation
+   (Q4 vs Q3) in plain language. Quarters are seeded random slices of the cross-sectional snapshot, used to
+   exercise the scorecard machinery; with real quarterly snapshots the same code compares actual quarters.
+   Writes `scorecard_report.txt` and `scorecard.json` for a Workforce Intelligence dashboard to read.
 
 ## Run it
 
@@ -70,7 +77,8 @@ pip install -r requirements.txt
 python run_analysis.py        # prints the report, writes experience_report.txt
 python run_data_layer.py      # builds the People data layer, writes people_data_layer_report.txt and people_dashboard.json
 python run_survival.py        # survival analysis, writes survival_report.txt
-python -m pytest -q           # 39 tests
+python run_scorecard.py       # workforce scorecard, writes scorecard_report.txt and scorecard.json
+python -m pytest -q           # 47 tests
 ```
 
 ## What the data shows (1,200 synthetic employees, seed fixed)
@@ -124,6 +132,16 @@ GenAI summariser would need to close.
 - New manager (<1y) vs experienced: 1-year retention 99.1% vs 99.1% (15/113 vs 123/1087 left); log-rank chi2=0.561, p=0.4539 — not significant.
 - Medians sit in the thin tail (few employees observed past 11 years of tenure), so they are indicative only; the 1-year retention
   figures and log-rank tests are the reliable read. Full numbers are in `survival_report.txt` after a run.
+
+## Workforce scorecard (annual targets, 1,200 synthetic employees, seed fixed)
+
+- Attrition rate 11.5% vs target at most 8.0% — Red. Share with 4+ schedule changes a month 13.2% vs target at most 10.0% — Red.
+- Mean experience 3.49 vs target at least 3.60 — Amber. Mean wellbeing 3.80 vs target at least 3.70 — Green.
+- Share working >10 overtime hours a week 13.5% vs target at most 15.0% — Green. Annual review: 2 Red, 1 Amber of 5 metrics.
+- Quarterly interpretation (Q4 vs Q3): attrition worsened (10.0% vs 8.7%); experience, wellbeing, overtime share and
+  schedule-instability share all improved. Highest attrition is Delivery at 13.0% — check it against the
+  experience-defect findings before setting its target. Quarters are seeded slices of one snapshot, not real trends;
+  full numbers are in `scorecard_report.txt` and `scorecard.json` after a run.
 
 ## Limits
 

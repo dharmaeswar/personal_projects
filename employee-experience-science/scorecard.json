@@ -1,0 +1,117 @@
+{
+  "by_org": {
+    "Corporate": {
+      "attrition_rate": 0.11956521739130435,
+      "mean_experience": 3.383260869565217,
+      "mean_wellbeing": 3.671630434782609,
+      "overtime_over_10_share": 0.18478260869565216,
+      "unstable_schedule_share": 0.14130434782608695
+    },
+    "Delivery": {
+      "attrition_rate": 0.13008130081300814,
+      "mean_experience": 3.5286178861788615,
+      "mean_wellbeing": 3.8164227642276423,
+      "overtime_over_10_share": 0.11788617886178862,
+      "unstable_schedule_share": 0.12195121951219512
+    },
+    "Fulfillment": {
+      "attrition_rate": 0.12206572769953052,
+      "mean_experience": 3.4876291079812205,
+      "mean_wellbeing": 3.7864788732394365,
+      "overtime_over_10_share": 0.14788732394366197,
+      "unstable_schedule_share": 0.12206572769953052
+    },
+    "Sortation": {
+      "attrition_rate": 0.10097719869706841,
+      "mean_experience": 3.5034201954397393,
+      "mean_wellbeing": 3.829315960912052,
+      "overtime_over_10_share": 0.10749185667752444,
+      "unstable_schedule_share": 0.1498371335504886
+    },
+    "Tech": {
+      "attrition_rate": 0.09302325581395349,
+      "mean_experience": 3.4682170542635657,
+      "mean_wellbeing": 3.8344961240310074,
+      "overtime_over_10_share": 0.15503875968992248,
+      "unstable_schedule_share": 0.13178294573643412
+    }
+  },
+  "metrics": {
+    "attrition_rate": {
+      "annual": 0.115,
+      "higher_is_better": false,
+      "label": "Attrition rate",
+      "q4_vs_q3": 0.013333333333333336,
+      "quarterly": {
+        "Q1": 0.15666666666666668,
+        "Q2": 0.11666666666666667,
+        "Q3": 0.08666666666666667,
+        "Q4": 0.1
+      },
+      "rag": "Red",
+      "target": 0.08,
+      "unit": "pct"
+    },
+    "mean_experience": {
+      "annual": 3.489983333333333,
+      "higher_is_better": true,
+      "label": "Mean experience score (1-5)",
+      "q4_vs_q3": 0.050533333333333985,
+      "quarterly": {
+        "Q1": 3.548666666666666,
+        "Q2": 3.4721333333333337,
+        "Q3": 3.4442999999999997,
+        "Q4": 3.4948333333333337
+      },
+      "rag": "Amber",
+      "target": 3.6,
+      "unit": "score"
+    },
+    "mean_wellbeing": {
+      "annual": 3.7999333333333336,
+      "higher_is_better": true,
+      "label": "Mean wellbeing score (1-5)",
+      "q4_vs_q3": 0.03160000000000007,
+      "quarterly": {
+        "Q1": 3.7582666666666666,
+        "Q2": 3.876733333333333,
+        "Q3": 3.766566666666667,
+        "Q4": 3.798166666666667
+      },
+      "rag": "Green",
+      "target": 3.7,
+      "unit": "score"
+    },
+    "overtime_over_10_share": {
+      "annual": 0.135,
+      "higher_is_better": false,
+      "label": "Share working >10 overtime hours/week",
+      "q4_vs_q3": -0.07333333333333335,
+      "quarterly": {
+        "Q1": 0.11333333333333333,
+        "Q2": 0.12666666666666668,
+        "Q3": 0.18666666666666668,
+        "Q4": 0.11333333333333333
+      },
+      "rag": "Green",
+      "target": 0.15,
+      "unit": "pct"
+    },
+    "unstable_schedule_share": {
+      "annual": 0.13166666666666665,
+      "higher_is_better": false,
+      "label": "Share with 4+ schedule changes/month",
+      "q4_vs_q3": -0.03333333333333334,
+      "quarterly": {
+        "Q1": 0.12666666666666668,
+        "Q2": 0.14,
+        "Q3": 0.14666666666666667,
+        "Q4": 0.11333333333333333
+      },
+      "rag": "Red",
+      "target": 0.1,
+      "unit": "pct"
+    }
+  },
+  "n": 1200
+}

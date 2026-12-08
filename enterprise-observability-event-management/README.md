@@ -1,0 +1,78 @@
+# Enterprise Observability & Event Management
+
+A portfolio project for the **Ameriprise — Senior Observability Engineer**
+application (Req R26_4616-1, Remote / Minneapolis MN). It builds the
+observability and Event Management pipeline the role describes: metrics,
+logs, traces and events from a microservice fleet, governed through
+dedup, suppression, correlation, SLI/SLO error budgets, AIOps anomaly
+detection, and high-confidence auto-remediation.
+
+**All data is synthetic and seeded.** No real company, service, or
+production incident is described. Dynatrace and ServiceNow are named
+only as the integration points the role works with — this project models
+their *behaviour* (APM-style telemetry, Event Management / CMDB
+correlation) in plain Python, with no vendor API called.
+
+## Problem statement
+
+An enterprise fleet emits far more alerts than anyone can act on: the
+same breach re-fires every minute, one failing service drags its
+dependents into the alert stream, and flapping warnings bury the real
+signal. The pipeline must turn that raw stream into a small number of
+actionable incidents, prove the improvement with measured noise
+reduction, track reliability against SLOs, and let automation act only
+when confidence is high.
+
+## What it does
+
+- **Ingest** (`observability/events.py`) — seeded synthetic telemetry
+  for six services (gateway, auth-service, checkout-api, payments-api,
+  search-api, inventory-db): per-minute latency and CPU metrics, alert
+  events when thresholds trip, and downstream error alerts. Two incident
+  patterns are planted: a payments-api latency spike (minutes 120–149)
+  and an auth-service CPU spike (minutes 180–199), plus duplicate
+  re-fires and flapping connection-pool warnings as noise.
+- **Topology / CMDB** (`observability/topology.py`) — each service has
+  an owner team, a tier, and dependencies; `blast_radius` and
+  `dependents` walk the graph so correlation and impact determination
+  use configuration data, not event text.
+- **Event Management governance** (`observability/processing.py`) —
+  fingerprint dedup inside a 10-minute window, suppression of known
+  flapping noise, correlation of related alerts into one incident using
+  the service topology, and a noise report (noise reduction,
+  actionable-alert rate, correlation effectiveness).
+- **SLO / error budgets** (`observability/slo.py`) — per-service
+  availability against a 99.9% SLO target, error-budget remaining, and
+  30-minute burn rate.
+- **AIOps anomaly detection** (`observability/aiops.py`) — rolling
+  z-score (20-sample window, 3.0 threshold) over each service's latency
+  series. Honest scope: a 3-sigma threshold also flags a few borderline
+  points on normal noise; the planted spike dominates at z = 117.3.
+- **Auto-remediation** (`observability/remediation.py`) — fires a
+  playbook action (restart, scale, failover) only for high-confidence
+  incidents (CRITICAL across multiple services, or |z| >= 5); every
+  skip records its reason.
+
+## Measured results (seed 42, 240 minutes)
+
+- 3,064 events ingested; 184 raw alerts reduced to 11 actionable alerts — **94.0% noise reduction**.
+- 4 incidents correlated from the alert stream; 25.0% multi-service correlation.
+- 19 anomalies detected; the payments-api spike flagged at z = 117.3 in its first minute.
+- 3 auto-remediation actions fired (restart payments-api, scale checkout-api); low-confidence incidents skipped with reasons logged.
+- SLO: payments-api 99.17% availability vs 99.9% target (error budget exhausted); checkout-api 99.58% (budget exhausted); all other services 100.0%.
+
+## Run it
+
+```bash
+python3 -m pytest tests/ -q       # 27 tests
+python3 run_demo.py               # end-to-end demo; writes observability_report.json
+```
+
+## Honest scope
+
+This is a Python model of observability pipeline *design* (event
+governance, correlation, SLO math, anomaly detection, remediation
+policy). It is not Dynatrace, not ServiceNow, and not a production
+monitoring deployment: no vendor integration is implemented, and
+Dynatrace / ServiceNow Event Management / CMDB depth is a stated gap
+on the author's record, not a claim made here.

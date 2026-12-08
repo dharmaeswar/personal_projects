@@ -1,0 +1,270 @@
+{
+  "seed": 42,
+  "minutes": 240,
+  "events_total": 3064,
+  "raw_alerts": 184,
+  "after_dedup": 29,
+  "after_suppression": 11,
+  "duplicates_removed": 155,
+  "suppressed": 18,
+  "noise_reduction_pct": 94.0,
+  "actionable_alert_rate_pct": 100.0,
+  "correlation_effectiveness_pct": 25.0,
+  "incidents": [
+    {
+      "incident_id": "INC-001",
+      "root_service": "checkout-api",
+      "services": [
+        "checkout-api"
+      ],
+      "severity": "MAJOR",
+      "first_minute": 120,
+      "last_minute": 132,
+      "event_count": 2,
+      "owner": "commerce",
+      "summary": "checkout-api degraded; 2 correlated alerts across 1 services"
+    },
+    {
+      "incident_id": "INC-002",
+      "root_service": "payments-api",
+      "services": [
+        "payments-api"
+      ],
+      "severity": "CRITICAL",
+      "first_minute": 120,
+      "last_minute": 133,
+      "event_count": 4,
+      "owner": "payments",
+      "summary": "payments-api degraded; 4 correlated alerts across 1 services"
+    },
+    {
+      "incident_id": "INC-003",
+      "root_service": "payments-api",
+      "services": [
+        "checkout-api",
+        "payments-api"
+      ],
+      "severity": "CRITICAL",
+      "first_minute": 141,
+      "last_minute": 144,
+      "event_count": 3,
+      "owner": "payments",
+      "summary": "payments-api degraded; 3 correlated alerts across 2 services"
+    },
+    {
+      "incident_id": "INC-004",
+      "root_service": "auth-service",
+      "services": [
+        "auth-service"
+      ],
+      "severity": "MAJOR",
+      "first_minute": 181,
+      "last_minute": 191,
+      "event_count": 2,
+      "owner": "identity",
+      "summary": "auth-service degraded; 2 correlated alerts across 1 services"
+    }
+  ],
+  "anomalies_detected": 19,
+  "anomalies": [
+    {
+      "minute": 35,
+      "service": "search-api",
+      "metric": "latency_ms",
+      "value": 112.8,
+      "z_score": 3.2,
+      "baseline_mean": 90.1
+    },
+    {
+      "minute": 43,
+      "service": "payments-api",
+      "metric": "latency_ms",
+      "value": 106.6,
+      "z_score": -3.08,
+      "baseline_mean": 121.1
+    },
+    {
+      "minute": 44,
+      "service": "payments-api",
+      "metric": "latency_ms",
+      "value": 101.7,
+      "z_score": -3.29,
+      "baseline_mean": 120.4
+    },
+    {
+      "minute": 95,
+      "service": "payments-api",
+      "metric": "latency_ms",
+      "value": 95.2,
+      "z_score": -3.19,
+      "baseline_mean": 121.4
+    },
+    {
+      "minute": 120,
+      "service": "checkout-api",
+      "metric": "latency_ms",
+      "value": 352.7,
+      "z_score": 34.69,
+      "baseline_mean": 108.1
+    },
+    {
+      "minute": 120,
+      "service": "payments-api",
+      "metric": "latency_ms",
+      "value": 949.5,
+      "z_score": 117.35,
+      "baseline_mean": 118.9
+    },
+    {
+      "minute": 121,
+      "service": "checkout-api",
+      "metric": "latency_ms",
+      "value": 400.9,
+      "z_score": 5.23,
+      "baseline_mean": 121.0
+    },
+    {
+      "minute": 121,
+      "service": "payments-api",
+      "metric": "latency_ms",
+      "value": 845.4,
+      "z_score": 3.78,
+      "baseline_mean": 160.4
+    },
+    {
+      "minute": 122,
+      "service": "checkout-api",
+      "metric": "latency_ms",
+      "value": 500.9,
+      "z_score": 4.51,
+      "baseline_mean": 135.3
+    },
+    {
+      "minute": 123,
+      "service": "auth-service",
+      "metric": "latency_ms",
+      "value": 71.4,
+      "z_score": 3.47,
+      "baseline_mean": 58.6
+    }
+  ],
+  "remediation_fired": [
+    {
+      "incident_id": "INC-001",
+      "service": "checkout-api",
+      "action": "scale-replicas",
+      "confidence": "high",
+      "reason": "MAJOR incident across 1 services; max |z| 34.69"
+    },
+    {
+      "incident_id": "INC-002",
+      "service": "payments-api",
+      "action": "restart-service",
+      "confidence": "high",
+      "reason": "CRITICAL incident across 1 services; max |z| 117.35"
+    },
+    {
+      "incident_id": "INC-003",
+      "service": "payments-api",
+      "action": "restart-service",
+      "confidence": "high",
+      "reason": "CRITICAL incident across 2 services; max |z| 117.35"
+    }
+  ],
+  "remediation_skipped": [
+    {
+      "incident_id": "INC-004",
+      "service": "auth-service",
+      "reason": "low confidence (severity MAJOR, 1 services, max |z| 3.47)"
+    }
+  ],
+  "slo": {
+    "gateway": {
+      "service": "gateway",
+      "slo_target_pct": 99.9,
+      "availability_pct": 100.0,
+      "error_budget_pct": 0.1,
+      "error_budget_remaining_pct": 0.1,
+      "budget_exhausted": false,
+      "failed_minutes": 0,
+      "total_minutes": 240
+    },
+    "auth-service": {
+      "service": "auth-service",
+      "slo_target_pct": 99.9,
+      "availability_pct": 100.0,
+      "error_budget_pct": 0.1,
+      "error_budget_remaining_pct": 0.1,
+      "budget_exhausted": false,
+      "failed_minutes": 0,
+      "total_minutes": 240
+    },
+    "checkout-api": {
+      "service": "checkout-api",
+      "slo_target_pct": 99.9,
+      "availability_pct": 99.58,
+      "error_budget_pct": 0.1,
+      "error_budget_remaining_pct": -0.32,
+      "budget_exhausted": true,
+      "failed_minutes": 1,
+      "total_minutes": 240
+    },
+    "payments-api": {
+      "service": "payments-api",
+      "slo_target_pct": 99.9,
+      "availability_pct": 99.17,
+      "error_budget_pct": 0.1,
+      "error_budget_remaining_pct": -0.73,
+      "budget_exhausted": true,
+      "failed_minutes": 2,
+      "total_minutes": 240
+    },
+    "search-api": {
+      "service": "search-api",
+      "slo_target_pct": 99.9,
+      "availability_pct": 100.0,
+      "error_budget_pct": 0.1,
+      "error_budget_remaining_pct": 0.1,
+      "budget_exhausted": false,
+      "failed_minutes": 0,
+      "total_minutes": 240
+    },
+    "inventory-db": {
+      "service": "inventory-db",
+      "slo_target_pct": 99.9,
+      "availability_pct": 100.0,
+      "error_budget_pct": 0.1,
+      "error_budget_remaining_pct": 0.1,
+      "budget_exhausted": false,
+      "failed_minutes": 0,
+      "total_minutes": 240
+    }
+  },
+  "burn_rate_30m": {
+    "gateway": 0.0,
+    "auth-service": 0.0,
+    "checkout-api": 0.0,
+    "payments-api": 0.0,
+    "search-api": 0.0,
+    "inventory-db": 0.0
+  },
+  "sample_enriched_event": {
+    "event_id": "evt-00001",
+    "minute": 0,
+    "service": "gateway",
+    "kind": "metric",
+    "metric": "latency_ms",
+    "value": 44.5,
+    "severity": "INFO",
+    "message": "gateway latency 44ms",
+    "fingerprint": "gateway|latency_ms|INFO",
+    "owner": "platform",
+    "tier": 1,
+    "depends_on": [
+      "auth-service",
+      "checkout-api",
+      "search-api"
+    ],
+    "dependents": []
+  }
+}

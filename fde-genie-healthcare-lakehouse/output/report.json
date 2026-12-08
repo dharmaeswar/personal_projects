@@ -1,0 +1,41 @@
+{
+  "bronze_rows": 245,
+  "clean_rows": 240,
+  "quarantined_rows": 5,
+  "quarantine_reasons": [
+    "commission_rate_out_of_range",
+    "duplicate_commission_id",
+    "negative_premium",
+    "paid_date_in_future",
+    "unknown_agent_id"
+  ],
+  "reconciliation": {
+    "bronze": 245,
+    "clean": 240,
+    "quarantined": 5,
+    "pass": true
+  },
+  "gold_tables": {
+    "by_broker": 12,
+    "by_month": 12,
+    "by_region": 6
+  },
+  "total_commission": 227702.95,
+  "lineage": {
+    "events": 3,
+    "tables": [
+      "bronze.commissions",
+      "gold.by_broker",
+      "silver.commissions"
+    ]
+  },
+  "audit_events": 1,
+  "tables": [
+    "bronze.commissions",
+    "gold.by_broker",
+    "gold.by_month",
+    "gold.by_region",
+    "silver.commissions",
+    "silver.quarantine"
+  ]
+}

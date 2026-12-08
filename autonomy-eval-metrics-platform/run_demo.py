@@ -7,6 +7,14 @@ and runs the release gates through the CI hook.
 """
 
 from eval_platform import EvalMetricsPlatform
+from eval_platform.dynamics import (
+    derivative,
+    detect_anomalies,
+    drift_check,
+    segment_by_level,
+    smooth,
+    subsystem_summary,
+)
 from eval_platform.gates import Gate
 from eval_platform.provenance import EvalRun
 from eval_platform.workcell import (
@@ -74,6 +82,26 @@ def main():
     for name, result in published.items():
         print(f"  {name}: {result.value} (coverage {result.coverage})")
     print("  effectiveness summary:", workcell_metrics(cycles))
+
+    print("\ndynamics evaluation (seeded lateral-error time series, dt=0.1 s):")
+    series = [0.10 + 0.01 * i for i in range(20)]
+    series[10] = 0.55  # one anomalous sample to root-cause
+    print("  derivative (first 5):", [round(d, 3) for d in derivative(series, 0.1)][:5])
+    print("  smoothed (first 5):", [round(s, 3) for s in smooth(series, 3)][:5])
+    print("  anomalies:", detect_anomalies(series, 5))
+    print("  regimes:", segment_by_level(series, 0.15, 0.40))
+    print("  subsystem summary:", subsystem_summary({
+        "perception": [0.08, 0.09, 0.07, 0.10],
+        "prediction": [0.12, 0.11, 0.13, 0.12],
+        "planning": [0.05, 0.06, 0.05, 0.04],
+        "control": [0.03, 0.04, 0.03, 0.05],
+    }))
+    print("  drift vs baseline:", drift_check(
+        [0.09, 0.10, 0.11, 0.10, 0.09, 0.10, 0.11, 0.10, 0.09, 0.10],
+        [0.10, 0.11, 0.09, 0.10, 0.11, 0.10, 0.09, 0.10, 0.11, 0.10]))
+    print("  drift vs shifted run:", drift_check(
+        [0.09, 0.10, 0.11, 0.10, 0.09, 0.10, 0.11, 0.10, 0.09, 0.10],
+        [0.20, 0.21, 0.19, 0.20, 0.21, 0.20, 0.19, 0.20, 0.21, 0.20]))
 
 
 if __name__ == "__main__":

@@ -28,10 +28,26 @@ eval_platform/
   service.py      Service API + CI hook (ci_check)
   workcell.py     Workcell / equipment simulation: pick-and-place cycles,
                   cycle-time and fault metrics published via the platform
+  dynamics.py     Time-series evaluation of dynamic systems: state
+                  derivatives, smoothing, anomaly flags, regime segments,
+                  per-subsystem summaries, baseline drift checks
 run_demo.py       End-to-end demo: two model versions, compare, gate, diagnose,
                   plus a 500-cycle workcell simulation with published metrics
+                  and a dynamics evaluation of a seeded metric time series
 tests/            Pytest suite covering every module
 ```
+
+## Dynamic-system evaluation (added Dec 8, 2026)
+
+The GM Senior Software Engineer, Autonomy Evaluation role (JR-202610982,
+Sunnyvale, CA) evaluates dynamic systems from time-series data, so the
+platform now treats a metric over a run as a time series, not just a point
+estimate. `eval_platform/dynamics.py` adds state derivatives by central
+differences, trailing moving averages, rolling z-score anomaly flags for
+root-causing odd samples, contiguous low/normal/high regime segments, a
+per-subsystem summary (perception, prediction, planning, control), and a
+baseline drift check that separates a real mean shift or spread change
+from noise. See `run_demo.py` for the end-to-end run.
 
 ## Workcell simulation (added Nov 28, 2026)
 

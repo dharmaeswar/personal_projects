@@ -9,7 +9,13 @@ AI Product Builder application, so the agent is callable as a service. A
 transcriptomics/multiomics module (`analyze_transcriptomics`) was added
 Dec 7, 2026 for a GSK AI/ML Engineer application, so the agent can review
 seeded differential-expression results and pathway roll-ups for gene and
-biomarker questions. It answers
+biomarker questions. A prior authorization (PA) decisioning module
+(`clinical_agent/prior_auth.py`) was added Dec 8, 2026 for a CVS Health
+Senior Software Development Engineer – Microservices application
+(R1022682, AI & Automation / Prior Auth Ops): deterministic, policy-cited
+approve / deny / pend-for-review decisions over seeded coverage policies,
+with a human review queue, domain events and an audit trail, exposed as
+`POST /prior-auth/decide` and `GET /prior-auth/queue`. It answers
 care-team questions by retrieving guidance from a knowledge base, calling
 tools over patient context, drafting summaries, and escalating urgent cases —
 with a clinician in the loop for anything that leaves the system.
@@ -78,6 +84,20 @@ safeguard design, not a HIPAA certification.
   approval flag), `GET /kb/search` (ranked guidance hits), `GET /eval`
   (acceptance suite pass/fail). Sends and escalations stay held without
   explicit approval, exactly as in the CLI.
+- **Prior authorization AI decisioning** (`clinical_agent/prior_auth.py`,
+  added Dec 8, 2026 for a CVS Health Senior SDE – Microservices
+  application, R1022682) — deterministic AI-driven decisioning for prior
+  authorization requests: TF-IDF retrieval over a seeded coverage-policy
+  library (5 policies: lumbar MRI, specialty biologic step therapy, home
+  oxygen, physical therapy extension, cardiac stress test), rule-based
+  field extraction from the request text, and an APPROVED / DENIED /
+  PEND_REVIEW outcome that always cites the policy and the exact criteria,
+  exclusion, or missing fields behind it. Pended requests land in a human
+  review queue with domain events (`prior_auth.decision_made`,
+  `prior_auth.queued_for_review`, `prior_auth.review_completed`) and an
+  append-only audit log; nothing is auto-approved or auto-denied on
+  incomplete evidence. Exposed as `POST /prior-auth/decide` and
+  `GET /prior-auth/queue`. All policies and requests are synthetic.
 
 ## How it differs from the other projects in this repo
 
@@ -127,6 +147,9 @@ python -m pytest tests/ -q
 - `clinical_agent/vector_store.py` — deterministic vector store and versioned feature store
 - `clinical_agent/pipeline.py` — interoperability ingest pipeline with validation, dedupe and run reports
 - `clinical_agent/evals.py` — acceptance eval cases
-- `clinical_agent/api.py` — FastAPI REST layer (`/health`, `/ask`, `/kb/search`, `/eval`)
+- `clinical_agent/prior_auth.py` — prior authorization AI decisioning
+  (policy retrieval, field extraction, approve/deny/pend, review queue,
+  domain events) + `POST /prior-auth/decide`, `GET /prior-auth/queue`
+- `clinical_agent/api.py` — FastAPI REST layer (`/health`, `/ask`, `/kb/search`, `/eval`, `/prior-auth/decide`, `/prior-auth/queue`)
 - `run_assistant.py` — demo CLI (`--eval` runs the suite)
 - `tests/` — pytest suite

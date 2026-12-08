@@ -49,12 +49,31 @@ rate 0.113, 95% CI [0.072, 0.171], true error rate 0.075; review burden saved
 80%. Full numbers in `finetuning_report.json` / `finetuning_report.txt`;
 the winning checkpoint is `checkpoints/best.json`.
 
+## Imbalanced (fraud-like) evaluation (new, Dec 2026)
+
+A fine-tuned model is only useful if it still wins where fraud lives: a
+2%-positive stream where accuracy is meaningless and the operating
+threshold decides review volume and missed fraud. `finetune/imbalanced.py`
+scores the base and fine-tuned models on the same seeded 5,000-case stream
+(106 positives, 2.1%) and compares them with precision/recall/F1 at an
+operating threshold, fraud capture by score decile, and a cost-tuned
+threshold (false-positive review $25, missed fraud $500).
+
+Results (seed 0, `python run_imbalanced_eval.py`): at threshold 0.50 the
+fine-tuned model catches 92.4% of fraud (recall +0.245 vs base) at
+precision 0.301 (F1 0.454 vs 0.346), flagging 326 cases vs 310. The
+cost-tuned threshold is 0.55 for the fine-tuned model ($7,850 total cost)
+vs 0.50 for the base ($22,950). The top score decile holds 92.5% of all
+fraud. Full numbers in `imbalanced_eval_report.json` /
+`imbalanced_eval_report.txt`.
+
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 python run_finetune.py            # full pipeline, writes the reports
-python -m pytest -q               # 25 tests
+python run_imbalanced_eval.py     # imbalanced before/after evaluation
+python -m pytest -q               # 34 tests
 ```
 
 ## Honesty limits
@@ -64,6 +83,10 @@ python -m pytest -q               # 25 tests
   here. The project demonstrates the fine-tuning and evaluation methodology:
   checkpoint selection, slice analysis, paired significance testing,
   regression gates, and sampled oversight.
+- The imbalanced scores are synthetic too: seeded Gaussian score streams,
+  not real transactions or fraud labels. They demonstrate operating-point
+  analysis, decile capture, and cost-based threshold tuning, not a claim
+  about any real fraud rate or model.
 - The 0.998 long-horizon accuracy is a property of this clean synthetic task
   (the early-decision signal is exactly the missing feature); on a real task
   the gain would be smaller and noisier, which is why the harness reports

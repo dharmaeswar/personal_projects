@@ -1,0 +1,145 @@
+{
+  "seed": 0,
+  "n": 5000,
+  "positives": 106,
+  "positive_rate": 0.0212,
+  "comparison_at_0.5": {
+    "threshold": 0.5,
+    "base": {
+      "threshold": 0.5,
+      "flagged": 310,
+      "precision": 0.2323,
+      "recall": 0.6792,
+      "f1": 0.3462,
+      "fraud_capture": 0.6792,
+      "false_positive_rate": 0.0486,
+      "tp": 72,
+      "fp": 238,
+      "fn": 34,
+      "tn": 4656
+    },
+    "tuned": {
+      "threshold": 0.5,
+      "flagged": 326,
+      "precision": 0.3006,
+      "recall": 0.9245,
+      "f1": 0.4537,
+      "fraud_capture": 0.9245,
+      "false_positive_rate": 0.0466,
+      "tp": 98,
+      "fp": 228,
+      "fn": 8,
+      "tn": 4666
+    },
+    "delta_recall": 0.2453,
+    "delta_precision": 0.0683,
+    "delta_f1": 0.1075,
+    "delta_flagged": 16
+  },
+  "tuned_cost_threshold": {
+    "threshold": 0.55,
+    "cost": 7850.0,
+    "metrics": {
+      "threshold": 0.55,
+      "flagged": 210,
+      "precision": 0.4571,
+      "recall": 0.9057,
+      "f1": 0.6076,
+      "fraud_capture": 0.9057,
+      "false_positive_rate": 0.0233,
+      "tp": 96,
+      "fp": 114,
+      "fn": 10,
+      "tn": 4780
+    }
+  },
+  "base_cost_threshold": {
+    "threshold": 0.5,
+    "cost": 22950.0,
+    "metrics": {
+      "threshold": 0.5,
+      "flagged": 310,
+      "precision": 0.2323,
+      "recall": 0.6792,
+      "f1": 0.3462,
+      "fraud_capture": 0.6792,
+      "false_positive_rate": 0.0486,
+      "tp": 72,
+      "fp": 238,
+      "fn": 34,
+      "tn": 4656
+    }
+  },
+  "tuned_deciles": [
+    {
+      "decile": 1,
+      "n": 500,
+      "fraud": 98,
+      "fraud_rate": 0.196,
+      "capture_share": 0.9245
+    },
+    {
+      "decile": 2,
+      "n": 500,
+      "fraud": 4,
+      "fraud_rate": 0.008,
+      "capture_share": 0.0377
+    },
+    {
+      "decile": 3,
+      "n": 500,
+      "fraud": 2,
+      "fraud_rate": 0.004,
+      "capture_share": 0.0189
+    },
+    {
+      "decile": 4,
+      "n": 500,
+      "fraud": 1,
+      "fraud_rate": 0.002,
+      "capture_share": 0.0094
+    },
+    {
+      "decile": 5,
+      "n": 500,
+      "fraud": 1,
+      "fraud_rate": 0.002,
+      "capture_share": 0.0094
+    },
+    {
+      "decile": 6,
+      "n": 500,
+      "fraud": 0,
+      "fraud_rate": 0.0,
+      "capture_share": 0.0
+    },
+    {
+      "decile": 7,
+      "n": 500,
+      "fraud": 0,
+      "fraud_rate": 0.0,
+      "capture_share": 0.0
+    },
+    {
+      "decile": 8,
+      "n": 500,
+      "fraud": 0,
+      "fraud_rate": 0.0,
+      "capture_share": 0.0
+    },
+    {
+      "decile": 9,
+      "n": 500,
+      "fraud": 0,
+      "fraud_rate": 0.0,
+      "capture_share": 0.0
+    },
+    {
+      "decile": 10,
+      "n": 500,
+      "fraud": 0,
+      "fraud_rate": 0.0,
+      "capture_share": 0.0
+    }
+  ]
+}

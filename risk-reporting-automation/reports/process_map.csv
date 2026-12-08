@@ -1,0 +1,9 @@
+step,activity,owner,control
+1,"Ingest source feeds (positions, limits)",Data Engineering,file completeness check — row counts vs source
+2,Validate data contract,Regulatory Reporting,"invalid rows quarantined, never dropped silently"
+3,Aggregate into reporting schedules,Regulatory Reporting,schedule totals tie to source row sums
+4,Reconcile Python vs SQL aggregates,Regulatory Reporting,zero-mismatch gate before the report can proceed
+5,Prior-period variance analysis,Finance,lines past the 10% / $1m threshold go to review
+6,Review exception queue,Regulatory Reporting,"every exception cleared or escalated, most severe first"
+7,Sign-off checklist,Finance Manager,all five control steps signed before distribution
+8,File and distribute (FRB / FFIEC / Treasury),Regulatory Reporting,filing archived with as-of date and preparer

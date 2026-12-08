@@ -1,0 +1,83 @@
+REGULATORY REPORT PRODUCTION — FRB / FFIEC / U.S. TREASURY STYLE
+As of: 2026-11-18   (synthetic data — not a real filing)
+================================================================
+
+SCHEDULES
+  [A-EXPOSURES]
+    Credit — total exposure                         3,386,039.22  notional 279,371,427.15; 28 trades
+    FX — total exposure                            14,708,527.54  notional 820,234,891.21; 22 trades
+    Liquidity Management — total exposure           2,463,080.92  notional 196,242,774.17; 19 trades
+    Rates — total exposure                         21,036,897.61  notional 2,024,981,831.69; 27 trades
+    Secured Funding — total exposure                3,190,746.70  notional 273,238,466.15; 28 trades
+  [B-LIMITS]
+    Credit / Concentration — utilisation              475,339.96  limit 12,000,000.00; utilisation 4.0%; OK
+    Credit / DV01 — utilisation                     1,540,534.62  limit 14,400,000.00; utilisation 10.7%; OK
+    Credit / Liquidity Gap — utilisation            1,174,911.49  limit 24,000,000.00; utilisation 4.9%; OK
+    Credit / VaR — utilisation                        195,253.15  limit 18,000,000.00; utilisation 1.1%; OK
+    FX / Concentration — utilisation               12,819,153.78  limit 8,000,000.00; utilisation 160.2%; BREACH
+    FX / DV01 — utilisation                           678,557.84  limit 9,600,000.00; utilisation 7.1%; OK
+    FX / Liquidity Gap — utilisation                  705,978.80  limit 16,000,000.00; utilisation 4.4%; OK
+    FX / VaR — utilisation                            504,837.12  limit 12,000,000.00; utilisation 4.2%; OK
+    Liquidity Management / Concentration — utilisation    888,362.78  limit 11,000,000.00; utilisation 8.1%; OK
+    Liquidity Management / DV01 — utilisation         487,049.04  limit 13,200,000.00; utilisation 3.7%; OK
+    Liquidity Management / Liquidity Gap — utilisation    515,928.72  limit 22,000,000.00; utilisation 2.4%; OK
+    Liquidity Management / VaR — utilisation          571,740.38  limit 16,500,000.00; utilisation 3.5%; OK
+    Rates / Concentration — utilisation               273,952.71  limit 10,000,000.00; utilisation 2.7%; OK
+    Rates / DV01 — utilisation                        832,804.40  limit 12,000,000.00; utilisation 6.9%; OK
+    Rates / Liquidity Gap — utilisation               433,766.40  limit 20,000,000.00; utilisation 2.2%; OK
+    Rates / VaR — utilisation                      19,496,374.10  limit 15,000,000.00; utilisation 130.0%; BREACH
+    Secured Funding / Concentration — utilisation   1,259,599.24  limit 9,000,000.00; utilisation 14.0%; OK
+    Secured Funding / DV01 — utilisation            1,047,647.29  limit 10,800,000.00; utilisation 9.7%; OK
+    Secured Funding / Liquidity Gap — utilisation     436,450.61  limit 18,000,000.00; utilisation 2.4%; OK
+    Secured Funding / VaR — utilisation               447,049.56  limit 13,500,000.00; utilisation 3.3%; OK
+  [C-LIQUIDITY]
+    Baseline — coverage ratio                               1.42  liquid assets 78.00 vs stressed outflows 55.00; PASS
+    Adverse — coverage ratio                                1.06  liquid assets 74.10 vs stressed outflows 70.00; PASS
+    Severe — coverage ratio                                 0.81  liquid assets 68.64 vs stressed outflows 85.00; BREACH
+
+PRIOR-PERIOD VARIANCE ANALYSIS
+Lines flagged for review: 2 of 20
+  [OK    ] Credit / Concentration       current   475,339.96 prior   450,396.92 var    24,943.04 (   5.5%) — within tolerance — no review needed
+  [OK    ] Credit / DV01                current 1,540,534.62 prior 1,534,890.49 var     5,644.13 (   0.4%) — within tolerance — no review needed
+  [OK    ] Credit / Liquidity Gap       current 1,174,911.49 prior 1,168,579.25 var     6,332.24 (   0.5%) — within tolerance — no review needed
+  [OK    ] Credit / VaR                 current   195,253.15 prior   198,570.12 var    -3,316.97 (  -1.7%) — within tolerance — no review needed
+  [REVIEW] FX / Concentration           current 12,819,153.78 prior   707,474.30 var 12,111,679.48 (1712.0%) — review: movement past threshold AND limit breach — check new large trades in this desk/risk type
+  [OK    ] FX / DV01                    current   678,557.84 prior   678,008.29 var       549.55 (   0.1%) — within tolerance — no review needed
+  [OK    ] FX / Liquidity Gap           current   705,978.80 prior   705,647.14 var       331.66 (   0.1%) — within tolerance — no review needed
+  [OK    ] FX / VaR                     current   504,837.12 prior   524,105.43 var   -19,268.31 (  -3.7%) — within tolerance — no review needed
+  [OK    ] Liquidity Management / Concentration current   888,362.78 prior   886,774.76 var     1,588.02 (   0.2%) — within tolerance — no review needed
+  [OK    ] Liquidity Management / DV01  current   487,049.04 prior   478,831.28 var     8,217.76 (   1.7%) — within tolerance — no review needed
+  [OK    ] Liquidity Management / Liquidity Gap current   515,928.72 prior   533,874.27 var   -17,945.55 (  -3.4%) — within tolerance — no review needed
+  [OK    ] Liquidity Management / VaR   current   571,740.38 prior   590,941.77 var   -19,201.39 (  -3.2%) — within tolerance — no review needed
+  [OK    ] Rates / Concentration        current   273,952.71 prior   263,666.38 var    10,286.33 (   3.9%) — within tolerance — no review needed
+  [OK    ] Rates / DV01                 current   832,804.40 prior   816,632.68 var    16,171.72 (   2.0%) — within tolerance — no review needed
+  [OK    ] Rates / Liquidity Gap        current   433,766.40 prior   439,205.60 var    -5,439.20 (  -1.2%) — within tolerance — no review needed
+  [REVIEW] Rates / VaR                  current 19,496,374.10 prior 1,398,071.87 var 18,098,302.23 (1294.5%) — review: movement past threshold AND limit breach — check new large trades in this desk/risk type
+  [OK    ] Secured Funding / Concentration current 1,259,599.24 prior 1,275,552.49 var   -15,953.25 (  -1.2%) — within tolerance — no review needed
+  [OK    ] Secured Funding / DV01       current 1,047,647.29 prior 1,050,291.83 var    -2,644.54 (  -0.2%) — within tolerance — no review needed
+  [OK    ] Secured Funding / Liquidity Gap current   436,450.61 prior   421,857.28 var    14,593.33 (   3.5%) — within tolerance — no review needed
+  [OK    ] Secured Funding / VaR        current   447,049.56 prior   460,774.16 var   -13,724.60 (  -3.0%) — within tolerance — no review needed
+
+DATA LINEAGE (schedule field -> source)
+  A-EXPOSURES.exposure_usd     <- positions.exposure_usd [SUM grouped by desk] (Regulatory Reporting)
+  A-EXPOSURES.notional_usd     <- positions.notional_usd [SUM grouped by desk] (Regulatory Reporting)
+  A-EXPOSURES.trade_count      <- positions.trade_id [COUNT grouped by desk] (Regulatory Reporting)
+  B-LIMITS.exposure_usd        <- positions + limits.exposure_usd / limit_usd [SUM grouped by desk and risk type; utilisation = exposure / limit] (Regulatory Reporting)
+  B-LIMITS.utilisation         <- limit_results.exposure_usd, limit_usd [Python aggregate reconciled to SQL aggregate; zero-mismatch gate] (Risk Data)
+  C-LIQUIDITY.coverage_ratio   <- stress_results.liquid_assets, stressed_outflows [coverage = liquid assets / stressed outflows] (Treasury)
+  VARIANCE.prior_usd           <- positions (prior period).exposure_usd [prior-period seed rerun, same limits and aggregation] (Regulatory Reporting)
+
+PROCESS MAP (production steps in order)
+  1. Ingest source feeds (positions, limits) — Data Engineering | control: file completeness check — row counts vs source
+  2. Validate data contract — Regulatory Reporting | control: invalid rows quarantined, never dropped silently
+  3. Aggregate into reporting schedules — Regulatory Reporting | control: schedule totals tie to source row sums
+  4. Reconcile Python vs SQL aggregates — Regulatory Reporting | control: zero-mismatch gate before the report can proceed
+  5. Prior-period variance analysis — Finance | control: lines past the 10% / $1m threshold go to review
+  6. Review exception queue — Regulatory Reporting | control: every exception cleared or escalated, most severe first
+  7. Sign-off checklist — Finance Manager | control: all five control steps signed before distribution
+  8. File and distribute (FRB / FFIEC / Treasury) — Regulatory Reporting | control: filing archived with as-of date and preparer
+
+RECONCILIATION (Python aggregates vs SQL aggregates)
+PASS — no mismatches
+
+Outputs: regulatory_schedules.csv, variance_analysis.csv, data_lineage.csv, process_map.csv — all open in Excel.

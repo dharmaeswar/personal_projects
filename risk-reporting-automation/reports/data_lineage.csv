@@ -1,0 +1,8 @@
+schedule_field,source_table,source_column,transformation,owner
+A-EXPOSURES.exposure_usd,positions,exposure_usd,SUM grouped by desk,Regulatory Reporting
+A-EXPOSURES.notional_usd,positions,notional_usd,SUM grouped by desk,Regulatory Reporting
+A-EXPOSURES.trade_count,positions,trade_id,COUNT grouped by desk,Regulatory Reporting
+B-LIMITS.exposure_usd,positions + limits,exposure_usd / limit_usd,SUM grouped by desk and risk type; utilisation = exposure / limit,Regulatory Reporting
+B-LIMITS.utilisation,limit_results,"exposure_usd, limit_usd",Python aggregate reconciled to SQL aggregate; zero-mismatch gate,Risk Data
+C-LIQUIDITY.coverage_ratio,stress_results,"liquid_assets, stressed_outflows",coverage = liquid assets / stressed outflows,Treasury
+VARIANCE.prior_usd,positions (prior period),exposure_usd,"prior-period seed rerun, same limits and aggregation",Regulatory Reporting

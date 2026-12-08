@@ -1,0 +1,21 @@
+line,current_usd,prior_usd,variance_usd,variance_pct,flag,driver
+Credit / Concentration,475339.96,450396.92,24943.04,0.0554,OK,within tolerance — no review needed
+Credit / DV01,1540534.62,1534890.49,5644.13,0.0037,OK,within tolerance — no review needed
+Credit / Liquidity Gap,1174911.49,1168579.25,6332.24,0.0054,OK,within tolerance — no review needed
+Credit / VaR,195253.15,198570.12,-3316.97,-0.0167,OK,within tolerance — no review needed
+FX / Concentration,12819153.78,707474.3,12111679.48,17.1196,REVIEW,review: movement past threshold AND limit breach — check new large trades in this desk/risk type
+FX / DV01,678557.84,678008.29,549.55,0.0008,OK,within tolerance — no review needed
+FX / Liquidity Gap,705978.8,705647.14,331.66,0.0005,OK,within tolerance — no review needed
+FX / VaR,504837.12,524105.43,-19268.31,-0.0368,OK,within tolerance — no review needed
+Liquidity Management / Concentration,888362.78,886774.76,1588.02,0.0018,OK,within tolerance — no review needed
+Liquidity Management / DV01,487049.04,478831.28,8217.76,0.0172,OK,within tolerance — no review needed
+Liquidity Management / Liquidity Gap,515928.72,533874.27,-17945.55,-0.0336,OK,within tolerance — no review needed
+Liquidity Management / VaR,571740.38,590941.77,-19201.39,-0.0325,OK,within tolerance — no review needed
+Rates / Concentration,273952.71,263666.38,10286.33,0.039,OK,within tolerance — no review needed
+Rates / DV01,832804.4,816632.68,16171.72,0.0198,OK,within tolerance — no review needed
+Rates / Liquidity Gap,433766.4,439205.6,-5439.2,-0.0124,OK,within tolerance — no review needed
+Rates / VaR,19496374.1,1398071.87,18098302.23,12.9452,REVIEW,review: movement past threshold AND limit breach — check new large trades in this desk/risk type
+Secured Funding / Concentration,1259599.24,1275552.49,-15953.25,-0.0125,OK,within tolerance — no review needed
+Secured Funding / DV01,1047647.29,1050291.83,-2644.54,-0.0025,OK,within tolerance — no review needed
+Secured Funding / Liquidity Gap,436450.61,421857.28,14593.33,0.0346,OK,within tolerance — no review needed
+Secured Funding / VaR,447049.56,460774.16,-13724.6,-0.0298,OK,within tolerance — no review needed

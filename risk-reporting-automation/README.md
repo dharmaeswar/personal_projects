@@ -144,6 +144,37 @@ second-line counterpart to the market-risk reporting above:
 Run output adds `reports/crr_review.txt`, `crr_portfolio.csv`,
 `crr_kri.csv`, `crr_data_quality.csv` and `crr_lineage.csv`.
 
+## Regulatory report production — FRB / FFIEC / U.S. Treasury style (added Dec 2026)
+
+`risk_reporting/regulatory.py` plus `run_regulatory_report.py` turn the
+same synthetic positions, limits and stress results into a filing pack
+of the kind a wholesale-banking finance team produces for U.S.
+regulators:
+
+- **Schedules** — 28 reporting lines: Schedule A exposures by desk,
+  Schedule B limit utilisation by desk and risk type, Schedule C
+  liquidity coverage by scenario. Every line is built from source data;
+  invalid rows (negative exposures, desks with no limit) are
+  quarantined and never reach a schedule.
+- **Prior-period variance analysis** — each of the 20 desk/risk-type
+  lines is compared with the prior period (same trades, small seeded
+  movement, without this period's new large trades). Lines moving past
+  10% or $1m are flagged REVIEW with a plain-language driver. In the
+  seeded run exactly 2 lines flag: Rates/VaR (+1294.5%) and
+  FX/Concentration (+1712.0%), both also limit breaches — the new large
+  trades behind them are named as the driver.
+- **Data lineage** — every schedule field maps to its source table and
+  column, transformation and owner, so any number traces back.
+- **Process map** — the 8 production steps in order (ingest, validate,
+  aggregate, reconcile, variance review, exception review, sign-off,
+  file/distribute), each with an owner and the control that gates it.
+- **Reconciliation** — Python aggregates must match the SQL aggregates
+  exactly before the pack can proceed (zero-mismatch gate).
+
+Run output adds `reports/regulatory_report.txt`,
+`regulatory_schedules.csv`, `variance_analysis.csv`,
+`data_lineage.csv` and `process_map.csv` (all open in Excel).
+
 ## What it validates
 
 - **Completeness**: every position has a desk, risk type, and exposure.
@@ -185,6 +216,7 @@ Liquidity stress (coverage ratio = liquid assets / stressed outflows):
 pip install -r requirements.txt   # pytest only; everything else is stdlib
 python run_report.py
 python run_crr_review.py
+python run_regulatory_report.py   # FRB / FFIEC / Treasury-style filing pack
 python -m pytest -q
 ```
 
@@ -216,10 +248,12 @@ risk_reporting/
   workflow.py    exception queue, sign-off checklist, scheduled-run summary
   ai_monitor.py  utilisation anomaly detection, exception triage
   crr_review.py  CRR loan-portfolio monitoring, lineage, KRIs, AI drafts
+  regulatory.py  FRB / FFIEC / Treasury-style schedules, variance, lineage
   fpa.py         FP&A forecasting, expense plans, variance, business cases
 run_report.py    runner
 run_crr_review.py    CRR reporting runner
-tests/           65 pytest tests (49 existing + 16 CRR)
+run_regulatory_report.py   regulatory filing-pack runner
+tests/           72 pytest tests (49 existing + 16 CRR + 7 regulatory)
 ```
 
 ## Honest limits

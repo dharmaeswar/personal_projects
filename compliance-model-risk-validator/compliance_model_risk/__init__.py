@@ -8,15 +8,9 @@ All data is synthetic and seeded.
 
 from .data import generate_alert_book, generate_monitoring_book
 from .alert_model import train_champion, train_challenger, train_benchmark
+from .attribution import attribution_table, key_driver, permutation_importance, sensitivity_bump
 from .outcomes import outcomes_summary, decile_capture, calibration_by_decile
 from .threshold import threshold_table, review_burden
-from .limitation_impact import (
-    coefficient_standard_errors,
-    limitation_impact,
-    perturbed_scores,
-    scenario_table,
-    shift_feature,
-)
 from .monitoring import psi, mean_drift_pct
 from .fairness import flag_rates_by_group, disparate_impact_ratio, equal_opportunity_gap
 from .governance import ModelInventory, validation_cadence_days
@@ -33,14 +27,13 @@ __all__ = [
     "train_champion",
     "train_challenger",
     "train_benchmark",
+    "attribution_table",
+    "key_driver",
+    "permutation_importance",
+    "sensitivity_bump",
     "outcomes_summary",
     "decile_capture",
     "calibration_by_decile",
-    "coefficient_standard_errors",
-    "limitation_impact",
-    "perturbed_scores",
-    "scenario_table",
-    "shift_feature",
     "threshold_table",
     "review_burden",
     "psi",

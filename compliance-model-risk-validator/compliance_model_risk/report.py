@@ -4,12 +4,12 @@ the model owner and the Model Risk Office.
 """
 
 from .alert_model import predict_scores
+from .attribution import attribution_table, key_driver
 from .fairness import (
     disparate_impact_ratio,
     equal_opportunity_gap,
     flag_rates_by_group,
 )
-from .limitation_impact import scenario_table
 from .monitoring import mean_drift_pct, psi
 from .outcomes import calibration_by_decile, decile_capture, outcomes_summary
 from .sr117 import (
@@ -49,6 +49,14 @@ def build_report(train, test, later, champion, challenger, benchmark, inventory,
         findings.append("PSI at or above 0.25 — material score drift since validation.")
     if outcomes["champion"]["roc_auc"] < outcomes["challenger"]["roc_auc"] - 0.03:
         findings.append("Challenger beats champion ROC-AUC by more than 0.03 — consider challenger promotion.")
+    attribution = attribution_table(champion, test, y_test)
+    total_drop = sum(r["auc_drop"] for r in attribution)
+    if total_drop > 0 and attribution[0]["auc_drop"] / total_drop > 0.5:
+        findings.append(
+            f"Single input dominates the champion: {attribution[0]['feature']} carries "
+            f"{100.0 * attribution[0]['auc_drop'] / total_drop:.0f}% of the permutation AUC "
+            "drop — challenge its data quality and coefficient stability."
+        )
     if conceptual_checks is None:
         conceptual_checks = {c: True for c in CONCEPTUAL_CHECKS}
     sr117 = sr117_assessment(
@@ -70,7 +78,6 @@ def build_report(train, test, later, champion, challenger, benchmark, inventory,
         "sr117": sr117,
         "threshold": threshold,
         "outcomes": outcomes,
-        "limitation_impact": scenario_table(y_test, champion, test, threshold, train=train),
         "decile_capture": decile_capture(y_test, scores["champion"]),
         "calibration": calibration_by_decile(y_test, scores["champion"]),
         "threshold_table": threshold_table(y_test, scores["champion"]),
@@ -79,6 +86,8 @@ def build_report(train, test, later, champion, challenger, benchmark, inventory,
         ),
         "psi": psi(scores["champion"], later_scores),
         "score_mean_drift_pct": mean_drift_pct(scores["champion"], later_scores),
+        "attribution": attribution,
+        "key_driver": key_driver(attribution),
         "flag_rates": flag_rates,
         "disparate_impact_ratio": disparate_impact_ratio(flag_rates),
         "equal_opportunity_gap": equal_opportunity_gap(flag_rates),
@@ -100,14 +109,6 @@ def render_text(report):
             f"precision {o['precision']:.3f}  recall {o['recall']:.3f}  F1 {o['f1']:.3f}"
         )
     lines.append("")
-    lines.append("Limitation impact (champion, how outcomes move when assumptions break):")
-    for row in report["limitation_impact"]:
-        alerts = f"{row['alerts']:5d} alerts" if row["alerts"] is not None else "alerts n/a    "
-        lines.append(
-            f"  {row['scenario'][:42]:42s} ROC-AUC {row['roc_auc']:.3f}  "
-            f"recall {row['recall']:.3f}  {alerts}  dRecall {row['delta_recall']:+.3f}"
-        )
-    lines.append("")
     lines.append("Decile capture (champion, decile 10 = highest scored):")
     for d in report["decile_capture"]:
         lines.append(
@@ -127,6 +128,14 @@ def render_text(report):
         f"  Review burden at t={report['threshold']}: {b['alerts']} alerts, "
         f"{b['review_hours']} hours, {b['team_days']} team-days"
     )
+    lines.append("")
+    lines.append(f"Sensitivity & attribution (champion, key driver: {report['key_driver']}):")
+    for r in report["attribution"]:
+        lines.append(
+            f"  {r['feature']:22s} AUC drop {r['auc_drop']:.4f} "
+            f"(base {r['base_auc']:.3f} -> {r['permuted_auc']:.3f}), "
+            f"mean score change {r['mean_score_change']:+.4f} per +{r['shift']} shift"
+        )
     lines.append("")
     lines.append(
         f"Monitoring: PSI {report['psi']:.3f}, score mean drift "

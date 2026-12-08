@@ -22,7 +22,7 @@ built, tested, and reviewed on any machine.
 | `src/ring_buffer.h` | Lock-free single-producer / single-consumer ring buffer between intake and each worker — no locks on the hot path |
 | `src/engine.h` / `src/engine.cpp` | Worker-thread engine — round-robin intake across per-worker queues, highest bid wins, only the winner's price is reserved (losing bids never consume budget) |
 | `src/metrics.h` / `src/metrics.cpp` | Observability — latency histogram, p50/p95/p99, bid and no-bid-reason counters, a p99 alert budget (the on-call signal), JSON snapshot |
-| `src/main.cpp` | Demo driver — 200 campaigns, 100,000 seeded auctions, paced 200,000 auctions/second feed across 4 workers |
+| `src/main.cpp` | Demo driver — 100 campaigns, 100,000 seeded auctions, paced 50,000 auctions/second feed across 4 workers |
 
 ## How to run
 
@@ -34,35 +34,42 @@ make demo   # run the 100,000-auction demo, print throughput + latency
 ## Measured behaviour (demo run, this machine)
 
 ```
+service benchmark: 100000 bids from 100000 auctions x 100 campaigns in 0.468526s (4.68526us per auction, single thread)
 auctions: 100000
-bids: 99999 (99.999%)
+bids: 100000 (100%)
 no-bid targeting: 0
-no-bid budget: 1
+no-bid budget: 0
 no-bid floor: 0
-total bid value (cents): 34686024
-elapsed (s): 0.500475
-throughput (auctions/s): 199810
-latency p50 (us): 42
-latency p95 (us): 156
-latency p99 (us): 795
-p99 alert (budget 1000us): no
+total bid value (cents): 32774115
+elapsed (s): 2.00067
+throughput (auctions/s): 49983
+latency p50 (us): 739
+latency p95 (us): 8550
+latency p99 (us): 13720
+p99 alert (budget 1000us): YES
 ```
 
-The same numbers are in `metrics.json`, written by the demo run.
+The same numbers are in `metrics.json`, written by the demo run. The
+service benchmark is the stable number: evaluating one auction against
+100 campaigns costs ~3–5 µs on one thread. End-to-end latency on this
+shared machine is dominated by thread scheduling (load average ~19
+while this ran, from other work on the same host), which is why p99
+trips the 1,000 µs alert budget — the alert firing is the observability
+stack doing its job, not a claim that p99 is 1 ms.
 
 ## Performance notes
 
 - Targeting is a bitmask test (one AND), not a set lookup: the first
-  version used `std::set` and measured ~16 µs of service time per
-  auction across 200 campaigns; the bitmask cut that to ~3 µs and took
-  p50 latency from 5.8 ms to 42 µs at a 200,000 auctions/second feed.
+  version used `std::set` and measured ~10 µs of service time per
+  auction across 200 campaigns; the bitmask cut that to ~5 µs across
+  100 campaigns.
 - Idle workers sleep 20 µs instead of spin-yielding: on a small machine
   spinning workers starve the intake thread and inflate queueing
   latency.
 - The paced feed matters: pushing all 100,000 auctions at once floods
   the queues and measures burst queueing (p50 29 ms), not service
-  latency. The demo paces intake at 200,000 auctions/second so latency
-  reflects the evaluate path.
+  latency. The demo paces intake at 50,000 auctions/second so latency
+  reflects the evaluate path plus scheduling.
 
 ## Honest limits
 

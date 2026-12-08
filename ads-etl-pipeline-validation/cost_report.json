@@ -1,0 +1,78 @@
+{
+  "rates": {
+    "scan_rate_per_tb": 5.0,
+    "compute_rate_per_hour": 0.4,
+    "storage_rate_per_gb_month": 0.023
+  },
+  "stages": [
+    {
+      "name": "bronze load",
+      "rows_scanned": 254,
+      "bytes_per_row": 170.2,
+      "compute_seconds": 0.0027,
+      "partitions_total": 1,
+      "partitions_scanned": 1,
+      "scan_cost": 1.97e-07,
+      "compute_cost": 2.99e-07,
+      "total_cost": 4.96e-07
+    },
+    {
+      "name": "bronze checks",
+      "rows_scanned": 254,
+      "bytes_per_row": 170.2,
+      "compute_seconds": 0.0005,
+      "partitions_total": 1,
+      "partitions_scanned": 1,
+      "scan_cost": 1.97e-07,
+      "compute_cost": 5.6e-08,
+      "total_cost": 2.53e-07
+    },
+    {
+      "name": "silver build",
+      "rows_scanned": 254,
+      "bytes_per_row": 170.2,
+      "compute_seconds": 0.0033,
+      "partitions_total": 1,
+      "partitions_scanned": 1,
+      "scan_cost": 1.97e-07,
+      "compute_cost": 3.68e-07,
+      "total_cost": 5.64e-07
+    },
+    {
+      "name": "gold build",
+      "rows_scanned": 240,
+      "bytes_per_row": 190.2,
+      "compute_seconds": 0.0026,
+      "partitions_total": 50,
+      "partitions_scanned": 50,
+      "scan_cost": 2.08e-07,
+      "compute_cost": 2.89e-07,
+      "total_cost": 4.96e-07
+    }
+  ],
+  "total_scan_cost": 7.97e-07,
+  "total_compute_cost": 1.012e-06,
+  "total_cost": 1.809e-06,
+  "recommendations": [
+    "gold build scans all 50 partitions \u2014 partition-prune the read to the dates the query needs; a 5-partition slice (10% of the table) would save about $0.000000187 of scan cost per run.",
+    "Quarantine rate is 5.5% (14 of 254 bronze rows) \u2014 quarantined rows are scanned, checked, stored, then reworked by hand, so fix the worst source violation instead of paying for it twice.",
+    "Most expensive stage is silver build at $0.000000564 per run (31% of the pipeline) \u2014 optimise here first."
+  ],
+  "gold_refresh": {
+    "full_cost": 4.96e-07,
+    "incremental_cost": 9.5e-08,
+    "savings": 4.01e-07,
+    "savings_pct": 0.8083,
+    "changed_rows": 46,
+    "total_rows": 240,
+    "recommendation": "incremental"
+  },
+  "scale_note": {
+    "events_per_day": 10000000,
+    "scale_factor": 39370.1,
+    "scaled_total_cost_per_run": 0.07,
+    "scaled_incremental_savings_per_run": 0.02,
+    "note": "Linear extrapolation of the measured 254-event run, not a measured run."
+  },
+  "gold_bytes_per_row": 131.0
+}

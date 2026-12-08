@@ -1,0 +1,16 @@
+Pipeline cost (illustrative planning rates, not a cloud bill):
+  bronze load: 254 rows scanned, 0.000000 TB, 0.003s compute — scan $0.000000197, compute $0.000000299, total $0.000000496
+  bronze checks: 254 rows scanned, 0.000000 TB, 0.001s compute — scan $0.000000197, compute $0.000000056, total $0.000000253
+  silver build: 254 rows scanned, 0.000000 TB, 0.003s compute — scan $0.000000197, compute $0.000000368, total $0.000000564
+  gold build: 240 rows scanned, 0.000000 TB, 0.003s compute — scan $0.000000208, compute $0.000000289, total $0.000000496
+  total scan cost: $0.000000797
+  total compute cost: $0.000001012
+  total pipeline cost per run: $0.000001809
+Recommendations:
+  - gold build scans all 50 partitions — partition-prune the read to the dates the query needs; a 5-partition slice (10% of the table) would save about $0.000000187 of scan cost per run.
+  - Quarantine rate is 5.5% (14 of 254 bronze rows) — quarantined rows are scanned, checked, stored, then reworked by hand, so fix the worst source violation instead of paying for it twice.
+  - Most expensive stage is silver build at $0.000000564 per run (31% of the pipeline) — optimise here first.
+
+Gold refresh: full rebuild scans 240 silver rows ($0.000000496); an incremental rebuild over the last 7 days scans 46 changed rows ($0.000000095) — saves $0.000000401 (81%) per run, so the recommendation is: incremental.
+Partition pruning: gold is partitioned by event_date (50 partitions); a 7-day dashboard query that prunes to 7 partitions pays for 7/50 of a full scan.
+Scale note: at 10,000,000 events/day (linear extrapolation of this measured run, x39,370), the pipeline would cost $0.07 per run, and the incremental gold refresh would save $0.02 per run over a full rebuild.

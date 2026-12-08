@@ -112,6 +112,7 @@ pip install -r requirements.txt   # pytest only; everything else is stdlib
 python run_pipeline.py
 python run_agent.py
 python run_engagement_pipeline.py
+python run_cost.py
 python -m pytest -q
 ```
 
@@ -133,12 +134,15 @@ ads_etl/
   pipeline.py    bronze -> silver -> gold in SQLite, lineage, transaction log
   api_extract.py paginated API extraction: cursor pages, retry/backoff, dedup
   monitoring.py  per-stage timings, failure/late rates, throughput
+  cost.py        cost model: scan/compute pricing, partition-pruning
+                 savings, full-vs-incremental refresh, recommendations
   privacy.py     minimum-cell-size gate for privacy-safe published aggregates
   report.py      renders validation_report.txt
 run_pipeline.py  runner
 run_api_extract.py runner: API extraction into bronze, writes api_extraction_report.json
 run_agent.py     runner: pipeline + data-ops agent, writes agent_report.*
-tests/           120 pytest tests
+run_cost.py      runner: pipeline + cost model, writes cost_report.*
+tests/           181 pytest tests
 ```
 
 ## ML infrastructure — feature serving (new, Dec 2026)
@@ -304,6 +308,45 @@ Sample run (`python run_ctv_pipeline.py`): 7 impressions in, 4 clean,
 $150), 2 unattributed (outside the lookback window / no impression).
 Full suite: 161 tests passing (132 existing + 29 CTV tests).
 
+## Cost optimization for data workloads (new, Dec 8, 2026)
+
+Built for a Big Data Engineer role at Comcast FreeWheel (Req R450194),
+which lists monitoring, alerting, incident response, performance
+tuning, and cost optimization for data workloads as a required
+qualification: `ads_etl/cost.py` prices a pipeline run and recommends
+where the money goes (run with `python run_cost.py`, report in
+`cost_report.txt` and `cost_report.json`).
+
+- **Cost model** — each stage is priced from measured inputs (rows
+  scanned, bytes per row measured from the real rows, wall-clock
+  compute seconds) times explicit unit rates. The rates are
+  illustrative planning defaults, stated in the code — not a vendor
+  price list — and can be replaced with real rates.
+- **Partition pruning** — gold is partitioned by `event_date` (50
+  partitions on the seeded run); a 7-day dashboard query that prunes
+  to 7 partitions pays for 7/50 of a full scan, and the model prices
+  the saving.
+- **Full vs incremental refresh** — `compare_refresh` prices a full
+  gold rebuild against an incremental rebuild over the changed rows
+  and recommends incremental when it saves 20% or more.
+- **Recommendations** — rule-based, from the measured run: push a
+  filter upstream when a stage drops over 20% of what it scans, prune
+  a full-partition scan, fix the source when the quarantine rate tops
+  5% (quarantined rows are scanned, checked, stored, then reworked by
+  hand), and name the priciest stage first.
+
+Sample run (`python run_cost.py`): 254 bronze rows, 240 silver rows,
+14 quarantined (5.5%), 193 gold groups; pipeline cost per run
+$0.000001809 at the illustrative rates (the seeded run is tiny, so
+absolute dollars are fractions of a cent — the ratios are the point);
+an incremental gold refresh over the last 7 days (46 of 240 rows)
+saves 81% over a full rebuild, and a 7-day pruned read pays 7/50 of a
+full scan. Linearly extrapolated to 10,000,000 events/day the run
+would cost $0.07, with the incremental refresh saving $0.02 per run —
+labelled as an extrapolation, not a measured run. 20 new tests cover
+the arithmetic, pruning, refresh comparison, recommendations, and
+report reconciliation. Full suite: 181 tests passing (161 before this update + 20).
+
 ## Honest limits
 
 - The API source is simulated in-process (seeded, deterministic): it
@@ -331,3 +374,7 @@ Full suite: 161 tests passing (132 existing + 29 CTV tests).
   no Go, TypeScript/React, or real AWS (DynamoDB, Lambda, SQS,
   Kinesis) is used, and the latency numbers are measured on this
   machine, not on a live fleet.
+- The cost model prices a 254-row seeded run with illustrative rates:
+  absolute dollars are fractions of a cent and the 10M-events/day
+  figure is a linear extrapolation, not a measured run. It proves the
+  pricing and recommendation logic, not a real cloud bill.

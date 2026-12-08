@@ -65,24 +65,11 @@ built, not sent.
   human-approval gate — a consequential step (write, deploy, send) is
   skipped, never executed, until a human approves that step id. Unknown
   tools and missing scopes block the step with a named reason.
-- **Context engineering** (`src/context.ts`) — prompt management (a
-  versioned registry with pinning, so a workflow keeps its tested prompt
-  after newer versions land), context retrieval (keyword-ranked local
-  sources, no embeddings, no network), knowledge packaging (best-first
-  into an explicit character budget, with a manifest of what was dropped
-  so the caller sees what the model never saw), and evaluation (a
-  caller-supplied candidate function scored against cases with expected
-  and forbidden substrings, pass rate reported per case).
-- **CI/CD integration** (`src/cicd.ts`) — one `ciGate` call runs the
-  review, the generated-code verification and the prompt evaluation for a
-  change and returns a single verdict with a CI exit code (0 pass, 1
-  needs review, 2 block) plus a JSON review-hook payload to post back to
-  the review system. The module makes no network call itself.
 
 ## Run it
 
 ```bash
-node --test tests/*.test.ts   # 53 tests, zero dependencies
+node --test tests/*.test.ts   # 41 tests, zero dependencies
 node run_demo.ts              # sample change with a secret in it, plus a quickstart and a feedback backlog
 node src/cli.ts analyze examples/sample.diff --owners examples/owners.json --prompt
 ```
@@ -95,17 +82,13 @@ step, no dependencies to install).
 The JD asks for clean, scalable, reusable code with code reviews and unit
 testing, plus experience integrating AI into work processes. This project
 answers both halves directly: the deterministic layer is the reusable,
-tested engineering (53 tests, every rule and verdict pinned), and the
+tested engineering (41 tests, every rule and verdict pinned), and the
 prompt layer is the AI integration — structured, grounded, and honest
 about what the model may and may not claim. The verification layer adds
 the third JD skill verbatim — provenance, licensing, correctness,
 maintainability, security, test adequacy and architectural fit of
 generated code — and the agent workflow adds the agent-application half:
 tool integrations, workflow, memory, and a human-approval gate. The
-context-engineering module adds the fourth: versioned prompt
-management, context retrieval, budgeted knowledge packaging, and
-deterministic prompt evaluation; the CI/CD gate wires all of it into a
-single verdict and exit code a pipeline step can run. The
 quickstart generator and the feedback backlog are the DevEx half: they
 measure and shorten the path from a developer's first API call to
 production.

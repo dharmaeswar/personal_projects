@@ -61,28 +61,3 @@ const workflow = runAgentWorkflow(
 );
 for (const trace of workflow.traces) console.log(`  ${trace.stepId}: ${trace.status} — ${trace.reason}`);
 console.log("  (the patch step stays skipped until a human approves it; re-run with approvals: new Set([\"patch\"]))");
-
-console.log("\n--- Context engineering: prompt registry, retrieval, packaging, evaluation ---\n");
-import { PromptRegistry, retrieveContext, packageKnowledge, evaluatePrompt } from "./src/context.ts";
-import { ciGate } from "./src/cicd.ts";
-const registry = new PromptRegistry();
-registry.register("review", "Review {file} for risk. Cite file:line.", "first version");
-registry.register("review", "Review {file} for risk. Cite file:line. Do not invent issues.", "added anti-invention rule");
-registry.pin("review", 1);
-console.log(`Active prompt v${registry.active("review")?.version}: ${registry.render("review", { file: "src/pay.ts" })}`);
-const sources = [
-  { id: "ci-guide", title: "CI pipeline guide", text: "The CI pipeline runs tests and builds on every push." },
-  { id: "billing", title: "Billing notes", text: "Invoices are generated monthly for subscribers." },
-];
-const ranked = retrieveContext("CI pipeline", sources);
-const pack = packageKnowledge(ranked, 200);
-console.log(`Retrieved ${ranked.length} source(s); packaged ${pack.included.length}, dropped ${pack.dropped.length} (${pack.usedChars}/${pack.budgetChars} chars).`);
-const evalResult = evaluatePrompt(
-  [{ id: "cite", input: "review pay.ts", expect: ["pay.ts", "APPROVE"] }],
-  () => "pay.ts reviewed. APPROVE",
-);
-console.log(`Prompt eval: ${evalResult.passed}/${evalResult.passed + evalResult.failed} passed.`);
-
-console.log("\n--- CI gate: one verdict and exit code for the pipeline ---\n");
-const gate = ciGate(diff, { verification: { provenance: "github-copilot", declaredLicenses: ["MIT"] } });
-console.log(`Gate: ${gate.verdict} (exit ${gate.exitCode}) — ${gate.summary}`);

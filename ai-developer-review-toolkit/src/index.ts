@@ -18,7 +18,3 @@ export { verifyGeneratedCode } from "./verification.ts";
 export type { Provenance, VerificationVerdict, VerificationCheck, VerificationInput, VerificationResult, CheckStatus } from "./verification.ts";
 export { AgentMemory, runAgentWorkflow } from "./agent_workflow.ts";
 export type { AgentTool, WorkflowStep, StepStatus, StepTrace, WorkflowResult, WorkflowOptions } from "./agent_workflow.ts";
-export { PromptRegistry, retrieveContext, packageKnowledge, evaluatePrompt } from "./context.ts";
-export type { PromptVersion, ContextSource, RetrievedContext, KnowledgePack, EvalCase, EvalCaseResult, EvalResult } from "./context.ts";
-export { ciGate, reviewHookPayload } from "./cicd.ts";
-export type { GateVerdict, CiGateOptions, CiGateResult } from "./cicd.ts";

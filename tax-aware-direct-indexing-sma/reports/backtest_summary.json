@@ -1,0 +1,16 @@
+{
+  "seed": 42,
+  "initial_capital": 1000000.0,
+  "final_value": 1031228.55,
+  "pre_tax_return": 0.0312,
+  "after_tax_return": 0.0483,
+  "tax_alpha": 0.0171,
+  "tracking_error": 0.0064,
+  "realized_loss_harvested": 71100.41,
+  "realized_gain": 13143.93,
+  "wash_sale_disallowed": 0.0,
+  "harvest_count": 30,
+  "rebalance_trade_count": 29,
+  "one_way_turnover_dollars": 886006.77,
+  "turnover_pct_of_capital": 0.886
+}

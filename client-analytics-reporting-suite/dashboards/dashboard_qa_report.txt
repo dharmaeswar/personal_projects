@@ -1,0 +1,13 @@
+Dashboard QA report
+Checks passed: YES
+KPIs in spec: 6
+
+Consistency issues:
+  - none
+
+Query timings (seconds):
+  - monthly_volume: 0.0003s
+  - channel_volume: 0.0002s
+
+Performance findings:
+  - none

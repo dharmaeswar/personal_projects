@@ -1,0 +1,7 @@
+kpi,definition,grain,audience,refresh,filters
+Total Volume,Sum of valid transaction amounts,month,business users,weekly,"channel, segment"
+Transaction Count,Count of valid transactions,month,business users,weekly,"channel, segment"
+Average Ticket,Total volume / transaction count,month,business users,weekly,"channel, segment"
+Active Accounts,Distinct accounts with a valid transaction,month,business users,weekly,channel
+MoM Volume Change %,"Volume change vs previous month, in percent",month,business users,weekly,channel
+Channel Share %,"Channel volume / total volume, in percent",channel,business users,weekly,segment

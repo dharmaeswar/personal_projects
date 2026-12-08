@@ -44,6 +44,19 @@ affiliation with Bank of America or any real company.
   mismatch. This module produces model-ready CSVs and measure
   definitions; it does not open or drive Power BI or any BI product.
 
+- **Dashboard QA** (`client_analytics/dashboard_qa.py`, added Dec 8, 2026
+  for a Business Analytics Advisor role) — the design, test and tuning
+  step after a dashboard is built: a written dashboard spec
+  (`dashboards/dashboard_spec.csv`) naming each KPI's definition, grain,
+  audience, refresh cadence and filters; automated consistency checks
+  that monthly and channel KPI totals reconcile, average tickets and
+  month-over-month changes recompute, and no negative volumes reach the
+  dashboard — the run fails on any mismatch; and timing of the two core
+  KPI SQL queries against a 2-second budget, reported in
+  `dashboards/dashboard_qa_report.txt` as a performance finding. This
+  module tests the CSV/HTML dashboard this suite produces and the SQL
+  behind it; it does not open or drive Tableau or any other BI product.
+
 ## What it validates
 
 - **Completeness**: every transaction has an amount, account and month.

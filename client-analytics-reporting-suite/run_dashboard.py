@@ -11,8 +11,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from client_analytics import (analysis, bi_measures, brief, dashboard, data,
-                            ingest, report, service_kpis, validate)
+from client_analytics import (analysis, bi_measures, brief, dashboard, dashboard_qa,
+                            data, ingest, report, service_kpis, validate)
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE, "client_analytics.db")
@@ -50,6 +50,16 @@ def main():
         return 1
     files = dashboard.build(OUT_DIR, monthly, channels, top, ops,
                             exceptions, mismatches)
+    qa = dashboard_qa.run_qa(conn, monthly, channels)
+    qa_path = dashboard_qa.write_qa_report(
+        os.path.join(OUT_DIR, "dashboard_qa_report.txt"), qa)
+    spec_path = dashboard_qa.write_spec_csv(
+        os.path.join(OUT_DIR, "dashboard_spec.csv"))
+    if not qa["checks_passed"]:
+        print(f"DASHBOARD QA FAILED: {len(qa['issues'])} issues", file=sys.stderr)
+        for i in qa["issues"]:
+            print(" ", i, file=sys.stderr)
+        return 1
     star_files = bi_measures.export_star_schema(
         conn, valid, os.path.join(OUT_DIR, "star_schema"))
     measure_files = bi_measures.write_measures_csv(measures, OUT_DIR)
@@ -72,6 +82,10 @@ def main():
         svc_overall, svc_by_cat, svc_exceptions)
     svc_files = service_kpis.write_outputs(OUT_DIR, svc_by_cat, svc_summary)
     print(summary)
+    print(f"Dashboard QA: {'PASS' if qa['checks_passed'] else 'FAIL'}; "
+          f"report: {qa_path}; spec: {spec_path}; "
+          f"query timings: {', '.join(t['query'] + '=' + str(t['seconds']) + 's' for t in qa['query_timings'])}; "
+          f"performance findings: {len(qa['performance_findings'])}.")
     print(f"Dashboard files written to {OUT_DIR}: {', '.join(files)}")
     print(f"Star schema files: {', '.join(star_files)}; "
           f"measure files: {', '.join(measure_files)}")

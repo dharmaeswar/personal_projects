@@ -124,12 +124,38 @@ trigger feed that turns audience membership into journey events.
 - Tests: 6 new pytest tests (entered, second-batch-only entrant, exit,
   missing-profile quarantine, deterministic event IDs, JSONL round-trip).
 
+## Added for the T-Mobile T-Ads Senior Software Engineer, Platform role (Dec 8, 2026)
+
+T-Ads needs a Senior Software Engineer on its Platform team to design,
+implement, and deploy scalable software, cloud, and identity solutions
+— microservices, public cloud, CI/CD, and infrastructure as code, with
+tests driving quality deliverables. This project already was the
+identity layer for an ad platform with a JSON-API microservice and AWS /
+Terraform deploy notes; the addition is the CI/CD gate the posting
+names that it lacked.
+
+- **CI gate** (`scripts/ci_gate.py`) — the one command a pipeline step
+  runs before a deploy, standard library only. Three gates, one
+  PASS/FAIL line each, exit 0 only when all pass: (1) unit tests —
+  runs the full pytest suite and requires a clean `N passed` summary;
+  (2) API smoke — boots the real service on an ephemeral port and
+  proves `GET /health` answers `{"status": "ok"}`, `POST /events`
+  ingests a 2-event cross-device batch, `GET /identities/maid/m-900`
+  resolves the merged cluster, and `GET /metrics` returns live
+  counters; (3) demo — `run_demo.py` exits 0. A failing gate fails
+  the build instead of shipping a broken service.
+- Tests: 9 new pytest tests (pytest-summary parsing incl. failure and
+  error lines, endpoint probe pass/fail/unreachable against a local
+  throwaway server, gate-summary exit codes). Full suite: 61 tests,
+  all passing; `python scripts/ci_gate.py` reports CI GATE: PASS (3/3
+  gates).
+
 ## Run it
 
 ```bash
 python run_demo.py            # synthetic cross-device scenario
 python -m identity_service.api  # API on http://127.0.0.1:8080
-pytest                        # full test suite (52 tests, all passing)
+pytest                        # full test suite (61 tests, all passing)
 cd frontend && npm install && npm test   # 4 frontend tests, all passing
 npm run dev                   # Vite dev server on :5173, proxies API to :8080
 npm run build                 # production build into frontend/dist/

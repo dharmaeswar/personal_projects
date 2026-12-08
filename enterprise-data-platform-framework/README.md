@@ -15,6 +15,58 @@ files, the "S3 / Glue / Step Functions / EventBridge" pieces are
 local stand-ins that name the AWS service they mirror, and the README
 says so wherever the mapping is made. Standard library only.
 
+## American Express update (Dec 8, 2026) — Senior Data Engineer, AI & Intelligent Payment Platforms (Req 26013159, Phoenix AZ / Palo Alto CA)
+
+Updated for **American Express — Senior Data Engineer, AI & Intelligent
+Payment Platforms**: the posting asks for highly scalable, resilient,
+low-latency data platforms for payment workloads, real-time streaming
+pipelines, AI-ready architectures for ML / Generative AI / real-time
+intelligence, LLMs, RAG, embeddings, vector search and AI agents,
+microservices and event-driven architectures, cloud-native delivery with
+CI/CD and observability, and Responsible AI governance (privacy,
+security, explainability, model evaluation, controls). The new
+`data_platform/ai_payments.py` module is that AI-ready payment platform,
+and `run_ai_payments_demo.py` runs it end to end:
+
+- **Streaming payment events** — 200 seeded synthetic authorization
+  events (card, merchant category, amount, currency, channel, country,
+  risk score) flow through validation into the platform; 196 valid, 4
+  quarantined (negative amount, missing card id, duplicate auth id,
+  future timestamp) — quarantined, never dropped silently.
+- **AI-ready feature marts** — per-card 24h features in SQLite
+  (`dim_card`, `fact_auth`, `card_features_24h`): transaction count,
+  total spend, average amount, distinct merchant categories,
+  cross-border share, max amount. Every feature row carries
+  `source_event_count` and `transform_version` so a model consumer can
+  trace any feature back to the events and code that produced it.
+- **Embeddings + vector search (RAG retrieval)** — a deterministic
+  hashed-embedding vector index over 8 seeded payment-product docs
+  (tokenization, real-time auth, fraud signals, chargebacks,
+  installments, rewards, contactless, cross-border). `retrieve` returns
+  the top-3 docs by cosine similarity.
+- **Retrieval evaluation (LLMOps)** — a 6-question seeded harness
+  reports recall@3 = 1.0 and MRR = 0.8889 for the local index.
+- **Responsible AI governance** — a PII scan flags a planted payload
+  carrying a full 16-digit card number, masks it as `<PAN-REDACTED>`,
+  and reports it; the governance record also covers quarantine reasons,
+  retrieval metrics, and explainability coverage.
+- **CI/CD** — the Jenkinsfile runs the full suite and the AI payments
+  demo and archives `ai_payments_outputs/`.
+
+Run it: `python run_ai_payments_demo.py` — 200 events, 196 valid, 4
+quarantined, 40 cards in the feature mart, recall@3 1.0, MRR 0.8889,
+1 PAN finding. Tests: `tests/test_ai_payments.py` (16 tests; full suite
+72 tests pass).
+
+Honest limits, stated plainly: no real American Express system, card,
+merchant, or transaction data is used; the stream, docs, and questions
+are synthetic. The vector index is a deterministic hashed embedding in
+pure Python — not a real vector database, embedding model, or LLM.
+No Kafka, Spark, Cassandra, Elasticsearch, Couchbase, or Redis is run
+here; the streaming and storage patterns are local models of them.
+NoSQL experience is a gap in the author's record (see the package
+NOTES.md) and is not claimed by this project.
+
 ## IQVIA update (Dec 8, 2026) — Software/Data Architect 2 (R1559809, Durham NC)
 
 Updated for **IQVIA — Software/Data Architect 2, IQVIA Laboratories,

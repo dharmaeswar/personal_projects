@@ -26,9 +26,14 @@ pipeline {
                 sh 'python3 run_lab_demo.py'
             }
         }
+        stage('Build AI payments demo') {
+            steps {
+                sh 'python3 run_ai_payments_demo.py'
+            }
+        }
         stage('Archive artifacts') {
             steps {
-                archiveArtifacts artifacts: 'lab_outputs/**', fingerprint: true
+                archiveArtifacts artifacts: 'lab_outputs/**,ai_payments_outputs/**', fingerprint: true
             }
         }
     }

@@ -1,0 +1,24 @@
+{
+  "sources": [
+    "seeded authorization stream (200 events)"
+  ],
+  "steps": [
+    "validate",
+    "quarantine",
+    "feature marts",
+    "vector index",
+    "retrieval eval",
+    "governance scan"
+  ],
+  "targets": [
+    "fact_auth",
+    "dim_card",
+    "card_features_24h"
+  ],
+  "row_counts": {
+    "cards": 40,
+    "fact_rows": 196,
+    "feature_rows": 40
+  },
+  "transform_version": "ai-payments-v1"
+}

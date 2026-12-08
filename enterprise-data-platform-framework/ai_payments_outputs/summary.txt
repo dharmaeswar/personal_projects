@@ -1,0 +1,13 @@
+AI-ready payment data platform demo
+events seeded: 200
+events valid: 196
+events quarantined: 4
+  quarantined AUTH-FAULT-NEG: non-positive amount -25.0
+  quarantined AUTH-FAULT-NOCARD: missing card_id
+  quarantined AUTH-1000: duplicate auth_id AUTH-1000
+  quarantined AUTH-FAULT-FUTURE: event_time 2026-12-02T12:00:00+00:00 is in the future
+feature mart cards: 40
+feature mart fact rows: 196
+retrieval recall@3: 1.0
+retrieval MRR: 0.8889
+PAN findings: 1

@@ -1,0 +1,184 @@
+{
+  "golden_records": [
+    {
+      "analyst_view_ssn": "1362e2fed495b66cb410eb381dbffbbe06f3ecb553016cb5d92cd743a0342b80",
+      "fields": {
+        "account_number": "ACCT-9001",
+        "date_of_birth": "1988-04-12",
+        "email": "alicia.gomez@example.com",
+        "full_name": "Alicia Gomez",
+        "phone": "555-010-1001",
+        "ssn": "123-45-6789"
+      },
+      "golden_id": "G-PG-301",
+      "match_reasons": [
+        "PG-301 ~ S3-201: fuzzy name + date-of-birth match",
+        "PG-301 ~ SF-101: fuzzy name + date-of-birth match",
+        "S3-201 ~ SF-101: exact ssn match"
+      ],
+      "provenance": {
+        "account_number": [
+          "Snowflake",
+          "SF-101"
+        ],
+        "date_of_birth": [
+          "Snowflake",
+          "SF-101"
+        ],
+        "email": [
+          "Snowflake",
+          "SF-101"
+        ],
+        "full_name": [
+          "Snowflake",
+          "SF-101"
+        ],
+        "phone": [
+          "Snowflake",
+          "SF-101"
+        ],
+        "ssn": [
+          "Snowflake",
+          "SF-101"
+        ]
+      },
+      "source_record_ids": [
+        "PG-301",
+        "S3-201",
+        "SF-101"
+      ]
+    },
+    {
+      "analyst_view_ssn": "cc617149a28a65025cd1c6a3c6d692d05365d74b27c21543ff45c48cd8c1cb89",
+      "fields": {
+        "account_number": "ACCT-9003",
+        "date_of_birth": "1975-11-30",
+        "email": "alicia.gomez1975@example.com",
+        "full_name": "Alicia Gomez",
+        "phone": "555-010-3003",
+        "ssn": "111-22-3333"
+      },
+      "golden_id": "G-PG-302",
+      "match_reasons": [],
+      "provenance": {
+        "account_number": [
+          "Postgres",
+          "PG-302"
+        ],
+        "date_of_birth": [
+          "Postgres",
+          "PG-302"
+        ],
+        "email": [
+          "Postgres",
+          "PG-302"
+        ],
+        "full_name": [
+          "Postgres",
+          "PG-302"
+        ],
+        "phone": [
+          "Postgres",
+          "PG-302"
+        ],
+        "ssn": [
+          "Postgres",
+          "PG-302"
+        ]
+      },
+      "source_record_ids": [
+        "PG-302"
+      ]
+    },
+    {
+      "analyst_view_ssn": "None",
+      "fields": {
+        "account_number": "ACCT-9004",
+        "date_of_birth": "1985-02-14",
+        "email": "dana.okafor@example.com",
+        "full_name": "Dana Okafor",
+        "phone": "555-010-4004"
+      },
+      "golden_id": "G-S3-202",
+      "match_reasons": [
+        "S3-202 ~ SF-103: exact account_number match"
+      ],
+      "provenance": {
+        "account_number": [
+          "Snowflake",
+          "SF-103"
+        ],
+        "date_of_birth": [
+          "Snowflake",
+          "SF-103"
+        ],
+        "email": [
+          "Snowflake",
+          "SF-103"
+        ],
+        "full_name": [
+          "Snowflake",
+          "SF-103"
+        ],
+        "phone": [
+          "Snowflake",
+          "SF-103"
+        ]
+      },
+      "source_record_ids": [
+        "S3-202",
+        "SF-103"
+      ]
+    },
+    {
+      "analyst_view_ssn": "2ceb1141112e52f86667af0fac2718faa4c8fdcabdc42bad6d0c589796399b99",
+      "fields": {
+        "account_number": "ACCT-9002",
+        "date_of_birth": "1991-07-23",
+        "email": "brian.chen@example.com",
+        "full_name": "Brian Chen",
+        "phone": "555-010-2002",
+        "ssn": "987-65-4321"
+      },
+      "golden_id": "G-SF-102",
+      "match_reasons": [],
+      "provenance": {
+        "account_number": [
+          "Snowflake",
+          "SF-102"
+        ],
+        "date_of_birth": [
+          "Snowflake",
+          "SF-102"
+        ],
+        "email": [
+          "Snowflake",
+          "SF-102"
+        ],
+        "full_name": [
+          "Snowflake",
+          "SF-102"
+        ],
+        "phone": [
+          "Snowflake",
+          "SF-102"
+        ],
+        "ssn": [
+          "Snowflake",
+          "SF-102"
+        ]
+      },
+      "source_record_ids": [
+        "SF-102"
+      ]
+    }
+  ],
+  "stats": {
+    "clusters": 4,
+    "fields_with_provenance": 23,
+    "golden_records": 4,
+    "multi_source_clusters": 2,
+    "records_merged": 3,
+    "source_records": 7
+  }
+}

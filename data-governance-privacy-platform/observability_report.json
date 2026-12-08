@@ -1,0 +1,121 @@
+{
+  "alerts": [
+    {
+      "check": "freshness",
+      "dataset": "transactions",
+      "detail": "latest successful run 29.5h ago (SLA 12h)",
+      "severity": "critical"
+    },
+    {
+      "check": "failures",
+      "dataset": "loan_applications",
+      "detail": "1 failed run(s) of 2",
+      "severity": "warning"
+    },
+    {
+      "check": "schema",
+      "dataset": "loan_applications",
+      "detail": "columns added: ['employment_status']; removed: none",
+      "severity": "warning"
+    },
+    {
+      "check": "volume",
+      "dataset": "transactions",
+      "detail": "latest run 41000 rows (expected 80000-120000)",
+      "severity": "warning"
+    }
+  ],
+  "evaluated_at": "2026-12-08T12:00:00",
+  "evaluation": {
+    "loan_applications": {
+      "checks": [
+        {
+          "check": "freshness",
+          "detail": "latest successful run 4.7h ago (SLA 6h)",
+          "passed": true,
+          "severity": "info"
+        },
+        {
+          "check": "volume",
+          "detail": "latest run 8400 rows (expected 5000-12000)",
+          "passed": true,
+          "severity": "info"
+        },
+        {
+          "check": "schema",
+          "detail": "columns added: ['employment_status']; removed: none",
+          "passed": false,
+          "severity": "warning"
+        },
+        {
+          "check": "failures",
+          "detail": "1 failed run(s) of 2",
+          "passed": false,
+          "severity": "warning"
+        }
+      ],
+      "health_score": 65,
+      "run_count": 2
+    },
+    "members": {
+      "checks": [
+        {
+          "check": "freshness",
+          "detail": "latest successful run 1.8h ago (SLA 6h)",
+          "passed": true,
+          "severity": "info"
+        },
+        {
+          "check": "volume",
+          "detail": "latest run 120000 rows (expected 100000-150000)",
+          "passed": true,
+          "severity": "info"
+        },
+        {
+          "check": "schema",
+          "detail": "columns added: none; removed: none",
+          "passed": true,
+          "severity": "info"
+        },
+        {
+          "check": "failures",
+          "detail": "0 failed runs of 1",
+          "passed": true,
+          "severity": "info"
+        }
+      ],
+      "health_score": 100,
+      "run_count": 1
+    },
+    "transactions": {
+      "checks": [
+        {
+          "check": "freshness",
+          "detail": "latest successful run 29.5h ago (SLA 12h)",
+          "passed": false,
+          "severity": "critical"
+        },
+        {
+          "check": "volume",
+          "detail": "latest run 41000 rows (expected 80000-120000)",
+          "passed": false,
+          "severity": "warning"
+        },
+        {
+          "check": "schema",
+          "detail": "columns added: none; removed: none",
+          "passed": true,
+          "severity": "info"
+        },
+        {
+          "check": "failures",
+          "detail": "0 failed runs of 1",
+          "passed": true,
+          "severity": "info"
+        }
+      ],
+      "health_score": 35,
+      "run_count": 1
+    }
+  }
+}

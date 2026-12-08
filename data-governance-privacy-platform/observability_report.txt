@@ -1,0 +1,23 @@
+Data observability — pipeline health at 2026-12-08 12:00
+loan_applications: health 65/100 (2 runs)
+  [PASS] freshness: latest successful run 4.7h ago (SLA 6h)
+  [PASS] volume: latest run 8400 rows (expected 5000-12000)
+  [FAIL] schema: columns added: ['employment_status']; removed: none
+  [FAIL] failures: 1 failed run(s) of 2
+members: health 100/100 (1 runs)
+  [PASS] freshness: latest successful run 1.8h ago (SLA 6h)
+  [PASS] volume: latest run 120000 rows (expected 100000-150000)
+  [PASS] schema: columns added: none; removed: none
+  [PASS] failures: 0 failed runs of 1
+transactions: health 35/100 (1 runs)
+  [FAIL] freshness: latest successful run 29.5h ago (SLA 12h)
+  [FAIL] volume: latest run 41000 rows (expected 80000-120000)
+  [PASS] schema: columns added: none; removed: none
+  [PASS] failures: 0 failed runs of 1
+
+alerts: 4
+  [critical] transactions freshness: latest successful run 29.5h ago (SLA 12h)
+  [warning] loan_applications failures: 1 failed run(s) of 2
+  [warning] loan_applications schema: columns added: ['employment_status']; removed: none
+  [warning] transactions volume: latest run 41000 rows (expected 80000-120000)
+

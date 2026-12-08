@@ -1,0 +1,46 @@
+Master Data Management — golden records
+source records: 7
+clusters: 4
+golden records: 4
+records merged: 3
+multi-source clusters: 2
+
+G-PG-301 (customer) from PG-301, S3-201, SF-101
+  match: PG-301 ~ S3-201: fuzzy name + date-of-birth match
+  match: PG-301 ~ SF-101: fuzzy name + date-of-birth match
+  match: S3-201 ~ SF-101: exact ssn match
+  account_number: 'ACCT-9001' (from Snowflake SF-101)
+  date_of_birth: '1988-04-12' (from Snowflake SF-101)
+  email: 'alicia.gomez@example.com' (from Snowflake SF-101)
+  full_name: 'Alicia Gomez' (from Snowflake SF-101)
+  phone: '555-010-1001' (from Snowflake SF-101)
+  ssn: '123-45-6789' (from Snowflake SF-101)
+  analyst view ssn: 1362e2fed495b66cb410eb381dbffbbe06f3ecb553016cb5d92cd743a0342b80
+
+G-PG-302 (customer) from PG-302
+  account_number: 'ACCT-9003' (from Postgres PG-302)
+  date_of_birth: '1975-11-30' (from Postgres PG-302)
+  email: 'alicia.gomez1975@example.com' (from Postgres PG-302)
+  full_name: 'Alicia Gomez' (from Postgres PG-302)
+  phone: '555-010-3003' (from Postgres PG-302)
+  ssn: '111-22-3333' (from Postgres PG-302)
+  analyst view ssn: cc617149a28a65025cd1c6a3c6d692d05365d74b27c21543ff45c48cd8c1cb89
+
+G-S3-202 (customer) from S3-202, SF-103
+  match: S3-202 ~ SF-103: exact account_number match
+  account_number: 'ACCT-9004' (from Snowflake SF-103)
+  date_of_birth: '1985-02-14' (from Snowflake SF-103)
+  email: 'dana.okafor@example.com' (from Snowflake SF-103)
+  full_name: 'Dana Okafor' (from Snowflake SF-103)
+  phone: '555-010-4004' (from Snowflake SF-103)
+  analyst view ssn: None
+
+G-SF-102 (customer) from SF-102
+  account_number: 'ACCT-9002' (from Snowflake SF-102)
+  date_of_birth: '1991-07-23' (from Snowflake SF-102)
+  email: 'brian.chen@example.com' (from Snowflake SF-102)
+  full_name: 'Brian Chen' (from Snowflake SF-102)
+  phone: '555-010-2002' (from Snowflake SF-102)
+  ssn: '987-65-4321' (from Snowflake SF-102)
+  analyst view ssn: 2ceb1141112e52f86667af0fac2718faa4c8fdcabdc42bad6d0c589796399b99
+

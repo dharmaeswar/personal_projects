@@ -1,0 +1,101 @@
+{
+  "downstream_of_members_ssn": [
+    "loan_applications.ssn",
+    "reporting_mart.ssn_hash"
+  ],
+  "edges": [
+    {
+      "downstream": "loan_applications.full_name",
+      "job": "ingest_members",
+      "transform": "copy",
+      "upstream": "members.full_name"
+    },
+    {
+      "downstream": "loan_applications.ssn",
+      "job": "ingest_members",
+      "transform": "copy",
+      "upstream": "members.ssn"
+    },
+    {
+      "downstream": "loan_applications.date_of_birth",
+      "job": "ingest_members",
+      "transform": "copy",
+      "upstream": "members.date_of_birth"
+    },
+    {
+      "downstream": "loan_applications.account_number",
+      "job": "join_transactions",
+      "transform": "join on account_number",
+      "upstream": "transactions.account_number"
+    },
+    {
+      "downstream": "reporting_mart.ssn_hash",
+      "job": "build_mart",
+      "transform": "hash",
+      "upstream": "loan_applications.ssn"
+    },
+    {
+      "downstream": "reporting_mart.avg_credit_score",
+      "job": "build_mart",
+      "transform": "aggregate avg by state",
+      "upstream": "loan_applications.credit_score"
+    },
+    {
+      "downstream": "reporting_mart.borrower_name",
+      "job": "build_mart",
+      "transform": "copy",
+      "upstream": "loan_applications.full_name"
+    },
+    {
+      "downstream": "reporting_mart.ticket_count",
+      "job": "build_mart",
+      "transform": "aggregate count by account",
+      "upstream": "support_tickets.account_number"
+    }
+  ],
+  "has_cycle": false,
+  "impact_members_ssn": {
+    "affected_jobs": [
+      "build_mart",
+      "ingest_members"
+    ],
+    "changed": "members.ssn",
+    "downstream_datasets": [
+      "loan_applications",
+      "reporting_mart"
+    ],
+    "downstream_nodes": [
+      "loan_applications.ssn",
+      "reporting_mart.ssn_hash"
+    ],
+    "needs_steward_review": true,
+    "restricted_downstream": [
+      "loan_applications.ssn"
+    ]
+  },
+  "nodes": [
+    "loan_applications.account_number",
+    "loan_applications.credit_score",
+    "loan_applications.date_of_birth",
+    "loan_applications.full_name",
+    "loan_applications.ssn",
+    "members.date_of_birth",
+    "members.full_name",
+    "members.ssn",
+    "reporting_mart.avg_credit_score",
+    "reporting_mart.borrower_name",
+    "reporting_mart.ssn_hash",
+    "reporting_mart.ticket_count",
+    "support_tickets.account_number",
+    "transactions.account_number"
+  ],
+  "path_members_ssn_to_mart": [
+    "members.ssn",
+    "loan_applications.ssn",
+    "reporting_mart.ssn_hash"
+  ],
+  "upstream_of_reporting_mart_ssn_hash": [
+    "loan_applications.ssn",
+    "members.ssn"
+  ]
+}

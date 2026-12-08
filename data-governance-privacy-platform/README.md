@@ -58,6 +58,9 @@ python run_dlp.py                 # DLP demo: writes dlp_report.txt + dlp_report
 python run_lakehouse.py           # lakehouse demo: writes lakehouse_report.txt + lakehouse_report.json
 python run_export.py              # export demo: writes export_report.txt + export_report.json
 python run_workflow.py            # privacy-rights workflow demo: writes workflow_report.txt + workflow_report.json
+python run_mdm.py                 # MDM demo: writes mdm_report.txt + mdm_report.json
+python run_lineage.py             # lineage demo: writes lineage_report.txt + lineage_report.json
+python run_observability.py       # observability demo: writes observability_report.txt + observability_report.json
 python -m pytest -q               # tests
 ```
 
@@ -87,12 +90,7 @@ Seeded catalog: **4 datasets** (`members`, `transactions`,
   (1 in `members`, 2 in `transactions`, 1 in `support_tickets`); the
   subject's 1 record in `loan_applications` was **kept under legal hold**
   and reported as held.
-- **Tests:** **129 passed** (`python -m pytest -q`) — 48 governance
-  tests plus 30 DLP tests plus 21 lakehouse tests plus 8 export tests
-  plus 22 workflow tests — including a determinism test — running
-  each demo twice produces byte-identical reports. (The workflow
-  report carries a random export request id, so its JSON differs run
-  to run; the workflow *results* are identical.)
+- **Tests:** **209 passed** (`python -m pytest -q`) — 165 prior tests plus 44 new (17 MDM, 15 lineage, 12 observability) — including a determinism test — running each demo twice produces byte-identical reports. (The workflow report carries a random export request id, so its JSON differs run to run; the workflow *results* are identical.)
 
 ## Subject access / export — GDPR & CCPA rights requests (added Dec 2026)
 
@@ -256,6 +254,35 @@ python3 run_quality.py
 python3 -m pytest tests/test_quality.py -q   # 20 tests
 ```
 
+## MDM, lineage, observability — governance platform engineering (added Dec 2026)
+
+Built for U.S. Bank's **Sr. Data Governance Platform Engineer** role (Req 2026-0032603, Cupertino): the three capabilities the JD names that the platform did not yet cover — scalable MDM solutions with match/merge rules and multi-system integration pipelines, end-to-end data lineage, and data observability across hybrid / multi-cloud environments.
+
+| Piece | What it does |
+|---|---|
+| `governance/mdm.py` — `MDMEngine` / `SourceRecord` / `GoldenRecord` | **Master data management** — deterministic matching (exact SSN / account number / email, or fuzzy name + date of birth), transitive clustering, and merge into golden records with per-field survivorship (highest-priority source wins, ties to most recent) and provenance (which system and record supplied each value) |
+| `governance/mdm.py` — conflicting-SSN guard | **No false merges** — two records with different SSNs never match, even when names and birth dates agree; the demo proves a same-name different-person record stays separate |
+| `governance/mdm.py` — `GoldenRecord.view` | **PII on the golden record** — restricted fields (SSN) are hashed for non-privileged roles and shown raw only to privileged roles, using the platform's existing masking rules |
+| `governance/lineage.py` — `LineageGraph` | **Data lineage** — dataset/column graph with transitive upstream/downstream tracing, shortest path, jobs on a path, and cycle detection |
+| `governance/lineage.py` — `impact` | **Impact analysis** — changing a column lists every downstream node, dataset, and job, and flags restricted (PII) columns downstream so a steward reviews the change before it ships |
+| `governance/observability.py` — `ObservabilityMonitor` | **Data observability** — per-dataset SLAs checked against pipeline runs: freshness vs SLA, row volume vs expected band, schema drift vs registered columns, and failed-run rate; a 0–100 health score and severity-ranked alerts (critical first) |
+| `run_mdm.py` / `run_lineage.py` / `run_observability.py` | End-to-end demos over synthetic data; each writes its own `*_report.txt` and `*_report.json` |
+
+## MDM / lineage / observability demo results (real run)
+
+- **MDM:** 7 source records across Snowflake, S3, and Postgres → **4 golden records**; 3 records merged into 2 multi-source clusters. Person A merged from 3 systems (exact SSN + fuzzy name/DOB); Person D merged on account number; the same-name different-SSN record stayed separate. Survivorship picked the Snowflake phone over the newer S3 value (source priority beats recency). Analyst views of every SSN are hashed, never raw.
+- **Lineage:** 14 nodes, 8 edges. `members.ssn` flows to `loan_applications.ssn` and `reporting_mart.ssn_hash`; impact analysis for changing `members.ssn` flags `loan_applications.ssn` as restricted downstream and requires steward review. No cycles.
+- **Observability:** `members` health **100/100**; `transactions` health **35/100** — stale (29.5h vs 12h SLA, critical) and low volume (41,000 vs 80,000–120,000 expected); `loan_applications` health **65/100** — schema drift (added `employment_status`) plus 1 failed run of 2. **4 alerts** (1 critical, 3 warning).
+
+```bash
+python3 run_mdm.py
+python3 run_lineage.py
+python3 run_observability.py
+python3 -m pytest tests/test_mdm.py tests/test_lineage.py tests/test_observability.py -q   # 44 tests
+```
+
+**Honest limits:** the MDM engine is an in-memory matcher, not a production MDM hub — match rules, survivorship, and provenance are the tested logic; a production deployment would run the same rules as Spark jobs over Databricks/Snowflake tables. The lineage graph is seeded in code, not harvested from a real catalog; the observability monitor reads run records passed in, not a live orchestrator or metrics store.
+
 ## Layout
 
 ```
@@ -276,6 +303,11 @@ governance/
                  # ISO/IEC 42001 control mapping, approval gate
   quality.py     # data-quality rule sets, six-dimension scoring,
                  # remediation tickets, escalation model
+  mdm.py         # master data management: match/merge, survivorship,
+                 # provenance, golden records
+  lineage.py     # data lineage graph, tracing, impact analysis
+  observability.py  # pipeline observability: freshness, volume,
+                 # schema drift, health score, alerts
 run_governance.py
 run_dlp.py       # DLP demo over synthetic in-line traffic
 run_lakehouse.py # lakehouse demo: governed scans, cost, compaction
@@ -283,7 +315,10 @@ run_export.py    # subject access/export demo for one subject, two roles
 run_workflow.py  # privacy-rights workflow demo: 4 requests, SLA alerts
 run_ai_governance.py  # AI governance demo: 4 use cases, risk tiers, gate
 run_quality.py   # data-quality demo: 3 datasets, 13 rules, tickets
-tests/           # pytest suite (classify, masking, access, retention/erasure, export, demo, DLP, lakehouse, workflow, AI governance, data quality)
+run_mdm.py       # MDM demo: 7 source records, 4 golden records
+run_lineage.py   # lineage demo: members to reporting mart, impact analysis
+run_observability.py  # observability demo: 3 datasets, health scores, alerts
+tests/           # pytest suite (classify, masking, access, retention/erasure, export, demo, DLP, lakehouse, workflow, AI governance, data quality, MDM, lineage, observability)
 governance_report.txt / .json   # generated by the demo run
 dlp_report.txt / .json          # generated by the DLP demo run
 lakehouse_report.txt / .json    # generated by the lakehouse demo run
@@ -291,6 +326,9 @@ export_report.txt / .json       # generated by the export demo run
 workflow_report.txt / .json     # generated by the workflow demo run
 ai_governance_report.txt / .json  # generated by the AI governance demo run
 quality_report.txt / .json      # generated by the data-quality demo run
+mdm_report.txt / .json          # generated by the MDM demo run
+lineage_report.txt / .json      # generated by the lineage demo run
+observability_report.txt / .json  # generated by the observability demo run
 ```
 
 ## Honest limits
@@ -321,6 +359,8 @@ quality_report.txt / .json      # generated by the data-quality demo run
   the tested logic, and no production Iceberg/Trino/Spark operation is
   claimed. The per-engine cost rates are illustrative platform rates,
   not Instacart's real prices.
+- The MDM engine is an in-memory matcher, not a production MDM hub — match rules, survivorship with provenance, and PII masking on golden records are the tested logic; a production deployment would run the same rules as Spark jobs over Databricks / Snowflake tables, and no production MDM operation is claimed.
+- The lineage graph is seeded in code, not harvested from a live catalog; the observability monitor reads run records passed in, not a live orchestrator or metrics store. Freshness, volume, schema-drift, and failure checks are the tested logic.
 - The AI governance module is a rule-based model of the intake /
   scoring / gate workflow: the NIST AI RMF function and ISO/IEC 42001
   clause labels trace controls to the published frameworks, but this is

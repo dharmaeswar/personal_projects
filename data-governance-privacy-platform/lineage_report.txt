@@ -1,0 +1,16 @@
+Data lineage — members to reporting mart
+nodes: 14
+edges: 8
+upstream of reporting_mart.ssn_hash: loan_applications.ssn, members.ssn
+downstream of members.ssn: loan_applications.ssn, reporting_mart.ssn_hash
+path members.ssn -> reporting_mart.ssn_hash: members.ssn -> loan_applications.ssn -> reporting_mart.ssn_hash
+jobs on that path: ingest_members, build_mart
+
+Impact analysis — change members.ssn:
+downstream nodes: loan_applications.ssn, reporting_mart.ssn_hash
+downstream datasets: loan_applications, reporting_mart
+affected jobs: build_mart, ingest_members
+restricted downstream: loan_applications.ssn
+needs steward review: True
+graph has cycle: False
+

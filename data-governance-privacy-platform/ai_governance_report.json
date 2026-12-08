@@ -1,0 +1,138 @@
+[
+  {
+    "use_case_id": "UC-101",
+    "name": "Customer support reply drafting (generative)",
+    "scores": {
+      "fairness": 0,
+      "transparency": 2,
+      "explainability": 2,
+      "accountability": 0,
+      "privacy": 2,
+      "safety": 3
+    },
+    "tier": "Critical",
+    "required_controls": [
+      "MAP-02",
+      "MAP-03",
+      "MEA-02",
+      "MEA-03",
+      "MAN-01",
+      "MAN-02"
+    ],
+    "missing_controls": [
+      "MAP-03",
+      "MEA-03",
+      "MAN-02"
+    ],
+    "verdict": "BLOCKED",
+    "findings": [
+      "transparency scored 2/3 for UC-101: controls MEA-03 apply.",
+      "explainability scored 2/3 for UC-101: controls MEA-02 apply.",
+      "privacy scored 2/3 for UC-101: controls MAP-02, MAN-02 apply.",
+      "safety scored 3/3 for UC-101: controls MAP-03, MAN-01 apply.",
+      "Missing control MAP-03 (MAP / ISO/IEC 42001 8.3 AI system impact assessment): Misuse and failure-mode review for externally facing or safety-relevant outputs.",
+      "Missing control MEA-03 (MEASURE / ISO/IEC 42001 9.1 Monitoring and measurement): Disclosure to affected people that AI is involved and what it decides.",
+      "Missing control MAN-02 (MANAGE / ISO/IEC 42001 10.2 Continual improvement): Masking or minimisation applied to personal data before model input, verified against the catalog.",
+      "Verdict BLOCKED: tier Critical, 6 required controls, 3 missing."
+    ]
+  },
+  {
+    "use_case_id": "UC-102",
+    "name": "Billing anomaly detection (predictive)",
+    "scores": {
+      "fairness": 2,
+      "transparency": 1,
+      "explainability": 1,
+      "accountability": 2,
+      "privacy": 2,
+      "safety": 0
+    },
+    "tier": "High",
+    "required_controls": [
+      "GOV-01",
+      "GOV-02",
+      "MAP-01",
+      "MAP-02",
+      "MEA-01",
+      "MEA-02",
+      "MAN-02"
+    ],
+    "missing_controls": [],
+    "verdict": "APPROVED",
+    "findings": [
+      "fairness scored 2/3 for UC-102: controls MAP-01, MEA-01 apply.",
+      "accountability scored 2/3 for UC-102: controls GOV-01, GOV-02 apply.",
+      "privacy scored 2/3 for UC-102: controls MAP-02, MAN-02 apply.",
+      "Verdict APPROVED: tier High, 7 required controls, 0 missing."
+    ]
+  },
+  {
+    "use_case_id": "UC-103",
+    "name": "Outage triage classifier (predictive, no customer impact)",
+    "scores": {
+      "fairness": 0,
+      "transparency": 0,
+      "explainability": 0,
+      "accountability": 0,
+      "privacy": 0,
+      "safety": 0
+    },
+    "tier": "Low",
+    "required_controls": [],
+    "missing_controls": [],
+    "verdict": "APPROVED",
+    "findings": [
+      "Verdict APPROVED: tier Low, 0 required controls, 0 missing."
+    ]
+  },
+  {
+    "use_case_id": "UC-104",
+    "name": "Credit-limit decisions without human review (predictive)",
+    "scores": {
+      "fairness": 3,
+      "transparency": 2,
+      "explainability": 1,
+      "accountability": 3,
+      "privacy": 2,
+      "safety": 1
+    },
+    "tier": "Critical",
+    "required_controls": [
+      "GOV-01",
+      "GOV-02",
+      "MAP-01",
+      "MAP-02",
+      "MEA-01",
+      "MEA-02",
+      "MEA-03",
+      "MAN-01",
+      "MAN-02"
+    ],
+    "missing_controls": [
+      "GOV-02",
+      "MAP-01",
+      "MAP-02",
+      "MEA-01",
+      "MEA-02",
+      "MEA-03",
+      "MAN-01",
+      "MAN-02"
+    ],
+    "verdict": "BLOCKED",
+    "findings": [
+      "fairness scored 3/3 for UC-104: controls MAP-01, MEA-01 apply.",
+      "transparency scored 2/3 for UC-104: controls MEA-03 apply.",
+      "accountability scored 3/3 for UC-104: controls GOV-01, GOV-02 apply.",
+      "privacy scored 2/3 for UC-104: controls MAP-02, MAN-02 apply.",
+      "Missing control GOV-02 (GOVERN / ISO/IEC 42001 6.2.2 AI policy review): Human review step before any automated decision reaches a customer.",
+      "Missing control MAP-01 (MAP / ISO/IEC 42001 8.2 AI risk assessment): Documented impact assessment naming the affected population and the harm if the model is wrong.",
+      "Missing control MAP-02 (MAP / ISO/IEC 42001 8.2 AI risk assessment): Data inventory for the use case: source datasets from the catalog, classification, and personal-data flag.",
+      "Missing control MEA-01 (MEASURE / ISO/IEC 42001 9.1 Monitoring and measurement): Disaggregated performance measurement across the affected population, with a recorded threshold.",
+      "Missing control MEA-02 (MEASURE / ISO/IEC 42001 9.1 Monitoring and measurement): Explanation record for each decision: inputs relied on and a human-readable reason.",
+      "Missing control MEA-03 (MEASURE / ISO/IEC 42001 9.1 Monitoring and measurement): Disclosure to affected people that AI is involved and what it decides.",
+      "Missing control MAN-01 (MANAGE / ISO/IEC 42001 8.4 AI risk treatment): Mitigation plan with an owner and a date for every risk scored 2 or higher.",
+      "Missing control MAN-02 (MANAGE / ISO/IEC 42001 10.2 Continual improvement): Masking or minimisation applied to personal data before model input, verified against the catalog.",
+      "Verdict BLOCKED: tier Critical, 9 required controls, 8 missing."
+    ]
+  }
+]

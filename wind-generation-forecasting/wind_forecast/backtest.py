@@ -21,8 +21,13 @@ def backtest(
     feature_cols: list,
     initial_train_hours: int = 24 * 60,
     fold_hours: int = 24 * 7,
+    clip_hi: float = 100.0,
 ) -> dict:
-    """Run an expanding-window backtest; return per-fold and pooled metrics."""
+    """Run an expanding-window backtest; return per-fold and pooled metrics.
+
+    ``clip_hi`` is the physical upper clip for predictions (wind-farm
+    nameplate by default; the load forecaster passes its territory peak).
+    """
     n = len(features)
     folds = []
     pooled_actual, pooled_pred, pooled_ref = [], [], []
@@ -30,7 +35,7 @@ def backtest(
     while start + fold_hours <= n:
         test = slice(start, start + fold_hours)
         model = train_model(features.iloc[:start][feature_cols], target.iloc[:start])
-        pred = predict(model, features.iloc[test][feature_cols])
+        pred = predict(model, features.iloc[test][feature_cols], clip_hi=clip_hi)
         actual = target.iloc[test].to_numpy()
         ref = persistence_forecast(target.iloc[test], 24)
         valid = ~np.isnan(ref)

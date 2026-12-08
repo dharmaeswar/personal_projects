@@ -29,9 +29,13 @@ def train_model(X: pd.DataFrame, y: pd.Series) -> HistGradientBoostingRegressor:
     return model
 
 
-def predict(model, X: pd.DataFrame) -> np.ndarray:
-    """Predict generation in MW, clipped to the physical [0, capacity] range."""
-    return np.clip(model.predict(X), 0.0, 100.0)
+def predict(model, X: pd.DataFrame, clip_hi: float = 100.0) -> np.ndarray:
+    """Predict generation in MW, clipped to the physical [0, clip_hi] range.
+
+    ``clip_hi`` defaults to the 100 MW wind-farm nameplate; load
+    forecasting passes the territory peak instead.
+    """
+    return np.clip(model.predict(X), 0.0, clip_hi)
 
 
 def persistence_forecast(generation: pd.Series, horizon_hours: int = 24) -> np.ndarray:

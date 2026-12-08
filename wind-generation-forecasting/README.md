@@ -36,6 +36,14 @@ primary focus on wind generation forecasting.
   plain-language report states what was kept, what was set aside and
   why. On the seeded 180-day feed: 4,272 of 4,320 rows clean, 48
   quarantined as missing SCADA telemetry (1.11%), all other checks pass.
+- **Electricity load forecasting** (`wind_forecast/load.py`, added
+  Dec 2026 for a utility Data Scientist role) — synthetic hourly
+  system load for a utility territory: morning/evening peaks, lower
+  weekends, heating demand below 15 C and cooling demand above
+  22 C. Degree-day features, 24h/168h load lags and a 24h rolling
+  mean feed the same gradient-boosting model and the same
+  expanding-window backtest, so wind and load forecasts are
+  comparable and combinable (net load = load minus wind generation).
 
 ## Results (seeded, reproducible)
 
@@ -49,12 +57,19 @@ Pooled: MAE 5.02 MW, RMSE 9.19 MW, bias +0.08 MW, skill vs persistence 0.799
 0.709–0.834 in every fold. The blended NWP feed beats both raw
 providers, and the model beats persistence by ~80% on MAE.
 
+Load forecaster (same 180-day window, `run_load_forecast.py`):
+14 weekly backtest folds, MAE 14.20–19.23 MW, skill vs persistence
+0.407–0.611 in every fold. Pooled: MAE 16.88 MW, RMSE 20.96 MW,
+bias −0.23 MW, skill vs persistence 0.518. Mean load is ~638 MW,
+so pooled MAE is about 2.6% of mean load.
+
 ## How to run
 
 ```bash
 pip install -r requirements.txt
 python -m pytest -q
 python run_forecast.py
+python run_load_forecast.py
 ```
 
 ## Production notes (AWS)
@@ -75,6 +90,6 @@ are provisioned by this project.
   written so swapping in either is a one-line estimator change.
 - The power curve is a smooth cubic approximation; real turbines have
   hysteresis, icing and curtailment effects this model does not cover.
-- Solar and load forecasting are not modelled here — the same
-  pipeline (NWP features, blending, backtest) applies to them, but
-  only wind generation is implemented.
+- Solar forecasting is not modelled here — the same pipeline (NWP
+  features, blending, backtest) applies to it, but only wind
+  generation and electricity load are implemented.

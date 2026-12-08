@@ -1,0 +1,11 @@
+Digital Assistant Eval Report
+Conversations: 48 (dev 36, test 12)
+Mean judge score (test): 0.506
+Hallucination rate (test): 0.333
+Judge-human kappa: 0.526 (agreement 0.75, ECE 0.257)
+Task success rate: 0.583
+Containment rate: 0.583
+Support deflection rate: 0.583
+Offline-online gap: 0.25
+Intent taxonomy clusters: 18
+Gates passed: False {'task_success': False, 'hallucination': False, 'kappa': True, 'containment': False}

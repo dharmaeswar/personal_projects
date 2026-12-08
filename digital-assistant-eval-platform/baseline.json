@@ -1,0 +1,146 @@
+{
+  "n_conversations": 48,
+  "n_dev": 36,
+  "n_test": 12,
+  "mean_judge_overall_test": 0.506,
+  "hallucination_rate_test": 0.333,
+  "calibration": {
+    "n": 12,
+    "agreement": 0.75,
+    "kappa": 0.526,
+    "ece": 0.257,
+    "mean_judge": 0.506,
+    "mean_human": 0.662
+  },
+  "task_metrics": {
+    "n": 12,
+    "task_success_rate": 0.583,
+    "containment_rate": 0.583,
+    "support_deflection_rate": 0.583,
+    "multi_turn_rate": 0.417,
+    "multi_turn_success_rate": 0.0,
+    "retry_rate": 0.667,
+    "abandonment_rate": 0.417
+  },
+  "offline_online_gap": {
+    "offline_pass_rate": 0.333,
+    "behaviour_failure_rate": 0.417,
+    "gap": 0.25
+  },
+  "taxonomy_clusters": 18,
+  "taxonomy": [
+    {
+      "label": "tires_life",
+      "size": 4
+    },
+    {
+      "label": "long_until",
+      "size": 3
+    },
+    {
+      "label": "does_warranty",
+      "size": 3
+    },
+    {
+      "label": "what_plan",
+      "size": 2
+    },
+    {
+      "label": "long_airport",
+      "size": 5
+    },
+    {
+      "label": "turn_heated",
+      "size": 3
+    },
+    {
+      "label": "schedule_service",
+      "size": 4
+    },
+    {
+      "label": "when_does",
+      "size": 3
+    },
+    {
+      "label": "find_fast",
+      "size": 3
+    },
+    {
+      "label": "many_warranty",
+      "size": 4
+    },
+    {
+      "label": "hotspot_slow",
+      "size": 2
+    },
+    {
+      "label": "what_included",
+      "size": 3
+    },
+    {
+      "label": "give_vehicle",
+      "size": 1
+    },
+    {
+      "label": "much_data",
+      "size": 2
+    },
+    {
+      "label": "navigate_home",
+      "size": 2
+    },
+    {
+      "label": "need_maintenance",
+      "size": 2
+    },
+    {
+      "label": "what_fastest",
+      "size": 1
+    },
+    {
+      "label": "warm_cabin",
+      "size": 1
+    }
+  ],
+  "worst_intents": [
+    {
+      "intent": "charging",
+      "total": 6,
+      "failed": 4,
+      "failure_rate": 0.667
+    },
+    {
+      "intent": "account",
+      "total": 6,
+      "failed": 3,
+      "failure_rate": 0.5
+    },
+    {
+      "intent": "vehicle_report",
+      "total": 6,
+      "failed": 2,
+      "failure_rate": 0.333
+    }
+  ],
+  "business_impact": {
+    "n_treated": 120,
+    "n_control": 120,
+    "naive": {
+      "contacts_diff": -0.335,
+      "conversion_diff": 0.083
+    },
+    "stratified": {
+      "contacts_diff": -0.603,
+      "conversion_diff": 0.134
+    },
+    "planted_contacts_effect": -0.8,
+    "planted_conversion_effect": 0.06
+  },
+  "gates": {
+    "task_success": false,
+    "hallucination": false,
+    "kappa": true,
+    "containment": false
+  },
+  "gate_pass": false
+}

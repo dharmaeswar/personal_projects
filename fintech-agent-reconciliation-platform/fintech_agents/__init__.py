@@ -21,8 +21,14 @@ from .finance_close import (CloseChecklist, CloseTask, arr_roll_forward,
                             billings_vs_revenue, consolidate,
                             forecast_variance)
 from .finance_sql import FinanceWarehouse
+from .invoice_po_matching import (
+    GoodsReceipt, Invoice, InvoiceLine, MatchResult, MatchSummary,
+    PurchaseOrder, PoLine, match_all, match_invoice)
 from .ledger import BankLine, LedgerEntry, Reconciler
 from .mcp import McpServer
+from .payroll_anomaly import PayRecord, PayrollAnomaly, check_payroll
+from .memberships import (DEFAULT_REV_SHARE, PLANS, Charge,
+                          MembershipsService, Payout, Subscription)
 from .observability import (AuditLog, CostTracker, Metrics,
                             StructuredLogger, Tracer)
 
@@ -33,4 +39,9 @@ __all__ = ["FinanceAgent", "CloseAgent", "BankLine", "LedgerEntry",
            "arr_roll_forward", "billings_vs_revenue",
            "forecast_variance", "FinanceWarehouse", "DatabricksJob",
            "DataQualityCheck", "JobTask", "FinanceApiClient",
-           "FakeErpTransport", "EvaluationFramework", "GoldenCase"]
+           "FakeErpTransport", "EvaluationFramework", "GoldenCase",
+           "MembershipsService", "Subscription", "Charge", "Payout",
+           "PLANS", "DEFAULT_REV_SHARE", "PurchaseOrder", "Invoice",
+           "GoodsReceipt", "PoLine", "InvoiceLine", "MatchResult",
+           "MatchSummary", "match_invoice", "match_all", "PayRecord",
+           "PayrollAnomaly", "check_payroll"]

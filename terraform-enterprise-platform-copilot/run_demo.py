@@ -8,11 +8,14 @@ from platform_copilot import (
     evaluate_azure,
     explain_plan,
     list_templates,
+    render_ansible_playbook,
+    render_azure_devops_pipeline,
     render_azure_plan,
     render_ci_workflow,
     render_pipeline_template,
     render_plan,
     suggest_fixes,
+    validate_azure_devops_pipeline,
     validate_pipeline,
     validate_workflow,
 )
@@ -99,3 +102,19 @@ if __name__ == "__main__":
     print("mcp call allowed:", registry.evaluate_call("docs-search", "search_docs"))
     print("mcp call denied:", registry.evaluate_call("docs-search", "delete_everything"))
     print("mcp denied calls:", len(registry.denied_calls()))
+
+    print()
+    print("== Abbott update: Azure App Service PaaS + Azure DevOps pipeline ==")
+    app_plan = render_azure_plan("app-service", tags={"owner": "data-team"})
+    print("app-service plan:", app_plan["module"], app_plan["version"],
+          app_plan["location"], app_plan["inputs"]["runtime"],
+          app_plan["inputs"]["plan_sku"])
+    print("app-service plan passes policies:", evaluate_azure(app_plan)["passed"])
+    pipeline = render_azure_devops_pipeline("clinical-trials-web", "azure-app-service")
+    print("azure devops pipeline problems:",
+          validate_azure_devops_pipeline(
+              {"target": "azure-app-service", "stages": ["build", "test", "terraform-plan",
+                                                         "deploy-dev", "deploy-prod"],
+               "approval_required": True}))
+    print(pipeline.splitlines()[0])
+    print(render_ansible_playbook("build-agents", ("install-agent", "configure-agent")).splitlines()[0])

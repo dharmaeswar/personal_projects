@@ -134,6 +134,24 @@ AZURE_MODULES = {
         },
         "estimated_monthly_usd": 60,
     },
+    "app-service": {
+        "description": "Azure App Service PaaS plan for .NET and Angular apps: "
+        "deployment slots for blue/green releases, health check, always-on "
+        "and a private endpoint so the app is reachable only inside the VNet.",
+        "version": "1.0.0",
+        "azure_services": ["app-service", "app-service-plan"],
+        "inputs": {
+            "app_name": "clinical-trials-web",
+            "runtime": "dotnet",
+            "plan_sku": "P1v3",
+            "always_on": True,
+            "health_check_path": "/health",
+            "deployment_slots": ["staging"],
+            "private_endpoint_enabled": True,
+            "minimum_tls_version": "1.2",
+        },
+        "estimated_monthly_usd": 80,
+    },
 }
 
 

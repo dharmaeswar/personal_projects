@@ -1,5 +1,13 @@
 """Terraform Enterprise Platform Copilot."""
 
+from .azure_devops import (
+    AZURE_DEVOPS_TARGETS,
+    PIPELINE_STAGES,
+    AzureDevOpsError,
+    render_ansible_playbook,
+    render_azure_devops_pipeline,
+    validate_azure_devops_pipeline,
+)
 from .azure_modules import get_azure_module, list_azure_modules, render_azure_plan
 from .azure_policies import evaluate_azure
 from .ci import (
@@ -36,9 +44,12 @@ from .validation import (
 __all__ = [
     "ALLOWED_TRANSPORTS",
     "APPROVED_MODELS",
+    "AZURE_DEVOPS_TARGETS",
+    "AzureDevOpsError",
     "CopilotAdmin",
     "ENVIRONMENTS",
     "MCPRegistry",
+    "PIPELINE_STAGES",
     "Platform",
     "REQUIRED_STAGES",
     "draft_module_call",
@@ -52,6 +63,8 @@ __all__ = [
     "list_modules",
     "list_templates",
     "promotion_path",
+    "render_ansible_playbook",
+    "render_azure_devops_pipeline",
     "render_azure_plan",
     "render_ci_workflow",
     "render_deployment",
@@ -62,6 +75,7 @@ __all__ = [
     "render_plan",
     "retrieve_module",
     "suggest_fixes",
+    "validate_azure_devops_pipeline",
     "validate_pipeline",
     "validate_workflow",
     "CheckResult",

@@ -8,9 +8,10 @@ from platform_copilot.azure_modules import (
 )
 
 
-def test_registry_lists_seven_azure_modules():
+def test_registry_lists_eight_azure_modules():
     assert list_azure_modules() == [
         "aks-cluster",
+        "app-service",
         "azure-monitor",
         "container-registry",
         "key-vault",

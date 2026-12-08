@@ -51,13 +51,15 @@ about any real company's systems.
 
 The same registry/policy/provisioning pattern, now for Azure:
 
-- **Azure module registry** (`platform_copilot/azure_modules.py`) — seven
+- **Azure module registry** (`platform_copilot/azure_modules.py`) — eight
   versioned modules with safe defaults: AKS cluster (workload identity,
   network policy, private cluster), Key Vault (RBAC authorization, purge
   protection, private endpoint), Service Bus, Storage account (TLS 1.2
   minimum, no public blob access), Redis cache (TLS-only), Container
-  Registry (admin user disabled, content trust on), and Azure Monitor
-  (Log Analytics, Application Insights, alert rules and a 99.9% SLO).
+  Registry (admin user disabled, content trust on), Azure Monitor
+  (Log Analytics, Application Insights, alert rules and a 99.9% SLO),
+  and App Service PaaS (.NET runtime, staging slot, health check,
+  always-on, private endpoint, TLS 1.2 minimum).
 - **Azure policy engine** (`platform_copilot/azure_policies.py`) — nine
   guardrails: required tags, approved locations, private endpoints for
   sensitive data tiers, AKS identity and networking, Key Vault hardening,
@@ -97,6 +99,37 @@ developer tooling, and the MCP integrations the job description names:
   unregistered tools are denied, and every decision lands in an audit
   log with a denied-calls view.
 
+## Abbott update (added Dec 8, 2026, for the Abbott Cloud and DevOps Engineer II — Medical Devices role, Req 31162032-1)
+
+The Azure track now covers the two things that role centers on — Azure
+PaaS and Azure DevOps pipelines:
+
+- **Azure App Service module** (`platform_copilot/azure_modules.py`) —
+  an eighth Azure module: a PaaS plan for .NET apps with a staging
+  deployment slot for blue/green releases, a `/health` check, always-on,
+  a private endpoint and TLS 1.2 minimum. A clean App Service plan
+  passes all nine Azure policies.
+- **Azure DevOps pipelines** (`platform_copilot/azure_devops.py`) —
+  renders an `azure-pipelines.yml` for an on-premises agent pool: build
+  and test the app, run `terraform plan`, deploy to the dev App Service
+  slot, then deploy to prod only after a manual approval gate and a
+  staging-to-production slot swap. Seven deployment targets are modeled
+  (`.NET`, Angular, Power BI, Oracle Cloud, Azure App Service, Microsoft
+  Fabric, container service), each with its own build steps.
+  `validate_azure_devops_pipeline` reports unknown targets, unknown
+  stages, a prod deploy without an approval gate, and a prod deploy
+  with no prior dev deploy.
+- **Ansible playbooks** (same module) — renders a playbook that prepares
+  on-premises hosts for Azure DevOps: install and configure the build
+  agent, install .NET/Node runtimes, open firewall ports, restart the
+  agent service. Unknown host groups and tasks raise instead of
+  rendering a playbook that would fail on the first host.
+
+This project does **not** claim production Azure DevOps, Azure PaaS
+administration, or Ansible production use — the pipeline and playbook
+are local models of the same patterns, rendered as text and checked by
+tests, and the README says so wherever the mapping is made.
+
 ## Run it
 
 ```bash
@@ -120,6 +153,11 @@ On the Azure track, a clean AKS plan passes all nine policies, a
 Key Vault plan with purge protection off is blocked with one violation,
 and the rendered GitHub Actions workflow contains every required check
 with zero missing.
+
+On the Abbott update, a clean App Service plan passes all nine Azure
+policies; the Azure DevOps pipeline for `clinical-trials-web` renders
+all five stages in order with a manual approval gate before prod, and
+the Ansible playbook prepares the on-premises build agents.
 
 On the DevSecOps layer, all three pipeline templates pass validation
 with no missing stage; a `python-service` pipeline for `billing-api`

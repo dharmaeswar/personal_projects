@@ -1,0 +1,139 @@
+{
+  "window_days": 14,
+  "zones": 5,
+  "total_bookings": 15710,
+  "total_revenue_usd": 1053750.16,
+  "zone_balance": [
+    {
+      "zone": "Airport",
+      "listed_car_days": 3455,
+      "searches": 12960,
+      "bookings": 3351,
+      "utilization": 0.9699,
+      "searches_per_car": 3.75,
+      "booking_conversion": 0.2586,
+      "avg_daily_price_usd": 85.84,
+      "revenue_usd": 287708.1,
+      "status": "underserved"
+    },
+    {
+      "zone": "University",
+      "listed_car_days": 4173,
+      "searches": 10503,
+      "bookings": 3469,
+      "utilization": 0.8313,
+      "searches_per_car": 2.52,
+      "booking_conversion": 0.3303,
+      "avg_daily_price_usd": 47.54,
+      "revenue_usd": 164867.74,
+      "status": "underserved"
+    },
+    {
+      "zone": "Downtown",
+      "listed_car_days": 5524,
+      "searches": 12790,
+      "bookings": 3836,
+      "utilization": 0.6944,
+      "searches_per_car": 2.32,
+      "booking_conversion": 0.2999,
+      "avg_daily_price_usd": 68.57,
+      "revenue_usd": 263074.42,
+      "status": "balanced"
+    },
+    {
+      "zone": "Waterfront",
+      "listed_car_days": 4854,
+      "searches": 11148,
+      "bookings": 3126,
+      "utilization": 0.644,
+      "searches_per_car": 2.3,
+      "booking_conversion": 0.2804,
+      "avg_daily_price_usd": 74.29,
+      "revenue_usd": 232161.82,
+      "status": "balanced"
+    },
+    {
+      "zone": "Suburbs",
+      "listed_car_days": 6904,
+      "searches": 8702,
+      "bookings": 1928,
+      "utilization": 0.2793,
+      "searches_per_car": 1.26,
+      "booking_conversion": 0.2216,
+      "avg_daily_price_usd": 54.92,
+      "revenue_usd": 105938.08,
+      "status": "oversupplied"
+    }
+  ],
+  "price_recommendations": [
+    {
+      "zone": "Airport",
+      "status": "underserved",
+      "current_avg_price_usd": 85.84,
+      "recommended_change_pct": 7.5,
+      "recommended_price_usd": 92.28,
+      "reason": "3.75 searches per listed car and 25.9% conversion: demand exceeds supply, so a higher price still books."
+    },
+    {
+      "zone": "University",
+      "status": "underserved",
+      "current_avg_price_usd": 47.54,
+      "recommended_change_pct": 7.5,
+      "recommended_price_usd": 51.11,
+      "reason": "2.52 searches per listed car and 33.0% conversion: demand exceeds supply, so a higher price still books."
+    },
+    {
+      "zone": "Downtown",
+      "status": "balanced",
+      "current_avg_price_usd": 68.57,
+      "recommended_change_pct": 0.0,
+      "recommended_price_usd": 68.57,
+      "reason": "supply and demand are in balance; hold the price."
+    },
+    {
+      "zone": "Waterfront",
+      "status": "balanced",
+      "current_avg_price_usd": 74.29,
+      "recommended_change_pct": 0.0,
+      "recommended_price_usd": 74.29,
+      "reason": "supply and demand are in balance; hold the price."
+    },
+    {
+      "zone": "Suburbs",
+      "status": "oversupplied",
+      "current_avg_price_usd": 54.92,
+      "recommended_change_pct": -7.5,
+      "recommended_price_usd": 50.8,
+      "reason": "utilization is 27.9%: listed cars sit unbooked, so a lower price should lift bookings."
+    }
+  ],
+  "price_experiment": {
+    "control": {
+      "name": "control (current price)",
+      "guests": 9600,
+      "bookings": 3648,
+      "conversion": 0.38
+    },
+    "treatment": {
+      "name": "treatment (+7.5% price)",
+      "guests": 9580,
+      "bookings": 3920,
+      "conversion": 0.4092
+    },
+    "lift_pp": 2.92,
+    "relative_lift_pct": 7.68,
+    "z_stat": 4.1349,
+    "p_value": 4e-05,
+    "ci_95_pp": [
+      1.54,
+      4.3
+    ],
+    "significant_at_0.05": true,
+    "required_n_per_arm_for_mde": 9326,
+    "adequately_powered": true,
+    "srm_p_value": 0.8852,
+    "srm_flag": false,
+    "decision": "ship: positive, significant and adequately powered"
+  },
+  "exec_summary": "Over 14 seeded days, 15710 bookings earned $1,053,750.16. Underserved zones: Airport, University. Oversupplied zones: Suburbs. The Airport pricing test reads: ship: positive, significant and adequately powered (lift 2.92pp, p=4e-05)."
+}

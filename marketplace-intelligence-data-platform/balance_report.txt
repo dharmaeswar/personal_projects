@@ -1,0 +1,17 @@
+Over 14 seeded days, 15710 bookings earned $1,053,750.16. Underserved zones: Airport, University. Oversupplied zones: Suburbs. The Airport pricing test reads: ship: positive, significant and adequately powered (lift 2.92pp, p=4e-05).
+
+Zone balance (14 seeded days):
+- Airport: 3351 bookings on 3455 listed car-days, utilization 97.0%, 3.75 searches per car, conversion 25.9%, $287,708.10 revenue — underserved.
+- University: 3469 bookings on 4173 listed car-days, utilization 83.1%, 2.52 searches per car, conversion 33.0%, $164,867.74 revenue — underserved.
+- Downtown: 3836 bookings on 5524 listed car-days, utilization 69.4%, 2.32 searches per car, conversion 30.0%, $263,074.42 revenue — balanced.
+- Waterfront: 3126 bookings on 4854 listed car-days, utilization 64.4%, 2.3 searches per car, conversion 28.0%, $232,161.82 revenue — balanced.
+- Suburbs: 1928 bookings on 6904 listed car-days, utilization 27.9%, 1.26 searches per car, conversion 22.2%, $105,938.08 revenue — oversupplied.
+
+Price recommendations:
+- Airport: $85.84 -> $92.28 (+7.5%). 3.75 searches per listed car and 25.9% conversion: demand exceeds supply, so a higher price still books.
+- University: $47.54 -> $51.11 (+7.5%). 2.52 searches per listed car and 33.0% conversion: demand exceeds supply, so a higher price still books.
+- Downtown: $68.57 -> $68.57 (+0.0%). supply and demand are in balance; hold the price.
+- Waterfront: $74.29 -> $74.29 (+0.0%). supply and demand are in balance; hold the price.
+- Suburbs: $54.92 -> $50.80 (-7.5%). utilization is 27.9%: listed cars sit unbooked, so a lower price should lift bookings.
+
+Price experiment: control 38.0% vs treatment 40.9%, lift 2.92pp, p=4e-05, 95% CI [1.54, 4.3]pp. Decision: ship: positive, significant and adequately powered.

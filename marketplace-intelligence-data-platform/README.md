@@ -144,6 +144,39 @@
 # - Self-serve answers "What is our contact rate?" (0.5522) and queues
 #   "How is the weather in Buffalo?" for human review.
 #
+# ## Supply-demand balance & pricing experiments (new, Dec 8, 2026 — built for a Turo Data Analyst role)
+#
+# The analyst-facing half a Data Analyst on a two-sided vehicle-sharing
+# marketplace owns: how much guest demand each zone has against how many
+# host cars are listed, which zones are underserved, what price move the
+# balance supports, and whether a pricing experiment actually moved
+# booking conversion.
+#
+# - `marketintel/marketplace_balance.py` — `seed_zone_days` (14 seeded
+#   days x 5 zones of synthetic marketplace activity: listed cars,
+#   searches, bookings, price); `compute_balance` (per-zone utilization,
+#   searches per listed car, booking conversion, revenue; underserved /
+#   balanced / oversupplied flags); `price_recommendation` (rule-based
+#   +/-7.5% price move per zone with the reason in plain words);
+#   `analyze_price_experiment` (two-proportion z-test on booking
+#   conversion with lift, 95% CI, p-value, sample-size adequacy vs the
+#   MDE, and a sample-ratio-mismatch check); `balance_report` (one-call
+#   report with an exec summary).
+# - `run_balance_demo.py` — CLI entry point, writes `balance_report.json`
+#   and `balance_report.txt`.
+# - `tests/test_marketplace_balance.py` — 16 tests.
+#
+# ## Measured results (seeded 14-day marketplace, `balance_report.json`)
+#
+# - 15,710 bookings earned $1,053,750.16 across 5 zones.
+# - Underserved: Airport (3.75 searches per car, 97.0% utilization) and
+#   University (2.52 searches per car, 83.1% utilization) — both get a
+#   +7.5% price recommendation. Oversupplied: Suburbs (27.9% utilization)
+#   gets -7.5%. Downtown and Waterfront are balanced and hold price.
+# - Pricing experiment (Airport, +7.5% price): control 38.0% vs treatment
+#   40.9% booking conversion, lift +2.92pp, p=0.00004, 95% CI [1.54, 4.30]pp,
+#   adequately powered for a 2pp MDE — decision: ship.
+#
 # ## Honest limits
 #
 # - The "AI" mapper is deterministic and rule-based, not a live LLM call:

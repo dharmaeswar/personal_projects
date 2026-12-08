@@ -1,0 +1,28 @@
+Commercial Agent Eval Harness — pharma field-engagement report
+
+Ranked next-best actions (top 5):
+  H001 Dr. Alvarez (oncology, event=new-indication): score 0.7458, rep-visit — new-indication — rep visit with approved content
+  H010 Dr. Haddad (oncology, event=formulary-change): score 0.7261, email — best-affinity channel
+  H002 Dr. Chen (immunology, event=formulary-change): score 0.6506, rep-visit — formulary-change — rep visit with approved content
+  H006 Dr. Kim (oncology, event=competitor-launch): score 0.6369, email — best-affinity channel
+  H011 Dr. Moreau (immunology, event=None): score 0.61, email — re-engage after a long gap via email
+
+[PASS] PH-REP-1 (H001): expected rep-visit, got rep-visit, score 0.7458
+[PASS] PH-REP-2 (H002): expected rep-visit, got rep-visit, score 0.6506
+[PASS] PH-MSL-1 (H003): expected msl, got msl, score 0.4772
+[PASS] PH-EMAIL-1 (H004): expected email, got email, score 0.5367
+[PASS] PH-WEB-1 (H005): expected webinar, got webinar, score 0.4858
+[PASS] PH-EVENT-1 (H006): expected email, got email, score 0.6369
+[PASS] PH-RANK-1 (H001): expected rep-visit, got rep-visit, score 0.7458
+
+clean-draft: 2/2 supported, groundedness 1.0
+  C1: supported — every claim word appears in SRC-ONC-101 v2
+  C2: supported — every claim word appears in SRC-IMM-201 v1
+stale-draft: 0/1 supported, groundedness 0.0
+  C1: stale-version — cited v1 but v2 is current
+unsupported-draft: 0/1 supported, groundedness 0.0
+  C1: unsupported — claim words not in the cited source: all, cured, permanently
+restricted-draft: 0/1 supported, groundedness 0.0
+  C1: access-denied — role drafter may not read SRC-FORM-301
+
+Overall: PASS (7/7 cases, clean draft grounded: True)

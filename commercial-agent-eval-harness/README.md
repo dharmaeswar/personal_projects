@@ -163,6 +163,36 @@ fail). Retrieval context itself comes from the existing evidence store
 (`agent_eval/rag_targeting.py`) — no separate retrieval module was
 needed.
 
+## Pharma field-engagement / omnichannel agent (added Dec 8, 2026)
+
+`agent_eval/pharma_field.py` adds the agent a Commercial Data Science &
+AI team ships for field engagement: a next-best-action ranker over a
+synthetic book of 12 HCPs, plus the groundedness gate every field draft
+must pass before it goes out.
+
+- **Next-best-action ranker** — a weighted score per HCP: unmet-need
+  event 30% (new indication 1.0, formulary change 0.8, competitor launch
+  0.6, none 0.1), contact recency capped at 90 days 25%, best-channel
+  affinity 25%, therapeutic-area priority 20%. Top-ranked HCP is
+  Dr. Alvarez (oncology, new indication), score 0.7458.
+- **Channel rules, in order** — an open medical question always routes
+  to an MSL; a new indication or formulary change with rep affinity
+  ≥ 0.6 gets a rep visit; high webinar affinity with no recent
+  attendance gets a webinar invite; a gap of 45+ days gets a
+  re-engagement email; otherwise the HCP's highest-affinity channel.
+- **Groundedness gate** — reuses `agent_eval/evidence.py`: the clean
+  draft is 2/2 supported (groundedness 1.0); a draft citing a superseded
+  version is `stale-version`, an ungrounded claim is `unsupported`, and
+  a drafter citing the medical-affairs-only formulary source is
+  `access-denied`.
+- **Eval suite** — 7 acceptance cases (channel + minimum score per HCP,
+  top-ranked HCP must be H001), all passing.
+
+Run it with `python run_pharma_field_eval.py` (writes
+`pharma_field_report.json` and `pharma_field_report.txt`; exits
+non-zero unless every case passes and the clean draft is fully
+grounded).
+
 ## Notes and limits
 
 - **All data is synthetic.** Vendors, invoices, purchase orders, customers,

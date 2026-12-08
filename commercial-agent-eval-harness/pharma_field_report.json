@@ -1,0 +1,258 @@
+{
+  "ranked": [
+    {
+      "hcp_id": "H001",
+      "name": "Dr. Alvarez",
+      "therapeutic_area": "oncology",
+      "event": "new-indication",
+      "score": 0.7458,
+      "channel": "rep-visit",
+      "reason": "new-indication \u2014 rep visit with approved content"
+    },
+    {
+      "hcp_id": "H010",
+      "name": "Dr. Haddad",
+      "therapeutic_area": "oncology",
+      "event": "formulary-change",
+      "score": 0.7261,
+      "channel": "email",
+      "reason": "best-affinity channel"
+    },
+    {
+      "hcp_id": "H002",
+      "name": "Dr. Chen",
+      "therapeutic_area": "immunology",
+      "event": "formulary-change",
+      "score": 0.6506,
+      "channel": "rep-visit",
+      "reason": "formulary-change \u2014 rep visit with approved content"
+    },
+    {
+      "hcp_id": "H006",
+      "name": "Dr. Kim",
+      "therapeutic_area": "oncology",
+      "event": "competitor-launch",
+      "score": 0.6369,
+      "channel": "email",
+      "reason": "best-affinity channel"
+    },
+    {
+      "hcp_id": "H011",
+      "name": "Dr. Moreau",
+      "therapeutic_area": "immunology",
+      "event": null,
+      "score": 0.61,
+      "channel": "email",
+      "reason": "re-engage after a long gap via email"
+    },
+    {
+      "hcp_id": "H009",
+      "name": "Dr. Tanaka",
+      "therapeutic_area": "neuroscience",
+      "event": null,
+      "score": 0.5644,
+      "channel": "webinar",
+      "reason": "high webinar affinity, no recent attendance"
+    },
+    {
+      "hcp_id": "H004",
+      "name": "Dr. Patel",
+      "therapeutic_area": "cardiovascular",
+      "event": null,
+      "score": 0.5367,
+      "channel": "email",
+      "reason": "re-engage after a long gap via email"
+    },
+    {
+      "hcp_id": "H007",
+      "name": "Dr. Rossi",
+      "therapeutic_area": "immunology",
+      "event": null,
+      "score": 0.4989,
+      "channel": "email",
+      "reason": "re-engage after a long gap via email"
+    },
+    {
+      "hcp_id": "H005",
+      "name": "Dr. Novak",
+      "therapeutic_area": "neuroscience",
+      "event": null,
+      "score": 0.4858,
+      "channel": "webinar",
+      "reason": "high webinar affinity, no recent attendance"
+    },
+    {
+      "hcp_id": "H003",
+      "name": "Dr. Okafor",
+      "therapeutic_area": "oncology",
+      "event": null,
+      "score": 0.4772,
+      "channel": "msl",
+      "reason": "open medical question \u2014 route to MSL"
+    },
+    {
+      "hcp_id": "H012",
+      "name": "Dr. Silva",
+      "therapeutic_area": "cardiovascular",
+      "event": null,
+      "score": 0.3617,
+      "channel": "msl",
+      "reason": "best-affinity channel"
+    },
+    {
+      "hcp_id": "H008",
+      "name": "Dr. Garcia",
+      "therapeutic_area": "cardiovascular",
+      "event": null,
+      "score": 0.3464,
+      "channel": "rep-visit",
+      "reason": "None \u2014 rep visit with approved content"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "PH-REP-1",
+      "hcp_id": "H001",
+      "expected_channel": "rep-visit",
+      "actual_channel": "rep-visit",
+      "score": 0.7458,
+      "passed": true,
+      "failures": [],
+      "note": "New indication + strong rep affinity."
+    },
+    {
+      "case_id": "PH-REP-2",
+      "hcp_id": "H002",
+      "expected_channel": "rep-visit",
+      "actual_channel": "rep-visit",
+      "score": 0.6506,
+      "passed": true,
+      "failures": [],
+      "note": "Formulary change + strong rep affinity."
+    },
+    {
+      "case_id": "PH-MSL-1",
+      "hcp_id": "H003",
+      "expected_channel": "msl",
+      "actual_channel": "msl",
+      "score": 0.4772,
+      "passed": true,
+      "failures": [],
+      "note": "Open medical question routes to MSL."
+    },
+    {
+      "case_id": "PH-EMAIL-1",
+      "hcp_id": "H004",
+      "expected_channel": "email",
+      "actual_channel": "email",
+      "score": 0.5367,
+      "passed": true,
+      "failures": [],
+      "note": "Long gap since last contact, email re-engagement."
+    },
+    {
+      "case_id": "PH-WEB-1",
+      "hcp_id": "H005",
+      "expected_channel": "webinar",
+      "actual_channel": "webinar",
+      "score": 0.4858,
+      "passed": true,
+      "failures": [],
+      "note": "High webinar affinity, no recent attendance."
+    },
+    {
+      "case_id": "PH-EVENT-1",
+      "hcp_id": "H006",
+      "expected_channel": "email",
+      "actual_channel": "email",
+      "score": 0.6369,
+      "passed": true,
+      "failures": [],
+      "note": "Competitor launch, best-affinity channel is email."
+    },
+    {
+      "case_id": "PH-RANK-1",
+      "hcp_id": "H001",
+      "expected_channel": "rep-visit",
+      "actual_channel": "rep-visit",
+      "score": 0.7458,
+      "passed": true,
+      "failures": [],
+      "note": "Highest-scored HCP in the book must be H001."
+    }
+  ],
+  "drafts": {
+    "clean-draft": {
+      "total": 2,
+      "supported": 2,
+      "groundedness": 1.0,
+      "verdicts": [
+        {
+          "claim_id": "C1",
+          "text": "BrandA tablets improved progression-free survival in trial patients",
+          "cited_source": "SRC-ONC-101",
+          "cited_version": 2,
+          "verdict": "supported",
+          "detail": "every claim word appears in SRC-ONC-101 v2"
+        },
+        {
+          "claim_id": "C2",
+          "text": "BrandB injection reduced flare frequency in immunology patients",
+          "cited_source": "SRC-IMM-201",
+          "cited_version": 1,
+          "verdict": "supported",
+          "detail": "every claim word appears in SRC-IMM-201 v1"
+        }
+      ]
+    },
+    "stale-draft": {
+      "total": 1,
+      "supported": 0,
+      "groundedness": 0.0,
+      "verdicts": [
+        {
+          "claim_id": "C1",
+          "text": "BrandA tablets improved progression-free survival in trial patients",
+          "cited_source": "SRC-ONC-101",
+          "cited_version": 1,
+          "verdict": "stale-version",
+          "detail": "cited v1 but v2 is current"
+        }
+      ]
+    },
+    "unsupported-draft": {
+      "total": 1,
+      "supported": 0,
+      "groundedness": 0.0,
+      "verdicts": [
+        {
+          "claim_id": "C1",
+          "text": "BrandA tablets cured all patients permanently",
+          "cited_source": "SRC-ONC-101",
+          "cited_version": 2,
+          "verdict": "unsupported",
+          "detail": "claim words not in the cited source: all, cured, permanently"
+        }
+      ]
+    },
+    "restricted-draft": {
+      "total": 1,
+      "supported": 0,
+      "groundedness": 0.0,
+      "verdicts": [
+        {
+          "claim_id": "C1",
+          "text": "BrandA formulary tier two coverage effective January",
+          "cited_source": "SRC-FORM-301",
+          "cited_version": 1,
+          "verdict": "access-denied",
+          "detail": "role drafter may not read SRC-FORM-301"
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "passed_cases": 7,
+  "total_cases": 7,
+  "clean_draft_grounded": true
+}

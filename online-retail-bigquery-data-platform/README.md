@@ -109,6 +109,48 @@ modules, all running locally with the standard library only:
   description. Demo review of a `return_initiated` event: approved, 0
   findings; a proposal with gaps is blocked with each gap named.
 
+## Added Dec 8, 2026 — Production reliability & SLOs (Home Depot Data Engineer II, Req200367)
+
+Added for a Home Depot Data Engineer II role (GCP/BigQuery, pipeline
+automation, production reliability). The JD gives 30% of the role to
+Support & Enablement — direct production support, investigating and
+resolving data anomalies, maintaining uptime and SLOs, and reviewing
+dashboards, alerts, and capacity before issues reach stakeholders.
+One new module, all running locally with the standard library only:
+
+- **Reliability** (`retail_platform/reliability.py`, run with
+  `python run_reliability.py`) — SLO evaluation over daily pipeline
+  runs (gold-mart freshness within 24h, validation pass rate >= 99%,
+  quarantine rate <= 5%, data API availability >= 99.9%); anomaly
+  detection that compares the latest run against the median of prior
+  runs (volume drop > 20%, duration > 2x median, quarantine rate > 2x
+  median); and deterministic triage with severity, likely cause, and a
+  next action. The 6-day history is seeded; the latest day reads the
+  real pipeline outputs (`work/output/validation.json` +
+  `work/warehouse.db`) when present, so the SLO verdict is a real
+  signal, not a seeded one.
+
+### Reliability results (real run, Dec 8, 2026)
+
+```
+runs=7 latest=2026-12-08 slo_breaches=0 anomalies=0
+  [PASS] gold marts refreshed within 24h: 6.4h (target 24.0)
+  [PASS] validation pass rate >= 99%: 1.0 (target 0.99)
+  [PASS] quarantine rate <= 5%: 0.0059 (target 0.05)
+  [PASS] data API availability >= 99.9%: 1.0 (target 0.999)
+```
+
+- Full suite: `python -m pytest -q` — **39 passed** (25 existing + 14 new
+  in `tests/test_reliability_update.py`).
+
+### How to run the reliability job
+
+```bash
+python run_pipeline.py work        # refresh the real run outputs first
+python run_reliability.py          # SLOs + anomalies + triage
+python -m pytest tests/test_reliability_update.py -q
+```
+
 ## Run it
 
 ```bash

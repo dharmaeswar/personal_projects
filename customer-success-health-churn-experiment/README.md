@@ -155,6 +155,28 @@ can put in an executive brief:
     −0.06 and time-to-value −0.06 the drags. NPS itself is excluded from
     the driver features so it cannot leak into its own explanation.
 
+## Added for the Caterpillar Data Scientist II role (Dec 8, 2026)
+
+The same customer-behaviour questions, now answered from what customers
+actually say — the NLP / text-analysis and semantic-data work the
+Customer Analytics and Applied AI team does on customer and dealer data:
+
+8. **Feedback text analysis** (`customer_success/text_feedback.py`) —
+   seeded synthetic support-ticket notes, survey comments and dealer call
+   notes for the same 2,400 customers (1,080 comments). A keyword lexicon
+   tags each comment with a business theme — onboarding, support,
+   reliability, pricing, features, training — where multi-word phrases
+   win over single words ("first invoice" is onboarding, not pricing),
+   and a lexicon sentiment score in [-1, 1] scores each comment.
+9. **Text signals that predict churn** — per theme, the churn rate of
+   customers who mention it vs those who do not: reliability 0.495 vs
+   0.392, features 0.469 vs 0.395, pricing 0.430 vs 0.398, so the team
+   sees which topics to fix first. Mean sentiment by health band:
+   Healthy +0.503, Watch +0.281, At-Risk −0.049.
+10. **Text features for the churn table** (`text_features_for`) — one
+    0/1 flag per theme plus mean comment sentiment per customer, keyed to
+    drop straight into the propensity models' training table.
+
 ## Results (seeded run — `python run_analysis.py`)
 
 - 2,400 synthetic SMB customers; median time-to-value 11 days; adoption 68.5%.
@@ -174,7 +196,8 @@ can put in an executive brief:
 
 ```bash
 python run_analysis.py        # full end-to-end run, prints every result above
-python -m pytest tests/ -q    # 45 tests, all passing
+python run_text_demo.py       # feedback text analysis: sentiment by band, theme vs churn
+python -m pytest tests/ -q    # 55 tests, all passing
 ```
 
 Python 3.10+ standard library only; pytest is the only dev dependency.

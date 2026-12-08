@@ -59,6 +59,16 @@ class DataContract:
         }
 
 
+def _normalize_dtype(dtype: str) -> str:
+    """Map pandas' inferred string dtypes to the contract's ``object``.
+
+    pandas >= 3 infers plain string columns as ``str`` (StringDtype)
+    where older versions reported ``object``; a contract written
+    against ``object`` means the same thing — a string column.
+    """
+    return "object" if dtype in ("str", "string") else dtype
+
+
 def validate_contract(
     contract: DataContract,
     df: pd.DataFrame,
@@ -68,7 +78,7 @@ def validate_contract(
 ) -> list[ContractViolation]:
     """Check a table against its contract; return every violation."""
     violations: list[ContractViolation] = []
-    actual_types = {col: str(dtype) for col, dtype in df.dtypes.items()}
+    actual_types = {col: _normalize_dtype(str(dtype)) for col, dtype in df.dtypes.items()}
     for column, expected in contract.schema.items():
         if column not in actual_types:
             violations.append(

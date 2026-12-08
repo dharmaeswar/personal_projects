@@ -1,0 +1,77 @@
+# RHEL / AWS Linux Operations Automation
+
+A portfolio project for the **Ameriprise — Cloud Engineer (R26_4393-1)** application
+(Remote / Minneapolis MN, posted Nov 25, 2026). It models the operations logic of
+the role: administering Red Hat Enterprise Linux 8 servers across on-premises
+data centers and AWS, staged patching, OS hardening, AWS workload checks,
+monitoring, backup/DR verification, ITIL records, and Ansible-style automation.
+
+**Honest scope:** this is a Python model of the *operations logic* (inventory,
+patch state machines, hardening rules, AWS config checks, alerting, backup
+verification, ITIL records, playbook validation). It is NOT real RHEL 8
+administration and does NOT touch real servers, real AWS accounts, or real
+Ansible: all servers, volumes, alarms and incidents are synthetic and seeded,
+and the AWS checks run over plain data structures, not live AWS APIs. Nothing
+here describes a real company's infrastructure or a real production incident.
+Python standard library only.
+
+## Skills used
+
+Only skills Dharma has verified: Python, Bash, Linux, SQL, Git, PyTest,
+Jenkins / GitLab CI, Kubernetes, Terraform, EKS, AWS concepts (EC2, EBS, VPC,
+IAM, CloudWatch, Auto Scaling), Ansible (worked with in his roles and
+hackathons, confirmed Nov 18, 2026). This project does **not** claim
+enterprise RHEL 8 sysadmin depth, ServiceNow production use, or live AWS
+administration — those are gaps on the author's record, stated plainly in the
+application notes.
+
+## What it does
+
+- **Inventory** (`rhel_ops/inventory.py`) — register RHEL 8 servers with
+  environment, AWS region/AZ, instance type, EBS volumes, VPC/subnet and IAM
+  role. Duplicate hostnames and non-RHEL-8 versions are rejected; servers move
+  through `provisioned → active → maintenance → decommissioned`.
+- **Staged patching** (`rhel_ops/patching.py`) — patch plans roll out in
+  canary, 25%, then 100% batches with a health gate after each batch. A failed
+  gate stops the rollout and rolls back the batch; servers never patched are
+  never touched.
+- **Hardening** (`rhel_ops/hardening.py`) — OS hardening checks over a server
+  config: SSH root login off, password auth off, SELinux enforcing, firewall
+  enabled, unneeded services stopped, kernel parameters set. Each check yields
+  a pass/fail finding with severity.
+- **AWS workload checks** (`rhel_ops/aws_workloads.py`) — config checks for
+  EC2 (EBS encryption, tags, allowed instance types), VPC security groups (no
+  0.0.0.0/0 on SSH/RDP), IAM roles (no access keys older than 90 days),
+  CloudWatch alarms present, and Auto Scaling groups with
+  min ≤ desired ≤ max.
+- **Monitoring** (`rhel_ops/monitoring.py`) — health evaluation from CPU,
+  memory, disk and service samples; alert rules with thresholds and severity;
+  alerts carry the metric, the value and the threshold that fired.
+- **Backup / DR** (`rhel_ops/backup.py`) — backup policy checks: snapshot
+  schedule present, last successful backup inside the RPO, restore test inside
+  the RTO window; a compliance report lists what passes and what is overdue.
+- **ITIL records** (`rhel_ops/incidents.py`) — incident, change, problem and
+  service-request records with legal state transitions, SLA due times and CMDB
+  update entries. Illegal transitions raise instead of corrupting record state.
+- **Ansible playbooks** (`rhel_ops/ansible.py`) — a playbook model: tasks with
+  a module (`dnf`, `service`, `template`, `file`, `command`), host groups and
+  handlers. Dry-run validation flags unknown modules, missing handlers and
+  tasks targeting unknown groups; a simulated run is idempotent — the second
+  run reports no changes.
+
+## Layout
+
+- `rhel_ops/inventory.py`, `patching.py`, `hardening.py`,
+  `aws_workloads.py`, `monitoring.py`, `backup.py`, `incidents.py`,
+  `ansible.py`, `cli.py`
+- `run_demo.py` — end-to-end demo (fleet of 8 servers, patch plan, hardening,
+  AWS checks, alerts, backup report, ITIL records, playbook run)
+- `tests/` — pytest suite
+
+## Run it
+
+```bash
+python3 -m pytest tests/ -q
+python3 run_demo.py
+python3 -m rhel_ops.cli --help
+```

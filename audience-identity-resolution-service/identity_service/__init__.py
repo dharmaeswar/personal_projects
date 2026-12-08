@@ -11,4 +11,4 @@ All data is synthetic and local. Nothing here describes a real
 FreeWheel or Comcast system, a real advertiser, or a real person.
 """
 
-__all__ = ["graph", "ingest", "profiles", "segments", "metrics", "api"]
+__all__ = ["graph", "ingest", "profiles", "segments", "metrics", "api", "audience_export", "trigger_feed"]

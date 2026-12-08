@@ -102,12 +102,34 @@ a PostgreSQL-modeled store, plus the AWS deploy shape.
   DDL tables, cluster ordering, quarantine retention, HTTP endpoints)
   and 4 Vitest tests for the dashboard.
 
+## Added for the GEICO Senior Marketing Data Ops Engineer II role (Dec 8, 2026)
+
+GEICO's Independent Agent organization runs a messaging automation
+platform for customer email and SMS across sales, service, and claims
+journeys, and needs the instrumentation and event pipelines that feed
+campaign and journey triggers — especially where the data does not exist
+yet. This project already resolved audiences; the addition is the
+trigger feed that turns audience membership into journey events.
+
+- **Journey-trigger feed** (`identity_service/trigger_feed.py`) — each
+  batch diffs per-segment membership against the previous snapshot and
+  emits `audience_entered` / `audience_exited` trigger events (contact
+  key, channels, event volume, first/last seen) as a JSONL feed a CRM /
+  marketing-automation loader can read. Event IDs are deterministic
+  hashes of trigger type + segment + cluster, so a re-run of the same
+  batch never double-fires a journey. Triggers with no channel, no
+  events, a missing profile, or a duplicate in the batch are
+  quarantined with a reason, never emitted silently, and every batch
+  ends with a manifest (entered / exited / quarantined per segment).
+- Tests: 6 new pytest tests (entered, second-batch-only entrant, exit,
+  missing-profile quarantine, deterministic event IDs, JSONL round-trip).
+
 ## Run it
 
 ```bash
 python run_demo.py            # synthetic cross-device scenario
 python -m identity_service.api  # API on http://127.0.0.1:8080
-pytest                        # full test suite (46 tests, all passing)
+pytest                        # full test suite (52 tests, all passing)
 cd frontend && npm install && npm test   # 4 frontend tests, all passing
 npm run dev                   # Vite dev server on :5173, proxies API to :8080
 npm run build                 # production build into frontend/dist/

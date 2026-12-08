@@ -14,6 +14,16 @@ application funnel with lending decisioning and a closing workflow — the
 application, decisioning, and closing experience the Upstart Home Lending
 role builds. See "Borrower application funnel" below.
 
+**December 2026 update — Aflac Full Stack Engineer III, Global Security (Job Id 10249):**
+the app now also covers the security side — a security event feed with
+acknowledgement and a triage panel — the event-driven, secure-code and
+front-end work the Global Security role builds. See "Security event feed"
+below.
+
+**December 2026 update — Charles Schwab Full Stack / Angular Software Development Engineer (Req 2026-127685):** the app now also covers the advisor side of financial services — an advisor client book with review tracking — the client-experience work the Schwab Advisor Services role builds. See "Advisor client book" below.
+
+**December 2026 update — BNY Associate, Full-Stack Engineer (Oracle req 84405):** the app now also covers the securities-servicing side of financial services — custody holdings by account, corporate actions with an election lifecycle, and settlement instructions with a pending/settled/failed state machine — the full-stack Java + JavaScript work the BNY role builds. See "Securities servicing" below.
+
 **November 2026 update — Northwestern Mutual Software Engineer II, Field Rewards:**
 the app now also covers the Field Rewards portfolio — field-agent reward
 accounts that earn points for completed field activities, redeem them for
@@ -157,6 +167,140 @@ figures, decision recorded + key replay, 404/400 shapes), 4
 `InvestorPanel.test.jsx` cases (pool figures and rates, decision recorded
 and listed, missing rationale/consultant blocked, failed request).
 
+## Advisor client book (December 2026 update)
+
+An advisor's client book for the Schwab Advisor Services Client Experience
+Engineering role (Full Stack / Angular Software Development Engineer, Req
+2026-127685, Southlake/Austin TX): the role builds modern web applications
+and RESTful APIs for advisor and client journeys, with test automation,
+CI/CD, observability, and AI-assisted development. This app's stack is the
+JD's accepted alternative — Spring Boot (Java) REST backend and React
+frontend — and the module covers the JD's core work: full-stack feature
+delivery from design through production support, validated REST endpoints,
+automated tests on both sides, and a CI pipeline that builds and tests both
+sides on every push.
+
+- **Clients** (`POST /api/advisor/clients`, `GET /api/advisor/clients`):
+  an advisor adds a client to the book — advisor id, client name, email,
+  risk profile (CONSERVATIVE / MODERATE / AGGRESSIVE), total assets, and
+  account count. Money is `BigDecimal` at scale 2, never `double`.
+- **Reviews** (`POST /api/advisor/clients/{id}/review`): the advisor records
+  a completed client review. A review is due when a client has never been
+  reviewed or the last review is more than 365 days old; a review dated in
+  the future is rejected with HTTP 400 and never stored.
+- **Book summary** (`GET /api/advisor/book/summary`): clients and total
+  assets per advisor, clients by risk profile, and how many clients are due
+  a review. The frontend `AdvisorBookPanel` renders this table.
+- **Validation:** unknown client → 404; bad email, negative assets, or a
+  missing field → 400 with per-field errors.
+
+| Method | Endpoint | Result |
+|---|---|---|
+| POST | `/api/advisor/clients` | 201 + client (review due) |
+| GET | `/api/advisor/clients?advisorId=` | clients, optionally one advisor's book |
+| GET | `/api/advisor/clients/{id}` | one client, or 404 |
+| POST | `/api/advisor/clients/{id}/review` | review recorded, or 400 for a future date |
+| GET | `/api/advisor/book/summary` | clients, assets, risk mix, reviews due |
+
+Tests: 7 `AdvisorServiceTest` cases (review due at creation, review clears
+the due flag, a 400-day-old review is due again, future review rejected,
+unknown client, summary counts only the advisor asked for, list filter), 6
+`AdvisorControllerTest` cases (create/fetch through the API, review recorded,
+400/404/validation shapes, summary endpoint), 3 `AdvisorBookPanel.test.jsx`
+cases (client counts and assets, empty state, failed request).
+
+## Securities servicing (December 2026 update)
+
+The custody side of financial services, added for the BNY Associate,
+Full-Stack Engineer role (Oracle req 84405, New York NY): custody holdings,
+corporate actions, and settlement instructions — the front-end + back-end
+work the posting asks for (Java, HTML, CSS, JavaScript, JSON, containerization).
+
+- Custody holdings: create and list positions per custody account (CUSIP,
+  security name, asset class, quantity, market value). A CUSIP must be
+  exactly 9 characters, quantity must be positive, market value cannot be
+  negative — all enforced in the model, so no layer can store a bad holding.
+- Holdings summary: total market value and counts/values by asset class
+  (EQUITY, FIXED_INCOME, CASH, FUND), optionally for one account.
+- Corporate actions: dividends, stock splits, mergers, rights offerings
+  with an election deadline that cannot be in the past. Lifecycle is
+  ANNOUNCED → ELECTION_OPEN → PROCESSED, never backwards.
+- Settlement instructions: move a quantity of a held security on a
+  settlement date that cannot be in the past. The quantity can never exceed
+  the holding's quantity. State machine is PENDING → SETTLED or FAILED,
+  and both end states are terminal — a settled or failed instruction can
+  never change again, and a failed one keeps its reason.
+- Frontend: a Securities panel shows holdings, total market value by asset
+  class, and how many settlements are still pending.
+
+| Method | Endpoint | Result |
+|---|---|---|
+| POST | `/api/securities/holdings` | 201 + holding |
+| GET | `/api/securities/holdings?accountId=` | holdings, optionally one account |
+| GET | `/api/securities/holdings/{id}` | one holding, or 404 |
+| GET | `/api/securities/holdings/summary?accountId=` | count, total value, per-class mix |
+| POST | `/api/securities/corporate-actions` | 201 + action (ANNOUNCED) |
+| GET | `/api/securities/corporate-actions?cusip=` | actions, optionally one CUSIP |
+| POST | `/api/securities/corporate-actions/{id}/open-election` | ELECTION_OPEN, or 409 |
+| POST | `/api/securities/corporate-actions/{id}/process` | PROCESSED, or 409 |
+| POST | `/api/securities/settlements` | 201 + instruction (PENDING), or 400 over quantity |
+| GET | `/api/securities/settlements?holdingId=` | instructions, optionally one holding |
+| POST | `/api/securities/settlements/{id}/settle` | SETTLED, or 409 |
+| POST | `/api/securities/settlements/{id}/fail` | FAILED with reason, or 409 |
+
+Tests: 11 `SecuritiesServiceTest` cases (holding stored with market value,
+short CUSIP rejected, zero quantity rejected, summary totals by asset class,
+corporate-action lifecycle, process-before-election rejected, past deadline
+rejected, settlement over holding quantity rejected, unknown holding rejected,
+settled instruction is terminal, failed instruction keeps its reason), 5
+`SecuritiesControllerTest` cases (create/fetch through the API, short CUSIP
+400, settlement lifecycle with 409 on re-settle, oversized settlement 400,
+corporate-action lifecycle), 2 `SecuritiesPanel.test.jsx` cases (holdings,
+market value and pending settlements, empty state).
+
+## Security event feed (December 2026 update)
+
+The Global Security side of financial services, added for the Aflac Full
+Stack Engineer III role (Job Id 10249, Remote US, Global Security division):
+a security event feed with a triage panel — the event-driven architecture,
+secure code, front-end development and API work the posting asks for
+(JavaScript, React, SQL, API, GitHub, Jira, cloud infrastructure).
+
+- Security events: login failures, access denials, policy violations,
+  suspicious activity and data exports, each with a severity (LOW, MEDIUM,
+  HIGH, CRITICAL) and the system that raised it. Events are append-only.
+- Triage: an event is acknowledged when a reviewer has seen it, and the
+  acknowledged event stays in the feed, so the audit trail is never
+  rewritten. The summary counts events by severity and by type, plus how
+  many are still unacknowledged.
+- Event-driven shape: the feed lists newest first by a monotonic sequence,
+  so two events recorded in the same instant still come back in arrival
+  order — the same publish contract a Kafka topic would carry. The feed is
+  in-process: it models that contract, it is not a Kafka deployment.
+- Secure coding: request validation runs on every write (type and severity
+  required, source and detail required and length-capped); bad input returns
+  HTTP 400 with per-field errors. Logs carry only the event type and
+  severity — never the detail text or the source — because either may name
+  accounts or systems.
+- Frontend: a Security panel shows severity counts, the unacknowledged
+  total, and the newest-first event list with each event's status.
+
+| Method | Endpoint | Result |
+|---|---|---|
+| POST | `/api/security/events` | 201 + event (unacknowledged) |
+| GET | `/api/security/events` | events, newest first |
+| GET | `/api/security/events?severity=` | events of one severity, newest first |
+| GET | `/api/security/events/summary` | total, unacknowledged, counts by severity and type |
+| POST | `/api/security/events/{id}/acknowledge` | event acknowledged, or 404 |
+
+Tests: 6 `SecurityEventServiceTest` cases (recorded event starts
+unacknowledged, newest-first order, severity filter, acknowledge keeps the
+event in the feed, unknown id throws, summary counts by severity and type),
+4 `SecurityEventControllerTest` cases (record/list/acknowledge through the
+API, severity query filter, invalid body 400, unknown acknowledge 404), 3
+`SecurityPanel.test.jsx` cases (severity counts and event list, empty state,
+failed request).
+
 ## Money rules (secure coding)
 
 - Money is always `BigDecimal` at scale 2 — `double` is never used for money.
@@ -201,9 +345,9 @@ the service.
 ## Run it
 
 ```bash
-cd backend && ./run_tests.sh   # builds and runs the 72 backend tests
+cd backend && ./run_tests.sh   # builds and runs the 101 backend tests
 mvn spring-boot:run            # starts the API on http://localhost:8080
-cd ../frontend && npm install && npm test   # 19 frontend tests
+cd ../frontend && npm install && npm test   # 24 frontend tests
 npm run dev                    # Vite dev server on :5173, proxies /api to :8080
 ```
 

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import AdvisorBookPanel from './components/AdvisorBookPanel';
 import FunnelPanel from './components/FunnelPanel';
 import InvestorPanel from './components/InvestorPanel';
 import LoanDetail from './components/LoanDetail';
 import LoanList from './components/LoanList';
 import RewardsPanel from './components/RewardsPanel';
+import SecuritiesPanel from './components/SecuritiesPanel';
+import SecurityPanel from './components/SecurityPanel';
 
 export default function App() {
   const [loans, setLoans] = useState([]);
@@ -32,6 +35,9 @@ export default function App() {
       <FunnelPanel />
       <RewardsPanel />
       <InvestorPanel />
+      <AdvisorBookPanel />
+      <SecuritiesPanel />
+      <SecurityPanel />
       <LoanList loans={loans} selectedId={selectedId} onSelect={setSelectedId} />
       {selected && <LoanDetail loan={selected} />}
     </main>

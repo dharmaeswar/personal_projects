@@ -1,13 +1,18 @@
 package com.dharma.mortgage.exception;
 
 import com.dharma.mortgage.dto.ErrorResponse;
+import com.dharma.mortgage.service.AdvisorClientNotFoundException;
 import com.dharma.mortgage.service.ApplicationNotFoundException;
 import com.dharma.mortgage.service.InsufficientPointsException;
 import com.dharma.mortgage.service.InvalidApplicationStateException;
 import com.dharma.mortgage.service.InvalidPaymentException;
+import com.dharma.mortgage.service.HoldingNotFoundException;
+import com.dharma.mortgage.service.InvalidSettlementStateException;
 import com.dharma.mortgage.service.InvestorPoolNotFoundException;
+import com.dharma.mortgage.service.SettlementNotFoundException;
 import com.dharma.mortgage.service.LoanNotFoundException;
 import com.dharma.mortgage.service.RewardAccountNotFoundException;
+import com.dharma.mortgage.service.SecurityEventNotFoundException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +41,46 @@ public class GlobalExceptionHandler {
             RewardAccountNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, "Reward account not found", List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(AdvisorClientNotFoundException.class)
+    public ResponseEntity<ErrorResponse> advisorClientNotFound(
+            AdvisorClientNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Advisor client not found",
+                        List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(HoldingNotFoundException.class)
+    public ResponseEntity<ErrorResponse> holdingNotFound(
+            HoldingNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Security holding not found",
+                        List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(SettlementNotFoundException.class)
+    public ResponseEntity<ErrorResponse> settlementNotFound(
+            SettlementNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Settlement instruction not found",
+                        List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(InvalidSettlementStateException.class)
+    public ResponseEntity<ErrorResponse> invalidSettlementState(
+            InvalidSettlementStateException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(409, "Invalid settlement state",
+                        List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(SecurityEventNotFoundException.class)
+    public ResponseEntity<ErrorResponse> securityEventNotFound(
+            SecurityEventNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Security event not found",
+                        List.of(ex.getMessage())));
     }
 
     @ExceptionHandler(InvestorPoolNotFoundException.class)

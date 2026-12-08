@@ -1,0 +1,35 @@
+// Jenkinsfile — continuous integration for the Enterprise Data Platform
+// Framework. Models the CI/CD step the IQVIA Software/Data Architect 2
+// posting names ("Use continuous integration and deployment tools such
+// as SourceTree, Jenkins, and MavenMate").
+//
+// Honest limits: SourceTree is a Git client and MavenMate is a Salesforce
+// deployment tool; neither is installed or driven here. This pipeline
+// runs the Python tests and the lab proof-of-concept demo, and archives
+// the lineage + reconciliation artifacts. It runs locally with the same
+// commands (pytest, python run_lab_demo.py).
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+        stage('Test') {
+            steps {
+                sh '.venv/bin/python -m pytest tests -q || python3 -m pytest tests -q'
+            }
+        }
+        stage('Build demo environment') {
+            steps {
+                sh 'python3 run_lab_demo.py'
+            }
+        }
+        stage('Archive artifacts') {
+            steps {
+                archiveArtifacts artifacts: 'lab_outputs/**', fingerprint: true
+            }
+        }
+    }
+}

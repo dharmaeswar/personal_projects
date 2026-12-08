@@ -15,6 +15,55 @@ files, the "S3 / Glue / Step Functions / EventBridge" pieces are
 local stand-ins that name the AWS service they mirror, and the README
 says so wherever the mapping is made. Standard library only.
 
+## IQVIA update (Dec 8, 2026) — Software/Data Architect 2 (R1559809, Durham NC)
+
+Updated for **IQVIA — Software/Data Architect 2, IQVIA Laboratories,
+Durham NC (hybrid)**: the posting asks for architectural leadership
+over enterprise data platforms, proof-of-concept solutions, LTMS and
+LabMatrix integrations, standardized data models, data marts, ETL/ELT
+patterns, reporting structures, CI/CD (SourceTree, Jenkins, MavenMate),
+system/regression/UAT testing, and data lineage, traceability,
+governance, and auditability within regulated systems. The new
+`data_platform/lab.py` module is that laboratory data platform, and
+`run_lab_demo.py` provisions the proof-of-concept environment:
+
+- **Lab integrations** — two source adapters behind one canonical
+  model: LTMS-shaped flat rows and LabMatrix-shaped nested panel rows,
+  both mapped to one `LabResult` (result id, specimen id, test code,
+  value, unit, collection date, source system). Seeded synthetic data:
+  24 specimens, 40 LTMS rows + 36 LabMatrix rows.
+- **Standardized data model + marts** — `dim_specimen` and
+  `fact_lab_result` in SQLite, with an 8-test catalog (ALT, AST,
+  CREAT, GLUC, HGB, PLT, WBC, BILI) carrying reference ranges and an
+  out-of-range flag on every fact row.
+- **ETL and ELT patterns** — the same marts are built twice: ETL
+  (transform in Python, then load) and ELT (raw rows staged, then
+  transformed with SQL). The demo proves the two builds are identical.
+- **Quarantine, not silent drops** — 4 planted faults are caught and
+  logged: a negative result value, a missing specimen id, a duplicate
+  result id, and an unknown test code. 72 of 76 rows load; 4 quarantine.
+- **Lineage + auditability** — every run writes `lab_outputs/lineage.json`
+  (sources, steps, targets, row counts) and an append-only
+  `lab_outputs/audit.jsonl` (seed, ingest, mart build, reconcile).
+- **Reconciliation** — Python aggregates vs SQL aggregates per test
+  code on every run; this run reports 0 mismatches.
+- **CI/CD** — `Jenkinsfile` at the project root runs the tests and the
+  demo and archives the lineage artifacts. SourceTree (a Git client)
+  and MavenMate (a Salesforce deployment tool) are not installed or
+  driven here; the Jenkinsfile models the CI step the posting names.
+
+Run it: `python run_lab_demo.py` — 72 valid results, 4 quarantined,
+0 reconciliation mismatches, ETL marts == ELT marts. Tests:
+`tests/test_lab.py` (16 tests; full suite 56 tests pass).
+
+Honest limits, stated plainly: LTMS and LabMatrix are IQVIA laboratory
+systems named in the posting; the adapters model their integration
+patterns only. No real IQVIA system, specimen, or patient data is used,
+nothing here ran in production, and the project does not configure
+Salesforce objects, workflows, or approval processes — that
+configuration bullet in the posting is a Salesforce-flavoured duty
+with no matching experience on record (see the package NOTES.md gap).
+
 ## Abbott update (Dec 5, 2026) — Commercial Data Engineer (Req 31166487)
 
 Updated for **Abbott — Commercial Data Engineer, Maple Grove MN /

@@ -1,0 +1,8 @@
+Lab Data Platform — proof-of-concept run
+run_id: 8cbab03629e4
+specimens: 24
+LTMS rows: 40 (38 valid, 2 quarantined)
+LabMatrix rows: 36 (34 valid, 2 quarantined)
+fact_lab_result rows: 72
+Python-vs-SQL reconciliation mismatches: 0
+ETL marts == ELT marts: True

@@ -1,0 +1,36 @@
+{
+  "run_id": "8cbab03629e4",
+  "sources": [
+    {
+      "system": "LTMS",
+      "rows": 40,
+      "valid": 38,
+      "quarantined": 2
+    },
+    {
+      "system": "LabMatrix",
+      "rows": 36,
+      "valid": 34,
+      "quarantined": 2
+    }
+  ],
+  "steps": [
+    "ingest (canonical model)",
+    "quarantine bad rows",
+    "build marts: ETL (Python transform)",
+    "build marts: ELT (SQL transform from staging)",
+    "reconcile Python vs SQL aggregates"
+  ],
+  "targets": [
+    "dim_specimen",
+    "fact_lab_result",
+    "elt_dim_specimen",
+    "elt_fact_lab_result"
+  ],
+  "counts": {
+    "specimens": 24,
+    "valid_results": 72,
+    "quarantined": 4,
+    "fact_rows": 72
+  }
+}

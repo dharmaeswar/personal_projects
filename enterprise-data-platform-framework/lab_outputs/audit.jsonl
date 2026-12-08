@@ -1,0 +1,4 @@
+{"ts": "2026-12-08T22:05:23.301772+00:00", "actor": "demo", "action": "seed", "detail": "24 specimens; 40 LTMS + 36 LabMatrix rows"}
+{"ts": "2026-12-08T22:05:23.302434+00:00", "actor": "demo", "action": "ingest", "detail": "72 valid, 4 quarantined"}
+{"ts": "2026-12-08T22:05:23.891098+00:00", "actor": "demo", "action": "build_marts", "detail": "ETL {'dim_specimen': 24, 'fact_lab_result': 72}; ELT {'staged': 72, 'fact_lab_result': 72, 'dim_specimen': 24}"}
+{"ts": "2026-12-08T22:05:23.892071+00:00", "actor": "demo", "action": "reconcile", "detail": "python-vs-sql mismatches: 0; ETL==ELT: True"}

@@ -42,6 +42,14 @@ check at every step.
   test → build → scan → deploy stages that stop on the first failed
   check and roll back a failed deploy; the workflow file is validated
   in code for the required jobs, pytest step, Docker build and rollback.
+- **Pipeline templates** (`mlops/pipeline_templates.py`) — one
+  `TemplateSpec` renders the same four-stage CI/CD pipeline (test →
+  build → scan → deploy) for GitHub Actions, Jenkins, or Azure DevOps,
+  plus the Helm chart and the Argo CD Application (automated sync,
+  prune, self-heal) that carry the image to Kubernetes; a scan gate
+  blocks deploys on critical findings or more than 5 high findings,
+  and `validate_template` refuses a pipeline missing a stage, the
+  pytest step, the Docker build, or a Helm/Argo CD deploy step.
 - **Infrastructure as code** (`mlops/infra.py`, `terraform/`, `k8s/`) —
   Terraform for AWS (versioned S3 artifact store, Aurora MLflow
   database, EKS cluster, ECR registry) and Kubernetes Deployment/Service
@@ -72,6 +80,16 @@ check at every step.
   client with retries and a fallback backend, and a one-call RAG answer
   run that is traced, costed, guardrail-screened and gated on
   groundedness; the model is a deterministic stub, no API calls.
+
+## Update — Dec 8, 2026 (Humana Senior DevOps Engineer, R-430617)
+
+The pipeline-templates module above was added for this role: the
+posting asks for standardized CI/CD pipeline templates for AI/ML
+implementations, GitHub/Jenkins/Azure DevOps pipelines, Docker,
+Kubernetes, Helm, Argo CD and pipeline-as-code, plus a security gate
+on the delivery path. The demo now renders a GitHub Actions workflow
+from one spec, validates it, renders the Helm chart and Argo CD
+Application, and runs the scan gate — with 95 pytest tests passing.
 
 ## Update — Dec 5, 2026 (Target Senior AI Engineer – Advanced AI, R0000478792)
 
@@ -130,6 +148,7 @@ mlops-production-platform/
     registry.py             # versioned registry, promotion gate, rollback
     serving.py              # canary routing, drift PSI, rollback
     cicd.py                 # pipeline stages, workflow validation
+    pipeline_templates.py   # standardized CI/CD templates, Helm, Argo CD
     infra.py                # Terraform + Kubernetes validators
     monitoring.py           # latency/error stats, SLOs, Prometheus export
     tuning.py               # features, boosted trees, CV, search, selection

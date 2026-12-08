@@ -18,6 +18,9 @@ import tempfile
 
 from mlops.agentops import (AgentTracer, CostTracker, check_grounded,
                             screen_pii, screen_prompt_injection)
+from mlops.pipeline_templates import (
+    TemplateSpec, render_argocd_application, render_github_actions,
+    render_helm_chart, security_gate, validate_template)
 from mlops.prompt_orchestration import (
     Document, ModelApiClient, PromptRegistry, PromptTemplate, Retriever,
     StubModelBackend, evaluate_rag_run, run_rag_answer)
@@ -208,6 +211,22 @@ def main() -> None:
         rag_client, rag_tracer, rag_costs)
     print(f"rag: {rag_report.summary()}")
     print(f"rag gate: {evaluate_rag_run(rag_report)}")
+
+    # Pipeline templates: one spec renders the same four-stage CI/CD
+    # pipeline for GitHub Actions, plus the Helm chart and Argo CD app.
+    tpl_spec = TemplateSpec(
+        app_name="aiml-api",
+        image="registry.example.com/aiml-api:1.4.0")
+    workflow = render_github_actions(tpl_spec)
+    print(f"pipeline template: {validate_template(workflow, 'github')}")
+    chart = render_helm_chart(tpl_spec)
+    print(f"helm chart files: {sorted(chart)}")
+    argo = render_argocd_application(
+        tpl_spec, "https://github.com/example/aiml-charts.git")
+    print(f"argocd app: {'prune: true' in argo and 'selfHeal: true' in argo}")
+    gate = security_gate({"trivy": {"critical": 0, "high": 2, "medium": 4}})
+    print(f"security gate: passed={gate['passed']} "
+          f"(critical={gate['critical']}, high={gate['high']})")
 
 
 if __name__ == "__main__":

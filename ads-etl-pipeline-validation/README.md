@@ -138,11 +138,13 @@ ads_etl/
                  savings, full-vs-incremental refresh, recommendations
   privacy.py     minimum-cell-size gate for privacy-safe published aggregates
   report.py      renders validation_report.txt
+  spec_conformance.py  QA spec checks on served ad responses (SPEC-01 … SPEC-08)
 run_pipeline.py  runner
 run_api_extract.py runner: API extraction into bronze, writes api_extraction_report.json
 run_agent.py     runner: pipeline + data-ops agent, writes agent_report.*
 run_cost.py      runner: pipeline + cost model, writes cost_report.*
-tests/           181 pytest tests
+run_spec_conformance.py  runner: seeded QA run, writes spec_conformance_report.txt
+tests/           197 pytest tests
 ```
 
 ## ML infrastructure — feature serving (new, Dec 2026)
@@ -308,6 +310,34 @@ Sample run (`python run_ctv_pipeline.py`): 7 impressions in, 4 clean,
 $150), 2 unattributed (outside the lookback window / no impression).
 Full suite: 161 tests passing (132 existing + 29 CTV tests).
 
+## QA spec conformance for served ads (new, Dec 8, 2026)
+
+Built for a Software Engineer 1 role on an ad platform (Comcast —
+FreeWheel): the posting owns planning, designing and building software
+and web applications, and working with QA to confirm applications fit
+specification and technical requirements. `ads_etl/spec_conformance.py`
+adds that QA gate on top of the ad-serving core:
+
+- **Eight rules, stable ids** — SPEC-01 required fields, SPEC-02 format
+  allowlist (display / video / native), SPEC-03 duration bounds (video
+  5–120 s, display/native carry 0), SPEC-04 tracking URLs (non-empty,
+  http(s) only), SPEC-05 budget and bid limits (positive budget, bid
+  over 0 and at most $50.00), SPEC-06 targeting names at least one of
+  geo / device / channel / audience, SPEC-07 frequency cap is an
+  integer of at least 1, SPEC-08 ids are non-empty strings.
+- **A verdict per response** — `check_response` returns pass/fail plus
+  the list of violations, each naming its rule, field and offending
+  value; a malformed response fails SPEC-01 instead of crashing.
+- **A QA report per run** — `check_batch` + `render_report` roll a batch
+  up into passed/failed counts, violations by rule, and one line per
+  response — the same shape as a QA test-results document.
+
+Sample run (`python run_spec_conformance.py`, also in
+`spec_conformance_report.txt`): 10 seeded responses checked, 2 pass,
+8 fail — one failure per rule, so every SPEC rule is exercised. 16 new
+tests cover each rule, optional-field handling, batch counts and report
+rendering. Full suite: 197 tests passing (181 before this update + 16).
+
 ## Cost optimization for data workloads (new, Dec 8, 2026)
 
 Built for a Big Data Engineer role at Comcast FreeWheel (Req R450194),
@@ -345,7 +375,7 @@ full scan. Linearly extrapolated to 10,000,000 events/day the run
 would cost $0.07, with the incremental refresh saving $0.02 per run —
 labelled as an extrapolation, not a measured run. 20 new tests cover
 the arithmetic, pruning, refresh comparison, recommendations, and
-report reconciliation. Full suite: 181 tests passing (161 before this update + 20).
+report reconciliation. Full suite: 197 tests passing.
 
 ## Honest limits
 

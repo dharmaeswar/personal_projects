@@ -70,7 +70,28 @@ Demo results (`python run_ai_solutions.py`): commercial leads 30-day volume at 7
 python -m pytest tests/ -q
 python run_demo.py
 python run_ai_solutions.py
+python -c "from analytics_solutions.supply_chain_app import seed_records, build_dashboard; print(build_dashboard(seed_records())['kpi_summary'])"
+# Streamlit front end (needs streamlit installed):
+streamlit run app.py
 ```
+
+## Supply-chain analytics application (added Dec 8, 2026, for Hershey's Sr Engineer Analytics role, Req 130627)
+
+The JD asks for data-driven applications, not just governed datasets: Python apps that turn supply-chain data into decision-support workflows across planning, manufacturing, transportation, inventory, procurement and forecasting. The application layer (`analytics_solutions/supply_chain_app.py`, 18 tests in `tests/test_supply_chain_app.py`, plus `app.py`, a Streamlit front end) adds that delivery step on top of the governed platform:
+
+- **Seeded supply-chain records** (`seed_records`): 72 weekly records — 6 SKUs × 12 weeks — across plants and the six supply-chain domains, with forecast vs actual units, on-hand inventory, ordered/shipped/on-time units and lead times. Deterministic seed 42.
+- **Governed KPIs** (`compute_kpis`): forecast accuracy (1 − WMAPE), fill rate, OTIF and annualised inventory turns, computed from the same seeded records the dashboard reads.
+- **Decision-support exceptions** (`exceptions`): every SKU/week breaching a threshold (forecast error above 15%, fill rate below 90%, lead time over 10 days) is listed with the reason and a recommended action, so the table is a planner's work queue.
+- **Reusable components** (`kpi_card`, `filter_bar`, `chart_spec`): the dashboard is assembled from component specs, not one-off markup, so a KPI card or filter bar is written once and reused.
+- **Enterprise data integration** (`EnterpriseDataClient`): a paginated client over the enterprise source — pages of 1–100 rows, `fetch_all` walks the pages — mirroring the paginated API adapter in `sources.py`.
+- **Dashboard spec** (`build_dashboard`, `dashboard_json`): one JSON-serialisable spec — KPI cards, filters, forecast-vs-actual chart, exception queue — that any front end renders; `app.py` renders it with Streamlit.
+
+Seeded results: forecast accuracy 0.9077 (WMAPE 0.0923, bias −0.0133), fill rate 0.9168, OTIF 0.8453, inventory turns 4.21, 42 exceptions across 72 records. 75 tests pass (57 earlier + 18 new).
+
+## Honest limits
+
+- The Streamlit app (`app.py`) is written but not run here: Streamlit is not installed in this environment, so the app code is unexecuted — only the stdlib core it renders is tested (18 tests). The dashboard spec it renders is fully tested.
+- React, JavaScript/TypeScript, HTML and CSS are **not** implemented — the JD's minimum React requirement is the known gap for this role (see the application package SUBMISSION.md). The front end here is Streamlit, not React.
 
 ## Demo results (as of 2026-11-20)
 

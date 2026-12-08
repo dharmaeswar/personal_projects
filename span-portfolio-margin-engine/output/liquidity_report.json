@@ -1,0 +1,61 @@
+{
+  "portfolio": {
+    "positions": 6,
+    "groups": [
+      "BRENT",
+      "NATGAS",
+      "WTI"
+    ]
+  },
+  "initial_margin": 183876.14,
+  "historical_var_99_1d": 52403.93,
+  "garch": {
+    "omega": 8.17e-06,
+    "alpha": 0.08,
+    "beta": 0.88,
+    "log_likelihood": 2883.18,
+    "long_run_daily_vol": 0.01429,
+    "forecast_daily_vol": 0.01191,
+    "forecast_annual_vol": 0.1891
+  },
+  "evt_99": {
+    "threshold_95": 36777.11,
+    "exceedances": 49,
+    "tail_index_xi": 0.2288,
+    "var_99": 52903.83,
+    "expected_shortfall_99": 68598.42
+  },
+  "liquidity_stress": {
+    "liquid_resources": 300000.0,
+    "worst_outflow": 240021.86,
+    "worst_liquidity_coverage_ratio": 1.25,
+    "worst_funding_gap": 0.0,
+    "any_breach": false,
+    "scenarios": {
+      "price -20%, vol +50%": {
+        "variation_margin_call": 160484.62,
+        "liquidity_coverage_ratio": 1.869,
+        "funding_gap": 0.0,
+        "breach": false
+      },
+      "price +20%, vol +50%": {
+        "variation_margin_call": 0.0,
+        "liquidity_coverage_ratio": null,
+        "funding_gap": 0.0,
+        "breach": false
+      },
+      "price -10%, vol +100%": {
+        "variation_margin_call": 71211.8,
+        "liquidity_coverage_ratio": 4.213,
+        "funding_gap": 0.0,
+        "breach": false
+      },
+      "price -30%, vol unchanged": {
+        "variation_margin_call": 240021.86,
+        "liquidity_coverage_ratio": 1.25,
+        "funding_gap": 0.0,
+        "breach": false
+      }
+    }
+  }
+}

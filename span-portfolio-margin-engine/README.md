@@ -66,6 +66,33 @@ Synthetic cleared energy book: 10 long WTI futures, 5 long WTI 80 calls,
 
 Full numbers: `output/margin_report.json`, `output/margin_report.md`.
 
+## Liquidity risk monitoring (new, Dec 2026 — CME Group Liquidity Risk Associate, Req 34883)
+
+The liquidity desk's daily work, added on top of the margin engine for
+the Liquidity Risk Associate role: daily liquidity risk monitoring,
+liquidity stress testing, and the quantitative models behind them.
+`liquidity/liquidity.py` (stdlib only) plus the `run_liquidity.py`
+driver, which writes `output/liquidity_report.json/.md`:
+
+- **GARCH(1,1) volatility forecast** — 1,000 seeded daily returns are
+  generated from a GARCH(1,1) process; `fit_garch` re-estimates
+  (alpha, beta) by grid search on the Gaussian log-likelihood (omega
+  profiled out) and forecasts next-day vol. Fit on the demo series:
+  alpha 0.08, beta 0.88 (true 0.08 / 0.90), forecast 18.91% annualised.
+- **EVT tail risk** — peaks-over-threshold on the historical-simulation
+  loss series: 95th-percentile threshold, Hill tail index, 99% VaR and
+  Expected Shortfall. Demo: 49 exceedances, tail index 0.2288, 99% VaR
+  $52,904, 99% Expected Shortfall $68,598 (cross-check: historical-sim
+  99% 1-day VaR $52,404).
+- **Liquidity stress testing** — every stress scenario becomes a
+  variation-margin call; coverage is checked against liquid resources
+  ($300,000 in the demo) as a liquidity coverage ratio with a funding
+  gap and a breach flag per scenario. Worst outflow $240,022 (price
+  −30% scenario), worst LCR 1.25x, no breach, funding gap $0.
+- **Daily monitoring pack** — `run_liquidity.py` writes the JSON report
+  and a Markdown summary with one line per scenario (VM call, LCR,
+  funding gap, covered/breach), ready for a governance-committee pack.
+
 ## SBL collateral LTV methodology (new, Dec 2026 — Goldman Sachs AWM Private Bank)
 
 Built for the **Goldman Sachs AWM | Private Bank | Capital Markets
@@ -115,7 +142,8 @@ Full numbers: `output/collateral_report.json`, `output/collateral_report.md`.
 pip install -r requirements.txt   # pytest only; runtime is stdlib
 python run_margin.py              # compiles the C++ engine, runs everything
 python run_collateral.py          # SBL collateral LTV, stress, margin calls
-python -m pytest tests/ -q        # 23 tests
+python run_liquidity.py           # GARCH forecast, EVT tail, liquidity stress test
+python -m pytest tests/ -q        # 31 tests
 ```
 
 `run_margin.py` compiles `src/margin_engine.cpp` with
@@ -142,6 +170,12 @@ part of the repo) and writes `output/positions.tsv`,
   $373,750 call on a $7,000,000 loan; broad sell-off LTV 81.44% with a
   $474,562.50 call; single-factor shocks all smaller than the broad
   sell-off; the collateral runner produces its JSON report.
+- `tests/test_liquidity.py` — GARCH fit recovers alpha 0.08 / beta 0.90
+  within 0.05 and is deterministic; forecast vol tracks realised vol;
+  EVT Expected Shortfall exceeds 99% VaR, which exceeds the 95%
+  threshold; too few exceedances are rejected; liquidity stress is
+  covered with $1,000,000 resources and breaches with $1,000; the
+  liquidity driver produces a complete JSON report with no breach.
 
 ## Scope note
 

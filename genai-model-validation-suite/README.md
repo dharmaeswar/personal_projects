@@ -169,6 +169,26 @@ base-rate benchmark); solution design, testing evidence, and ongoing
 monitoring fail on the same four findings above, so the tool goes back
 for remediation and re-verification rather than to production.
 
+## Planogram-generation evaluation (new Dec 8, 2026 — Target SPT GenAI)
+
+The generation half of a retail GenAI system: an LLM drafts a planogram
+(SKUs, order, facings) and deterministic merchandising rules check it
+before anything reaches a store — the hybrid deterministic + LLM +
+human-in-the-loop pattern a Space, Presentation & Transitions team
+uses for planogram generation, evaluation and validation. 12 synthetic
+SKUs across Cereal, Snacks and Beverages on a 48-inch shelf; the
+candidate generator is a deterministic stand-in with seeded faults.
+
+Latest run (6 proposals): **PASS 1, REVIEW 2, FAIL 3 — human-review
+queue 5**. Hallucination rate 0.1667 (seed 1 invents SKU-999, not in
+the assortment master); capacity breach rate 0.1667 (seed 2 at max
+facings uses 55.5in of 48in, 7.5in over); seed 3 puts CER-101 at 0
+facings, below its minimum; seed 4 seats conflicting brands Sunrise
+and ChocoCo adjacent, so it goes to human review; seed 5 is a clean
+layout the model itself scores 0.45, below the 0.70 confidence floor,
+so it also goes to human review. The clean seed 0 proposal passes
+with no findings at 35.5in of 48in.
+
 ## Files
 
 - `genai_validation/data.py` — 12 synthetic credit-card review cases
@@ -183,7 +203,9 @@ for remediation and re-verification rather than to production.
 - `genai_validation/quality_gate.py` — CI quality gate + regression vs baseline (new Nov 28, 2026)
 - `genai_validation/harness.py` — full validation run
 - `genai_validation/rag_eval.py` — enterprise-data RAG evaluation: retrieval recall, groundedness, prompt stability, guardrails, latency (new Dec 4, 2026)
+- `genai_validation/planogram_eval.py` — planogram-generation evaluation: groundedness, shelf capacity, facing limits, brand adjacency, category coverage, confidence / human-in-the-loop (new Dec 8, 2026)
+- `run_planogram_eval.py` — planogram evaluation CLI entry point (new Dec 8, 2026)
 - `run_rag_eval.py` — RAG evaluation CLI entry point (new Dec 4, 2026)
 - `run_validation.py` — CLI entry point
 - `run_quality_gate.py` — CI gate CLI entry point (new Nov 28, 2026)
-- `tests/` — 60 tests
+- `tests/` — 70 tests

@@ -42,6 +42,20 @@ python -m claim_synthesis.api --port 8000 --seed
 
 `run_demo.py` ingests 27 seeded documents (24 complete + 3 deliberately incomplete) and reports how many were trusted vs queued for review. The three incomplete documents exercise the review queue on every run.
 
+## Testing Center of Excellence layer (CVS Health — Senior Analyst, Business Analytics, Req R1117844, Dec 8, 2026)
+
+The Aetna Testing Center of Excellence role validates healthcare claims and benefits data, traces defects to a root cause, and turns findings into dashboards and automation opportunities. The TCOE layer (`claim_synthesis/tcoe.py`, 13 tests in `tests/test_tcoe.py`) is that shape, over seeded synthetic benefits records:
+
+- **Validation harness** — `validate_benefits_record` checks one record against the business rules (required fields; known benefit codes; valid service dates; non-negative billed/paid amounts; paid never exceeds billed; known claim status; no payment on a denied claim; service date never after submission) and returns every violation with field, rule, severity and a plain-language message. A record missing a required field stops there instead of collecting misleading follow-on errors.
+- **Run summary** — `validation_summary` aggregates a run: pass/fail counts, defect rate, violations grouped by rule and by field, and the failed claim ids.
+- **Root cause analysis** — `root_cause_analysis` ranks the rules behind the defects by share, so the largest cause is named from the data.
+- **Power BI-ready dashboard rows** — `dashboard_rows` emits (metric, dimension, value) rows written to `dashboards/tcoe_defect_dashboard.csv`; the CSV loads straight into Power BI. This module does not open or drive Power BI.
+- **Automation candidates** — `automation_candidates` flags any rule failing on at least 3 records as a repeated, mechanical check worth automating instead of reviewing by hand.
+
+Run it with `python run_tcoe_demo.py`. On the seeded data: 40 records validated (31 passed, 9 failed), defect rate 22.5%, 9 violations across 9 rules — each rule fails exactly once, so there is no single dominant root cause and no rule meets the 3-failure automation threshold on this run (0 candidates); both facts are stated in the output rather than smoothed over. Tests: 30 passed (`python -m pytest -q` → `30 passed`).
+
+Honest limits: the records are synthetic and the rules are the generic benefit-code, amount, date and status checks; the HRP and ACAS claims sources named in the posting are not modelled, and no real member or claims data is used.
+
 ## Design notes
 
 - Extraction is rule-based and deterministic on purpose: the behaviour that matters (confidence scoring, review routing, tenant isolation, audit) is testable without an LLM API key or network access.

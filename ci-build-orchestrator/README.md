@@ -45,6 +45,17 @@ failure that was never their code.
 - **Observability** (`ci_orchestrator/metrics.py`) — per-build
   pass rate, mean and p95 step duration, mean queue wait, exported
   as Prometheus-format gauges.
+- **DevSecOps layer** (`ci_orchestrator/devsecops.py`) — secret
+  scanning over build config and logs (AWS keys, tokens, private
+  keys, password/API-key assignments; findings carry a masked
+  excerpt, never the secret itself), dependency vulnerability checks
+  against a seeded advisory table, reusable pipeline templates
+  (paved roads: `python-service`, `node-web` — lint, test,
+  security-scan, package, in order), an MCP-style capability
+  registry (capabilities registered with required scopes, callers
+  authorized by scope, every use counted for telemetry), and four
+  security gates (secrets, vulnerabilities, policy, tests) whose
+  verdicts decide whether a build may deploy.
 - **Runner** (`ci_orchestrator/runner.py`) — runs a whole build:
   schedules steps, consults the cache, retries a failed step once,
   flags flaky-passed steps, triages failures, and emits a JSON
@@ -55,22 +66,28 @@ failure that was never their code.
 ```bash
 pip install -r requirements.txt   # pytest only; runtime is stdlib
 python run_ci.py                  # demo monorepo build, writes build_report.json
-python -m pytest -q               # 22 tests
+python -m pytest -q               # 41 tests
 ```
 
 ## Results (seeded, reproducible)
 
-Demo build: 8 steps (lint, 2 compiles, 3 sharded unit-test steps,
-integration, package) on 3 workers:
+Demo build: 9 steps (lint, 2 compiles, 3 sharded unit-test steps,
+integration, security scan, package) on 3 workers:
 
-- Steps: 8, passed: 8, failed: 0
-- Scheduled makespan: 630s; total step time: 1,035s (150s of step
+- Steps: 9, passed: 9, failed: 0
+- Scheduled makespan: 690s; total step time: 1,095s (150s of step
   time saved by the cache skipping the unchanged `compile-web` step)
 - Cached steps: `compile-web` (1 hit, 6 misses on first run)
 - Flaky steps: `unit-shard-2` — failed on the first attempt, passed
   on retry, flagged flaky instead of failing the build
-- Pass rate: 100%; mean step duration: 129.4s; p95: 240s;
-  mean queue wait: 172.5s
+- Pass rate: 100%; mean step duration: 121.7s; p95: 240s;
+  mean queue wait: 220.0s
+- DevSecOps gates on the demo build: secrets **blocked** (1 planted
+  example AWS key in the seeded config), vulnerabilities **blocked**
+  (1 critical: urllib3 1.26.5, CVE-2023-43804), policy **passed**
+  (pipeline matches the `python-service` template), tests **passed** —
+  deploy not allowed. Capability registry: deployer authorized,
+  read-only viewer denied, usage counted (1 allowed, 1 denied).
 
 ## Honest limits
 

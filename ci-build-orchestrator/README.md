@@ -60,13 +60,23 @@ failure that was never their code.
   schedules steps, consults the cache, retries a failed step once,
   flags flaky-passed steps, triages failures, and emits a JSON
   report with the Prometheus metrics.
+- **Deploy stage** (`ci_orchestrator/deploy.py`, added Dec 8, 2026
+  for a Senior Software Engineer – CICD role) — Terraform plan
+  validation (a protected resource may only be deleted or replaced
+  with approval; other destructive changes warn; unknown actions
+  block), artifact promotion (an image moves staging → production
+  only with a pinned digest and a passed scan), one deploy interface
+  for GKE and EKS targets, and incident automation (a deploy to an
+  unhealthy target fails and opens an incident; a plan blocked at
+  validation never reaches a target and opens none).
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt   # pytest only; runtime is stdlib
 python run_ci.py                  # demo monorepo build, writes build_report.json
-python -m pytest -q               # 41 tests
+python run_deploy.py              # demo deploy stage: GKE deploy, blocked plan, failed deploy + incident
+python -m pytest -q               # 56 tests
 ```
 
 ## Results (seeded, reproducible)
@@ -89,7 +99,18 @@ integration, security scan, package) on 3 workers:
   deploy not allowed. Capability registry: deployer authorized,
   read-only viewer denied, usage counted (1 allowed, 1 denied).
 
+Deploy stage demo (`python run_deploy.py`): checkout-api deploys to
+GKE on a clean plan (1 create + 1 update); orders-api is blocked at
+validation (delete of a protected database without approval);
+search-api fails against an unhealthy EKS target and opens
+INC-0001 automatically. Promotions recorded: 2; incidents open: 1.
+
 ## Honest limits
+
+- The deploy stage is a local model: plans, scan results and target
+  health are supplied by the caller. No Terraform binary runs, no
+  cloud account or registry is contacted, and no real incident is
+  opened in any system.
 
 - The scheduler runs on a simulated clock; no real workers,
   containers, or build agents are launched, and step durations are

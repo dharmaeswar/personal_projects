@@ -165,6 +165,87 @@ a cart-to-order flow on top of the payment service — `POST /api/carts`,
 | POST | `/api/checkout/{id}/capture` | — | order `COMPLETED` |
 | GET | `/api/checkout/{id}` | — | order, or 400 when unknown |
 
+## Digital assets: tokenized deposits, wallets, custody reconciliation (KeyBank Senior Java Developer – Digital Assets, R-43342, Dec 8, 2026)
+
+Added for the KeyBank Senior Java Developer – Digital Assets role (Brooklyn, OH):
+a digital-asset lifecycle on top of the account service — `POST
+/api/digital-assets/mint`, `POST /api/digital-assets/transfer`, `POST
+/api/digital-assets/burn`, `GET /api/digital-assets/{id}`, `GET
+/api/digital-assets/wallets/{walletId}/balance`, `GET /api/digital-assets/events`,
+`POST /api/digital-assets/reconcile` (`digitalassets/DigitalAssetService`).
+
+- Mint creates a tokenized deposit or stablecoin against a bank account: the
+  backing amount is held on the account (available balance drops, ledger
+  balance does not), so a token can never exceed the money behind it, and the
+  wallet is credited. Burn debits the wallet and releases the hold. A mint
+  past the backing account's available balance is recorded as `FAILED` with
+  reason `INSUFFICIENT_ACCOUNT_FUNDS` — a failure is a business outcome, not
+  an error — and touches neither the wallet nor the account.
+- Transfer moves tokens between wallets; a transfer past the wallet balance is
+  recorded as `FAILED` with reason `INSUFFICIENT_WALLET_BALANCE`, and a wallet
+  cannot transfer to itself. Replaying an idempotency key returns the original
+  movement instead of minting, transferring or burning twice.
+- Every state change writes an append-only outbox event
+  (`DIGITAL_ASSET_MINTED`, `DIGITAL_ASSET_TRANSFERRED`, `DIGITAL_ASSET_BURNED`,
+  plus the `*_FAILED` variants) in the same step, keyed by the movement's
+  correlation id — the end-to-end transaction identifier the JD asks for, so
+  one movement replays across the bank application, the custody provider and
+  the wallet layers in write order. `GET /api/digital-assets/events?correlationId=...`
+  replays one movement; an unknown correlation id returns an empty list.
+- Reconciliation (`POST /api/digital-assets/reconcile`) compares the local
+  ledger against a custody provider's statement on correlation id + amount and
+  separates the four break types: missing in provider, missing locally, amount
+  mismatches, and duplicate correlation ids. `FAILED` movements never left this
+  service, so they are excluded from the ledger side.
+- The custody provider is a stand-in name (`CUSTODY-PROVIDER-A`), not a live
+  integration: no real custody, wallet or blockchain connection exists here,
+  and digital-asset provider integration is a stated gap, not a claim. Money is
+  `BigDecimal` at scale 2, logs never include amounts, wallet ids, account ids
+  or correlation ids, and storage is in-memory with synthetic amounts.
+
+| Method | Endpoint | Body | Result |
+|---|---|---|---|
+| POST | `/api/digital-assets/mint` | `{"accountId","walletId","assetType":"TOKENIZED_DEPOSIT\|STABLECOIN","amount","currency","idempotencyKey?","correlationId?"}` | movement (`MINTED` / `FAILED`, with `reason`) |
+| POST | `/api/digital-assets/transfer` | `{"fromWalletId","toWalletId","assetType","amount","currency","idempotencyKey?","correlationId?"}` | movement (`TRANSFERRED` / `FAILED`) |
+| POST | `/api/digital-assets/burn` | `{"walletId","amount","idempotencyKey?","correlationId?"}` | movement (`BURNED` / `FAILED`) |
+| GET | `/api/digital-assets/{id}` | — | movement, or 400 when unknown |
+| GET | `/api/digital-assets/wallets/{walletId}/balance?assetType=...` | — | wallet balance for that asset type |
+| GET | `/api/digital-assets/events?correlationId=...` | — | outbox events in write order, or one movement's replay |
+| POST | `/api/digital-assets/reconcile` | `[{"correlationId","amount","status"}]` | `{matched, missingInProvider, missingLocally, amountMismatches, duplicateCorrelationIds, clean}` |
+
+## Legacy migration & Kafka-style event consumption (CVS Health Senior Software Development Engineer, R0970733, Remote CA, Dec 8, 2026)
+
+Added for the CVS Health Senior Software Development Engineer role (R0970733):
+a legacy-to-cloud data migration job with event-driven delivery
+(`migration/AccountMigrationService`, `migration/LegacyAccountRecord`,
+`migration/MigrationEvent`, `migration/MigrationReport`,
+`migration/MigrationEventConsumer`).
+
+- Migration reads legacy core-banking extract lines
+  (`legacyId,ownerName,accountType,openingBalance`), validates every field,
+  and maps each good row to a new account through the same `AccountService`
+  the REST API uses. A bad row never fails the batch: it is quarantined with
+  the failing field named (bad type, negative balance, non-numeric amount,
+  more than 2 decimal places, wrong field count).
+- Reconciliation is part of the report: migrated + quarantined must equal the
+  rows read, and the migrated balance total is checked against the balances
+  of the accounts actually created — a silent money loss cannot pass as a
+  successful migration. Header and blank lines are skipped, not counted.
+- Every migrated account emits a versioned `ACCOUNT_MIGRATED` event
+  (schema v2, `sourceSystem: LEGACY_CORE`), keyed by account id so a consumer
+  reading one key sees that account's events in write order — the same
+  contract a keyed Kafka record gives (same key, same partition, order
+  preserved). No broker is involved; the event shape is what a real topic
+  would carry, and no Kafka deployment is claimed.
+- The consumer (`MigrationEventConsumer`) models consumer-group semantics:
+  one offset per partition key, in-order processing per key, idempotent
+  redelivery (a repeated event id is skipped, not processed twice), and a
+  dead-letter queue. Schema evolution: v1 events are upgraded on read
+  (sourceSystem defaults to `LEGACY_CORE`); an event with an unknown schema
+  version goes to the dead-letter queue with the version named, never guessed
+  at. 8 new tests cover migration, quarantine reasons, reconciliation,
+  versioned events, offsets, v1 upgrade, duplicate delivery and DLQ.
+
 ## API routing & observability layer
 
 Every request passes through two filters, registered in `gateway/GatewayConfig.java`:
@@ -213,7 +294,7 @@ curl -X POST localhost:8080/api/accounts \
 
 ## Tests
 
-`mvn test` — 87 tests, all passing:
+`mvn test` — 109 tests, all passing:
 
 - `AccountServiceTest` (14 tests): opening-balance rules, deposit/withdraw, overdraft
   rejection with unchanged balance, exact-balance withdrawal, transfer legs and
@@ -252,6 +333,22 @@ curl -X POST localhost:8080/api/accounts \
 - `CheckoutControllerTest` (6 tests, MockMvc): card checkout end to end then capture
   settling the balance, wallet checkout end to end, declined order on short funds,
   invalid quantity rejected, and unknown cart/order returning 400.
+- `DigitalAssetServiceTest` (11 tests): mint holding backing funds and crediting the
+  wallet, mint failing past the available balance without touching the wallet,
+  idempotent mint replay moving money once, transfer moving balances between wallets,
+  transfer failing past the wallet balance, self-transfer rejected, burn releasing
+  the backing hold and debiting the wallet, burn failing past the wallet balance,
+  event replay by correlation id in write order, clean reconciliation, and
+  reconciliation separating all four break types.
+- `DigitalAssetControllerTest` (3 tests, MockMvc): mint-then-transfer-then-burn end to
+  end with wallet balance and event replay over HTTP, invalid mint rejected with
+  400, and the reconcile endpoint reporting a clean statement.
+- `AccountMigrationServiceTest` (8 tests): migration of valid rows with balance
+  reconciliation, quarantine of bad rows with the failing field named, rejection
+  of more than 2 decimal places, versioned events keyed by account, migrated
+  accounts stored with the right balances, consumer offsets advancing per key,
+  v1 event upgrade with duplicate delivery skipped, and unknown schema versions
+  dead-lettered with the version named.
 
 ## CI / quality
 
@@ -286,6 +383,11 @@ src/main/java/com/dharma/banking/
                per-account / per-payment event replay)
                + CheckoutService (carts, checkout, idempotent orders, capture)
   controller/  AccountController + PaymentController + CheckoutController
+               + digitalassets/DigitalAssetController
+  digitalassets/ DigitalAssetTransfer, DigitalAssetEvent, MintRequest,
+               DigitalAssetTransferRequest, BurnRequest, ProviderStatementEntry,
+               ReconciliationReport, DigitalAssetResponse, DigitalAssetService
+               (mint / transfer / burn, idempotency, correlation, reconciliation)
   switching/   SwitchRouter (BIN-based network routing, PAN masking)
   exception/   GlobalExceptionHandler (one error shape for every failure)
   gateway/     RequestContextFilter, RateLimitFilter, RateLimiter, RequestMetrics,
@@ -295,6 +397,7 @@ src/test/java/com/dharma/banking/
   AccountServiceTest.java  AccountControllerTest.java
   PaymentServiceTest.java  PaymentControllerTest.java
   CheckoutServiceTest.java  CheckoutControllerTest.java
+  digitalassets/DigitalAssetServiceTest.java  digitalassets/DigitalAssetControllerTest.java
   switching/SwitchRouterTest.java
   gateway/RateLimiterTest.java  gateway/GatewayFiltersTest.java
 ```

@@ -1,0 +1,45 @@
+Data Quality Framework — demo run
+Reference time: 2026-12-08T09:00:00
+
+customers: overall 77.8% [Fail] — 6 rules, 6 failing, 6 remediation ticket(s)
+  accuracy     83.3% [Watch] (0/1 rules passed)
+  completeness 83.3% [Watch] (0/1 rules passed)
+  timeliness   83.3% [Watch] (0/1 rules passed)
+  validity     66.7% [Fail] (0/1 rules passed)
+  consistency  83.3% [Watch] (0/1 rules passed)
+  uniqueness   66.7% [Fail] (0/1 rules passed)
+  FAIL DQ-C01 (completeness, major): 83.3% pass (threshold 95%) — Email present on every customer record
+  FAIL DQ-C02 (validity, major): 66.7% pass (threshold 95%) — Email matches a mailbox pattern
+  FAIL DQ-C03 (accuracy, critical): 83.3% pass (threshold 98%) — Age inside a plausible human range
+  FAIL DQ-C04 (timeliness, minor): 83.3% pass (threshold 90%) — Signup ingested within the last 24 hours
+  FAIL DQ-C05 (uniqueness, critical): 66.7% pass (threshold 100%) — Customer id is unique across the dataset
+  FAIL DQ-C06 (consistency, major): 83.3% pass (threshold 95%) — Cancelled accounts never carry a legacy plan
+  TICKET DQ-customers-01: major -> data_owner (open 1d, SLA 14d)
+  TICKET DQ-customers-02: major -> data_owner (open 1d, SLA 14d)
+  TICKET DQ-customers-03: critical -> governance_council (open 5d, SLA 3d)
+  TICKET DQ-customers-04: minor -> data_owner (open 1d, SLA 30d)
+  TICKET DQ-customers-05: critical -> governance_council (open 5d, SLA 3d)
+  TICKET DQ-customers-06: major -> data_owner (open 1d, SLA 14d)
+
+transactions: overall 85.0% [Watch] — 4 rules, 3 failing, 3 remediation ticket(s)
+  accuracy     80.0% [Watch] (0/1 rules passed)
+  timeliness   80.0% [Watch] (0/1 rules passed)
+  validity     80.0% [Watch] (0/1 rules passed)
+  uniqueness   100.0% [Pass] (1/1 rules passed)
+  FAIL DQ-T01 (accuracy, critical): 80.0% pass (threshold 100%) — Transaction amount is non-negative
+  FAIL DQ-T02 (timeliness, major): 80.0% pass (threshold 90%) — Transaction ingested within the last 24 hours
+  FAIL DQ-T03 (validity, major): 80.0% pass (threshold 100%) — Currency is USD for this feed
+  TICKET DQ-transactions-01: critical -> governance_council (open 5d, SLA 3d)
+  TICKET DQ-transactions-02: major -> data_owner (open 1d, SLA 14d)
+  TICKET DQ-transactions-03: major -> data_owner (open 1d, SLA 14d)
+
+meter_readings: overall 75.0% [Fail] — 3 rules, 3 failing, 3 remediation ticket(s)
+  accuracy     75.0% [Fail] (0/1 rules passed)
+  timeliness   75.0% [Fail] (0/1 rules passed)
+  consistency  75.0% [Fail] (0/1 rules passed)
+  FAIL DQ-M01 (accuracy, critical): 75.0% pass (threshold 100%) — Meter reading is non-negative
+  FAIL DQ-M02 (timeliness, major): 75.0% pass (threshold 90%) — Reading ingested within the last 24 hours
+  FAIL DQ-M03 (consistency, major): 75.0% pass (threshold 100%) — Read date never precedes the previous read date
+  TICKET DQ-meter_readings-01: critical -> governance_council (open 5d, SLA 3d)
+  TICKET DQ-meter_readings-02: major -> data_owner (open 1d, SLA 14d)
+  TICKET DQ-meter_readings-03: major -> data_owner (open 1d, SLA 14d)

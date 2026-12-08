@@ -1,0 +1,120 @@
+{
+  "reference_time": "2026-12-08T09:00:00",
+  "datasets": {
+    "customers": {
+      "overall_score": 0.7778,
+      "grade": "Fail",
+      "dimensions": {
+        "accuracy": 0.8333,
+        "completeness": 0.8333,
+        "timeliness": 0.8333,
+        "validity": 0.6667,
+        "consistency": 0.8333,
+        "uniqueness": 0.6667
+      },
+      "failing_rules": [
+        "DQ-C01",
+        "DQ-C02",
+        "DQ-C03",
+        "DQ-C04",
+        "DQ-C05",
+        "DQ-C06"
+      ],
+      "tickets": [
+        {
+          "ticket_id": "DQ-customers-01",
+          "severity": "major",
+          "escalation_level": "data_owner"
+        },
+        {
+          "ticket_id": "DQ-customers-02",
+          "severity": "major",
+          "escalation_level": "data_owner"
+        },
+        {
+          "ticket_id": "DQ-customers-03",
+          "severity": "critical",
+          "escalation_level": "governance_council"
+        },
+        {
+          "ticket_id": "DQ-customers-04",
+          "severity": "minor",
+          "escalation_level": "data_owner"
+        },
+        {
+          "ticket_id": "DQ-customers-05",
+          "severity": "critical",
+          "escalation_level": "governance_council"
+        },
+        {
+          "ticket_id": "DQ-customers-06",
+          "severity": "major",
+          "escalation_level": "data_owner"
+        }
+      ]
+    },
+    "transactions": {
+      "overall_score": 0.85,
+      "grade": "Watch",
+      "dimensions": {
+        "accuracy": 0.8,
+        "timeliness": 0.8,
+        "validity": 0.8,
+        "uniqueness": 1.0
+      },
+      "failing_rules": [
+        "DQ-T01",
+        "DQ-T02",
+        "DQ-T03"
+      ],
+      "tickets": [
+        {
+          "ticket_id": "DQ-transactions-01",
+          "severity": "critical",
+          "escalation_level": "governance_council"
+        },
+        {
+          "ticket_id": "DQ-transactions-02",
+          "severity": "major",
+          "escalation_level": "data_owner"
+        },
+        {
+          "ticket_id": "DQ-transactions-03",
+          "severity": "major",
+          "escalation_level": "data_owner"
+        }
+      ]
+    },
+    "meter_readings": {
+      "overall_score": 0.75,
+      "grade": "Fail",
+      "dimensions": {
+        "accuracy": 0.75,
+        "timeliness": 0.75,
+        "consistency": 0.75
+      },
+      "failing_rules": [
+        "DQ-M01",
+        "DQ-M02",
+        "DQ-M03"
+      ],
+      "tickets": [
+        {
+          "ticket_id": "DQ-meter_readings-01",
+          "severity": "critical",
+          "escalation_level": "governance_council"
+        },
+        {
+          "ticket_id": "DQ-meter_readings-02",
+          "severity": "major",
+          "escalation_level": "data_owner"
+        },
+        {
+          "ticket_id": "DQ-meter_readings-03",
+          "severity": "major",
+          "escalation_level": "data_owner"
+        }
+      ]
+    }
+  }
+}

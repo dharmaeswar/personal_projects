@@ -266,8 +266,43 @@ Sample run (`python run_engagement_pipeline.py`): 130 events streamed,
 122 DWD rows, 8 quarantined (2 duplicate event ids, 2 unknown event
 types, 2 negative dwell, 2 null user ids), 2 late-arriving rows kept
 and flagged, 56 DWS daily-content rows, 20 user-feature rows,
-backfill matches DWS. Full suite: 132 tests passing (120 existing +
-12 engagement tests).
+backfill matches DWS. Full suite: 161 tests passing (132 before the
+CTV update + 29 CTV tests).
+
+## CTV attribution + relationship-graph serving (new, Dec 8, 2026)
+
+Built for a Senior Data Engineer role on a connected-TV advertising
+platform (Pinterest — tvScientific, Sr. Software Engineer, Big Data):
+the same ETL and quality discipline, applied to CTV impressions and
+view-through attribution instead of display ad events.
+
+- **CTV attribution** (`ads_etl/ctv_attribution.py`) — household-level
+  CTV impressions are validated (null household/campaign/creative,
+  negative or over-long view time, bad timestamp, duplicate event id)
+  and quarantined with a reason; each conversion is attributed to its
+  most recent qualifying impression from the same household inside a
+  7-day lookback window, with a 5-second minimum exposure floor, so
+  skipped impressions never attribute. Conversions with no qualifying
+  impression stay unattributed instead of being dropped. The gold
+  attribution table (conversions and revenue per campaign) is built
+  with a real SQL `GROUP BY`.
+- **Relationship-graph serving** (`ads_etl/ctv_serving.py`) — a batch
+  job builds a versioned household <-> campaign <-> creative graph
+  from the cleansed impression layer, and the serving layer answers
+  relationship-heavy lookups the way an API would: campaigns a
+  household has seen, households a campaign reached, creatives per
+  campaign, campaigns per creative, and campaigns ranked by household
+  reach. Unknown ids raise `KeyError`, so a caller can tell "no such
+  household" apart from "no campaigns".
+- **Spark mapping** — validation is a filter, the household join is a
+  join on `household_id` with a time-range condition, and the gold
+  table is a `GROUP BY`; the same logic maps one-to-one onto a Spark
+  job. The pipeline runs locally with the standard library only.
+
+Sample run (`python run_ctv_pipeline.py`): 7 impressions in, 4 clean,
+3 quarantined, 3 conversions in, 1 attributed (conv-001 -> C1,
+$150), 2 unattributed (outside the lookback window / no impression).
+Full suite: 161 tests passing (132 existing + 29 CTV tests).
 
 ## Honest limits
 

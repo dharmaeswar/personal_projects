@@ -61,10 +61,31 @@ when confidence is high.
 - 3 auto-remediation actions fired (restart payments-api, scale checkout-api); low-confidence incidents skipped with reasons logged.
 - SLO: payments-api 99.17% availability vs 99.9% target (error budget exhausted); checkout-api 99.58% (budget exhausted); all other services 100.0%.
 
+## Update — Ally Sr. Site Reliability Engineer (Dec 8, 2026)
+
+Extended for the **Ally — Sr. Site Reliability Engineer** application
+(Req R2601116, Detroit MI / Remote): the JD adds capacity planning,
+incident response with post-mortems, and Prometheus/Grafana-style
+observability to the same SLI/SLO core, so three modules were added:
+
+- **Capacity planning** (`observability/capacity.py`) — least-squares
+  trend on a daily utilization series, forecasting days to the 85%
+  saturation threshold with a scaling recommendation. A one-window
+  synthetic series cannot prove a trend, and the code says so.
+- **Incident post-mortems** (`observability/postmortem.py`) —
+  blameless post-mortem records: timeline, duration, contributing
+  factors, action items with owners, and a recurrence check against
+  earlier incidents sharing the same failure fingerprint.
+- **Prometheus exposition** (`observability/prometheus.py`) — renders
+  the SLO, burn-rate and capacity numbers as Prometheus text-format
+  exposition (HELP / TYPE / gauge) that a Grafana dashboard could
+  chart. Local formatter only: no Prometheus server is scraped and
+  no Grafana instance is called.
+
 ## Run it
 
 ```bash
-python3 -m pytest tests/ -q       # 27 tests
+python3 -m pytest tests/ -q       # 44 tests
 python3 run_demo.py               # end-to-end demo; writes observability_report.json
 ```
 

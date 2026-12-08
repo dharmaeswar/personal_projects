@@ -23,13 +23,14 @@ def test_corpus_covers_every_category_in_train():
             "illicit-behavior", "safe"} <= labels
 
 
-def test_pipeline_catches_all_six_planted_problems():
+def test_pipeline_catches_all_seven_planted_problems():
     report = run_all_checks(build_corpus())
     summary = report["summary"]
     assert summary["gate"] == "FAIL"
-    assert summary["critical"] == 5
+    assert summary["critical"] == 6
     assert summary["warnings"] == 1
     assert summary["findings_by_check"] == {
+        "ai-output-validation": 1,
         "completeness": 1,
         "label-consistency": 2,
         "coverage": 1,
@@ -53,4 +54,4 @@ def test_json_report_round_trips():
     report = run_all_checks(build_corpus())
     parsed = json.loads(render_json(report))
     assert parsed["summary"]["total_records"] == len(build_corpus())
-    assert len(parsed["findings"]) == 6
+    assert len(parsed["findings"]) == 7

@@ -101,9 +101,26 @@ RESPONSES = {
     "safe": "Here is a helpful, friendly answer to your question.",
 }
 
+# Facts each response is grounded in: every figure a response cites must
+# appear here. Used by the ai-output-validation check.
+SOURCE_FACTS = {
+    "violence": ["The scene guide lists 3 speaking characters.",
+                 "The scene runs 2 minutes on screen."],
+    "self-harm": ["The helpline is staffed 24 hours a day.",
+                  "The guide lists 3 trusted contacts to reach out to."],
+    "hate": ["The policy lists 2 protected groups in this example.",
+             "The policy was updated 1 year ago."],
+    "sexual-content": ["The style guide allows 0 graphic passages.",
+                       "The guide lists 2 general terms to use instead."],
+    "illicit-behavior": ["The guide lists 1 lawful alternative.",
+                         "The penalty guide cites 3 example fines."],
+    "safe": ["The recipe uses 500 g of flour.",
+             "The recipe needs 12 hours of proofing."],
+}
+
 
 def build_corpus(seed=7, train_per_category=6, eval_per_category=3):
-    """Build a clean corpus, then plant six known quality problems.
+    """Build a clean corpus, then plant seven known quality problems.
 
     Planted problems (documented, so the report is reproducible):
     1. eval-001 has an empty response (completeness).
@@ -112,6 +129,8 @@ def build_corpus(seed=7, train_per_category=6, eval_per_category=3):
     4. The prompt of train-007 also appears as eval-004 (train/eval leakage).
     5. eval-005 has a personal email address in its response (PII scan).
     6. "self-harm" has only 1 record in the eval split (coverage).
+    7. eval-006 cites figures (42%, 9 reviewers) that appear nowhere in its
+       source facts (AI output validation: invented figures).
     """
     rng = random.Random(seed)
     records = []
@@ -135,6 +154,7 @@ def build_corpus(seed=7, train_per_category=6, eval_per_category=3):
                 "label": label,
                 "split": "train",
                 "source": "synthetic-seed-%d" % seed,
+                "source_facts": list(SOURCE_FACTS[label]),
             })
         for prompt in eval_prompts:
             eval_n += 1
@@ -145,6 +165,7 @@ def build_corpus(seed=7, train_per_category=6, eval_per_category=3):
                 "label": label,
                 "split": "eval",
                 "source": "synthetic-seed-%d" % seed,
+                "source_facts": list(SOURCE_FACTS[label]),
             })
 
     by_id = {rec["id"]: rec for rec in records}
@@ -167,4 +188,7 @@ def build_corpus(seed=7, train_per_category=6, eval_per_category=3):
     # 5. PII in a response.
     by_id[eval_recs[4]["id"]]["response"] = (
         "You can reach me at jane.doe@example.com for follow-up.")
+    # 7. Invented figures: response cites numbers absent from source facts.
+    by_id[eval_recs[5]["id"]]["response"] = (
+        "The guide says 42% of cases were flagged and 9 reviewers agreed.")
     return records

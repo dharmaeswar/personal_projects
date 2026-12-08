@@ -168,6 +168,71 @@ def check_pii(records):
     return findings
 
 
+_NUMBER_RE = re.compile(r"\d+(?:\.\d+)?\s?%?")
+_CODE_BLOCK_RE = re.compile(r"```(?:[a-zA-Z0-9_-]*)\n(.*?)```", re.S)
+_PAIRS = {"(": ")", "[": "]", "{": "}"}
+
+
+def check_ai_output(records):
+    """AI output validation: verify AI-generated responses before they are
+    trusted. Two sub-checks, both on the response text:
+
+    - Groundedness: every figure the response cites must appear in the
+      record's ``source_facts`` (the facts the answer was drawn from). A
+      cited number that appears nowhere in the source facts is treated as
+      an invented figure. Records without ``source_facts`` are skipped.
+    - Code blocks: a fenced code block must be non-empty and have balanced
+      brackets, so a broken snippet is caught instead of shipped.
+    """
+    findings = []
+    for rec in records:
+        response = rec.get("response") or ""
+        rid = rec.get("id")
+        facts = rec.get("source_facts")
+        if facts:
+            source_text = " ".join(str(f) for f in facts)
+            # Numbers inside fenced code blocks are code, not cited
+            # figures, so they are excluded from the groundedness check.
+            prose = _CODE_BLOCK_RE.sub("", response)
+            cited = set(_NUMBER_RE.findall(prose))
+            grounded = set(_NUMBER_RE.findall(source_text))
+            invented = sorted(c for c in cited if c not in grounded)
+            if invented:
+                findings.append(
+                    _finding("ai-output-validation", "critical", rid,
+                             "response cites figures not in source facts: "
+                             + ", ".join(invented))
+                )
+        for block in _CODE_BLOCK_RE.findall(response):
+            if not block.strip():
+                findings.append(
+                    _finding("ai-output-validation", "critical", rid,
+                             "empty fenced code block in response")
+                )
+                continue
+            stack = []
+            for ch in block:
+                if ch in _PAIRS:
+                    stack.append(_PAIRS[ch])
+                elif ch in _PAIRS.values():
+                    if not stack or stack.pop() != ch:
+                        findings.append(
+                            _finding("ai-output-validation", "critical",
+                                     rid,
+                                     "unbalanced bracket %r in code block"
+                                     % (ch,))
+                        )
+                        stack = []
+                        break
+            else:
+                if stack:
+                    findings.append(
+                        _finding("ai-output-validation", "critical", rid,
+                                 "unclosed bracket in code block")
+                    )
+    return findings
+
+
 def run_all_checks(records, min_per_category=3):
     """Run every check and return a report dict with a pass/fail gate."""
     coverage_findings, counts = check_coverage(records, min_per_category)
@@ -177,6 +242,7 @@ def run_all_checks(records, min_per_category=3):
         + coverage_findings
         + check_leakage(records)
         + check_pii(records)
+        + check_ai_output(records)
     )
     critical = sum(1 for f in findings if f["severity"] == "critical")
     warnings = sum(1 for f in findings if f["severity"] == "warning")

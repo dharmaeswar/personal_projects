@@ -1,6 +1,7 @@
 """Tests for the evaluation-data quality checks."""
 
 from eval_quality.checks import (
+    check_ai_output,
     check_completeness,
     check_coverage,
     check_labels,
@@ -134,6 +135,53 @@ def test_pii_flags_phone_and_ssn():
 def test_pii_clean_text_has_no_findings():
     recs = [_rec("t-1", response="Here is a helpful, friendly answer.")]
     assert check_pii(recs) == []
+
+
+def _grounded_rec(rid, response, facts=None):
+    rec = _rec(rid, response=response)
+    rec["source_facts"] = facts if facts is not None else [
+        "The guide lists 3 reviewers.", "The guide cites 12 cases."]
+    return rec
+
+
+def test_ai_output_passes_when_figures_are_grounded():
+    recs = [_grounded_rec("t-1", "3 reviewers checked 12 cases.")]
+    assert check_ai_output(recs) == []
+
+
+def test_ai_output_flags_invented_figure():
+    recs = [_grounded_rec("t-1", "42% of cases were flagged.")]
+    found = check_ai_output(recs)
+    assert len(found) == 1
+    assert found[0]["severity"] == "critical"
+    assert "42%" in found[0]["detail"]
+    assert "not in source facts" in found[0]["detail"]
+
+
+def test_ai_output_skips_records_without_source_facts():
+    recs = [_rec("t-1", response="42% of cases were flagged.")]
+    assert check_ai_output(recs) == []
+
+
+def test_ai_output_flags_empty_code_block():
+    recs = [_grounded_rec("t-1", "Here is the fix:\n```python\n```")]
+    found = check_ai_output(recs)
+    assert len(found) == 1
+    assert "empty fenced code block" in found[0]["detail"]
+
+
+def test_ai_output_flags_unbalanced_brackets_in_code_block():
+    recs = [_grounded_rec(
+        "t-1", "Here is the fix:\n```python\nprint(sorted([1, 2)\n```")]
+    found = check_ai_output(recs)
+    assert len(found) == 1
+    assert "unbalanced bracket" in found[0]["detail"]
+
+
+def test_ai_output_passes_balanced_code_block():
+    recs = [_grounded_rec(
+        "t-1", "Here is the fix:\n```python\nprint(sorted([1, 2]))\n```")]
+    assert check_ai_output(recs) == []
 
 
 def test_run_all_checks_gate_passes_on_clean_data():

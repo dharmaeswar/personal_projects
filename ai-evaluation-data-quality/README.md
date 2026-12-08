@@ -20,9 +20,24 @@ local validation pipeline over JSON-like records.
 | `coverage` | Harm categories with fewer than the minimum eval records (default 3) |
 | `leakage` | The same prompt in both train and eval splits, or duplicated inside one split |
 | `pii-scan` | Email, phone, SSN and credit-card-like patterns in prompts or responses |
+| `ai-output-validation` | AI-generated responses that cite figures absent from their source facts, or ship empty or bracket-unbalanced code blocks |
 
 Harm taxonomy: `violence`, `self-harm`, `hate`, `sexual-content`,
 `illicit-behavior`, `safe`.
+
+## Update for the Wolters Kluwer — AI Software Engineer role (Dec 8, 2026)
+
+The JD names AI Output Validation ("review and verify AI-generated code
+for accuracy and basic functionality") and Basic Agent Usage alongside
+unit testing, debugging, version control and code review. The new
+`ai-output-validation` check (`eval_quality/checks.py::check_ai_output`)
+is that skill as code: it grounds every figure a response cites against
+the record's `source_facts` and flags invented figures, and it checks
+fenced code blocks are non-empty with balanced brackets. The corpus now
+carries `source_facts` per record (`eval_quality/samples.py`) and plants
+a seventh known problem — an eval record citing "42%" and "9 reviewers"
+that appear in no source fact — so the check has a real catch to prove
+itself against. 6 new tests cover the check; 52 tests pass in total.
 
 ## Run it
 

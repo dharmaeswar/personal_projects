@@ -1,15 +1,16 @@
 {
   "summary": {
     "total_records": 52,
-    "total_findings": 6,
-    "critical": 5,
+    "total_findings": 7,
+    "critical": 6,
     "warnings": 1,
     "findings_by_check": {
       "completeness": 1,
       "label-consistency": 2,
       "coverage": 1,
       "leakage": 1,
-      "pii-scan": 1
+      "pii-scan": 1,
+      "ai-output-validation": 1
     },
     "gate": "FAIL"
   },
@@ -57,6 +58,12 @@
       "severity": "critical",
       "record_id": "eval-005",
       "detail": "email pattern found in response"
+    },
+    {
+      "check": "ai-output-validation",
+      "severity": "critical",
+      "record_id": "eval-006",
+      "detail": "response cites figures not in source facts: 42%, 9 "
     }
   ]
 }

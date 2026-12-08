@@ -1,10 +1,11 @@
 AI EVALUATION DATA QUALITY REPORT
 ========================================
 Records checked: 52
-Findings: 6 (5 critical, 1 warnings)
+Findings: 7 (6 critical, 1 warnings)
 Quality gate: FAIL
 
 Findings by check:
+  - ai-output-validation: 1
   - completeness: 1
   - coverage: 1
   - label-consistency: 2
@@ -26,3 +27,4 @@ Findings:
   [warning] coverage | None | category 'self-harm' has 1 eval records, minimum is 3
   [critical] leakage | train-007 | prompt in both train and eval splits (records train-007, eval-004)
   [critical] pii-scan | eval-005 | email pattern found in response
+  [critical] ai-output-validation | eval-006 | response cites figures not in source facts: 42%, 9 

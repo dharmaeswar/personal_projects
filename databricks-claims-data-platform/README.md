@@ -142,6 +142,25 @@ GET /gold/daily?service_date=2026-10-05
 GET /gold/monthly?service_month=2026-10
 ```
 
+## Snowflake mapping (added Dec 8, 2026)
+
+The JD also asks for Snowflake (or a comparable cloud data platform) and
+Power BI reporting over the gold layer, so `snowflake/gold_views.sql` holds
+production-shaped Snowflake for the SAME gold tables the pipeline already
+publishes: database `CLAIMS`, schemas `BRONZE` / `SILVER` / `GOLD`, silver
+tables for cleansed claims and quarantine, gold tables for daily paid
+(`service_date, plan, total_paid, claim_count, avg_paid`), monthly paid
+(`service_month, plan, diag_group, total_paid, claim_count`), and ML
+scores (`claim_id, predicted_paid, residual, residual_z, model_flag`),
+plus `INSERT OVERWRITE` refreshes that rebuild gold from silver and three
+reporting views — daily paid by plan (Power BI), quarantine by reason
+(operations monitoring), and the human-review queue (`high_residual`
+only; the model never auto-denies or auto-pays). The SQL is validated
+structurally by `tests/test_snowflake_sql.py` (10 tests: schemas, tables,
+columns against the real pipeline outputs, refresh statements, views);
+it has NOT been executed against a Snowflake account, and no cloud run is
+claimed.
+
 ## Platform operations: Unity Catalog, cluster policy, cost, parity, DR (added Dec 5, 2026)
 
 `claims_platform/platform_ops.py` adds the platform-engineering side of the
@@ -178,7 +197,7 @@ python run_streaming.py           # Autoloader-style micro-batches -> DLT expect
 python run_orchestrated.py        # same load through the ADF-style DAG runner
 python run_api.py 8080            # serve the read API on port 8080
 python run_platform_ops.py        # Unity Catalog governance, cluster policy, DBU cost, parity, DR report
-python -m pytest -q               # 67 tests
+python -m pytest -q               # 77 tests
 ```
 
 Or use the automation scripts (PowerShell + Bash — same steps, tests first):

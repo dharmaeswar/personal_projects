@@ -1,0 +1,241 @@
+member_id,product_line,channel,claims,paid,denied,months_active,recent_paid,score,tier
+M-0113,Medical,Individual,11,2070.0,5,6,168.49,20.64,High
+M-0005,Medical,Individual,9,1930.11,3,3,0.0,14.36,High
+M-0073,Medical,Employer,11,1389.15,3,5,0.0,14.28,High
+M-0173,Medical,Individual,11,2780.02,1,6,688.43,14.06,High
+M-0125,Medical,Individual,9,3064.77,1,4,652.17,13.63,High
+M-0170,Pharmacy,Employer,11,482.17,3,6,241.8,13.46,High
+M-0052,Behavioral Health,Employer,9,938.61,3,5,168.38,13.38,High
+M-0009,Medical,Medicare Advantage,10,2597.1,1,5,337.79,13.19,High
+M-0065,Medical,Individual,11,2238.86,1,5,441.31,12.98,High
+M-0203,Dental,Medicare Advantage,11,1238.44,2,5,203.75,12.98,High
+M-0220,Behavioral Health,Employer,10,987.61,3,6,0.0,12.98,High
+M-0205,Medical,Employer,10,3477.29,0,5,419.71,12.95,High
+M-0021,Medical,Medicare Advantage,11,1701.09,2,4,0.0,12.9,High
+M-0017,Medical,Individual,11,2164.67,1,6,164.44,12.83,High
+M-0083,Dental,Medicare Advantage,11,1115.04,2,6,131.16,12.73,High
+M-0101,Medical,Individual,9,2549.68,1,5,651.03,12.6,High
+M-0124,Behavioral Health,Employer,11,996.03,2,4,389.54,12.49,High
+M-0224,Behavioral Health,Individual,11,1961.41,1,6,438.94,12.42,High
+M-0233,Medical,Individual,9,2439.38,1,5,155.22,12.38,High
+M-0089,Medical,Individual,10,3118.39,0,5,192.12,12.24,High
+M-0085,Medical,Employer,10,2104.22,1,6,504.99,12.21,High
+M-0237,Medical,Medicare Advantage,8,2403.74,1,6,854.28,11.81,High
+M-0229,Medical,Employer,10,2887.46,0,5,346.64,11.77,High
+M-0011,Dental,Medicare Advantage,10,859.92,2,6,124.83,11.72,High
+M-0067,Dental,Individual,10,841.94,2,5,201.35,11.68,High
+M-0069,Medical,Medicare Advantage,8,2275.24,1,5,778.85,11.55,High
+M-0029,Medical,Individual,9,2003.52,1,5,409.67,11.51,High
+M-0164,Behavioral Health,Individual,11,1368.29,1,4,345.52,11.24,High
+M-0107,Dental,Medicare Advantage,11,1364.91,1,5,62.99,11.23,High
+M-0039,Dental,Employer,11,1276.81,1,4,316.55,11.05,High
+M-0228,Behavioral Health,Medicare Advantage,10,1027.03,2,6,0.0,11.05,High
+M-0012,Behavioral Health,Medicare Advantage,8,1005.3,2,5,218.72,11.01,High
+M-0154,Pharmacy,Medicare Advantage,11,751.85,2,5,0.0,11.0,High
+M-0187,Dental,Individual,11,685.51,2,5,0.0,10.87,High
+M-0028,Behavioral Health,Employer,10,923.8,2,6,0.0,10.85,High
+M-0081,Medical,Medicare Advantage,10,2411.81,0,5,433.74,10.82,High
+M-0177,Medical,Medicare Advantage,6,1364.14,2,4,242.95,10.73,High
+M-0105,Medical,Medicare Advantage,9,2093.79,1,5,0.0,10.69,High
+M-0108,Behavioral Health,Medicare Advantage,11,1062.31,1,5,538.34,10.62,High
+M-0092,Behavioral Health,Individual,10,1252.84,1,6,409.09,10.51,High
+M-0013,Medical,Employer,8,2752.28,0,3,533.98,10.5,High
+M-0140,Behavioral Health,Individual,11,1999.23,0,6,139.26,10.5,High
+M-0026,Pharmacy,Employer,10,726.22,2,4,0.0,10.45,High
+M-0045,Medical,Medicare Advantage,8,2682.59,0,5,96.15,10.37,High
+M-0093,Medical,Medicare Advantage,7,2923.53,0,5,446.11,10.35,High
+M-0210,Pharmacy,Individual,7,408.33,3,5,0.0,10.32,High
+M-0114,Pharmacy,Individual,11,902.03,1,5,83.59,10.3,High
+M-0141,Medical,Medicare Advantage,8,1637.75,1,6,91.24,10.28,High
+M-0054,Pharmacy,Individual,11,873.26,1,5,190.59,10.25,High
+M-0197,Medical,Individual,9,2345.29,0,5,137.99,10.19,High
+M-0221,Medical,Individual,8,2575.62,0,5,151.53,10.15,High
+M-0072,Behavioral Health,Medicare Advantage,11,1786.75,0,5,209.71,10.07,High
+M-0103,Dental,Individual,11,1257.87,1,5,0.0,10.02,High
+M-0062,Pharmacy,Employer,11,749.24,1,5,199.41,10.0,High
+M-0084,Behavioral Health,Medicare Advantage,10,990.14,1,6,202.87,9.98,High
+M-0137,Medical,Individual,8,2477.81,0,4,1150.58,9.96,High
+M-0157,Medical,Employer,7,1711.04,1,6,239.0,9.92,High
+M-0225,Medical,Medicare Advantage,7,1710.15,1,4,257.54,9.92,High
+M-0118,Pharmacy,Medicare Advantage,11,675.56,1,5,304.01,9.85,High
+M-0235,Dental,Individual,10,913.03,1,6,245.75,9.83,High
+M-0088,Behavioral Health,Employer,7,626.09,2,4,75.67,9.75,High
+M-0208,Behavioral Health,Employer,7,594.31,2,4,159.25,9.69,High
+M-0006,Pharmacy,Individual,10,835.29,1,6,112.84,9.67,High
+M-0166,Pharmacy,Medicare Advantage,9,553.39,2,4,0.0,9.61,High
+M-0074,Pharmacy,Employer,10,788.51,1,6,268.09,9.58,High
+M-0068,Behavioral Health,Individual,11,1520.98,0,6,277.31,9.54,High
+M-0036,Behavioral Health,Medicare Advantage,11,1492.93,0,5,513.42,9.49,High
+M-0031,Dental,Individual,9,990.81,1,6,117.84,9.48,High
+M-0234,Pharmacy,Individual,10,740.51,1,5,32.06,9.48,High
+M-0087,Dental,Employer,9,987.33,1,5,165.68,9.47,High
+M-0160,Behavioral Health,Employer,9,966.67,1,4,131.15,9.43,High
+M-0047,Dental,Medicare Advantage,9,935.3,1,4,268.5,9.37,High
+M-0218,Pharmacy,Employer,10,653.71,1,5,8.56,9.31,High
+M-0147,Dental,Employer,8,644.14,2,2,0.0,9.29,High
+M-0126,Pharmacy,Individual,10,637.09,1,5,133.9,9.27,High
+M-0032,Behavioral Health,Individual,8,608.45,2,4,0.0,9.22,High
+M-0133,Medical,Employer,7,2285.71,0,4,421.95,9.07,High
+M-0213,Medical,Medicare Advantage,5,785.97,2,4,191.44,9.07,High
+M-0171,Dental,Employer,9,773.62,1,5,26.35,9.05,High
+M-0077,Medical,Individual,9,1766.77,0,5,703.49,9.03,High
+M-0196,Behavioral Health,Employer,8,999.49,1,5,349.43,9.0,High
+M-0121,Medical,Employer,8,1967.89,0,5,311.18,8.94,High
+M-0030,Pharmacy,Individual,11,720.14,1,4,0.0,8.94,High
+M-0094,Pharmacy,Medicare Advantage,11,1207.31,0,6,224.26,8.91,High
+M-0015,Dental,Employer,11,1179.11,0,6,110.46,8.86,High
+M-0076,Behavioral Health,Employer,10,1413.4,0,5,109.22,8.83,High
+M-0010,Pharmacy,Medicare Advantage,6,407.81,2,4,177.15,8.82,High
+M-0023,Dental,Medicare Advantage,7,147.59,2,5,67.62,8.8,High
+M-0232,Behavioral Health,Employer,10,1377.76,0,6,197.86,8.76,High
+M-0128,Behavioral Health,Individual,9,1131.11,1,5,0.0,8.76,High
+M-0163,Dental,Individual,8,873.05,1,3,275.57,8.75,High
+M-0214,Pharmacy,Medicare Advantage,9,625.49,1,5,162.6,8.75,High
+M-0120,Behavioral Health,Medicare Advantage,7,623.36,2,5,0.0,8.75,High
+M-0027,Dental,Employer,8,851.96,1,4,330.28,8.7,High
+M-0096,Behavioral Health,Medicare Advantage,5,598.76,2,5,247.48,8.7,High
+M-0236,Behavioral Health,Individual,8,839.2,1,5,298.32,8.68,High
+M-0057,Medical,Medicare Advantage,8,2312.46,0,5,0.0,8.62,High
+M-0055,Dental,Individual,10,1305.06,0,5,361.79,8.61,High
+M-0100,Behavioral Health,Employer,9,1004.04,1,5,0.0,8.51,High
+M-0037,Medical,Employer,8,1751.85,0,4,343.06,8.5,High
+M-0227,Dental,Medicare Advantage,10,1205.04,0,5,310.0,8.41,High
+M-0050,Pharmacy,Employer,9,436.34,1,5,0.89,8.37,High
+M-0189,Medical,Medicare Advantage,7,1413.57,1,5,0.0,8.33,High
+M-0014,Pharmacy,Employer,8,660.54,1,5,74.56,8.32,High
+M-0102,Pharmacy,Individual,9,405.84,1,4,80.51,8.31,High
+M-0116,Behavioral Health,Individual,10,1149.4,0,5,72.35,8.3,High
+M-0138,Pharmacy,Individual,8,630.71,1,5,157.42,8.26,High
+M-0240,Behavioral Health,Medicare Advantage,7,858.1,1,5,86.74,8.22,High
+M-0110,Pharmacy,Employer,7,359.75,2,4,0.0,8.22,High
+M-0078,Pharmacy,Individual,8,607.36,1,4,52.05,8.21,High
+M-0059,Dental,Medicare Advantage,8,594.4,1,4,377.2,8.19,High
+M-0193,Medical,Employer,6,2086.99,0,5,244.36,8.17,High
+M-0148,Behavioral Health,Employer,9,1309.43,0,5,123.95,8.12,High
+M-0209,Medical,Individual,6,1459.47,1,4,0.0,7.92,Medium
+M-0095,Dental,Medicare Advantage,9,1204.46,0,6,200.87,7.91,Medium
+M-0198,Pharmacy,Individual,8,445.73,1,4,128.21,7.89,Medium
+M-0079,Dental,Individual,9,1158.17,0,6,279.56,7.82,Medium
+M-0048,Behavioral Health,Medicare Advantage,10,1390.01,0,5,0.0,7.78,Medium
+M-0136,Behavioral Health,Employer,9,1134.56,0,5,170.93,7.77,Medium
+M-0131,Dental,Medicare Advantage,7,626.92,1,4,111.18,7.75,Medium
+M-0135,Dental,Employer,9,1121.96,0,5,507.46,7.74,Medium
+M-0086,Pharmacy,Employer,10,865.91,0,6,244.56,7.73,Medium
+M-0106,Pharmacy,Medicare Advantage,6,345.37,2,3,0.0,7.69,Medium
+M-0181,Medical,Employer,7,1587.29,0,3,488.69,7.67,Medium
+M-0051,Dental,Employer,9,1073.97,0,5,100.41,7.65,Medium
+M-0156,Behavioral Health,Medicare Advantage,8,1318.28,0,4,308.87,7.64,Medium
+M-0063,Dental,Employer,9,1071.89,0,5,255.02,7.64,Medium
+M-0004,Behavioral Health,Employer,6,805.73,1,3,206.05,7.61,Medium
+M-0146,Pharmacy,Employer,10,800.85,0,6,59.87,7.6,Medium
+M-0040,Behavioral Health,Employer,8,1270.57,0,5,287.4,7.54,Medium
+M-0167,Dental,Medicare Advantage,10,1250.91,0,5,0.0,7.5,Medium
+M-0090,Pharmacy,Individual,10,734.1,0,5,135.51,7.47,Medium
+M-0151,Dental,Individual,6,732.91,1,4,421.41,7.47,Medium
+M-0155,Dental,Medicare Advantage,9,967.28,0,6,99.9,7.43,Medium
+M-0216,Behavioral Health,Medicare Advantage,8,1198.02,0,5,110.78,7.4,Medium
+M-0041,Medical,Individual,5,937.87,1,3,283.28,7.38,Medium
+M-0109,Medical,Employer,5,1893.21,0,5,424.7,7.29,Medium
+M-0053,Medical,Individual,6,1078.61,1,4,0.0,7.16,Medium
+M-0182,Pharmacy,Employer,10,573.34,0,5,123.32,7.15,Medium
+M-0082,Pharmacy,Medicare Advantage,8,562.22,1,4,0.0,7.12,Medium
+M-0129,Medical,Medicare Advantage,6,1554.76,0,4,770.46,7.11,Medium
+M-0127,Dental,Individual,6,553.71,1,4,190.82,7.11,Medium
+M-0016,Behavioral Health,Employer,6,1019.29,1,3,0.0,7.04,Medium
+M-0122,Pharmacy,Employer,9,767.8,0,6,180.44,7.04,Medium
+M-0215,Dental,Medicare Advantage,8,517.68,1,4,0.0,7.04,Medium
+M-0168,Behavioral Health,Medicare Advantage,9,1253.43,0,4,0.0,7.01,Medium
+M-0144,Behavioral Health,Medicare Advantage,5,750.58,1,3,204.39,7.0,Medium
+M-0239,Dental,Medicare Advantage,9,746.87,0,5,104.96,6.99,Medium
+M-0134,Pharmacy,Employer,6,496.56,1,4,256.45,6.99,Medium
+M-0219,Dental,Employer,7,735.35,1,5,0.0,6.97,Medium
+M-0042,Pharmacy,Individual,9,728.4,0,5,154.04,6.96,Medium
+M-0185,Medical,Individual,5,1169.6,1,3,0.0,6.84,Medium
+M-0200,Behavioral Health,Individual,8,880.81,0,5,160.35,6.76,Medium
+M-0024,Behavioral Health,Medicare Advantage,5,615.66,1,3,412.44,6.73,Medium
+M-0111,Dental,Employer,8,841.68,0,5,201.27,6.68,Medium
+M-0033,Medical,Medicare Advantage,5,1573.58,0,4,400.53,6.65,Medium
+M-0007,Dental,Individual,8,821.08,0,3,413.36,6.64,Medium
+M-0192,Behavioral Health,Medicare Advantage,7,1031.59,0,5,314.11,6.56,Medium
+M-0003,Dental,Employer,8,780.79,0,4,171.16,6.56,Medium
+M-0226,Pharmacy,Medicare Advantage,9,530.46,0,5,81.44,6.56,Medium
+M-0161,Medical,Individual,5,2021.58,0,2,0.0,6.54,Medium
+M-0049,Medical,Employer,4,1240.7,1,4,0.0,6.48,Medium
+M-0064,Behavioral Health,Employer,7,981.57,0,5,210.59,6.46,Medium
+M-0044,Behavioral Health,Individual,5,460.96,1,3,149.08,6.42,Medium
+M-0019,Dental,Individual,8,658.55,0,5,1.99,6.32,Medium
+M-0071,Dental,Medicare Advantage,8,600.26,0,4,149.35,6.2,Medium
+M-0222,Pharmacy,Individual,8,591.94,0,4,168.57,6.18,Medium
+M-0130,Pharmacy,Medicare Advantage,8,582.78,0,4,221.92,6.17,Medium
+M-0165,Medical,Medicare Advantage,6,1580.81,0,4,0.0,6.16,Medium
+M-0207,Dental,Employer,7,830.02,0,5,82.2,6.16,Medium
+M-0117,Medical,Medicare Advantage,5,1767.26,0,2,0.0,6.03,Medium
+M-0119,Dental,Medicare Advantage,6,484.48,1,3,0.0,5.97,Medium
+M-0153,Medical,Medicare Advantage,5,716.45,1,4,0.0,5.93,Medium
+M-0104,Behavioral Health,Individual,6,923.33,0,3,254.43,5.85,Medium
+M-0022,Pharmacy,Medicare Advantage,6,425.63,1,4,0.0,5.85,Medium
+M-0217,Medical,Employer,6,1328.57,0,3,0.0,5.66,Medium
+M-0115,Dental,Individual,4,321.14,1,2,119.03,5.64,Medium
+M-0194,Pharmacy,Employer,7,558.84,0,3,131.29,5.62,Medium
+M-0046,Pharmacy,Medicare Advantage,4,310.4,1,3,234.32,5.62,Medium
+M-0176,Behavioral Health,Individual,5,512.73,1,3,0.0,5.53,Medium
+M-0145,Medical,Employer,4,1243.6,0,3,391.42,5.49,Medium
+M-0169,Medical,Employer,5,961.28,0,4,198.03,5.42,Medium
+M-0008,Behavioral Health,Individual,5,944.21,0,3,188.91,5.39,Medium
+M-0202,Pharmacy,Medicare Advantage,7,439.52,0,5,57.83,5.38,Medium
+M-0060,Behavioral Health,Medicare Advantage,6,679.39,0,4,130.13,5.36,Medium
+M-0112,Behavioral Health,Employer,6,671.69,0,4,109.66,5.34,Medium
+M-0132,Behavioral Health,Medicare Advantage,6,646.95,0,5,108.04,5.29,Medium
+M-0183,Dental,Employer,6,645.14,0,5,144.86,5.29,Medium
+M-0058,Pharmacy,Medicare Advantage,7,382.75,0,5,57.15,5.27,Medium
+M-0199,Dental,Individual,5,317.84,1,4,0.0,5.14,Medium
+M-0142,Pharmacy,Medicare Advantage,8,565.84,0,6,0.0,5.13,Medium
+M-0190,Pharmacy,Medicare Advantage,6,563.82,0,4,123.64,5.13,Medium
+M-0061,Medical,Employer,4,527.95,1,3,0.0,5.06,Medium
+M-0038,Pharmacy,Employer,5,282.04,1,3,0.0,5.06,Medium
+M-0150,Pharmacy,Individual,5,264.0,1,3,0.0,5.03,Medium
+M-0149,Medical,Individual,4,1497.0,0,2,0.0,4.99,Medium
+M-0172,Behavioral Health,Employer,6,981.13,0,3,0.0,4.96,Medium
+M-0034,Pharmacy,Medicare Advantage,8,453.42,0,4,0.0,4.91,Medium
+M-0184,Behavioral Health,Employer,6,949.29,0,5,0.0,4.9,Medium
+M-0139,Dental,Individual,5,658.42,0,4,81.17,4.82,Medium
+M-0178,Pharmacy,Medicare Advantage,7,633.81,0,4,0.0,4.77,Medium
+M-0175,Dental,Individual,5,610.47,0,3,262.86,4.72,Medium
+M-0001,Medical,Employer,3,606.31,1,2,0.0,4.71,Medium
+M-0188,Behavioral Health,Individual,5,585.0,0,4,159.92,4.67,Medium
+M-0180,Behavioral Health,Medicare Advantage,5,581.73,0,4,103.95,4.66,Medium
+M-0002,Pharmacy,Employer,4,331.48,1,3,0.0,4.66,Medium
+M-0025,Medical,Employer,4,1324.05,0,4,0.0,4.65,Medium
+M-0070,Pharmacy,Medicare Advantage,4,303.59,1,4,0.0,4.61,Medium
+M-0056,Behavioral Health,Individual,6,793.59,0,2,0.0,4.59,Medium
+M-0097,Medical,Employer,4,1282.05,0,3,0.0,4.56,Medium
+M-0223,Dental,Individual,6,772.69,0,5,0.0,4.55,Medium
+M-0098,Pharmacy,Employer,4,277.49,1,3,0.0,4.55,Medium
+M-0159,Dental,Employer,5,518.18,0,4,113.43,4.54,Medium
+M-0174,Pharmacy,Individual,4,271.24,1,3,0.0,4.54,Medium
+M-0043,Dental,Individual,6,766.55,0,3,0.0,4.53,Medium
+M-0191,Dental,Medicare Advantage,4,240.06,1,3,0.0,4.48,Medium
+M-0018,Pharmacy,Individual,5,470.53,0,3,208.73,4.44,Medium
+M-0143,Dental,Medicare Advantage,4,665.89,0,4,179.6,4.33,Medium
+M-0231,Dental,Employer,4,161.69,1,2,0.0,4.32,Medium
+M-0152,Behavioral Health,Individual,4,629.49,0,4,179.55,4.26,Medium
+M-0179,Dental,Medicare Advantage,6,621.22,0,4,0.0,4.24,Medium
+M-0080,Behavioral Health,Individual,4,536.96,0,3,162.62,4.07,Medium
+M-0020,Behavioral Health,Individual,5,754.18,0,2,0.0,4.01,Medium
+M-0212,Behavioral Health,Individual,4,505.28,0,3,66.93,4.01,Medium
+M-0211,Dental,Individual,4,476.99,0,4,81.72,3.95,Low
+M-0035,Dental,Medicare Advantage,5,696.86,0,3,0.0,3.89,Low
+M-0230,Pharmacy,Employer,4,397.8,0,4,113.81,3.8,Low
+M-0162,Pharmacy,Individual,4,396.23,0,3,78.92,3.79,Low
+M-0195,Dental,Employer,4,394.82,0,3,263.92,3.79,Low
+M-0206,Pharmacy,Employer,6,392.15,0,4,0.0,3.78,Low
+M-0075,Dental,Employer,5,534.65,0,3,0.0,3.57,Low
+M-0066,Pharmacy,Individual,4,285.07,0,4,51.81,3.57,Low
+M-0204,Behavioral Health,Medicare Advantage,4,719.17,0,3,0.0,3.44,Low
+M-0186,Pharmacy,Individual,5,432.69,0,4,0.0,3.37,Low
+M-0123,Dental,Employer,4,177.71,0,4,41.21,3.36,Low
+M-0091,Dental,Individual,4,631.67,0,3,0.0,3.26,Low
+M-0158,Pharmacy,Employer,5,324.39,0,4,0.0,3.15,Low
+M-0099,Dental,Employer,4,561.24,0,2,0.0,3.12,Low
+M-0201,Medical,Medicare Advantage,4,441.63,0,2,0.0,2.88,Low
+M-0238,Pharmacy,Medicare Advantage,4,415.93,0,3,0.0,2.83,Low

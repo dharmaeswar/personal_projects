@@ -54,6 +54,14 @@ with permission groups and a refresh schedule -> self-service exports.
 - **Self-service** (`tableau_delivery/self_service.py`) — Excel-ready
   KPI CSVs, a plain HTML dashboard, and a stakeholder summary in
   plain language with findings and recommendations.
+- **Member trigger report** (`tableau_delivery/triggers.py`, added Dec 8,
+  2026 for the Gallagher Senior Stella Data Analyst role) — scores every
+  member on paid cost, claim frequency, denials and recent activity and
+  tiers them High / Medium / Low into a ranked trigger list for clinical
+  intervention, outreach and navigation support, with a modelled
+  cost-avoidance estimate (10% of High-priority members' paid cost,
+  labelled as an assumption, not a measured outcome). Quarantined claims
+  never enter a score. Exported as `trigger_report.csv`.
 
 ## How to run
 

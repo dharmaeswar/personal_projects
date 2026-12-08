@@ -15,7 +15,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from tableau_delivery import kpi, seed, self_service, server, workbook
+from tableau_delivery import kpi, seed, self_service, server, triggers, workbook
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE, "claims_mart.db")
@@ -41,6 +41,10 @@ def main():
     trend = kpi.pmpm_trend(conn)
     variance = kpi.variance_vs_target(conn)
 
+    # Stella-style member trigger report: ranked outreach list for
+    # clinical intervention, outreach and navigation support.
+    trigger_scores, trigger_sum = triggers.trigger_report(conn)
+
     spec = workbook.build_workbook(by_product, by_channel, trend)
     errors = workbook.validate_workbook(spec)
     if errors:
@@ -61,6 +65,7 @@ def main():
         "kpi_by_channel": by_channel,
         "pmpm_trend": trend,
         "variance_vs_target": variance,
+        "trigger_report": trigger_scores,
     }, OUT_DIR)
     html = self_service.render_dashboard_html({
         "KPI by Product Line": by_product,
@@ -77,6 +82,12 @@ def main():
 
     print(f"Claims quarantined: {len(bad)} "
           f"({', '.join(r for _, r in bad)})")
+    print(f"Trigger report: {trigger_sum['members_scored']} members scored, "
+          f"{trigger_sum['high_priority']} High / "
+          f"{trigger_sum['medium_priority']} Medium / "
+          f"{trigger_sum['low_priority']} Low; High-priority paid "
+          f"${trigger_sum['high_priority_paid']:,.2f}, modelled savings "
+          f"(10%) ${trigger_sum['modelled_savings_10pct']:,.2f}")
     print(f"Workbook '{spec['workbook']}': {len(spec['sheets'])} sheets, "
           f"{len(spec['dashboards'])} dashboards, 0 validation errors")
     print(f"Published to {receipt['site']} / {receipt['project']}: "

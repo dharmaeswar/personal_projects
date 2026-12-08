@@ -109,6 +109,38 @@ load_state (watermark: last batch, max usage date)
      the run report, so any consumer can see exactly which load
      produced the data it reads.
 
+## Coinbase update — Airflow-style DAG orchestration + BI datasets (Dec 8, 2026)
+
+Built for a Data Analytics Engineer role whose core work is ETL/ELT
+pipelines in dbt and Airflow loading source data into Snowflake with
+tested, reliable, timely delivery, and dashboards in Hex, Looker or
+Tableau fed by prepared, validated datasets. New in this update:
+
+- **DAG orchestration** (`src/orchestration.py`) — the existing
+  pipeline steps as an Airflow-style task graph:
+  `load_reference_data → load_usage_events → quality_checks (gate)
+  → build_marts → reconcile → publish_bi_datasets`. Tasks run in
+  topological order with one retry each; a failed task marks the run
+  failed and its downstream tasks are SKIPPED, never run on bad data.
+  The quality gate raises on any failed check and reconciliation
+  raises on any mismatch, so marts and BI datasets are never
+  published from data that failed checks. Every task outcome is
+  recorded in a `dag_run_log` table and mirrored to `audit_log`.
+  `run_warehouse_dag()` runs the whole graph in one call.
+- **BI datasets** (`src/bi_datasets.py`) — each mart becomes a
+  validated dataset descriptor a BI tool can consume: source mart,
+  grain, columns, the SQL the dashboard runs, row count, and a
+  freshness verdict against the SLA. A dataset is only published
+  when its mart exists, its grain is unique and every declared
+  column is present; a stale dataset is still published but flagged
+  `fresh: False` so a dashboard shows the staleness instead of
+  hiding it. Honest limit: these are descriptors + SQL, not live
+  Hex/Looker/Tableau connections.
+
+Demo on the sample feeds (`run_warehouse_dag`, run date 2026-11-13):
+all 6 DAG tasks SUCCESS, 24 facts loaded, 3 rows quarantined, and
+all 3 BI datasets fresh (lag 1 day).
+
 ## How to run
 
 ```bash
@@ -146,6 +178,11 @@ a missing `cost_usd`, and an unknown account).
   to the cent. The run writes 5 audit-log rows and a lineage manifest
   (`output/lineage.json`). A deleted fact row or a changed amount
   fails reconciliation (covered by tests).
+- The DAG run on the same feeds passes all 6 tasks (load → quality
+  gate → marts → reconcile → BI publish), writes 6 `dag_run_log`
+  rows, and publishes 3 BI datasets, all fresh (lag 1 day). A stale
+  run date (8 days past the newest usage date) fails the quality
+  gate and skips the marts and the BI publish (covered by tests).
 
 ## Honest limits
 
@@ -183,9 +220,11 @@ src/
   run.py         end-to-end run + JSON report
   reconciliation.py  source-to-target + mart reconciliation, audit log, lineage
   marts.py       BI-ready marts (adoption, cost by tier, data quality)
+  orchestration.py  Airflow-style DAG runner (deps, retries, skip-on-failure, run log)
+  bi_datasets.py  validated BI dataset descriptors for Hex / Looker / Tableau
   mcp_server.py  MCP tool server (stdio JSON-RPC): 5 tools over the warehouse
 models/          models.yml — dbt-style docs + tests for the marts
-tests/           pytest suite (contracts, SCD2, idempotency, checks, analytics, marts, MCP server, reconciliation)
+tests/           pytest suite (contracts, SCD2, idempotency, checks, analytics, marts, MCP server, reconciliation, DAG orchestration, BI datasets)
 data/            sample JSON feeds
 output/          warehouse.db, run_report.json, analytics.json, lineage.json (generated)
 ```

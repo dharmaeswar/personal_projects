@@ -1,7 +1,10 @@
 # Member Context Event Streaming Pipeline
 
 A portfolio project for an **Oscar Health — Senior Data Engineer II**
-role. It builds the member-context and event-data foundation the role
+role, extended Dec 8, 2026 for a **Humana — Senior Platform Engineer
+– NBA** application with a next-best-action decisioning layer (rules
+engine, action library, durable decisioning workflow, platform
+health). It builds the member-context and event-data foundation the role
 asks for: member engagement events (web, app, health-AI agent,
 outbound) stream through a Kafka-style topic into point-in-time-correct
 member context, with data contracts, data quality, lineage, and curated
@@ -46,6 +49,34 @@ version, and shaped for both ML inference and LLM consumption.
 | `member_context/context_layers.py` | **Curated layers** — `member_context_snapshot` feature rows for ML inference; `llm_context_document` retrieval-ready structured context per member; action/journey catalogue (8 actions, 5 journeys) |
 | `member_context/lineage.py` | **Lineage & SLOs** — per-layer lineage (source topic, contract version, row counts, SHA-256 fingerprint); freshness (p95 ingest lag, 15-min objective) and completeness (95% objective) SLOs evaluated per run |
 | `member_context/orchestration.py` | **Orchestration** — ingest → consume → validate → dedupe → sessionize → snapshot → curate → lineage → SLOs, with a run manifest |
+| `member_context/rules_engine.py` | **NBA rules engine (Drools-style)** — 6 seeded, priority-ordered rules over point-in-time member context; every firing carries its evidence, so each decision is explainable |
+| `member_context/action_library.py` | **Action library (Postgres-style)** — the 8 catalogue actions with delivery channel and cooldown; delivery history enforces cooldowns so a member is never nudged twice with the same action |
+| `member_context/decisioning.py` | **Decisioning workflow (Temporal-style)** — evaluate → rank → cooldown-check → deliver (bounded retries, max 3) → record outcome; append-only step log and idempotency key per member + day + action |
+| `member_context/platform_health.py` | **Platform health** — consumer lag, DLQ depth, rule-evaluation p95 latency, decision coverage; warn/critical thresholds with alerts, the signals a platform engineer watches |
+
+## NBA decisioning layer (added Dec 8, 2026, for the Humana Senior Platform Engineer – NBA role)
+
+The NBA platform's stack is a Java/Drools rules engine, a React/Node/
+Postgres action library, Node.js + Temporal orchestration, a Kafka
+event backbone, and Databricks decisioning pipelines. This layer models
+each piece on top of the existing pipeline: rules evaluate the
+point-in-time member context (never events after the as-of time), the
+ranked winner is checked against the action library and its cooldown,
+the workflow delivers it with bounded retries and an idempotency key,
+and platform health reports lag, DLQ depth, rule latency, and decision
+coverage. Nothing here calls a real rules engine, workflow server,
+database, or member channel — every layer is a local model, and the
+README says so.
+
+```bash
+python3 run_nba_decisioning.py   # decide next-best-actions for 40 members + health report
+python3 -m pytest tests/ -q      # 34 tests (17 pipeline + 17 NBA decisioning)
+```
+
+Seeded NBA demo run (seed 42, 40 members): 40/40 decisions COMPLETED,
+0 skipped on cooldown, 0 failed; health `warn` only because the 29
+seeded contract-breaking rows sit in the dead-letter queue, which the
+health check correctly flags.
 
 ## Skills used
 
@@ -76,7 +107,8 @@ fingerprint of its content.
 ```bash
 pip install -r requirements.txt   # pytest only; runtime is stdlib-only
 python3 run_pipeline.py           # end-to-end demo, prints the run manifest
-python3 -m pytest tests/ -q       # 17 tests
+python3 run_nba_decisioning.py    # NBA decisions + platform health report
+python3 -m pytest tests/ -q       # 34 tests (17 pipeline + 17 NBA decisioning)
 ```
 
 ## Layout
@@ -90,6 +122,11 @@ member_context/
   context_layers.py ML snapshot rows + LLM context documents + catalogue
   lineage.py        lineage entries, fingerprints, SLO evaluation
   orchestration.py  end-to-end run + manifest
+  rules_engine.py   NBA rules engine (Drools-style): 6 priority-ordered rules
+  action_library.py action library (Postgres-style) + cooldowns + history
+  decisioning.py    NBA decisioning workflow (Temporal-style) + idempotency
+  platform_health.py consumer lag, DLQ depth, latency p95, coverage checks
 run_pipeline.py     demo entry point
-tests/              pytest suites (events, broker, contracts, streaming, layers, SLOs)
+run_nba_decisioning.py NBA decisions + platform health demo
+tests/              pytest suites (events, broker, contracts, streaming, layers, SLOs, NBA)
 ```

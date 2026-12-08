@@ -11,7 +11,12 @@ then extended for the **Workday — Machine Learning Engineer III, Document
 Intelligence (Req JR-0107515)** application with entity resolution and
 document classification — the two core features of Workday's Document
 Intelligence Platform as a Service (generic entity extraction, entity
-resolution, document classification).
+resolution, document classification). Extended again Dec 8, 2026 for
+the **Tower Research Capital — AI Data Engineer (Greenhouse 8446984)**
+application with a discrepancy-investigation agent and an
+expert-decision evaluation dataset: agents that investigate conflicting
+extracted values across sources, reconcile them with source
+traceability, and score those decisions against expert judgment.
 All documents are synthetic and seeded. No real company filings,
 invoices or reports are used, and nothing here is a claim about any real
 system.
@@ -67,11 +72,27 @@ evaluated, production pipeline instead of a one-off script.
 - **Serving API** (`docintel/api.py`) — standard-library HTTP service:
   `GET /documents`, `GET /documents/<id>`, `GET /search?q=`,
   `GET /metrics`.
+- **Discrepancy agent** (`docintel/discrepancy.py`, added Dec 8, 2026
+  for Tower AI Data Engineer 8446984) — investigates conflicting
+  extracted values for the same field across sources: weighs each
+  candidate by source authority (tables are authoritative for money
+  fields) and extraction confidence, auto-resolves only on a clear
+  lead, and escalates close calls, low-confidence values and material
+  money conflicts for human review. Every decision records full source
+  traceability (document, source block, source type, confidence) and a
+  reasoning trace in an append-only audit trail with a review queue.
+- **Expert-decision evaluation** (`docintel/expert_eval.py`, added
+  Dec 8, 2026) — a seeded evaluation dataset of discrepancy cases with
+  known expert decisions; scores the agent on agreement rate, false
+  auto-resolves and review-escalation recall, naming every miss.
+  Current result: 6/6 agreement, 0 false auto-resolves, review recall
+  1.0 (see `python run_discrepancy_demo.py`).
 
 ## Run it
 
 ```bash
 python run_demo.py
+python run_discrepancy_demo.py
 ```
 
 Standard library only — no installs. Tests:
@@ -92,7 +113,10 @@ docintel/
   registry.py     versioned pipeline registry, promote / rollback
   service.py      batch orchestration + quarantine queue
   api.py          stdlib HTTP serving API
+  discrepancy.py  discrepancy investigation agent + audit trail
+  expert_eval.py  expert-decision evaluation dataset + scoring
 run_demo.py       end-to-end demo: generate -> process -> report
+run_discrepancy_demo.py  discrepancy agent demo, scored vs experts
 tests/            pytest suite
 ```
 

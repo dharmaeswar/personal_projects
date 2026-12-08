@@ -23,9 +23,10 @@ A Linux sensor processes thousands of events per second from core OS subsystems 
 ## Run it
 
 ```bash
-python3 -m pytest tests/ -q       # 54 tests
+python3 -m pytest tests/ -q       # 77 tests
 python3 run_demo.py               # end-to-end demo (500 events)
 python3 run_device_demo.py        # embedded device demo (watchdog + OTA)
+python3 run_access_demo.py        # door access-control demo (grant/deny/alarm/fail-secure)
 python3 -m linux_sensor.cli --events 500 --workers 2
 ```
 
@@ -37,6 +38,30 @@ Added Dec 6, 2026 for the Verkada application (Greenhouse 5298961007, San Mateo,
 7. **Tests** (`tests/test_device.py`) — 26 tests: register read/write/errors/block reads/transaction log, USB enumerate/transfer/direction/packet-size/duplicate-endpoint errors, OTA happy path/bad checksum/apply-before-verify/download-before-start, watchdog expiry/pet, device tick determinism, stalled-loop reset, healthy-loop zero resets, health report.
 
 **Honest scope for this extension:** the register map is a dict, USB transfers are validated calls, and the OTA image is a byte string — there is no I2C bus, no USB stack, no real flash, and no kernel driver. Embedded Linux, Yocto, C, Linux device drivers and kernel patches are gaps on the author's record and are not claimed here.
+
+## Access-control extension (Verkada — Embedded Software Engineer, Access Control)
+
+Added Dec 8, 2026 for the Verkada Access Control application (Greenhouse 5319199007, San Mateo, CA). The door side of the same device story, as a Python model in `linux_sensor/access.py`:
+
+8. **Door controller** (`linux_sensor/access.py`) — a cloud-managed door controller: credentials (badge or PIN) with active/revoked/expired status and per-credential schedule windows (weekdays + minutes of day); `DoorController.present()` grants only an active credential inside its schedule while the door is not in alarm, and unlocks the door for a bounded hold-open window; open/close relocks the door; a door held open past the limit or opened while locked raises an alarm; every grant, denial and alarm is written to an append-only audit log. `fail_secure()` locks the door immediately — the state a watchdog reset must leave it in.
+9. **Tests** (`tests/test_access.py`) — 23 tests: schedule inside/outside/weekend windows and invalid windows, duplicate enrolment, revoke, grant in schedule, deny for revoked/expired/unknown/out-of-schedule credentials, audited denial reasons, open-then-close relock, forced-entry alarm, no presentation while in alarm, alarm clear, grant expiry after the hold-open window, held-open alarm, fail-secure lock, audit summary counts.
+
+**Honest scope for this extension:** credentials are in-memory records, times are passed in explicitly, and the door is a state machine — there is no badge reader, PIN pad, lock relay, real clock or cloud sync. Real access-control hardware, secure elements and credential provisioning are gaps on the author's record and are not claimed here.
+
+## Access demo output (`python3 run_access_demo.py`)
+
+```
+badge-101 Mon 09:00: True
+door state after open: open
+door state after close: locked
+badge-101 Mon 19:00: False
+badge-102 Mon 09:00: False
+badge-999 Mon 09:00: False
+pin-201 Mon 09:00: True
+door state after held open: alarm
+door state after fail-secure: locked
+audit: {'door_id': 'door-01', 'state': 'locked', 'credentials': 3, 'granted': 2, 'denied': 3, 'alarm': 1, 'system': 1, 'audit_records': 7}
+```
 
 ## Device demo output (`python3 run_device_demo.py`)
 

@@ -1,0 +1,17 @@
+record_id,patient_id,record_type,code,value,unit,recorded_at
+V001,PAT-101,vital,temperature,98.6,F,2026-12-01T09:00:00Z
+V002,PAT-101,vital,heart_rate,72,bpm,2026-12-01T09:00:00Z
+V003,PAT-102,vital,temperature,99.1,F,2026-12-01T10:15:00Z
+V004,PAT-102,vital,spo2,97,%,2026-12-01T10:15:00Z
+V005,PAT-103,vital,weight,182,lb,2026-12-01T11:00:00Z
+V006,PAT-103,lab,hemoglobin,13.8,g/dL,2026-12-01T11:30:00Z
+V007,PAT-104,vital,temperature,101.2,F,2026-12-01T12:00:00Z
+V008,PAT-104,encounter,assessment,1,,2026-12-01T12:00:00Z
+V009,PAT-105,vital,blood_pressure_systolic,128,mmHg,2026-12-01T13:00:00Z
+V010,PAT-105,vital,blood_pressure_diastolic,82,mmHg,2026-12-01T13:00:00Z
+V011,PAT-106,lab,hba1c,6.1,%,2026-12-01T14:00:00Z
+V012,PAT-106,lab,ldl_cholesterol,98,mg/dL,2026-12-01T14:00:00Z
+V013,PAT-107,vital,temperature,97.9,F,2026-12-01T15:00:00Z
+V014,PAT-107,encounter,encounter,1,,2026-12-01T15:00:00Z
+V015,PAT-108,vital,temperature,212,F,2026-12-01T16:00:00Z
+V016,PAT-108,vital,heart_rate,,bpm,2026-12-01T16:00:00Z

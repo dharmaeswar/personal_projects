@@ -1,0 +1,24 @@
+# Demo Kubernetes manifest for the data-flow engine (never applied
+# to a real cluster).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dataflow-engine
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dataflow-engine
+  template:
+    metadata:
+      labels:
+        app: dataflow-engine
+    spec:
+      containers:
+        - name: engine
+          image: dataflow-engine:dev
+          command: ["python", "run_engine.py"]
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"

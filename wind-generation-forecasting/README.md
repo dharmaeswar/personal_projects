@@ -29,6 +29,13 @@ primary focus on wind generation forecasting.
   walk-forward validation with no future data leaking into training.
 - **Metrics** (`wind_forecast/metrics.py`) — MAE, RMSE, bias and
   forecast skill vs persistence.
+- **Data quality & governance** (`wind_forecast/data_quality.py`) —
+  completeness, physical-range, hourly-cadence and NWP provider
+  agreement checks run before any modelling; rows failing hard rules
+  are quarantined with a named reason, never silently dropped, and a
+  plain-language report states what was kept, what was set aside and
+  why. On the seeded 180-day feed: 4,272 of 4,320 rows clean, 48
+  quarantined as missing SCADA telemetry (1.11%), all other checks pass.
 
 ## Results (seeded, reproducible)
 

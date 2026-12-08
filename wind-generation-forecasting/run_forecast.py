@@ -12,12 +12,14 @@ import numpy as np
 from wind_forecast.backtest import backtest
 from wind_forecast.blending import blend_providers
 from wind_forecast.data import generate_wind_farm_data
+from wind_forecast.data_quality import quality_report
 from wind_forecast.features import FEATURE_COLUMNS, add_features
 from wind_forecast.metrics import mae
 
 
 def main() -> None:
     raw = generate_wind_farm_data(days=180, seed=42)
+    print(quality_report(raw))
     print(f"Generated {len(raw)} hourly rows, "
           f"{raw['generation_mw'].isna().sum()} SCADA gaps")
 

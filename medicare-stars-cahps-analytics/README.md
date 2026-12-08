@@ -1,0 +1,64 @@
+# Medicare Stars / CAHPS Analytics
+
+End-to-end analytics for the shape of work a Medicare Stars data science
+team does: quantify plan Star Ratings from quality measures, score CAHPS
+member-experience survey composites, predict which members give low CAHPS
+ratings, and rank the drivers that cost a plan stars — so an improvement
+program works on what buys the most rating first.
+
+Built for the **CVS Health — Senior Data Scientist, Stars CAHPS (R1044869)**
+application. The methods mirror the public CMS Star Ratings shape
+(numerator/denominator measure rates mapped to 1–5 stars through cut
+points, weighted overall rating rounded to the nearest half star,
+year-over-year improvement) at demo scale.
+
+**Honest note:** all plans, members, measures and survey responses are
+synthetic and seeded (see `stars/data.py`, seed 11). No real Medicare,
+CAHPS, CMS or CVS/Aetna data is used, and nothing here is a claim about any
+real plan's Star Ratings or about healthcare employment. This is a demo of
+the methods, not production Stars data.
+
+## What it does
+
+- **Data** (`stars/data.py`) — 10 synthetic contracts with 5 HEDIS-style
+  quality measures (blood pressure control, diabetes blood-sugar control,
+  breast and colorectal cancer screening, diabetes medication adherence),
+  5 CAHPS composites, survey response counts, and a prior-year star rating;
+  plus 2,000 synthetic members with age, chronic-condition count, prior
+  complaints, tenure, and a CAHPS overall rating (0–10).
+- **Star Ratings** (`stars/measures.py`) — measure rates, cut-point stars
+  (1–5, higher- and lower-is-better), CAHPS top-box stars, weighted overall
+  rating rounded to the nearest half star, and the year-over-year
+  improvement in half stars. Medication adherence carries weight 3 in the
+  overall rating; each CAHPS composite carries weight 2.
+- **CAHPS** (`stars/cahps.py`) — top-box scoring (single top box or
+  top-2-box), composite means, survey response rate, and a documented
+  case-mix adjustment that removes the expected age/health gap before
+  plans are compared (coefficients stated in the module, not hidden).
+- **Predictive model** (`stars/model.py`) — logistic regression from
+  scratch (standard library only: standardization, gradient descent, L2)
+  predicting the probability a member gives a low CAHPS rating (0–6);
+  AUC by the Mann-Whitney rank method on a held-out split.
+- **Drivers** (`stars/drivers.py`) — shortfall decomposition: for each
+  measure and CAHPS composite, `(5 - stars) x weight` — the weighted
+  stars left on the table — ranked worst first.
+
+## Verified results
+
+- **Tests:** 23 passed, 0 failed (`python -m pytest -q`).
+- **Demo** (`python3 run_demo.py`, 10 synthetic plans): overall ratings
+  range 1.0–4.5 stars; weakest plan H00010 at 1.0 stars (prior year 2.5,
+  improvement −1.5). Its largest shortfall is diabetes medication
+  adherence at 51.0% → 1 star (shortfall 12.0), followed by Getting
+  Needed Care and Getting Care Quickly at 44.2 and 42.6 top-box.
+  CAHPS response rates run 28.0–38.6% across plans.
+- **Low-rating risk model** (1,400 train / 600 test): held-out AUC
+  **0.766**. Standardized weights point the planted way: complaints
+  +1.013, chronic conditions +0.669, tenure +0.228, age +0.009.
+
+## Run it
+
+```bash
+python3 run_demo.py
+python -m pytest -q
+```

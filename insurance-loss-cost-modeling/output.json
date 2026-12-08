@@ -1,0 +1,56 @@
+{
+  "n_test": 833,
+  "test_year": 2025,
+  "best_model": "tweedie-glm",
+  "models": {
+    "tweedie-glm": {
+      "rmse": 2975.952551436568,
+      "mae": 1453.733111585204,
+      "gini": 0.3061996162006348,
+      "lift_top_decile": 2.0167510073871453
+    },
+    "random-forest": {
+      "rmse": 3189.1201185786404,
+      "mae": 1663.225467146859,
+      "gini": 0.1874868418685271,
+      "lift_top_decile": 1.9564936056656705
+    },
+    "hist-gradient-boosting": {
+      "rmse": 3139.4423067054195,
+      "mae": 1598.5998095261818,
+      "gini": 0.17085457398474088,
+      "lift_top_decile": 1.5991665585354407
+    },
+    "mlp-neural-net": {
+      "rmse": 2976.1340714401986,
+      "mae": 1519.7667761546506,
+      "gini": 0.27678398313051905,
+      "lift_top_decile": 2.093060252420487
+    }
+  },
+  "segments": [
+    {
+      "segment": 0,
+      "avg_loss_cost": 491.67232,
+      "policies": 500
+    },
+    {
+      "segment": 3,
+      "avg_loss_cost": 892.4858860759493,
+      "policies": 474
+    },
+    {
+      "segment": 2,
+      "avg_loss_cost": 974.6428011204481,
+      "policies": 357
+    },
+    {
+      "segment": 1,
+      "avg_loss_cost": 1762.515254237288,
+      "policies": 236
+    }
+  ],
+  "freq_glm_rmse": 0.4815,
+  "sev_glm_rmse": 3795.19,
+  "psi_log_mileage": 0.0232
+}

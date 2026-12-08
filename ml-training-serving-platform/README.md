@@ -149,6 +149,23 @@ seeded random generator so every run is reproducible.
   toward review. On the default seeded run (2,000 train / 500 test):
   accuracy 0.7060, precision 0.7395, recall 0.9008, AUC 0.7314.
   Run it with `python3 run_payroll_demo.py`.
+- **Error analysis & data exploration** (`ml_platform/error_analysis.py`)
+  — added Dec 8, 2026 for the Centene Machine Learning Engineer II
+  application (req 1679007-2): the JD asks the engineer to analyse model
+  errors and design strategies to overcome them, and to explore and
+  visualise data to verify data quality. `error_breakdown` buckets
+  held-out rows by a feature and reports per-segment error rate with the
+  false-positive / false-negative split; `worst_segments` ranks the
+  segments failing worse than the model overall; `suggest_strategies`
+  maps the error mix to a plain-word fix (threshold or class-weight work
+  when real cases are missed, more signal when good cases are flagged,
+  more data when a segment is thin); `distribution_summary` prints a
+  text histogram of a feature for the data-quality check. On the default
+  seeded run (2,000 train / 500 held-out): overall error rate 0.2460,
+  worst segment debt_ratio 0.648-0.847 at 0.3387, accuracy 0.7560,
+  AUC 0.7474. Run it with
+  `python3 run_error_analysis_demo.py`. 9 tests in
+  `tests/test_error_analysis.py`.
 - **Performance monitoring** (`ml_platform/monitoring.py`): records
   per-request latency and error observations per model version, computes
   rolling p50/p95/p99 latency and error-rate windows over a bounded
@@ -189,6 +206,7 @@ ml-training-serving-platform/
   run_market_data_demo.py   # market-data demo: ingest -> featurize -> train -> gate
   run_runtime_services_demo.py  # AI Runtime Services demo: console -> release -> guarded serve -> reconcile
   run_payroll_demo.py       # payroll demo: featurize -> train -> evaluate -> flag exceptions
+  run_error_analysis_demo.py  # error-analysis demo: breakdown -> worst segments -> strategies -> distribution
   ml_platform/
     __init__.py
     data.py                 # synthetic dataset generation
@@ -206,6 +224,7 @@ ml-training-serving-platform/
     agent_runtime.py        # MCP-style tool registry, portable model packaging, agent runtime
     runtime_services.py     # runtime console, release manager, serving-path guardrails, real-time + batch
     payroll_features.py     # payroll pay-period featurization, exception model, review flagging
+    error_analysis.py       # per-segment error breakdown, worst segments, fix strategies, text histograms
   tests/
     test_data.py
     test_training.py
@@ -223,6 +242,7 @@ ml-training-serving-platform/
     test_distributed_training.py
     test_runtime_services.py  # console, releases, guardrails, stream/batch reconcile
     test_payroll_features.py  # payroll featurization, exception-model training/eval, flagging
+    test_error_analysis.py    # error breakdown, worst segments, strategies, distribution summary
 ```
 
 ## Run it
@@ -233,6 +253,7 @@ python3 run_agent_demo.py      # agentic demo: validate -> package -> promote
 python3 run_market_data_demo.py  # market-data demo: ingest -> featurize -> train -> gate
 python3 run_runtime_services_demo.py  # AI Runtime Services demo: console -> release -> guarded serve -> reconcile
 python3 run_payroll_demo.py    # payroll demo: featurize -> train -> evaluate -> flag exceptions
+python3 run_error_analysis_demo.py  # error analysis: breakdown -> worst segments -> strategies -> distribution
 python3 -m pytest -q           # test suite
 ```
 

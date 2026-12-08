@@ -1,0 +1,12 @@
+Health Plan Product KPIs — stakeholder summary
+
+Top product line by paid claims: Medical at $112,045.33 paid, average PMPM $435.88, denial rate 9.42%.
+Highest cost vs target: Dental runs 7.49% above its target PMPM of $175.00.
+PMPM trend: 2026-05 $229.20 to 2026-10 $217.95 (-14.69% month over month).
+
+Recommendations:
+1. Review the product line running furthest above its PMPM target before the next dashboard refresh.
+2. Share the denial-rate-by-channel sheet with the operations team and confirm the highest-denial channel first.
+3. Keep the extract refresh daily so the self-service dashboard never shows stale KPIs.
+
+Caveat: quarantined rows (negative paid amounts, unknown members, duplicate claim ids) are excluded from every figure above.

@@ -1,0 +1,26 @@
+{
+  "workbook_id": "cdac5c3d8d05",
+  "workbook": "Health Plan Product KPIs",
+  "site": "Cigna Analytics",
+  "project": "Product Performance",
+  "permissions": [
+    [
+      "Analytics Team",
+      "Editor"
+    ],
+    [
+      "BI Admins",
+      "Admin"
+    ],
+    [
+      "Product Leadership",
+      "Viewer"
+    ]
+  ],
+  "refresh": {
+    "interval": "daily",
+    "time": "06:00"
+  },
+  "published_at": "2026-12-08T14:23:27.926075+00:00",
+  "last_refresh": "2026-12-08T14:23:27.926075+00:00"
+}

@@ -1,0 +1,4 @@
+channel,claims,paid,avg_paid_per_claim,denial_rate
+Individual,612,87774.42,165.3,0.0899
+Medicare Advantage,607,82397.39,155.76,0.0923
+Employer,595,80447.15,158.05,0.0857

@@ -1,0 +1,151 @@
+{
+  "workbook": "Health Plan Product KPIs",
+  "version": "1.0",
+  "data_source": {
+    "name": "claims_mart",
+    "connection": "sqlite:claims_mart.db (stand-in for the enterprise warehouse)",
+    "tables": [
+      "members",
+      "claims",
+      "pmpm_targets"
+    ],
+    "fields": [
+      "channel",
+      "claim_id",
+      "claim_type",
+      "enroll_month",
+      "member_id",
+      "month",
+      "paid_amount",
+      "product_line",
+      "service_days",
+      "state",
+      "status",
+      "target_pmpm"
+    ]
+  },
+  "calculated_fields": [
+    {
+      "name": "PMPM",
+      "formula": "SUM([paid_amount]) / COUNTD([member_id])"
+    },
+    {
+      "name": "Denial Rate",
+      "formula": "SUM(IF [status] = 'denied' THEN 1 ELSE 0 END) / COUNT([claim_id])"
+    },
+    {
+      "name": "MoM PMPM Change",
+      "formula": "(LOOKUP([PMPM], 0) - LOOKUP([PMPM], -1)) / ABS(LOOKUP([PMPM], -1))"
+    },
+    {
+      "name": "Variance vs Target",
+      "formula": "([PMPM] - [target_pmpm]) / [target_pmpm]"
+    }
+  ],
+  "sheets": [
+    {
+      "name": "PMPM by Product Line",
+      "type": "bar",
+      "measures": [
+        "PMPM"
+      ],
+      "dimensions": [
+        "product_line"
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "values": [
+            "paid"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "PMPM Trend",
+      "type": "line",
+      "measures": [
+        "PMPM"
+      ],
+      "dimensions": [
+        "month"
+      ],
+      "filters": []
+    },
+    {
+      "name": "Denial Rate by Channel",
+      "type": "bar",
+      "measures": [
+        "Denial Rate"
+      ],
+      "dimensions": [
+        "channel"
+      ],
+      "filters": []
+    },
+    {
+      "name": "Top Product Line",
+      "type": "kpi_tile",
+      "measures": [
+        "PMPM"
+      ],
+      "dimensions": [
+        "product_line"
+      ],
+      "filters": [
+        {
+          "field": "product_line",
+          "values": [
+            "Medical"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "KPI Detail Table",
+      "type": "table",
+      "measures": [
+        "PMPM",
+        "Denial Rate"
+      ],
+      "dimensions": [
+        "product_line",
+        "month"
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "values": [
+            "paid"
+          ]
+        }
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "name": "Product Performance Overview",
+      "sheets": [
+        "PMPM by Product Line",
+        "PMPM Trend",
+        "Top Product Line"
+      ],
+      "layout": "3 tiles, KPI tile on top"
+    },
+    {
+      "name": "Operations Detail",
+      "sheets": [
+        "Denial Rate by Channel",
+        "KPI Detail Table"
+      ],
+      "layout": "2 tiles, side by side"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Report Month",
+      "type": "string",
+      "current_value": "2026-10"
+    }
+  ]
+}

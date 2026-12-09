@@ -1,100 +1,74 @@
-# GTM Revenue Analytics Warehouse
+# Fixed-Income Portfolio Risk & Scenario Analysis Engine
 
-A portfolio project for the **Together AI — GTM Data Analytics Engineer**
-(Greenhouse 5309022007) application. It builds the data foundation the
-posting describes: Salesforce opportunities, HubSpot contacts, Amplitude
-product-usage events and billing invoices become a governed, dashboard-ready
-warehouse in Snowflake style — with dbt-style models, dimensional modeling,
-data-quality checks and one governed definition per metric.
+A portfolio-level fixed-income risk engine built in Python (standard
+library only) for an Investment Solutions team: it prices a multi-sector
+bond book off a bootstrapped yield curve and reports portfolio risk,
+yield-curve and credit-spread scenario P&L, historical VaR / expected
+shortfall, and a stress-loss capital view. It was built for Franklin
+Templeton's Software Engineer role in Pasadena (Req 867658): production-
+grade fixed-income risk solutions for customized client needs, covering
+portfolio risk, scenario analysis and regulatory capital, in Python, SQL
+and Linux. Updated Dec 6, 2026 for Nomura's Senior Quantitative Analyst
+(Fixed Income) role (Req 1348533000): added risk-driver attribution,
+scenario P&L decomposition and a DV01 backtest for the portfolio risk
+management, performance attribution and backtesting duties in that JD.
 
-**Update Dec 9, 2026 — Snowflake Analytics Engineer (ASHREQ-8991):** added the
-data-quality monitoring system the posting calls for (source-to-target
-reconciliation + anomaly detection) and the daily Airflow DAG that
-orchestrates the whole pipeline, with quality and monitoring gating the
-dashboards. No other behaviour changed; all original results still hold.
-
-**All data is synthetic and seeded in code.** No real Together AI, Salesforce,
-HubSpot, Amplitude, billing or customer data is used, and nothing here ran in
-production or at any real company. The warehouse runs locally on SQLite as a
-stand-in for Snowflake; the SQL is plain ANSI so the same statements run
-against Snowflake with the warehouse name swapped in.
-
-## Problem statement
-
-GTM, Finance and Product teams need trusted answers — "how much open pipeline
-do we have, what is the win rate, how much revenue did we recognise this
-month, and which accounts are actually using the product?" — but the sources
-disagree: opportunities live in Salesforce, contacts in HubSpot, usage in
-Amplitude and revenue in billing, each with its own schema version, bad rows
-and no shared definitions. Raw feeds cannot answer analytical questions
-directly: a stage change rewrites history, the same metric gets defined two
-ways in two dashboards, and a stale load ships without anyone noticing.
+**All market data is synthetic and seeded in code.** No real issuer,
+CUSIP, position or market data appears anywhere, and nothing here was
+used in production or by any real company.
 
 ## What it does
 
-| Module | JD responsibility it covers |
+| Module | JD item |
 |---|---|
-| `gtm_analytics/seed.py` | **Source systems**: Salesforce opportunities, HubSpot contacts, Amplitude usage events, billing invoices — every record tagged with source system + schema version |
-| `gtm_analytics/contracts.py` | **Extract, clean, analyse with correctness**: typed contract per source; bad rows quarantined with the named reason, never silently dropped; duplicate ids rejected |
-| `gtm_analytics/warehouse.py` | **Dimensional modeling in Snowflake style**: star schema — `dim_account` (SCD Type 2 on segment), `dim_opportunity` (SCD Type 2 on stage), `dim_date`, `fact_pipeline`, `fact_revenue`, `fact_product_usage`; watermark loads; idempotent re-runs |
-| `gtm_analytics/models.py` + `models/*.sql` | **dbt models**: staging → intermediate → marts, wired with `{{ ref() }}`, run in dependency order from `models/schema.yml` |
-| `gtm_analytics/metrics.py` | **One definition per metric**: open pipeline, win rate, avg deal size, monthly revenue, pipeline coverage vs quota, avg sales cycle, tokens per account — dashboards and ad-hoc queries read the same registry |
-| `gtm_analytics/quality.py` | **Data quality**: orphan opportunities, negative amounts, duplicate ids, missing close dates, orphan usage events, revenue reconciliation — a failed check blocks the report, it does not ship bad numbers |
-| `gtm_analytics/monitoring.py` | **Data quality monitoring system** (Snowflake Analytics Engineer, Dec 9, 2026): source-to-target reconciliation — Salesforce opportunity rows/amounts, paid-invoice totals and Amplitude event/token totals must match the warehouse exactly — plus anomaly detection on daily invoice, opportunity and usage series (rolling mean/std z-score, |z| >= 3 alerts, >= 5 critical); a critical alert or failed reconciliation fails the run |
-| `dags/gtm_analytics_dag.py` | **Orchestration (Airflow)**: daily DAG `gtm_revenue_analytics` — extract → validate contracts → load warehouse → build dbt models → quality checks → monitoring → dashboards; a failed quality or monitoring step stops the DAG before any dashboard ships; tasks share state through the file-backed warehouse database |
-| `gtm_analytics/dashboards.py` | **Dashboards and deep dives**: GTM pipeline dashboard, Finance revenue summary, Product usage summary, segment deep-dive for ad-hoc business-performance analysis |
-| `gtm_analytics/readout.py` | **Monthly business-performance readout + quarterly board summary**: latest month vs prior month (recognised revenue, MoM change, pipeline, win rate, coverage) written as a leadership narrative, with every number traced to a registry definition; the board summary rolls the same metrics up across the quarter |
+| `fi_risk/curves.py` | **Yield curve** — bootstraps zero rates from par yields, discount factors, parallel / steepener / flattener / twist shifts, half-open key-rate buckets |
+| `fi_risk/bonds.py` | **Pricing & risk** — semiannual bond pricing off the curve plus spread, yield-to-maturity, effective duration/convexity by repricing, DV01, key-rate durations |
+| `fi_risk/portfolio.py` | **Book** — loads the portfolio from CSV (SQL-style tabular source), market value, value-weighted duration/DV01, sector breakdown |
+| `fi_risk/scenarios.py` | **Scenario analysis** — 9 named scenarios: parallel ±100bp, steepener, flattener, credit spreads +50/+100bp and a severe +200bp widening, MBS prepayment surge, combined rates-down/spreads-wide |
+| `fi_risk/var.py` | **VaR & capital** — seeded 1-day historical VaR 95/99 and expected shortfall from DV01-implied P&L volatility; stress-loss capital requirement with concentration add-on |
+| `fi_risk/attribution.py` | **Risk drivers, attribution & backtest** — DV01 split into rate (key-rate bucket) and spread (per-sector) drivers; combined-scenario P&L decomposed into rate, spread and interaction legs that reconcile to the total; 60-day seeded DV01 backtest against full repricing |
+| `fi_risk/report.py` | **Reporting** — plain-text and JSON risk reports for the business team |
 
-## Layout
+## How it differs from the other projects in this repo
 
-```
-gtm_analytics/
-  seed.py        deterministic synthetic sources (Salesforce / HubSpot / Amplitude / billing)
-  contracts.py   per-source validation + quarantine
-  warehouse.py   star schema, SCD Type 2, watermark loads, facts
-  models.py      dbt-style runner (ref resolution + ordered execution)
-  metrics.py     governed metric registry + computation
-  quality.py     data-quality checks
-  dashboards.py  GTM / Finance / Product dashboards + segment deep-dive
-  readout.py     monthly business-performance readout + quarterly board summary
-models/          dbt-style SQL: int_opportunity_enriched, mart_pipeline,
-                 mart_revenue, mart_product_usage + schema.yml
-tests/           pytest suite (contracts, warehouse, models, metrics, quality, dashboards, readout, monitoring, DAG)
-dags/            Airflow DAG: gtm_analytics_dag.py (daily, 7 tasks, quality + monitoring gate dashboards)
-run_pipeline.py  end-to-end run: seed -> stage -> warehouse -> models -> checks -> monitoring -> dashboards
-```
+- `municipal-bond-pricing-risk` prices single municipal bonds (OAS, yield-to-worst, relative value) — instrument pricing, not portfolio risk.
+- `term-structure-mbs-valuation` values single MBS pass-throughs with a Hull-White model — instrument valuation, not scenario analysis across a book.
+- `pricing-risk-analytics-library` is a general derivatives pricing library (Black-Scholes, PDE, Monte Carlo) — pricing maths, not a portfolio risk system.
+- `risk-reporting-automation` automates a daily risk-reporting workflow (ingest, limit checks, sign-off) — reporting operations, not risk analytics.
 
-## Results (real run, Dec 9, 2026 — updated for Snowflake Analytics Engineer)
+This project has a different idea and problem statement: portfolio-level
+risk for an investment-solutions book — one engine that prices the whole
+book, runs the scenario set the business asks for, and turns the worst
+losses into a capital number.
 
-```
-loaded: Salesforce 8 opps, HubSpot 5 contacts, Amplitude 6 events, billing 5 invoices
-quarantined: 0 rows on every source
-models: int_opportunity_enriched 8 rows, mart_pipeline 6 stages,
-        mart_revenue 2 periods, mart_product_usage 5 rows
-quality: 6/6 checks passed
-monitoring: 5/5 source-to-target reconciliations passed, 0 anomaly alerts
-  (opportunity rows 8 = 8, opportunity amount $1,261,000 = $1,261,000,
-   paid invoices $127,083.33 = $127,083.33, usage events 6 = 6, tokens 6,910,000 = 6,910,000)
-Airflow DAG: gtm_revenue_analytics, @daily, 7 tasks, 2 retries, quality + monitoring gate dashboards
-tests: 49 pytest tests passing (39 original + 7 monitoring + 3 DAG)
-open pipeline: $489,000 | win rate: 66.67% | coverage: 1.63x vs $300k quota
-avg sales cycle: 72.3 days | revenue: Oct $60,000, Nov $67,083.33
-monthly readout: Nov 2026 revenue $67,083.33, up 11.8% MoM; board summary:
-total recognised revenue $127,083.33 across Oct–Nov 2026
+## Run
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q tests/   # 28 tests
+python run_risk.py            # text report on the seeded $90.6mm book
+python run_risk.py --json     # JSON report
+python run_risk.py --out risk_report.txt
 ```
 
-Run it: `python3 run_pipeline.py` (writes `output/run_report.json`,
-`output/monthly_readout.txt`, `output/board_summary.txt` and
-`output/warehouse.db`). Tests: `python -m pytest tests/ -q`.
+## Demo result
 
-## Honest limits
+`python run_risk.py` on the seeded 20-bond book (6 Treasuries, 6
+investment-grade corporates, 4 agency MBS, 4 municipals):
 
-Standard library only; no live Snowflake, dbt, Salesforce, HubSpot or
-Amplitude calls and no real company systems. The SQL is ANSI and runs on
-SQLite here; the production target is Snowflake with dbt. Hex and Metabase
-are BI tools named in the JD — this project produces the governed marts
-those tools would read, it does not embed either BI tool. The resume does
-NOT claim Hex, Metabase, Salesforce, HubSpot or Amplitude as production
-experience — the project demonstrates the exact patterns (multi-source
-ingest, dbt modeling, dimensional modeling, governed metrics, GTM
-dashboards) those tools implement.
+- Market value $90,599,017; portfolio duration 9.10 years; DV01 $82,425 per 1bp
+- Key-rate durations: 0–2y 0.23, 2–5y 1.14, 5–10y 3.69, 10–30y 4.04 years
+- Worst scenario: Parallel +100bp, -$7,649,869 (-8.44%); severe credit spreads +200bp, -$7,052,686 (-7.78%); credit spreads +100bp, -$3,708,181 (-4.09%)
+- 1-day VaR 95% $752,395, VaR 99% $1,141,629, expected shortfall 99% $1,373,799
+- Capital requirement $14,702,555 (worst rate loss + severe spread stress loss, no concentration add-on); capital held at 5% of market value covers 0.31x — the report shows the shortfall plainly rather than hiding it
+- Risk-driver attribution: rate DV01 $2,096 (0–2y), $10,351 (2–5y), $33,403 (5–10y), $36,575 (10–30y); spread DV01 $34,326 Agency MBS, $14,451 IG corporates, $7,424 municipals, $26,157 Treasuries
+- Combined scenario (rates -100bp + spreads +50bp) decomposes exactly: rate leg +$8,922,262, spread leg -$1,902,612, interaction -$317,749, total +$6,701,901
+- DV01 backtest over 60 seeded days: mean absolute error $2,100, max error $19,754, sign accuracy 100%, worst daily loss -$1,441,795
+
+## Honesty notes
+
+- The capital view is an **internal stress-loss view**, not a regulatory filing calculation: the requirement is the worst scenario loss plus the credit-spread stress loss, with a concentration add-on. No Basel/regulatory weights are claimed.
+- The VaR history is seeded and deterministic; the daily P&L volatility is derived from the book's own DV01 and a stated 6bp daily yield-move assumption.
+- The MBS prepayment surge shortens pass-through effective life by 25% and widens MBS spreads 75bp — a stated modelling choice, not a prepayment model fit to real data.
+- The portfolio is loaded from CSV; the SQL in this author's record (complex SQL/PL/SQL at AMDOCS, SQL automation at Community Dreams Foundation) is the verified database work — this project uses a tabular file source, not a live database.
+- No Aladdin experience is claimed: Aladdin is a preferred qualification in the posting and a gap in the record (see the application NOTES.md).

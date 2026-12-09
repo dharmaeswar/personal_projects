@@ -1,0 +1,33 @@
+# Default values for platform-service.
+# These are the golden-path defaults: 3 replicas, resource requests and
+# limits, and the same /health probes as the plain manifests in k8s/.
+replicaCount: 3
+
+image:
+  repository: platform-ops
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+service:
+  type: ClusterIP
+  port: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+probes:
+  readiness:
+    path: /health
+    initialDelaySeconds: 5
+    periodSeconds: 10
+  liveness:
+    path: /health
+    initialDelaySeconds: 10
+    periodSeconds: 20
+
+configMap: platform-ops-config

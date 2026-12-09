@@ -282,5 +282,49 @@ python ops/load_test.py --url http://127.0.0.1:8080 --requests 100 --concurrency
 ## Tests
 
 ```bash
-PYTHONPATH=. python -m pytest -q
+PYTHONPATH=. python -m pytest -q   # 324 tests
 ```
+
+## Supply-chain security + GitLab CI + Helm (added Dec 9, 2026, for CrowdStrike — Experienced Platform Engineer, R30811)
+
+- `ops/supply_chain.py` — the artifact-integrity half of the role's
+  supply-chain requirements: every artifact gets a SHA-256 digest, a
+  provenance record (builder, source repo and commit, build steps,
+  materials — the SLSA shape), and an HMAC-SHA256 signature
+  (demonstration-grade stand-in for Sigstore/cosign); `gate_artifact`
+  refuses unsigned artifacts, content that no longer matches its
+  digest, and artifacts with missing or incomplete provenance;
+  `build_manifest` / `verify_manifest` check a whole release at once
+  (digest, size, and manifest-digest checks). 14 tests in
+  `tests/test_supply_chain.py`: a signed, provenanced artifact passes
+  the gate; unsigned, wrong-key, tampered-content, and
+  missing-provenance artifacts are all blocked; a swapped release
+  entry is caught by the manifest check.
+- `ci/gitlab-ci.yml` — the reusable GitLab CI template the platform
+  hands to service teams (lint → test → build → supply-chain gate →
+  deploy), mirroring `ci/github-actions.yml` with a Helm lint and the
+  supply-chain gate before any deploy step.
+- `helm/platform-service/` — the Helm chart for the demo service
+  (Chart.yaml, values.yaml, templates for the Deployment and Service),
+  the reusable deployment abstraction with the same golden-path
+  defaults as `k8s/` (3 replicas, resource requests/limits,
+  /health probes).
+
+## SAN storage platform: capacity, benchmarks, backup/DR (added Dec 9, 2026, for Marathon Petroleum — Senior Platforms Engineer, Compute, Storage & Virtualization, 00025348)
+
+- `ops/storage_platform.py` — the storage half of the role: `StoragePool`
+  (utilization, headroom, IOPS headroom, days-to-85%-threshold forecast
+  from daily growth), `benchmark_check` (observed IOPS vs rated capacity
+  and latency vs budget), `capacity_plan` (90-day horizon; ok /
+  plan-expansion / urgent per pool), and `BackupPlan` +
+  `validate_backup_plan` (backup interval vs RPO, verification freshness,
+  restore-test freshness, replication lag vs RTO, failover-test freshness).
+  `storage_report` prints the one-page capacity + benchmark + backup/DR
+  report; `run_storage_demo.py` runs it on synthetic pools. Demo run:
+  san-prod-a 62.0% used, threshold in 76.7 days (plan-expansion);
+  san-prod-b 86.3% used (urgent, IOPS headroom 14%); failover test 99 days
+  old (fail). 15 tests in `tests/test_storage_platform.py`.
+- Honest limits: synthetic pools and plans only — no real SAN array,
+  storage hardware, or backup system is contacted, and no production
+  storage-engineering experience is claimed. SAN, DR, and capacity work
+  here is local simulation of the patterns the role asks for.

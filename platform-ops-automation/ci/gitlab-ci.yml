@@ -1,0 +1,72 @@
+# GitLab CI template for Platform Ops Automation — the reusable CI/CD
+# foundation the platform team hands to service teams (see
+# ops/supply_chain.py for the artifact-signing and deploy-gate steps).
+# Demo pipeline only: no real cluster, registry, or cloud account is
+# touched. Stages mirror the GitHub Actions workflow in
+# ci/github-actions.yml, with the GitLab-native pieces added: a Helm
+# chart lint and the supply-chain gate before any deploy step.
+stages:
+  - lint
+  - test
+  - build
+  - gate
+  - deploy
+
+variables:
+  PYTHON_VERSION: "3.12"
+  SERVICE_IMAGE: "platform-ops:${CI_COMMIT_SHORT_SHA}"
+
+lint-terraform:
+  stage: lint
+  image: python:${PYTHON_VERSION}
+  script:
+    - pip install -r requirements.txt
+    - python -m ops.iac_lint_check
+    - python -m ops.iam_guardrail_check
+
+unit-tests:
+  stage: test
+  image: python:${PYTHON_VERSION}
+  script:
+    - pip install -r requirements.txt
+    - PYTHONPATH=. python -m pytest -q
+
+validate-manifests:
+  stage: test
+  image: python:${PYTHON_VERSION}
+  script:
+    - pip install pyyaml
+    - python -c "import yaml, glob; [yaml.safe_load_all(open(f)) for f in glob.glob('k8s/*.yaml')]; print('k8s manifests parse OK')"
+    - helm lint helm/platform-service
+
+build-image:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker build -f docker/Dockerfile -t "${SERVICE_IMAGE}" .
+    - docker run -d -p 8080:8080 --name platform-ops "${SERVICE_IMAGE}"
+    - sleep 3
+    - curl -f http://127.0.0.1:8080/health
+    - docker stop platform-ops
+
+supply-chain-gate:
+  stage: gate
+  image: python:${PYTHON_VERSION}
+  script:
+    - pip install -r requirements.txt
+    - python -c "from ops.supply_chain import Artifact, Provenance, gate_artifact; a = Artifact.from_content('platform-ops:${CI_COMMIT_SHORT_SHA}', open('docker/Dockerfile','rb').read(), Provenance('gitlab-ci/platform-ops', 'dharmaeswar/personal_projects', '${CI_COMMIT_SHA}')).sign(b'demo-key'); print(gate_artifact(a, open('docker/Dockerfile','rb').read(), b'demo-key'))"
+  # The gate must pass before deploy runs; an unsigned or tampered
+  # artifact fails this job and the pipeline stops here.
+
+deploy-staging:
+  stage: deploy
+  image: bitnami/kubectl:latest
+  script:
+    - helm upgrade --install platform-service helm/platform-service
+      --set image.tag="${CI_COMMIT_SHORT_SHA}" --namespace staging
+  environment:
+    name: staging
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

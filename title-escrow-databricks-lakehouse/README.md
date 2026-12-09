@@ -114,7 +114,7 @@ pyarrow, numpy, pytest.
 ## Tests
 
 `.venv/bin/python -m pytest tests/ -q` in this directory:
-**29 passed, 0 failed** (Dec 5, 2026; 21 original + 8 new AI-ready tests).
+**34 passed, 0 failed** (Dec 9, 2026; 29 earlier + 5 new Snowflake-export tests).
 
 ## Added Dec 5, 2026 — AI-ready layer (Greystar Senior Data Engineer, AI & Data Platform)
 
@@ -154,3 +154,30 @@ changing the lakehouse underneath:
   `get_daily_closing_volume` for TX returns 4 rows; `get_data_quality_report`
   returns overall pass. Calls before `initialize` are refused (-32600); bad
   arguments are rejected with -32602; unknown methods with -32601.
+
+## Added Dec 9, 2026 — Snowflake delivery (U.S. Bank Senior Data Products & Delivery Engineer, Req 2026-0037343)
+
+The JD asks for data products delivered across Databricks and Snowflake.
+This project now adds the Snowflake leg on top of the same gold tables,
+without changing the lakehouse underneath:
+
+- **Snowflake export** (`title_lakehouse/snowflake_export.py`) —
+  `export_gold_to_snowflake(gold_dir, out_dir)` reads the three tabular gold
+  marts (`daily_closing_volume`, `title_defect_rate`, `escrow_aging`),
+  writes one Snowflake-ready CSV per mart, and emits `snowflake_load.sql`
+  with `CREATE OR REPLACE TABLE` + `COPY INTO` statements for the named
+  stage `@title_lakehouse_stage`. Each mart is reconciled: CSV rows must
+  equal gold rows (difference 0), and a `manifest.json` records the counts.
+- **Skipped honestly** — the `rag_features` mart is not exported: its
+  list-valued `features` column has no clean CSV form, and Snowflake
+  consumers do not need it. The skip and its reason are in the manifest.
+- **No live Snowflake connection** — the CSVs and SQL are the loadable
+  artefacts; nothing here pretends a Snowflake load ran.
+
+## Snowflake demo run (seed 42, Dec 9, 2026)
+
+- `daily_closing_volume`: 40 gold rows → 40 CSV rows, diff 0.
+- `title_defect_rate`: 12 gold rows → 12 CSV rows, diff 0.
+- `escrow_aging`: 6 gold rows → 6 CSV rows, diff 0.
+- `snowflake_load.sql`: DDL + COPY INTO for all 3 marts; export is
+  byte-identical across repeated runs.

@@ -166,6 +166,16 @@ recognition for a payments enterprise, with GenAI/RAG and MLOps:
 - `run_payments_demo.py` deploys the `merchant-support` agent, runs the
   anomaly scan, and answers a chargeback question grounded in PAY-001.
 
+## Treasury Command Center (added Dec 9, 2026 for the Charles Schwab — Software Engineer, AI Platform role, 2026-133083)
+
+A Treasury Command Center on the platform: the cloud-native data, CI/CD, and AI-agent surface the Schwab Treasury Cloud & AI Platforms posting names, built on GCP-shaped services.
+
+- `agent_platform/treasury_kit.py` — `TreasuryDataPipeline` ingests seeded Treasury position rows, validates them (required fields, known function and currency, non-negative amounts), converts amounts to USD, and loads them into per-function warehouse tables with a data-quality report; `TreasuryCommandCenter` routes an analyst question to liquidity, risk, and capital specialist agents that answer from retrieved Treasury policy documents and deterministic tool outputs (liquidity coverage ratio, CET1 ratio, funding mix) with one citation per claim; `GcpDeployment` is the validated deployment descriptor — Cloud Run service, BigQuery dataset, Cloud Storage bucket, Cloud Build CI/CD steps, Terraform-shaped variables.
+- `run_treasury_demo.py` — loads 7 seeded positions (load rate 1.0), reports LCR 137.1% and CET1 11.71%, answers 3 analyst questions, and runs the offline evaluation gate.
+- `tests/test_treasury_kit.py` — 16 tests: pipeline validation and rejection, currency conversion, LCR/CET1 math, agent routing and citations, the 3/3 offline eval gate, and GCP descriptor validation.
+
+Demo run: 7/7 rows loaded, LCR 137.1% (above the 100% minimum), CET1 11.71% (above the 10.5% minimum), funding $480.0M with secured share 62.5%; offline eval 3/3 cases pass. All data is synthetic and seeded; no real Schwab data is used.
+
 ## Honest limits
 
 - The agents are deterministic policies, not a live LLM: no prompting,

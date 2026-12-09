@@ -37,8 +37,16 @@ risk matrix.
 - `safetyint/report.py` — plain-language briefing in text and JSON: top
   risks, emerging risks with recommended review, anomalous months, and
   the latest-month risk matrix.
+- `safetyint/triage.py` — abuse-signal triage for a trust & safety
+  intelligence queue (added Dec 9, 2026): seeded monthly signal counts
+  per category (labels and counts only, no case content), severity-weighted
+  triage scores with P1/P2/P3 priority bands, growth ratio and baseline
+  z-score per category, 3-month projected scale, and a detector
+  evaluation (precision, recall, coverage, true positives per 100
+  reviews) from labeled triage decisions.
 - `safetyint/cli.py` — `trends` / `anomalies` / `risks` / `briefing`
-  subcommands (`briefing --json` for machine-readable output).
+  subcommands (`briefing --json` for machine-readable output), plus
+  `triage` to print the ranked abuse-signal queue.
 
 ## Skills used
 
@@ -58,6 +66,7 @@ python -m safetyint.cli anomalies
 python -m safetyint.cli risks
 python -m safetyint.cli briefing
 python -m safetyint.cli briefing --json
+python -m safetyint.cli triage
 ```
 
 ## Tests
@@ -66,7 +75,9 @@ python -m safetyint.cli briefing --json
 python -m pytest
 ```
 
-28 tests: data generation and repeatability, rate math, rolling means and
+38 tests: data generation and repeatability, rate math, rolling means and
 slopes, z-scores and emerging-risk detection (including the planted
 drift), IQR anomaly flags, risk ranking and matrix cells, briefing text
-and JSON, and CLI subcommands.
+and JSON, CLI subcommands, abuse-signal triage scoring and ranking
+(including the planted signal drift), scale projections, and detector
+precision/recall/coverage/efficiency.

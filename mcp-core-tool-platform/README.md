@@ -116,6 +116,28 @@ jurisdictions. The new layer is `mcp_core/cortex.py`:
 - **Observability** — per-tool call counts, errors by code, latency, and
   error rates in a health snapshot for on-call triage.
 
+## Senior Cortex Tools update (Dec 9, 2026)
+
+Updated for the **Snowflake — Senior Software Engineer, Cortex Tools**
+role (Ashby 84a3407e): the Senior role adds owning major platform
+capabilities, leading technical design, architecting fault-tolerant
+systems, driving workstreams end to end through rollout and operational
+excellence, establishing reusable patterns and standards, and mentoring
+other engineers. The new layer is `mcp_core/readiness.py`:
+
+- **Readiness gates** — named checks (tests passing, versioned contract,
+  error budget, authorization coverage, docs present) evaluated to a
+  pass/fail report. A failed required gate blocks promotion; a missing
+  gate counts as failed, so a check that was never run can never
+  silently pass. Advisory failures are listed, not hidden.
+- **Error budget** — the registry's own per-tool error rates are checked
+  against a 1% budget, and the observed rate is the source of truth: a
+  tool failing in canary cannot be promoted on a hunch.
+- **Staged rollout** — dev → staging → canary → prod, each stage naming
+  the gates it requires. Promotion only happens when the report is
+  ready; every attempt is recorded in history. Rollback is always
+  allowed, so a bad rollout is reversible without passing gates.
+
 ## Run it
 
 ```bash
@@ -142,7 +164,9 @@ mcp_core/
   partner.py    Partner Integrations: evals, guardrails, Cross App Access
   cortex.py     Cortex Tools: scoped discovery, fault-tolerant execution,
                 typed errors, idempotency, per-tool observability
+  readiness.py  Senior Cortex Tools: readiness gates, error budget,
+                staged rollout (dev → staging → canary → prod), rollback
   cli.py        demo CLI
-tests/          93 tests across the protocol, registry, authz, server, partner,
-                and Cortex Tools surfaces
+tests/          108 tests across the protocol, registry, authz, server, partner,
+                Cortex Tools, and readiness surfaces
 ```

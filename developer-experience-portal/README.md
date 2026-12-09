@@ -36,6 +36,21 @@ company's platform, real services, or real incidents.
   `template-scaffold`, `plugin-register`, `gate-evaluate`, `slo-check`.
   JSON in, JSON out; exit 0 pass, 1 failed gate/SLO, 2 bad input.
 
+## CrowdStrike update (Dec 9, 2026)
+
+Updated for the CrowdStrike Experienced Platform Engineer role (Req
+R30811): a new `devex_portal/golden_paths.py` module adds the paved-road
+pieces that role asks for — reusable GitLab CI templates with
+protected-branch deploy rules, Helm values validation (image tag,
+replicas, resource requests/limits, service account), a supply-chain
+security gate (build provenance with SLSA level, verified signatures,
+secret detection, merge-request approval, protected branches),
+observability-by-default wiring (Datadog monitors and dashboards,
+PagerDuty routing, Grafana dashboards, OpenTelemetry traces and JSON
+logs), and rollout-risk evaluation (canary size vs remaining error
+budget, rollback plan required). `run_demo.py` now demonstrates the
+golden paths, and `tests/test_golden_paths.py` adds 21 tests.
+
 ## Honest scope
 
 This is a model of a portal's catalog, template, plugin, gate and SLO
@@ -67,7 +82,9 @@ vs 1.0% target → PASS).
 
 ## Tests
 
-56 pytest tests pass: catalog validation and lookup, template rendering
+77 pytest tests pass: catalog validation and lookup, template rendering
 and input errors, plugin version ranges, gate rules (failed tests,
-coverage floor, critical vulns, exact-boundary cases), SLO breaches, and
-CLI exit codes for pass, fail and bad input.
+coverage floor, critical vulns, exact-boundary cases), SLO breaches,
+CLI exit codes for pass, fail and bad input, plus 21 golden-path tests
+(GitLab CI templates, Helm values, supply-chain gate, observability
+defaults, rollout risk).

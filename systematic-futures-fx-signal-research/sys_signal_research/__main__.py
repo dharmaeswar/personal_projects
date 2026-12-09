@@ -26,6 +26,8 @@ from .signals import (
     moving_average_crossover,
     time_series_momentum,
 )
+from .swaps import generate_swap_curve, swaps_report
+from .vol_cost import vol_cost_report
 
 FX_PAIRS = ["EURUSD", "USDJPY", "GBPUSD", "AUDUSD"]
 
@@ -94,6 +96,15 @@ def run_research(seed=42):
         eq_rets, eq_factors, eq_est["betas"], eq_est["r_squared"], eq_est["residuals"]
     )
 
+    # Swaps leg: synthetic 2y/5y/10y curve, roll-down carry + 10y
+    # momentum, receive-fixed / pay-fixed strategy P&L.
+    swap_curve = generate_swap_curve()
+    swap_section = swaps_report(swap_curve)
+
+    # Volatility / dispersion / transaction-cost leg: EWMA vol
+    # forecast accuracy, dispersion signal, and the cost model.
+    vol_cost_section = vol_cost_report(prices)
+
     return {
         "instruments": list(prices.columns),
         "n_days": int(len(prices)),
@@ -104,6 +115,8 @@ def run_research(seed=42):
         "cost_sensitivity_es_momentum": costs,
         "signal_decay_es_momentum": decay,
         "sim_vs_actual_gap_es": gap,
+        "swaps": swap_section,
+        "vol_cost": vol_cost_section,
         "equity_factor_risk": {
             "total_vol": round(eq_summary["total_vol"], 4),
             "factor_vol": round(eq_summary["factor_vol"], 4),

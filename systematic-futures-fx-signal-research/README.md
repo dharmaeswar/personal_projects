@@ -67,6 +67,31 @@ real fund, strategy, or live return.
 - `tests/test_equity_alpha.py` — 11 tests: seeded reproducibility, cross-sectional standardisation, IC recovery vs the known drift, cost sensitivity (higher costs lower net returns; zero cost means net equals gross), dollar-neutral positions, and the full report.
 - No real market data is used anywhere in this module, and nothing here claims a live return or any affiliation with Point72 or Cubist.
 
+## Interest-rate swap curve research (new, Nov 2026 — built for an AQR Capital Quantitative Research Analyst role)
+
+- `swaps.py`: a synthetic 2y / 5y / 10y swap curve, seeded and mean-reverting around 3.50% / 3.80% / 4.05%, with a shared curve factor so tenors move together.
+  - `curve_slope`: 10y minus 2y in basis points (mean 44.5 bps on the seeded curve).
+  - `swap_carry_signal`: roll-down carry — receive fixed when the curve is steep, position proportional to the slope (100 bps is a full position).
+  - `swap_rate_momentum`: 10y rate trend — falling rates mean receive fixed, scaled by the move's strength vs its own history.
+  - `swap_strategy_returns`: daily P&L for a receive-fixed / pay-fixed position applied from the next day (no look-ahead): duration gain when the 10y rate falls (7.5y duration proxy) plus carry accrual from the slope.
+  - `swaps_report`: one-call summary — curve shape, mean position, Sharpe, CAGR, vol, max drawdown, mean daily carry. On the seeded curve: mean position 0.22, Sharpe −0.34, CAGR −0.65%, max drawdown −9.1%. The carry alone does not beat rate noise on this seeded curve, and the report says so — the point is the research tooling, not a tradable edge.
+- The research report (`python -m sys_signal_research`) now includes a `swaps` section with the same figures.
+- `tests/test_swaps.py` — 11 tests: seeded reproducibility, curve shape and sane rates, slope arithmetic, carry signal bounds and slope direction, momentum bounds and direction, P&L gains when rates fall for receive-fixed, carry accrual arithmetic, one-day position lag, and the full report.
+- No real market data is used anywhere in this module, and nothing here claims a live return or any affiliation with AQR.
+
+## Volatility, dispersion and transaction-cost research (new, Dec 2026 — built for a Millennium Quant Analyst Program role)
+
+- `vol_cost.py`: the program's risk/volatility-modeling, dispersion-theme and transaction-cost-modeling work.
+  - `ewma_volatility`: RiskMetrics-style EWMA annualised vol forecast (21-day halflife), lagged one day so there is no look-ahead.
+  - `vol_forecast_accuracy`: scores the forecast against trailing realised vol — bias, RMSE and correlation per instrument, so the vol model's quality is judged, not assumed.
+  - `cross_sectional_dispersion`: daily cross-sectional standard deviation of returns across the futures/FX panel — the raw input to a dispersion trade.
+  - `dispersion_signal`: z-scored dispersion vs its own 63-day history, clipped to [-1, 1]; long dispersion when dispersion is high vs history.
+  - `dispersion_pnl`: toy P&L for the dispersion position on synthetic data (position earns the day-to-day change in dispersion, applied next day); a research proxy for signal timing, not a tradable strategy.
+  - `transaction_cost_bps`: per-trade cost in bps = half the bid-ask spread + square-root market impact (`impact_coeff * sqrt(trade_notional / ADV)`); `estimate_trade_costs` applies it to a trade series.
+  - `vol_cost_report`: one-call summary — vol-forecast accuracy per instrument, mean dispersion, dispersion-signal hit rate and the cost model's bill for a sample 1%-of-ADV trade.
+- The research report (`python -m sys_signal_research`) now includes a `vol_cost` section with the same figures.
+- `tests/test_vol_cost.py` — 11 tests: EWMA annualisation and bounds, no look-ahead, forecast-accuracy sanity, dispersion positivity, signal bounds and warm-up, next-day position application, cost-model arithmetic (spread-only at zero size, square-root growth with participation), bad-input rejection, trade-cost totals, and the full report.
+
 ## Robust research procedures
 
 - **Walk-forward validation** (`robustness.py`): the best momentum
@@ -107,9 +132,12 @@ PYTHONPATH=. python run_demo.py
 
 - `sys_signal_research/data.py` — seeded synthetic futures/FX prices and carry
 - `sys_signal_research/equity_factor_risk.py` — equity factor exposures, tracking error, risk summary, governance checks
+- `sys_signal_research/equity_alpha.py` — cross-sectional equity alpha: IC, signal decay, long-short backtest
+- `sys_signal_research/swaps.py` — synthetic swap curve, roll-down carry, rate momentum, receive-fixed P&L
+- `sys_signal_research/vol_cost.py` — EWMA vol forecasts and accuracy, dispersion signal, square-root transaction costs
 - `sys_signal_research/signals.py` — momentum, crossover, carry, mean reversion
 - `sys_signal_research/backtest.py` — backtester, vol targeting, risk parity, metrics
 - `sys_signal_research/portfolio.py` — combine strategy backtests into one book
 - `sys_signal_research/robustness.py` — walk-forward, cost sensitivity, decay, gap
-- `tests/` — 6 test modules
+- `tests/` — 9 test modules (72 tests)
 - `README.md`, `requirements.txt`, `.gitignore`, `run_demo.py`

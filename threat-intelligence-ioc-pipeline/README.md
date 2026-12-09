@@ -45,6 +45,20 @@ labels and campaign names are invented.
 - **Report** (`threat_intel/report.py`) — an analyst summary: campaign
   roll-up, high-confidence indicators (>= 70) and the quarantine list,
   as text or JSON.
+- **AI emulation layer** (`threat_intel/emulation.py`, added Dec 9,
+  2026 for an AI Systems Engineer role) — SafeMind-style AI Security
+  Factory shape over the same seeded intel: a deterministic retrieval
+  index (`RetrievalIndex`, hashed token vectors standing in for
+  embeddings) retrieves the top-k indicators per campaign; the
+  retrieved TTPs are chained into multi-stage attack scenarios ordered
+  by ATT&CK tactic; `coverage_report` measures MITRE ATT&CK coverage
+  against seeded detection content (7/8 techniques covered, T1573.002
+  a gap); `evaluate_scenario` scores groundedness and detection
+  coverage per scenario; `OperatorFeedback` records red-team
+  approve/reject decisions with tradecraft notes and re-ranks
+  scenarios (rejected last); `EmulationMetrics` tracks retrieval
+  latency, coverage and groundedness with fixed SLO checks. Run it
+  with `python run_emulation.py` (or `--json`, `--campaign NAME`).
 
 ## Run it
 
@@ -52,6 +66,7 @@ labels and campaign names are invented.
 python run_pipeline.py            # ingest, correlate, print the summary
 python run_pipeline.py --json     # same, as JSON
 python run_pipeline.py --serve --port 8080   # also start the REST API
+python run_emulation.py           # RAG-grounded emulation scenarios + coverage report
 ```
 
 ## Tests
@@ -64,7 +79,20 @@ python -m pytest -q
 42 tests: IOC validation/normalization, full-pipeline counts, dedupe and
 corroboration boosts, quarantine handling, store filters, campaign and TTP
 rollups, report output, and live API calls (health, list, filters,
-single-indicator lookup, 400/404 cases).
+single-indicator lookup, 400/404 cases). 20 emulation tests: deterministic
+retrieval and ranking, tactic-ordered chains, per-campaign scenarios,
+coverage gaps, scenario evaluation, operator feedback re-ranking, SLO
+checks, and an end-to-end run. **62 pytest tests, all passing.**
+
+## Emulation results (seeded, reproducible)
+
+- Scenarios: **2** (one per campaign), **11 stages** total, retrieval
+  **1.04ms**.
+- TTP coverage: **7/8 (87.5%)** — gap: T1573.002 (Encrypted Channel:
+  Asymmetric Cryptography) has no seeded detection content.
+- Scenario evals: aurora groundedness 1.0, detection coverage 1.0,
+  score 1.0; boreal groundedness 1.0, detection coverage 0.8, score 0.9.
+- SLOs met (retrieval under 500ms, mean groundedness 1.0).
 
 ## Honest limits
 
@@ -73,4 +101,9 @@ there is no real Kafka stream, no real PostgreSQL server, no Go or
 TypeScript code, and the API is a single-process standard-library server,
 not a distributed service. It demonstrates the pipeline design —
 ingestion, normalization, TTP mapping, correlation and analyst-facing
-exposure — not production operation of it.
+exposure — not production operation of it. The emulation layer calls no
+real LLM and uses no real embedding model: retrieval is a deterministic
+hashed token-vector stand-in, the detection-content map is invented demo
+content (not any vendor's real coverage), and the scenarios model the
+emulation shape — retrieval, chaining, coverage, evaluation, operator
+feedback — not a production AI Security Factory.

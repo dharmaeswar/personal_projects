@@ -8,10 +8,14 @@ from migration_evaluator.transforms import migrate_source
 
 
 def test_samples_have_cases_and_parse():
-    assert len(SAMPLES) == 3
+    assert len(SAMPLES) == 4
     for sample in SAMPLES.values():
         assert sample.cases, sample.name
         compile(sample.legacy_source, "<test>", "exec")
+
+
+def test_etl_sample_has_five_cases():
+    assert len(SAMPLES["etl_queries"].cases) == 5
 
 
 def test_reference_migration_changes_each_sample():

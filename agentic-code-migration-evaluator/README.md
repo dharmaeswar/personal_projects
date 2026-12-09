@@ -31,6 +31,7 @@ Three legacy modules with known behaviour, in `migration_evaluator/samples.py`:
 - `greeting` — `%` string formatting → `.format()` / f-strings
 - `counters` — `xrange` → `range`
 - `lookup` — `dict.has_key` → `in`, `.format()` string building
+- `etl_queries` — string-built SQL (`%` formatting) → `.format()` calls, scored on identical rows from an in-memory order table
 
 ## Evaluating your own migration
 
@@ -60,3 +61,15 @@ AI coding tools migrate code fast, but a migration that looks clean and still
 changes behaviour is worse than no migration. This evaluator gives teams a
 repeatable, execution-based score for every migration an agent produces, so
 bad migrations are caught before they reach review.
+
+## CVS Health update (Dec 9, 2026)
+
+- New sample `etl_queries`: legacy ETL query builders that concatenate SQL
+  with `%` formatting, scored against an in-memory order table — the same
+  behaviour-preservation question as a stored-procedure / ETL migration, in
+  executable Python.
+- New transform `transform_percent_format_tuple`: multi-placeholder
+  `"%s ... %s" % (a, b)` → `"{}...{}".format(a, b)`, so the reference
+  migration converts the new sample with no leftover legacy idioms.
+- Honest limits: this models query-building migration in Python, not real
+  T-SQL stored procedures, and not C#/.NET — neither is claimed here.

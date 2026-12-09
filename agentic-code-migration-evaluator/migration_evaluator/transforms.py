@@ -5,6 +5,8 @@ transform is small, behaviour-preserving, and applied with the ``ast`` module
 so it never rewrites code it cannot parse. They model the mechanical part of
 an AI-assisted code migration (Python 2 idioms and pre-3.6 string formatting
 moved to modern Python 3), leaving design decisions to the agent under test.
+A tuple form covers multi-placeholder ``%`` formatting, the shape legacy SQL
+query builders and stored-procedure call sites use.
 """
 
 from __future__ import annotations
@@ -69,11 +71,33 @@ def transform_percent_format(source: str) -> str:
     return pattern.sub(_repl, source)
 
 
+_PERCENT_TUPLE = re.compile(r'"([^"]*)"\s*%\s*\(([^()]*)\)')
+
+
+def transform_percent_format_tuple(source: str) -> str:
+    """``"... %s ... %s ..." % (a, b)`` -> ``"...{}...{}".format(a, b)``.
+
+    Multi-placeholder ``%`` formatting, the shape legacy SQL query builders
+    use; single-placeholder lines are left for ``transform_percent_format``.
+    Templates with any other ``%`` code are left unchanged.
+    """
+    def _repl(match: re.Match[str]) -> str:
+        template, args = match.group(1), match.group(2)
+        if "%s" not in template:
+            return match.group(0)
+        if re.search(r"%[^s%]", template):
+            return match.group(0)
+        return '"{}".format({})'.format(template.replace("%s", "{}"), args)
+
+    return _PERCENT_TUPLE.sub(_repl, source)
+
+
 TRANSFORMS = (
     transform_print_statements,
     transform_xrange,
     transform_has_key,
     transform_format_to_fstring,
+    transform_percent_format_tuple,
     transform_percent_format,
 )
 

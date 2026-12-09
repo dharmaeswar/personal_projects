@@ -76,4 +76,38 @@ LOOKUP = Sample(
     ],
 )
 
-SAMPLES: dict[str, Sample] = {s.name: s for s in (GREETING, COUNTERS, LOOKUP)}
+ETL_QUERIES = Sample(
+    name="etl_queries",
+    legacy_source=(
+        "ORDERS = [\n"
+        '    {"customer": "ada", "status": "open", "total": 120},\n'
+        '    {"customer": "ada", "status": "shipped", "total": 80},\n'
+        '    {"customer": "bob", "status": "open", "total": 200},\n'
+        "]\n"
+        "\n"
+        "def run_query(sql):\n"
+        "    customer = sql.split(\"customer = '\")[1].split(\"'\")[0]\n"
+        '    rows = [row for row in ORDERS if row["customer"] == customer]\n'
+        "    if \"status = '\" in sql:\n"
+        "        status = sql.split(\"status = '\")[1].split(\"'\")[0]\n"
+        '        rows = [row for row in rows if row["status"] == status]\n'
+        "    return rows\n"
+        "\n"
+        "def find_orders(customer, status):\n"
+        "    query = \"SELECT * FROM orders WHERE customer = '%s' AND status = '%s'\" % (customer, status)\n"
+        "    return run_query(query)\n"
+        "\n"
+        "def order_total(customer):\n"
+        "    query = \"SELECT total FROM orders WHERE customer = '%s'\" % customer\n"
+        '    return sum(row["total"] for row in run_query(query))\n'
+    ),
+    cases=[
+        ("find_orders", ("ada", "open"), [{"customer": "ada", "status": "open", "total": 120}]),
+        ("find_orders", ("ada", "shipped"), [{"customer": "ada", "status": "shipped", "total": 80}]),
+        ("find_orders", ("bob", "open"), [{"customer": "bob", "status": "open", "total": 200}]),
+        ("order_total", ("ada",), 200),
+        ("order_total", ("bob",), 200),
+    ],
+)
+
+SAMPLES: dict[str, Sample] = {s.name: s for s in (GREETING, COUNTERS, LOOKUP, ETL_QUERIES)}

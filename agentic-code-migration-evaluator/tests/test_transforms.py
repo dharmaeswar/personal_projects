@@ -8,6 +8,7 @@ from migration_evaluator.transforms import (
     transform_format_to_fstring,
     transform_has_key,
     transform_percent_format,
+    transform_percent_format_tuple,
     transform_print_statements,
     transform_xrange,
 )
@@ -46,6 +47,20 @@ def test_percent_format_becomes_format_call():
         transform_percent_format('return "%s!" % name')
         == 'return "{}!".format(name)'
     )
+
+
+def test_percent_format_tuple_becomes_format_call():
+    assert (
+        transform_percent_format_tuple(
+            'query = "SELECT * FROM t WHERE a = \'%s\' AND b = \'%s\'" % (a, b)'
+        )
+        == 'query = "SELECT * FROM t WHERE a = \'{}\' AND b = \'{}\'".format(a, b)'
+    )
+
+
+def test_percent_format_tuple_leaves_other_codes_alone():
+    source = 'label = "%d items" % (count,)'
+    assert transform_percent_format_tuple(source) == source
 
 
 def test_apply_transforms_reports_names_applied():

@@ -15,6 +15,9 @@ affiliation.
 from .cashflows import ProjectCashFlows, npv, irr, payback_period, discounted_payback_period
 from .montecarlo import simulate_returns, summarize_simulation
 from .sensitivity import scenario_table, one_way_sensitivity
+from .opex_forecast import (
+    OrgOpex, build_opex_summary, demo_orgs, forecast_quality_checks,
+    linear_trend_forecast, mape, moving_average, variance, ytd)
 
 __all__ = [
     "ProjectCashFlows",
@@ -26,4 +29,13 @@ __all__ = [
     "summarize_simulation",
     "scenario_table",
     "one_way_sensitivity",
+    "OrgOpex",
+    "build_opex_summary",
+    "demo_orgs",
+    "forecast_quality_checks",
+    "linear_trend_forecast",
+    "mape",
+    "moving_average",
+    "variance",
+    "ytd",
 ]

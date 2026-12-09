@@ -13,6 +13,20 @@ projects, NPV and IRR, Monte Carlo analysis, Investment Risk Analysis,
 scenario and sensitivity work, and presentation-ready summaries for senior
 leadership.
 
+**Update Dec 9, 2026 — Etsy Analyst, Strategic Finance (JR6187-1):** added
+the operating-expense side of the same Strategic Finance job —
+`investment_analysis/opex_forecast.py` plus `run_opex_forecast.py`: monthly
+actuals vs budget and variance for three partner orgs (People & Workplace,
+Legal, Finance), a least-squares trend forecast for the rest of the year,
+3-month run rate, prior-forecast accuracy (MAPE), and the forecast-model
+quality-control checks (variance beyond a 10% review threshold, MAPE above
+an 8% accuracy threshold, stale forecast). Demo results (synthetic,
+seeded): consolidated Jan–Sep actual $8,180k vs budget $7,875k (+$305k);
+full-year forecast $11,175k vs budget $10,500k (+$675k); People &
+Workplace is the driver (+$350k YTD, Jun–Sep each over 10% above budget);
+Legal's May spike ($241k vs $185k budget, +30.3%) is flagged. No other
+behaviour changed; all original results still hold.
+
 **All data is synthetic and seeded in code.** No real company, project, or
 market data appears anywhere, and nothing here was used in production or by
 any real company. It is not a Marathon Petroleum system and claims no

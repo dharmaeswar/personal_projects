@@ -282,7 +282,7 @@ python ops/load_test.py --url http://127.0.0.1:8080 --requests 100 --concurrency
 ## Tests
 
 ```bash
-PYTHONPATH=. python -m pytest -q   # 324 tests
+PYTHONPATH=. python -m pytest -q   # 361 tests
 ```
 
 ## Supply-chain security + GitLab CI + Helm (added Dec 9, 2026, for CrowdStrike — Experienced Platform Engineer, R30811)
@@ -328,3 +328,31 @@ PYTHONPATH=. python -m pytest -q   # 324 tests
   storage hardware, or backup system is contacted, and no production
   storage-engineering experience is claimed. SAN, DR, and capacity work
   here is local simulation of the patterns the role asks for.
+
+## GitOps promotion + shared-cluster batch admission (added Dec 9, 2026, for DRW — Platform Engineer, Greenhouse 8469580)
+
+- `ops/gitops_promotion.py` — the GitOps half of the role: Argo CD-style
+  Application sync status (Synced / OutOfSync / Degraded from image,
+  replica and unhealthy-pod drift), Kargo-style promotion through
+  dev -> staging -> prod stages that stop at the first unsynced stage
+  or a missing approval, and Argo Rollouts-style canary steps
+  (10% -> 25% -> 50% -> 100%) that roll back to the previous stable
+  revision when the observed error rate is over the 1% threshold.
+  12 tests in `tests/test_gitops_promotion.py`.
+- `ops/batch_queue.py` — the batch half of the role: a Kueue-style
+  ClusterQueue with a shared CPU/memory quota; `admit_jobs` admits
+  Spark Operator jobs in priority order while the quota fits and holds
+  the rest as pending with a plain reason; `preempt_for` plans
+  preemption of the lowest-priority admitted jobs so a high-priority
+  job can fit; `workflow_binding` checks the Airflow / Argo Workflows
+  integration (workflow named, queue label matches, namespace served);
+  `quota_report` shows per-namespace usage and flags a namespace over
+  its fair share so one team's batch workloads cannot crowd out
+  another's. 12 tests in `tests/test_batch_queue.py`.
+- Honest limits: synthetic applications, queues and jobs only — no
+  Argo CD, Kargo, Argo Rollouts, Kueue, Spark Operator, Airflow or
+  Argo Workflows service is contacted, no real cluster is touched,
+  and no production GitOps or batch-platform experience is claimed.
+  The modules model the patterns the role operates; the resume does
+  not claim production Argo CD, Vault, Ansible or on-premises
+  Kubernetes operations.

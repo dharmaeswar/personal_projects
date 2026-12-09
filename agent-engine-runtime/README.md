@@ -37,6 +37,24 @@ are deterministic rules over the seeded ontology, and retrieval is
 token overlap re-ranked on topical (stopword-filtered, lightly
 stemmed) content tokens, not embeddings.
 
+**Update for the Paramount — Senior Software Engineer, AI Products &
+Agents** role (Dec 9, 2026, Job 1418967100): a streaming AI product
+module (`agent_engine/streaming.py`) for the areas this JD names — a
+RAG agent over a seeded streaming-performance corpus (playback
+sessions, audience behavior, content strategy, ad breaks, stream
+quality, catalog metadata) with extractive cited answers and a
+grounding gate; a REST service in FastAPI route shape (`GET
+/api/health`, `GET /api/titles`, `POST /api/questions`, `GET
+/api/metrics`, `GET /` dashboard) serving the agent to the internal
+NextJS app; BigQuery DDL plus a metadata catalog for the streaming
+session fact and daily title aggregates; a simulated LLM cost ledger
+with a budget cap (prompt engineering and cost management); and an
+Airflow-style DAG (ingest → index → evaluate → publish) with
+retries. The service is standard-library HTTP mirroring the FastAPI
+routes — FastAPI itself is not a dependency — and the NextJS
+frontend is specified by route; the DDL is a config artifact with
+no GCP call, and no real LLM is called.
+
 All data is synthetic and seeded. No network calls, no model calls, no
 credentials. Standard library only, plus pytest for tests.
 
@@ -89,6 +107,8 @@ credentials. Standard library only, plus pytest for tests.
 pip install -r requirements.txt
 python -m pytest tests/ -q
 python run_demo.py
+python run_streaming_demo.py
+python run_streaming_demo.py "When is a title flagged for renewal?"
 python -m agent_engine.cli list-tools
 python -m agent_engine.cli run demo --question "refund policy"
 python -m agent_engine.cli search "refund policy"
@@ -96,8 +116,8 @@ python -m agent_engine.cli search "refund policy"
 
 ## Test results
 
-**69 passed, 0 failed** (system Python 3, pytest 9.2.0, Dec 9, 2026:
-46 pre-existing + 23 new HCM tests).
+**95 passed, 0 failed** (pytest 9.2.0, Dec 9, 2026:
+69 pre-existing + 26 new Paramount streaming tests).
 
 Coverage: step order and shared context, retry-then-recover, give-up
 after retries, step-budget exceeded, concurrent `run_many` (4 agents
@@ -114,7 +134,17 @@ to lifecycle specialist roles, extractive cited answers and correct
 refusals on unsupported questions, grounding verification, prompt
 templates and context-window budgets, state-graph runs with handoff,
 and the evaluation harness (6/6 answerable tasks grounded, 2/2
-correct refusals).
+correct refusals) — plus the Paramount streaming update: a RAG
+agent over a seeded streaming-performance corpus (playback
+sessions, audience behavior, content strategy, ad breaks, stream
+quality, catalog metadata) with extractive cited answers and
+correct refusals, a REST service in FastAPI route shape (health,
+title catalog, question answering, usage/cost metrics, dashboard),
+BigQuery DDL plus a metadata catalog for the session fact and
+daily title aggregates, a simulated LLM cost ledger with a budget
+cap, and an Airflow-style DAG (ingest → index → evaluate →
+publish) with retries; the seeded eval is 6/6 grounded with 2/2
+correct refusals and the DAG run publishes 6 daily aggregates.
 
 ## Honest limits
 
@@ -132,4 +162,14 @@ model, and its PII rules catch shaped patterns, not all personal data.
 The HCM module answers extractively from seeded synthetic HR text, not
 from real SuccessFactors data; its agents are deterministic rule-based
 policies, not live LLM calls, and its retrieval is token overlap, not
-embeddings or a vector index.
+embeddings or a vector index. The streaming module answers extractively
+from seeded synthetic streaming text, not from real Paramount, Pluto TV,
+or Paramount+ data; its titles, watch minutes, and completion rates are
+invented. Its REST service is standard-library HTTP mirroring FastAPI
+route shapes — FastAPI itself is not a dependency, and the NextJS
+frontend is specified by route, not shipped. The BigQuery DDL and
+metadata catalog are config artifacts: no GCP account or BigQuery call
+is made. LLM costs are simulated from a seeded list price; no real
+model or LLM API is called and no real spend happens. The DAG runs
+locally in-process; it demonstrates task order, retries, and run
+records, not a scaled-out Airflow deployment.

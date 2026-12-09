@@ -18,15 +18,20 @@ renews, and cancels with idempotent, retry-safe handlers.
 - **Billing and distribution**: partner onboarding with plans, idempotent
   provisioning, charges, renewals, prorated partial periods, dunning,
   and cancellation — replays never double-charge or double-provision.
+- **Usage metering and daily bills**: metering events from services are
+  ingested idempotently, aggregated per customer per day, and priced
+  from a rate card into a daily bill; late usage bumps the bill version
+  instead of silently changing a settled total.
 
 ## Layout
 
 - `subscription_billing/store.py` — entitlement store (DynamoDB shape)
 - `subscription_billing/events.py` — topic/queue event bus (SNS/SQS shape)
 - `subscription_billing/billing.py` — partner onboarding + billing handlers
+- `subscription_billing/metering.py` — usage metering + daily bill generation
 - `subscription_billing/api.py` — low-latency entitlement lookup
 - `run_billing.py` — end-to-end demo
-- `tests/` — pytest suites for the store, bus, billing, and lookup
+- `tests/` — pytest suites for the store, bus, billing, metering, and lookup
 
 ## Run
 
@@ -38,5 +43,6 @@ python run_billing.py
 
 Demo output: 2 partners onboarded, 3 subscriptions provisioned,
 2 charges, 1 renewal, 1 cancellation, 0 DLQ messages, p95 lookup
-under 1 ms. All data is synthetic and local; nothing here claims
-production use.
+under 1 ms, 3 usage events accepted, 1 duplicate replay ignored,
+daily bill 2027-01-15 for sub-001 of 2300 minor units (v1). All data
+is synthetic and local; nothing here claims production use.

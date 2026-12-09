@@ -19,5 +19,8 @@ from .store import EntitlementStore
 from .events import EventBus
 from .billing import BillingService
 from .api import EntitlementLookup
+from .metering import MeteringCollector, RateCard, UsageEvent, DailyBill
 
-__all__ = ["EntitlementStore", "EventBus", "BillingService", "EntitlementLookup"]
+__all__ = ["EntitlementStore", "EventBus", "BillingService",
+           "EntitlementLookup", "MeteringCollector", "RateCard",
+           "UsageEvent", "DailyBill"]

@@ -1,11 +1,16 @@
-"""Demo: onboard partners, provision subscriptions, bill and renew.
+"""Demo: onboard partners, provision subscriptions, bill and renew,
+then meter usage and generate a daily bill.
 
 Run:  python run_billing.py
 Expected: 2 partners onboarded, 3 subscriptions provisioned, 2 charges,
-1 renewal, 1 cancellation, 0 DLQ messages, p95 lookup under 1 ms.
+1 renewal, 1 cancellation, 0 DLQ messages, p95 lookup under 1 ms,
+3 usage events accepted, 1 duplicate replay ignored, daily bill
+2027-01-15 for sub-001 of 2300 minor units (v1).
 """
 
-from subscription_billing import BillingService, EntitlementLookup, EntitlementStore, EventBus
+from subscription_billing import (
+    BillingService, EntitlementLookup, EntitlementStore, EventBus,
+    MeteringCollector, RateCard, UsageEvent)
 from subscription_billing.billing import Partner
 from subscription_billing.events import Event, Queue
 
@@ -83,6 +88,31 @@ def main() -> None:
     print(f"total charged (partner-prime): "
           f"{svc.total_charged_minor('partner-prime')} minor units")
     print(f"DLQ depth: {billing_queue.dlq_depth()}")
+
+    # Metering: usage events from the compute service, aggregated per
+    # customer-day and priced into a daily bill.
+    metering = MeteringCollector()
+    rates = RateCard({("atlas-compute", "compute-hours"): 120,
+                      ("atlas-storage", "storage-gb-days"): 5})
+    usage = [
+        ("usage-1", "atlas-compute", "compute-hours", 10.0),
+        ("usage-2", "atlas-compute", "compute-hours", 5.0),
+        ("usage-3", "atlas-storage", "storage-gb-days", 100.0),
+    ]
+    for event_id, service, meter, quantity in usage:
+        outcome = metering.ingest(UsageEvent(
+            event_id=event_id, customer_id="sub-001", service=service,
+            meter=meter, quantity=quantity, timestamp=NOW))
+        print(f"usage {event_id}: {outcome['status']} "
+              f"({quantity} {meter})")
+    replay = metering.ingest(UsageEvent(
+        event_id="usage-1", customer_id="sub-001",
+        service="atlas-compute", meter="compute-hours", quantity=10.0,
+        timestamp=NOW))
+    print(f"replay usage-1: {replay['status']} (no double count)")
+    bill = metering.generate_daily_bill("sub-001", "2027-01-15", rates)
+    print(f"daily bill sub-001 2027-01-15: {bill.total_minor} minor "
+          f"units across {len(bill.line_items)} line items (v{bill.version})")
 
 
 if __name__ == "__main__":

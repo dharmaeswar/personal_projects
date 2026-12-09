@@ -6,6 +6,15 @@ of a restaurant ordering product: price a delivery, match the best driver,
 track the order in real time, and refund money correctly when things go
 wrong — backend service plus REST API, end to end.
 
+**Updated Dec 9, 2026** with a real-time matching platform module
+(`delivery/matching.py`: latency-budgeted match decisions, ETA/load/idle/
+ML-score blending, marketplace health, bottleneck zones, latency-first vs
+fairness-first policy comparison) as the role project for the **Uber —
+Software Engineer II, Matching Platform** application (job 304215, San
+Francisco / Seattle / Sunnyvale, CA) — the same dispatching problem,
+solved one request at a time under a latency budget instead of a whole
+batch at once.
+
 **Updated Dec 5, 2026** with a batch dispatch assignment optimizer
 (`delivery/assignment.py`: exact Hungarian matching + a simulated-annealing
 metaheuristic) as the role project for the **DoorDash Operations Research
@@ -55,16 +64,22 @@ python3 -m pytest -q              # 37 tests
   total refunded **$21.44**.
 - Batch dispatch of 3 orders across 3 drivers: exact Hungarian assignment
   pairs [(0, 0), (1, 1), (2, 2)] at total cost **17.4**, nothing unassigned.
+- Real-time matching of 8 requests across 3 drivers: **8/8 matched** (rate
+  1.00), avg ETA **4.5 min**, fairness spread **1**, bottleneck zone
+  `downtown`; policy comparison — latency-first avg ETA 4.5 min vs
+  fairness-first 6.25 min, both at match rate 1.00.
 
 ## Tests
 
-`python3 -m pytest -q` — **37 tests pass**: pricing (6, incl. surge tiers
+`python3 -m pytest -q` — **51 tests pass**: pricing (6, incl. surge tiers
 and the $35 free-delivery boundary), dispatch (6, incl. load beating
 distance and offline/full-driver exclusion), service flow + refunds (9,
 incl. half-fee after pickup and idempotent refunds), live HTTP API (3),
 batch assignment (13, incl. Hungarian vs brute force, rectangular and
 forbidden-pair cases, negative costs, simulated annealing reaching the
-optimum, determinism for a seed, and auto solver selection).
+optimum, determinism for a seed, and auto solver selection), real-time
+matching (14, incl. latency-budget truncation, ML-score and idle-time
+effects, batch load updates, bottleneck zones, and policy comparison).
 
 ## Honest limits
 

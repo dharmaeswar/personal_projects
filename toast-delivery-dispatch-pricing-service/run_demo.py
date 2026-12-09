@@ -1,6 +1,7 @@
 """Demo: one order from creation to delivery, plus a refunded order."""
 from delivery.assignment import optimize_dispatch
 from delivery.dispatch import Driver
+from delivery.matching import Candidate, compare_policies, run_batch
 from delivery.money import format_cents
 from delivery.service import DeliveryService
 
@@ -45,6 +46,25 @@ def main() -> None:
     print(f"batch dispatch ({result.method}): pairs {result.pairs} "
           f"total cost {result.total_cost:.1f} "
           f"unassigned {result.unassigned_orders}")
+
+    # Real-time matching platform: 8 requests in one zone, 3 drivers.
+    # Decisions run inside a 5 ms latency budget; health shows match
+    # rate, average ETA and the bottleneck zones.
+    candidates = [
+        Candidate("drv-a", "downtown", eta_min=4, idle_min=25, rating=4.9,
+                  ml_score=0.9),
+        Candidate("drv-b", "downtown", eta_min=2, idle_min=3, rating=4.5,
+                  active_matches=1, ml_score=0.6),
+        Candidate("drv-c", "downtown", eta_min=9, idle_min=45, rating=4.8,
+                  ml_score=0.8),
+    ]
+    requests = [(f"req-{i}", "downtown") for i in range(8)]
+    decisions, health = run_batch(requests, candidates)
+    print(f"matching: {health.matched}/{health.requests} matched "
+          f"(rate {health.match_rate:.2f}), avg ETA {health.avg_eta_min} min, "
+          f"fairness spread {health.fairness_spread}, "
+          f"bottleneck zones {health.bottleneck_zones()}")
+    print(f"policy comparison: {compare_policies(requests, candidates)}")
 
 
 if __name__ == "__main__":

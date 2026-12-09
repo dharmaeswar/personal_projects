@@ -34,6 +34,13 @@ application.
   or records the unfilled request with its rejection reason. `summary()`
   reports requests, fill rate, spend, wins per campaign, and spend per
   line item.
+- **Measurement & privacy** (`ad_decisioning/measurement.py`, added
+  Dec 9, 2026 for the Reddit Senior Software Engineer application,
+  GH 8433650) — consent-gated conversion measurement per campaign
+  (impressions, clicks, conversions, CTR, cost per conversion), GDPR/CCPA
+  erasure, signed (HMAC-SHA256) audience-segment export for partner data
+  exchange with consent filtering, and a latency monitor (p50/p95,
+  error rate) with alert rules.
 
 ## Project structure
 
@@ -45,8 +52,9 @@ freewheel-ad-decisioning-service/
 │   ├── targeting.py    # eligibility checks with named rejection reasons
 │   ├── pacing.py       # fair-share budget pacing factor
 │   ├── auction.py      # highest-effective-bid winner selection
+│   ├── measurement.py  # consent-gated measurement, partner exchange, monitoring
 │   └── service.py      # stateful decisions, JSONL log, summary
-├── tests/              # pytest suite (targeting, pacing, auction, service)
+├── tests/              # pytest suite (targeting, pacing, auction, service, measurement)
 ├── run_demo.py         # seeded demo: 200 requests, 3 campaigns
 ├── ARCHITECTURE.md     # design notes and deployment sketch
 └── requirements.txt    # pytest only; the service itself is stdlib-only
@@ -73,12 +81,20 @@ python run_demo.py
   item only serves CTV sports/news 5–11pm; Travel only serves drama/kids
   after 6pm), plus frequency-cap rejections on repeat viewers.
 
+Measurement demo (same run, 40 synthetic users, every 3rd opted out of
+measurement): C-RETAIL 17 impressions, 4 clicks, 1 conversion, CTR 0.2353;
+C-AUTO 3 impressions, 1 click; 19 events excluded for lack of consent;
+audience export for C-AUTO includes 21 of 40 users (19 excluded by
+consent); latency p50 13 ms, p95 19 ms, error rate 0.000, no alerts.
+
 ## Tests
 
-**26 pytest tests pass** — targeting (device/genre/geo/daypart/cap/budget),
+**40 pytest tests pass** — targeting (device/genre/geo/daypart/cap/budget),
 pacing (on-pace, ahead-of-pace, exhausted, floor), auction (highest bid,
-pacing flipping the winner, no eligible item, tie-break), and service
-(spend booking, cap enforcement per user, JSONL log, summary math).
+pacing flipping the winner, no eligible item, tie-break), service
+(spend booking, cap enforcement per user, JSONL log, summary math), and
+measurement (14, incl. consent gating, erasure, HMAC signing/verification,
+audience export filtering, latency percentiles and alert rules).
 
 ## Limits, stated plainly
 

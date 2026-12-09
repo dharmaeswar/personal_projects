@@ -11,6 +11,9 @@ import random
 from pathlib import Path
 
 from ad_decisioning import AdRequest, Creative, DecisionService, LineItem
+from ad_decisioning.measurement import (
+    ConsentRecord, ConversionEvent, LatencyMonitor, MeasurementStore,
+    export_audience_segment)
 
 SEED = 42
 N_REQUESTS = 200
@@ -101,6 +104,45 @@ def main() -> None:
     print(f"Wins by campaign: {summary['wins_by_campaign']}")
     print(f"Spend by line item: {summary['spend_by_line_item']}")
     print("Wrote outputs/decision_summary.json and outputs/decisions.jsonl")
+
+    # Measurement + privacy: 40 synthetic users, consent-gated events.
+    store = MeasurementStore()
+    monitor = LatencyMonitor()
+    for u in range(1, 41):
+        region = "EU" if u % 5 == 0 else ("US-CA" if u % 4 == 0 else "US")
+        store.set_consent(ConsentRecord(
+            f"U-{u:03d}", region,
+            measurement_consented=(u % 3 != 0),  # every 3rd user opted out
+            sharing_consented=(u % 3 != 0 and u % 5 != 0)))
+    base_ts = 1_700_000_000
+    for i, decision in enumerate(service.decisions[:60]):
+        if decision.campaign_id is None:
+            continue
+        monitor.observe(8 + (i % 12), error=(i % 200 == 199))
+        user = f"U-{(i % 40) + 1:03d}"
+        store.record_event(ConversionEvent(
+            f"ev-{i}", user, decision.campaign_id, "impression",
+            base_ts + i * 60))
+        if i % 4 == 0:
+            store.record_event(ConversionEvent(
+                f"ev-{i}-c", user, decision.campaign_id, "click",
+                base_ts + i * 60 + 5))
+        if i % 10 == 0:
+            store.record_event(ConversionEvent(
+                f"ev-{i}-v", user, decision.campaign_id, "conversion",
+                base_ts + i * 60 + 10, value=29.99))
+    measured = store.measure(service.decisions)
+    for campaign_id, m in sorted(measured.items()):
+        print(f"measurement {campaign_id}: {m.impressions} impressions, "
+              f"{m.clicks} clicks, {m.conversions} conversions, "
+              f"CTR {m.ctr}, spend ${m.spend}")
+    print(f"excluded (no consent): {len(store.excluded)} events")
+    segment = export_audience_segment(
+        store, "C-AUTO", [f"U-{u:03d}" for u in range(1, 41)], b"demo-secret")
+    print(f"audience export C-AUTO: {segment['payload']['count']} users, "
+          f"{segment['excluded']} excluded by consent")
+    print(f"latency p50 {monitor.p50_ms()} ms, p95 {monitor.p95_ms()} ms, "
+          f"error rate {monitor.error_rate:.3f}, alerts {monitor.alerts()}")
 
 
 if __name__ == "__main__":

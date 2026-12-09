@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic ISO 20022-style pain.001 sample. Fake parties, fake IBANs
+     (checksum-valid), no real payment. -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>FILE-20261127-001</MsgId>
+      <CreDtTm>2026-11-27T09:00:00</CreDtTm>
+      <NbOfTxs>3</NbOfTxs>
+      <CtrlSum>3750.00</CtrlSum>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>PMT-001</PmtInfId>
+      <Dbtr><Nm>Acme Holdings Ltd</Nm></Dbtr>
+      <DbtrAcct><Id><IBAN>GB29NWBK60161331926819</IBAN></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>NWBKGB2L</BICFI></FinInstnId></DbtrAgt>
+      <CdtTrfTxInf>
+        <PmtId><InstrId>TX-1001</InstrId><EndToEndId>TX-1001</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="USD">1250.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>DEUTDEFF</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Beta Supplies GmbH</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>DE89370400440532013000</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>Invoice 8841</Ustrd></RmtInf>
+        <ReqdExctnDt>2026-11-27</ReqdExctnDt>
+      </CdtTrfTxInf>
+      <CdtTrfTxInf>
+        <PmtId><InstrId>TX-1002</InstrId><EndToEndId>TX-1002</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="EUR">2000.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>BNPAFRPP</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Gamma Services SARL</Nm></Cdtr>
+        <CdtrAcct><Id><IBAN>FR1420041010050500013M02606</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>Invoice 8842</Ustrd></RmtInf>
+        <ReqdExctnDt>2026-11-27</ReqdExctnDt>
+      </CdtTrfTxInf>
+      <CdtTrfTxInf>
+        <PmtId><InstrId>TX-1003</InstrId><EndToEndId>TX-1003</EndToEndId></PmtId>
+        <Amt><InstdAmt Ccy="USD">500.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>DEUTDEFF</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>Delta Parts Inc</Nm></Cdtr>
+        <!-- Deliberately broken IBAN (checksum fails) to exercise validation. -->
+        <CdtrAcct><Id><IBAN>DE89370400440532013001</IBAN></Id></CdtrAcct>
+        <RmtInf><Ustrd>Invoice 8843</Ustrd></RmtInf>
+        <ReqdExctnDt>2026-11-27</ReqdExctnDt>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

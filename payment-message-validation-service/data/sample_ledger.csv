@@ -1,0 +1,7 @@
+reference,currency,amount,value_date,status
+TX-1001,USD,1250.00,2026-11-27,posted
+TX-1002,EUR,2000.00,2026-11-27,posted
+TX-1003,USD,450.00,2026-11-27,posted
+TX-2001,USD,750.00,2026-11-27,posted
+TX-2002,EUR,1250.50,2026-11-27,posted
+TX-9999,USD,99.00,2026-11-27,posted

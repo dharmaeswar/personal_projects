@@ -1,0 +1,9 @@
+2026-12-09 10:00:01 [INFO] chamber: ramp started to 200C
+2026-12-09 10:00:12 [INFO] chamber: reached 200C in 11s
+2026-12-09 10:00:13 [INFO] pump: pressure 5.0 Torr stable
+2026-12-09 10:00:14 [WARN] valve: slow response 420ms on open
+2026-12-09 10:00:20 [ERROR] chamber: heater timeout after 30s
+2026-12-09 10:00:21 [ERROR] chamber: heater timeout after 45s
+2026-12-09 10:00:22 [WARN] pump: pressure drift 0.4 Torr above setpoint
+2026-12-09 10:00:23 [INFO] chamber: cooldown started
+2026-12-09 10:00:24 [DEBUG] sensor: reading 198.2C channel 2

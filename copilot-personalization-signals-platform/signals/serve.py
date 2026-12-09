@@ -3,6 +3,10 @@
 GET  /signals/<user_id>  merged, consented signals for a user
 POST /events             ingest one raw event (validated, quarantined
                          on failure, never stored unvalidated)
+GET  /events-manager?user=<user_id>
+                         HTML Events Manager page: activity, verification,
+                         troubleshooting hints
+POST /events/verify      send one test conversion event, confirm arrival
 GET  /health             store + pipeline state
 
 Consent is enforced at serve time and every serve is audit-logged.
@@ -13,8 +17,14 @@ from __future__ import annotations
 import json
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 from .batch import build_batch_signals, build_user_context
+from .events_manager import (
+    diagnose_user,
+    render_events_manager_html,
+    verify_test_event,
+)
 from .ingest import ingest_batch
 from .models import Consent
 from .privacy import filter_by_consent
@@ -55,6 +65,14 @@ class SignalServer:
             self.store.add_events(accepted)
         return accepted, quarantined
 
+    def events_manager(self, user_id: str) -> dict:
+        """Events Manager activity summary for one advertiser/user."""
+        return diagnose_user(self, user_id, now=self.now)
+
+    def verify_test_event(self, raw: dict) -> dict:
+        """Verify one test conversion event end to end."""
+        return verify_test_event(self, raw, now=self.now)
+
     def health(self) -> dict:
         return {"events": len(self.store.data["events"]),
                 "profiles": len(self.store.data["profiles"]),
@@ -72,9 +90,22 @@ def make_handler(server: SignalServer):
             self.end_headers()
             self.wfile.write(body)
 
+        def _send_html(self, status: int, body: str):
+            encoded = body.encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(encoded)))
+            self.end_headers()
+            self.wfile.write(encoded)
+
         def do_GET(self):
-            if self.path == "/health":
+            parsed = urlparse(self.path)
+            if parsed.path == "/health":
                 self._send(200, server.health())
+            elif parsed.path == "/events-manager":
+                user_id = parse_qs(parsed.query).get("user", [""])[0]
+                summary = server.events_manager(user_id)
+                self._send_html(200, render_events_manager_html(user_id, summary))
             elif self.path.startswith("/signals/"):
                 user_id = self.path.split("/signals/")[1].split("/")[0]
                 served, withheld = server.signals_for_user(user_id)
@@ -84,6 +115,12 @@ def make_handler(server: SignalServer):
                 self._send(404, {"error": "not found"})
 
         def do_POST(self):
+            if self.path == "/events/verify":
+                length = int(self.headers.get("Content-Length", 0))
+                raw = json.loads(self.rfile.read(length) or b"{}")
+                verdict = server.verify_test_event(raw)
+                self._send(200 if verdict["status"] == "verified" else 400, verdict)
+                return
             if self.path != "/events":
                 self._send(404, {"error": "not found"})
                 return
@@ -102,5 +139,6 @@ def make_handler(server: SignalServer):
 
 def serve(store: Store, consents: dict, host: str = "127.0.0.1", port: int = 8000):
     httpd = ThreadingHTTPServer((host, port), make_handler(SignalServer(store, consents)))
-    print(f"Serving on http://{host}:{port}  (GET /signals/<user_id>, GET /health)")
+    print(f"Serving on http://{host}:{port}  (GET /signals/<user_id>, "
+          f"GET /events-manager?user=<user_id>, POST /events/verify, GET /health)")
     httpd.serve_forever()

@@ -87,6 +87,22 @@ def main() -> None:
     print(f"\nQuarantined rows: {len(context['quarantined'])} "
           f"(planted bad rows, all caught)")
 
+    # Events Manager (Reddit Ads Signals update): verify one test
+    # conversion event, then show the activity summary for user-01.
+    test_event = {"event_id": "evt-demo-purchase", "user_id": "user-01",
+                  "event_type": "product_usage", "source": "advertiser-site",
+                  "timestamp": NOW.isoformat(),
+                  "payload": {"conversion_event": "Purchase", "value": 49.99,
+                              "currency": "USD", "order_id": "ord-demo-1"}}
+    verdict = server.verify_test_event(test_event)
+    print(f"\nTest conversion event: {verdict['status']} "
+          f"({'; '.join(c['check'] + ': ' + ('pass' if c['passed'] else 'fail') for c in verdict['checks'])})")
+    summary = server.events_manager("user-01")
+    print(f"Events Manager for user-01: {summary['total_events']} events, "
+          f"last seen {summary['last_seen']}")
+    for hint in summary["hints"]:
+        print(f"  hint: {hint}")
+
 
 if __name__ == "__main__":
     main()

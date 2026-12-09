@@ -120,3 +120,30 @@ Microsoft system. Latency is measured in-process (serve reads from the
 local JSON store), not against a production SLA. Consent categories are
 the three in the seed (usage, telemetry, experimentation); no real
 privacy review is represented here.
+
+## Events Manager update (Dec 9, 2026 — for the Reddit Full-Stack Software Engineer, Signals application)
+
+Reddit's Ads Signals team builds Events Manager: advertisers set up
+conversion tracking, verify events are arriving, and troubleshoot when
+they are not. This update adds that advertiser-facing half on top of
+the existing signals pipeline:
+
+- **Conversion-event schemas** (`signals/events_manager.py`) — a
+  standard-event catalog (PageVisit, ViewContent, AddToCart, Purchase,
+  SignUp, Lead) with the required payload fields per event; a missing
+  field, an unknown event name, a non-positive value or a bad currency
+  code is a named validation failure, not a silent drop.
+- **Test-event verification** — `POST /events/verify` sends one test
+  conversion event and confirms it in three recorded checks (schema,
+  ingest, arrival in the store); a failure at any step reports the
+  reason. The test event is stored marked `test_event: True` so it
+  shows in the activity view and can be filtered out of reporting.
+- **Activity diagnostics** — `GET /events-manager?user=<id>` serves a
+  plain server-rendered HTML page: per-type counts, first/last seen,
+  staleness (no events in the last hour), withheld-by-consent
+  categories, and plain-language troubleshooting hints.
+- **Demo** — `run_demo.py` now verifies a seeded Purchase test event
+  and prints the Events Manager summary for user-01.
+
+Tests: 64 passed (47 pre-existing + 17 new in
+`tests/test_events_manager.py`), pytest 9.2.0, run Dec 9, 2026.

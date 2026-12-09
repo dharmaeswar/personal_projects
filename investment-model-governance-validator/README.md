@@ -52,6 +52,23 @@ data is used, and nothing here is a claim about any real institution.
   structure a client's model approval function, audit and regulators
   expect.
 
+- **AI pipeline governance** (`ai_pipeline_governance.py`, new Dec 2026
+  for the Lockheed Martin AI Governance Tech Team role): turns high-level
+  AI ethics principles (fairness, transparency, accountability,
+  robustness, privacy) into enforceable, automated checkpoints inside
+  the development pipeline — 14 checkpoints across the data, training,
+  validation, deployment and monitoring stages, each tracing to one
+  principle. A checkpoint passes only on evidence: a missing check, an
+  unrecorded version or a broken lineage link fails, never silently
+  passes. Each stage ends in a governance validation tollgate that a
+  model passes only when every required checkpoint for the stage passes
+  (optional checkpoints are reported, not blocking), and
+  `tollgate_kpis` tracks operationalisation KPIs — the share of models
+  passing all tollgates, mean time-to-compliance, and pass rates per
+  principle and per stage. Model versions carry their dataset version
+  and lineage chain, and `check_lineage` flags any link that does not
+  resolve to a known version.
+
 ## How it differs from the other validation projects in this repo
 
 - `cross-asset-model-validation-suite` checks pricing-model invariants
@@ -80,3 +97,4 @@ PYTHONPATH=. python -m investment_governance --out validation_report.json
 
 Writes `validation_report.json` with the signal, portfolio, risk,
 allocation and governance results on seeded synthetic data.
+

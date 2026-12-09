@@ -19,6 +19,7 @@ from hybrid_search import (
     run_pipeline,
 )
 from hybrid_search.elasticsearch import validate_mapping
+from hybrid_search.latency import latency_report
 from hybrid_search.redteam import run_redteam
 from hybrid_search.retrieval import HybridSearch
 
@@ -47,8 +48,18 @@ def main() -> None:
         m = report[method]
         print(f"{method:9s} P@5={m['precision@k']:.3f} R@5={m['recall@k']:.3f} "
               f"nDCG@5={m['ndcg@k']:.3f} MRR={m['mrr']:.3f}")
+    latency = latency_report(search, queries)
+    report["latency"] = latency
     with open("relevance_report.json", "w", encoding="utf-8") as fh:
         json.dump(report, fh, indent=2)
+    print("\nLatency per query (ms, 6 queries x 5 repeats):")
+    for method in ("keyword", "vector", "hybrid", "reranked"):
+        m = latency[method]
+        print(f"  {method:9s} mean={m['mean_ms']:.3f} p50={m['p50_ms']:.3f} "
+              f"p95={m['p95_ms']:.3f} max={m['max_ms']:.3f}")
+    print(f"  p95 budget: {latency['budget']['p95_budget_ms']} ms — "
+          f"re-ranked p95 {latency['budget']['reranked_p95_ms']} ms, "
+          f"within budget: {latency['budget']['within_budget']}")
 
     for question in (
         "how do I set up VPN on my laptop",

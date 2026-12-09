@@ -58,6 +58,35 @@ KB-102 with citations; "what is the refund policy for lost laptops" is
 refused — no passage covers the question (coverage 0.000 < 0.30) — instead of
 an invented answer.
 
+## Box Search Relevance update (Dec 9, 2026)
+
+Updated for the **Box — Machine Learning Engineer III, Search Relevance**
+role (Greenhouse 8446016), where milliseconds matter and every retrieval
+stage has to earn its place in a real-time query path. New module
+`hybrid_search/latency.py` times each retrieval method over the graded query
+set (6 queries × 5 repeats) and reports mean / p50 / p95 / max, with a p95
+budget check on the full hybrid + re-ranked path:
+
+| Method | Mean (ms) | p50 (ms) | p95 (ms) | Max (ms) |
+|---|---|---|---|---|
+| Keyword (BM25) only | 0.080 | 0.081 | 0.110 | 0.120 |
+| Vector (TF-IDF) only | 0.082 | 0.081 | 0.096 | 0.108 |
+| Hybrid (RRF fusion) | 0.180 | 0.179 | 0.224 | 0.292 |
+| Hybrid + re-ranking | 0.201 | 0.186 | 0.251 | 0.259 |
+
+Re-ranked p95 is 0.251 ms against a 50 ms budget — within budget on this
+corpus. The re-ranker adds about 12% over hybrid fusion on mean latency
+here, while preserving the hybrid ranking on this small corpus. Run
+`python3 run_search.py` to reproduce; the latency table is written into
+`relevance_report.json` under `latency`. Tests: 8 new tests in
+`tests/test_latency.py` (62 passed in total).
+
+**Honest limits:** these are in-process timings on a 12-document seeded
+corpus on one machine. They measure the *relative* cost of each stage, not
+production latency at Box scale, where index size, network, and concurrency
+dominate. No production search system, Elasticsearch cluster, or embedding
+model was operated for this update.
+
 ## Run it
 
 ```bash

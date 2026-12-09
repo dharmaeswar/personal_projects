@@ -16,6 +16,28 @@ demonstrates the storage semantics — sharding, replication, quorum,
 tiering, compaction, re-replication — not the production languages or
 Uber internals.
 
+## Snowflake Database Engineering update (Dec 9, 2026)
+
+Updated for **Snowflake — Senior Software Engineer, Database
+Engineering, Bellevue WA (Ashby a5363c05)**. The JD asks for query
+optimization, transaction management, and work from the logical
+execution plan down to low-latency query execution, so this update adds
+the two layers the storage engine was missing:
+
+- **Query planning** (`docstore/query.py`) — a cost-based planner over
+  the cluster: secondary indexes on document fields, a logical plan
+  (SCAN / INDEX_LOOKUP / FILTER / PROJECT / LIMIT) with an estimated
+  cost, and an `explain()` that shows the chosen access path before
+  the query runs. An index lookup wins when it is cheaper than a full
+  scan; otherwise the planner falls back to a scan.
+- **Optimistic transactions** (`docstore/transactions.py`) — a
+  multi-key transaction that snapshot-reads the versions of the keys
+  it touches, buffers writes, and at commit validates that no read
+  key moved; on conflict it aborts and no write lands. Honest limit:
+  a crash between the buffered quorum writes leaves a partially
+  applied transaction — this models OCC semantics, not production
+  ACID, and the code says so.
+
 ## What it does
 
 - **Sharding** — a consistent-hash ring with virtual nodes maps each
@@ -31,6 +53,13 @@ Uber internals.
 - **Storage efficiency** — hot/cold tiering migrates documents
   untouched for N logical ticks to the cold tier; compaction folds
   each node's write-ahead log into its snapshot and truncates it.
+- **Query optimization** — cost-based plan choice between an index
+  lookup and a full scan, with an inspectable logical plan and
+  `explain()` output; execution reads through quorum and applies
+  filter, projection, and limit in key order.
+- **Transaction management** — optimistic multi-key transactions:
+  snapshot-read versions, buffered writes, validate-then-commit, and
+  abort-on-conflict with nothing applied.
 - **Self-service provisioning** — create collections, scale out /
   scale back with automatic rebalance, and print a per-node capacity
   report (docs, hot/cold split, bytes, WAL depth).
@@ -43,15 +72,17 @@ Uber internals.
 - `docstore/tiering.py` — hot/cold tiering and WAL compaction
 - `docstore/resilience.py` — health checks, failover report, re-replication driver
 - `docstore/provisioning.py` — collections, scale-out/back, capacity reports
+- `docstore/query.py` — secondary indexes, cost-based query planner, logical plans with explain(), quorum-read execution
+- `docstore/transactions.py` — optimistic multi-key transactions: snapshot reads, validate-then-commit, abort on conflict
 - `docstore/cli.py` — `demo` command: full end-to-end storage story
-- `tests/` — pytest suite (38 tests)
+- `tests/` — pytest suite (64 tests)
 
 ## How to run
 
 ```bash
 python -m docstore.cli demo            # 200 docs, 5 nodes, 3 zones
 python -m docstore.cli demo --docs 30 --nodes 5
-python -m pytest tests/ -q             # 38 tests
+python -m pytest tests/ -q             # 64 tests
 ```
 
 Example demo output (30 docs):

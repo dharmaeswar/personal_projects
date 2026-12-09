@@ -1,0 +1,190 @@
+{
+  "pooled": {
+    "mae_mw": 5.017294542218517,
+    "rmse_mw": 9.193860293158084,
+    "bias_mw": 0.08098228767492886,
+    "skill_vs_persistence": 0.7991947811002823
+  },
+  "windows": [
+    {
+      "window_start": "2026-03-05",
+      "window_end": "2026-03-13",
+      "hours": 168,
+      "mae_mw": 6.083084496864672,
+      "rmse_mw": 10.846260915462167,
+      "bias_mw": -0.5529013293446071,
+      "skill_vs_persistence": 0.8277305599381823
+    },
+    {
+      "window_start": "2026-03-13",
+      "window_end": "2026-03-21",
+      "hours": 168,
+      "mae_mw": 4.719903305551371,
+      "rmse_mw": 9.822652416548086,
+      "bias_mw": 0.39396276947054126,
+      "skill_vs_persistence": 0.797364515025287
+    },
+    {
+      "window_start": "2026-03-21",
+      "window_end": "2026-03-29",
+      "hours": 168,
+      "mae_mw": 4.5075950316026825,
+      "rmse_mw": 8.054315585048366,
+      "bias_mw": 1.0235168177133238,
+      "skill_vs_persistence": 0.8115723841472293
+    },
+    {
+      "window_start": "2026-03-29",
+      "window_end": "2026-04-07",
+      "hours": 168,
+      "mae_mw": 4.286777826805481,
+      "rmse_mw": 8.502488364786208,
+      "bias_mw": -0.6676269930480164,
+      "skill_vs_persistence": 0.8385558352557748
+    },
+    {
+      "window_start": "2026-04-07",
+      "window_end": "2026-04-15",
+      "hours": 168,
+      "mae_mw": 4.809847254437306,
+      "rmse_mw": 8.313141244126045,
+      "bias_mw": 1.1216291077987184,
+      "skill_vs_persistence": 0.7688636602210238
+    },
+    {
+      "window_start": "2026-04-15",
+      "window_end": "2026-04-23",
+      "hours": 168,
+      "mae_mw": 6.087172337276037,
+      "rmse_mw": 10.683369201349095,
+      "bias_mw": 0.13518318571065335,
+      "skill_vs_persistence": 0.8043010955140518
+    },
+    {
+      "window_start": "2026-04-24",
+      "window_end": "2026-05-02",
+      "hours": 168,
+      "mae_mw": 4.057533441062345,
+      "rmse_mw": 7.917927954386403,
+      "bias_mw": 0.002064815259663262,
+      "skill_vs_persistence": 0.7965364791873136
+    },
+    {
+      "window_start": "2026-05-02",
+      "window_end": "2026-05-10",
+      "hours": 168,
+      "mae_mw": 6.445782246372969,
+      "rmse_mw": 11.030001668579665,
+      "bias_mw": -0.2361922860298988,
+      "skill_vs_persistence": 0.7933430781460784
+    },
+    {
+      "window_start": "2026-05-10",
+      "window_end": "2026-05-19",
+      "hours": 168,
+      "mae_mw": 3.728058391373263,
+      "rmse_mw": 7.454216038340755,
+      "bias_mw": -0.3794155452289303,
+      "skill_vs_persistence": 0.7789286996293151
+    },
+    {
+      "window_start": "2026-05-19",
+      "window_end": "2026-05-27",
+      "hours": 168,
+      "mae_mw": 6.890592839502091,
+      "rmse_mw": 11.107526080402877,
+      "bias_mw": -0.6883417077214705,
+      "skill_vs_persistence": 0.7919370914534468
+    },
+    {
+      "window_start": "2026-05-27",
+      "window_end": "2026-06-04",
+      "hours": 168,
+      "mae_mw": 4.2164404286666795,
+      "rmse_mw": 7.784411335723135,
+      "bias_mw": 0.22680386610000336,
+      "skill_vs_persistence": 0.7079879006191163
+    },
+    {
+      "window_start": "2026-06-04",
+      "window_end": "2026-06-12",
+      "hours": 168,
+      "mae_mw": 4.2175304726915215,
+      "rmse_mw": 7.933100995873532,
+      "bias_mw": 0.11955646596451189,
+      "skill_vs_persistence": 0.8210648529538516
+    },
+    {
+      "window_start": "2026-06-13",
+      "window_end": "2026-06-21",
+      "hours": 168,
+      "mae_mw": 4.984110674429894,
+      "rmse_mw": 9.183310635012695,
+      "bias_mw": 0.5652635388188022,
+      "skill_vs_persistence": 0.7568477636363847
+    },
+    {
+      "window_start": "2026-06-21",
+      "window_end": "2026-06-26",
+      "hours": 120,
+      "mae_mw": 5.28385496530469,
+      "rmse_mw": 8.657238850919494,
+      "bias_mw": 0.0659561357100226,
+      "skill_vs_persistence": 0.8288228465520674
+    }
+  ],
+  "exceptions": [],
+  "limits": {
+    "mae_limit_mw": 8.0,
+    "bias_limit_mw": 2.0
+  },
+  "status": "FIT FOR USE",
+  "assumptions": "Synthetic seeded wind-farm feed; predictions are expanding-window out-of-sample forecasts; persistence is the 24-hour-ago generation baseline.",
+  "worst_hours": [
+    {
+      "timestamp": "2026-04-18 12:00",
+      "actual_mw": 41.17,
+      "forecast_mw": 99.93,
+      "error_mw": 58.75,
+      "wind_speed_ms": 6.27,
+      "nwp_provider_spread_ms": 1.59,
+      "plain_language": "At 2026-04-18 12:00 the model forecast 99.9 MW against 41.2 MW actual (+58.8 MW). The two weather providers disagreed by 1.59 m/s that hour, so the input itself was uncertain."
+    },
+    {
+      "timestamp": "2026-03-19 20:00",
+      "actual_mw": 91.81,
+      "forecast_mw": 40.06,
+      "error_mw": -51.75,
+      "wind_speed_ms": 7.13,
+      "nwp_provider_spread_ms": 1.88,
+      "plain_language": "At 2026-03-19 20:00 the model forecast 40.1 MW against 91.8 MW actual (-51.7 MW). The two weather providers disagreed by 1.88 m/s that hour, so the input itself was uncertain."
+    },
+    {
+      "timestamp": "2026-05-05 18:00",
+      "actual_mw": 61.34,
+      "forecast_mw": 12.03,
+      "error_mw": -49.32,
+      "wind_speed_ms": 1.04,
+      "nwp_provider_spread_ms": 0.88,
+      "plain_language": "At 2026-05-05 18:00 the model forecast 12.0 MW against 61.3 MW actual (-49.3 MW). The weather providers broadly agreed that hour, so the miss sits with the model, not the input feed."
+    },
+    {
+      "timestamp": "2026-05-20 23:00",
+      "actual_mw": 34.74,
+      "forecast_mw": 83.98,
+      "error_mw": 49.24,
+      "wind_speed_ms": 1.67,
+      "nwp_provider_spread_ms": 0.9,
+      "plain_language": "At 2026-05-20 23:00 the model forecast 84.0 MW against 34.7 MW actual (+49.2 MW). The weather providers broadly agreed that hour, so the miss sits with the model, not the input feed."
+    },
+    {
+      "timestamp": "2026-03-21 01:00",
+      "actual_mw": 39.19,
+      "forecast_mw": 88.0,
+      "error_mw": 48.81,
+      "wind_speed_ms": 14.71,
+      "nwp_provider_spread_ms": 1.58,
+      "plain_language": "At 2026-03-21 01:00 the model forecast 88.0 MW against 39.2 MW actual (+48.8 MW). The two weather providers disagreed by 1.58 m/s that hour, so the input itself was uncertain."
+    }
+  ]
+}

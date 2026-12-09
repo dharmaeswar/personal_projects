@@ -110,6 +110,33 @@ The 48 quarantined hours are the seeded SCADA gaps (1.11% of hours);
 coverage is 98.6–99.1% per month. Every kept hour reconciles within
 0.01 MW.
 
+## Model monitoring & explainability (added Dec 2026 for an AbbVie Data Scientist, Forecasting AI/ML role)
+
+`wind_forecast/monitoring.py` is the operations layer for a live
+forecasting model: weekly accuracy windows, exception flags, and
+plain-language explanations for non-technical forecasters.
+
+- **Weekly monitoring** (`monitor`) — scores every week of
+  out-of-sample predictions (MAE, RMSE, bias, skill vs persistence)
+  against explicit limits (MAE 8 MW, |bias| 2 MW — about 1.6x normal
+  accuracy on the seeded feed). A window breaching a limit becomes an
+  exception with the breached metric and the next step: investigate the
+  window, then escalate to a senior team member if the cause is a data
+  feed fault or a model failure rather than weather noise.
+- **Explainability** (`explain_worst_hours`) — for the largest-error
+  hours, reports actual vs forecast, wind speed, and the two NWP
+  providers' spread, in plain language: a wide spread means the input
+  itself was uncertain; agreement means the miss sits with the model.
+- **Audit-ready record** (`run_monitoring.py`) — writes
+  `monitoring_report.json` with pooled metrics, every weekly window,
+  exceptions, worst-hour explanations and the assumptions behind them.
+
+Results on the seeded 180-day feed (`run_monitoring.py`): 14 weekly
+windows, MAE 3.73–6.89 MW, bias within ±1.12 MW, skill vs persistence
+0.708–0.839 in every window; **0 exceptions — status FIT FOR USE**.
+Worst single hour: forecast 99.9 MW vs 41.2 MW actual, with the two
+weather providers disagreeing by 1.59 m/s that hour.
+
 ## How to run
 
 ```bash
@@ -118,6 +145,7 @@ python -m pytest -q
 python run_forecast.py
 python run_load_forecast.py
 python run_cfe_report.py
+python run_monitoring.py
 ```
 
 ## Production notes (AWS)

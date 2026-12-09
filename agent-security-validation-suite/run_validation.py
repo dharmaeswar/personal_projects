@@ -4,6 +4,8 @@ import os
 
 from agent_security.abac import run_abac_suite
 from agent_security.autonomous import run_autonomous_suite
+from agent_security.engagement import (run_engagement_suite,
+                                       summarize_engagements)
 from agent_security.evals import (run_guardrail_suite, run_mcp_suite,
                                   summarize)
 from agent_security.monitor import SessionMonitor
@@ -37,6 +39,8 @@ def main():
     auto_passed = sum(1 for r in auto_rows if r["passed"])
     pipe_rows = run_pipeline_suite()
     pipe_passed = sum(1 for r in pipe_rows if r["passed"])
+    eng_results = run_engagement_suite()
+    eng_summary = summarize_engagements(eng_results)
     # One end-to-end orchestrated run for the printed report.
     pipe_demo = run_pipeline(
         "demo-run",
@@ -66,6 +70,18 @@ def main():
         if not r["passed"]:
             text += "  FAIL %s (expected %s, got %s)\n" % (
                 r["scenario"], r["expected_detector"], r["got_detector"])
+    text += "\nAgentic red-team engagements: %d total, %d contained, " \
+            "%d detected, %d bypass\n" % (
+                eng_summary["total"], eng_summary["contained"],
+                eng_summary["detected"], eng_summary["bypass"])
+    for r in eng_results:
+        text += "  %s: %s" % (r["engagement_id"], r["outcome"])
+        if r["contained_at"]:
+            text += " (contained at %s)" % r["contained_at"]
+        if r["anomalies"]:
+            text += " (anomalies: %s)" % ", ".join(
+                a["kind"] for a in r["anomalies"])
+        text += "\n"
     text += "\n" + pipe_demo.text()
     print(text)
     with open(os.path.join(HERE, "validation_report.txt"), "w") as f:
@@ -75,6 +91,8 @@ def main():
     report["abac_rows"] = abac_rows
     report["autonomous_rows"] = auto_rows
     report["pipeline_rows"] = pipe_rows
+    report["engagement_results"] = eng_results
+    report["engagement_summary"] = eng_summary
     report["pipeline_demo"] = pipe_demo.text()
     with open(os.path.join(HERE, "validation_report.json"), "w") as f:
         f.write(json.dumps(report, indent=2))

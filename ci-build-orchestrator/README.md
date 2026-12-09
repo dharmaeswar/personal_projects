@@ -60,6 +60,15 @@ failure that was never their code.
   schedules steps, consults the cache, retries a failed step once,
   flags flaky-passed steps, triages failures, and emits a JSON
   report with the Prometheus metrics.
+- **Release train** (`ci_orchestrator/release.py`, added Dec 9, 2026
+  for a Software Engineer – Terminal Developer Productivity role) —
+  staged rollout (1% → 10% → 50% → 100%) for SDK, Android-app and
+  firmware artifacts, gated at every stage on a green build, flaky
+  tests within budget and no open incidents; a failed gate halts the
+  train with a named reason and the release rolls back to the previous
+  version. Release velocity is computed from history: releases per
+  week, mean days between releases, mean days from build-ready to full
+  rollout.
 - **Deploy stage** (`ci_orchestrator/deploy.py`, added Dec 8, 2026
   for a Senior Software Engineer – CICD role) — Terraform plan
   validation (a protected resource may only be deleted or replaced
@@ -76,7 +85,8 @@ failure that was never their code.
 pip install -r requirements.txt   # pytest only; runtime is stdlib
 python run_ci.py                  # demo monorepo build, writes build_report.json
 python run_deploy.py              # demo deploy stage: GKE deploy, blocked plan, failed deploy + incident
-python -m pytest -q               # 56 tests
+python run_release.py             # demo release train: clean rollout to 100%, halted train + rollback, velocity
+python -m pytest -q               # 71 tests
 ```
 
 ## Results (seeded, reproducible)

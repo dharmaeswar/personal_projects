@@ -22,8 +22,43 @@ production languages or MongoDB internals.
 - `backup_engine/restore.py` — point-in-time restore: snapshot + oplog replay
 - `backup_engine/retention.py` — snapshot and oplog pruning
 - `backup_engine/verify.py` — integrity checks for snapshots and the oplog
-- `backup_engine/cli.py` — `demo`, `snapshot`, `restore`, `verify` commands
-- `tests/` — pytest suite (53 tests)
+- `backup_engine/cli.py` — `demo`, `snapshot`, `restore`, `verify`, `sync` commands
+- `backup_engine/sync_client.py` — desktop sync client (Box Desktop update, Dec 9, 2026): virtual file tree, change journal, offline queue, conflict handling
+- `tests/` — pytest suite (53 backup tests + 21 sync-client tests = 74 tests)
+
+## Box Desktop update (Dec 9, 2026)
+
+Updated for the Box — Senior Software Engineer, Desktop (Greenhouse
+8412501) application. The same checksummed, chunked-transfer ideas now
+drive a desktop sync client, the client side of a cloud drive:
+
+- **Virtual file system** (`VirtualFileTree`) — files appear as lightweight
+  placeholders (path, size, SHA-256, version); content is hydrated on
+  demand and evicted back to a placeholder to reclaim disk. A 5,000-file
+  tree syncs with zero downloads because placeholders cost nothing.
+- **Change journal** (`ChangeJournal`) — every local create/update/delete/
+  rename is an ordered, sequenced event; the journal is the source of truth
+  for what the next sync uploads.
+- **Sync engine** (`SyncClient`) — uploads local changes in checksummed
+  chunks, downloads remote-newer files, deletes propagate, renames move
+  the remote entry. A file changed on both sides is never silently
+  overwritten: the local copy is kept as `name (conflict N).ext` and the
+  server version takes the path.
+- **Offline queue** — while offline, sync reports queued work instead of
+  failing; on reconnect the queue flushes. Transient remote failures retry
+  with recorded exponential backoff (1s, 2s, 4s, 8s, 16s — recorded, never
+  slept); a failure past the last retry is reported, not raised.
+- **IPC-style event bus** (`LocalEventBus`) — typed messages (`file-changed`,
+  `sync-started`, `sync-finished`, `conflict`, `offline`, `online`) between
+  the UI process and the sync engine, modelled as an in-process queue.
+
+Run it: `python -m backup_engine.cli sync --files 200` — seeded demo with a
+local edit, a teammate edit of the same file, an offline write, and the
+reconnect flush. Honest limits: this is a Python model of sync semantics,
+not a real virtual file system driver, shell extension, or File Provider,
+and it makes no real network or file-system calls. C++, C#, Swift,
+Win32/COM, and real OS integration are gaps on the author's record and are
+not claimed here.
 
 ## How to run
 

@@ -7,6 +7,8 @@ Commands:
   restore   seed a store, snapshot, mutate, then restore to a target
             timestamp and print the restore report as JSON.
   verify    seed a store, snapshot, and report any integrity problems.
+  sync      run the desktop sync-client demo: placeholder tree, offline
+            queue, conflict handling, and checksummed chunked uploads.
 
 Everything is seeded and in-memory; the CLI demonstrates the backup
 workflow end to end without a database server or network access.
@@ -19,6 +21,7 @@ import sys
 from backup_engine.agent import BackupAgent
 from backup_engine.restore import restore_to_time
 from backup_engine.store import DocumentStore
+from backup_engine.sync_client import run_sync_demo
 from backup_engine.verify import verify_backup
 
 
@@ -126,6 +129,11 @@ def cmd_verify(args):
     return 0 if not problems else 1
 
 
+def cmd_sync(args):
+    print(json.dumps(run_sync_demo(args.files), indent=2))
+    return 0
+
+
 def build_parser():
     parser = argparse.ArgumentParser(prog="backup-engine",
                                      description="Distributed backup and point-in-time restore demo.")
@@ -143,6 +151,9 @@ def build_parser():
     p = sub.add_parser("verify", help="verify a snapshot and oplog")
     p.add_argument("--docs", type=int, default=50)
     p.set_defaults(func=cmd_verify)
+    p = sub.add_parser("sync", help="run the desktop sync-client demo")
+    p.add_argument("--files", type=int, default=200)
+    p.set_defaults(func=cmd_sync)
     return parser
 
 

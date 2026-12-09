@@ -1,0 +1,35 @@
+{
+  "corpus_items": 120,
+  "n_train_tasks": 20,
+  "n_test_tasks": 20,
+  "k": 5,
+  "baseline": {
+    "recall_at_k": 0.608,
+    "precision_at_k": 0.34,
+    "task_success_rate": 0.25,
+    "mean_trust": 0.691
+  },
+  "ranker": {
+    "recall_at_k": 0.825,
+    "precision_at_k": 0.48,
+    "task_success_rate": 0.5,
+    "mean_trust": 0.846
+  },
+  "recall_gain_bootstrap_ci": {
+    "point": 0.217,
+    "ci_low": 0.083,
+    "ci_high": 0.346
+  },
+  "task_success_mcnemar": {
+    "b_baseline_wrong_ranker_right": 6,
+    "c_baseline_right_ranker_wrong": 1,
+    "chi2": 3.571,
+    "p": 0.0588
+  },
+  "gate": {
+    "verdict": "SHIP",
+    "recall_gain": 0.21666666666666667,
+    "precision_change": 0.13999999999999996,
+    "reasons": []
+  }
+}

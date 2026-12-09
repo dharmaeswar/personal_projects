@@ -1,0 +1,19 @@
+Agent Context Benchmark — report
+Corpus: 120 items; train 20 tasks, test 20 tasks; k=5
+
+Baseline (keyword-only TF-IDF retrieval):
+  recall@5: 0.608
+  precision@5: 0.340
+  task success rate: 0.250
+  mean trust of selected context: 0.691
+
+Learned ranker (keyword + trust + freshness + kind):
+  recall@5: 0.825
+  precision@5: 0.480
+  task success rate: 0.500
+  mean trust of selected context: 0.846
+
+Recall gain (ranker - baseline): +0.217 95% CI [+0.083, +0.346]
+Task-success McNemar: b=6 c=1 chi2=3.571 p=0.0588
+
+Gate verdict: SHIP

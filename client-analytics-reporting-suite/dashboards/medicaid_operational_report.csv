@@ -1,0 +1,6 @@
+category,claims,avg_turnaround_days,max_turnaround_days
+Behavioral Health,43,24.4,44
+Inpatient,72,26.2,45
+Outpatient,57,21.9,45
+Pharmacy,54,24.1,45
+Physician,68,23.6,45

@@ -1,0 +1,31 @@
+month,category,claims,paid_total
+2026-05,Behavioral Health,9,17915.05
+2026-05,Inpatient,11,24019.38
+2026-05,Outpatient,9,16722.65
+2026-05,Pharmacy,9,13497.14
+2026-05,Physician,10,12303.29
+2026-06,Behavioral Health,8,13080.81
+2026-06,Inpatient,12,12833.13
+2026-06,Outpatient,8,10923.63
+2026-06,Pharmacy,13,21501.97
+2026-06,Physician,9,15715.55
+2026-07,Behavioral Health,9,17609.22
+2026-07,Inpatient,12,17444.86
+2026-07,Outpatient,11,17013.3
+2026-07,Pharmacy,6,9255.05
+2026-07,Physician,12,22218.5
+2026-08,Behavioral Health,3,5895.65
+2026-08,Inpatient,14,24497.57
+2026-08,Outpatient,11,19119.61
+2026-08,Pharmacy,11,16752.92
+2026-08,Physician,11,23121.38
+2026-09,Behavioral Health,6,4496.61
+2026-09,Inpatient,13,15584.67
+2026-09,Outpatient,13,16046.29
+2026-09,Pharmacy,4,5786.82
+2026-09,Physician,14,22482.47
+2026-10,Behavioral Health,10,11201.08
+2026-10,Inpatient,10,19006.13
+2026-10,Outpatient,7,10787.26
+2026-10,Pharmacy,11,17455.46
+2026-10,Physician,12,25623.63

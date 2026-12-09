@@ -111,6 +111,31 @@ executive summary (`dashboards/service_executive_summary.txt`). All part
 ids, orders and figures are invented; nothing here uses real KLA data or
 claims any affiliation with KLA or any real company.
 
+## Medicaid line-of-business reporting (`client_analytics/medicaid_reporting.py`)
+
+Added Dec 9, 2026 for the CVS Health **Sr. Data & Reporting Analyst
+(SQL/SSRS)** role (Workday req R1106574, remote Louisiana): the reporting
+a Medicaid managed-care team delivers — a monthly regulatory report
+(enrollment, claims and paid amounts by category), an operational report
+(claims turnaround and unpaid aging by bucket), a parameterized ad-hoc SQL
+query library for day-to-day business questions, and SSRS-style report
+definitions (dataset SQL, parameters, grouping, schedule) for the reports
+the team maintains. Over 120 seeded synthetic members in 5 Louisiana
+parishes and 300 synthetic claims (May–Oct 2026) across 5 categories:
+298 valid claims, $479,911.08 paid; Physician is the largest paid
+category at $121,464.82 (25.3%); Inpatient is slowest to pay at 26.2 days
+on average (max 45 days); 4 unpaid claims sit in the aging buckets, one
+per bucket. The fixture plants 4 bad rows on purpose (negative paid
+amount, missing service month, a duplicate claim id, enrollment ending
+before it starts); all 4 are quarantined and excluded from every figure,
+and the regulatory report is reconciled Python vs SQL with 0 mismatches.
+Exports are Excel-ready CSVs (`medicaid_regulatory_report.csv`,
+`medicaid_operational_report.csv`, `medicaid_report_definitions.csv`)
+plus a stakeholder summary (`medicaid_stakeholder_summary.txt`). All
+members, claims and figures are invented; nothing here uses real Medicaid,
+Aetna, CVS or Louisiana state data or claims any affiliation with any
+real plan, state agency or company.
+
 ## Emerging biopharma commercial analytics (`client_analytics/biopharma.py`)
 
 Added Dec 7, 2026 for the IQVIA **Analyst, Emerging BioPharma Analytics**
@@ -166,4 +191,13 @@ Decile 9–10 prescribers (24 HCPs) drive 19.32% of valid sales.
 Data quality: 4 exceptions queued; Python/SQL reconciliation mismatches: 0.
 ```
 
-Tests: 48 passed (`python -m pytest -q` → `48 passed in 0.47s`).
+Medicaid run (part of `python run_dashboard.py`):
+
+```
+Medicaid LOB reporting: 298 valid claims, 120 valid members,
+4 exceptions; $479,911.08 paid; files: medicaid_regulatory_report.csv,
+medicaid_operational_report.csv, medicaid_report_definitions.csv,
+medicaid_stakeholder_summary.txt.
+```
+
+Tests: 70 passed (`python -m pytest -q` → `70 passed in 1.40s`).

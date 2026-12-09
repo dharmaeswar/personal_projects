@@ -1,0 +1,7 @@
+Medicaid Line of Business — Reporting Summary (May–Oct 2026)
+All figures use valid rows only; invalid rows are quarantined and excluded from every report.
+
+298 valid claims across 6 months; $479,911.08 paid in total.
+Largest paid category: Physician at $121,464.82 (25.3% of paid dollars).
+Slowest category to pay: Inpatient at 26.2 days on average (max 45 days) — the first place to look when turnaround slips.
+Data quality: 4 invalid rows quarantined (negative paid amount, missing service month, duplicate claim, or enrollment ending before it starts) and excluded from every figure above.

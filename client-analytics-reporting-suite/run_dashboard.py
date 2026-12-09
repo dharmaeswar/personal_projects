@@ -12,7 +12,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from client_analytics import (analysis, bi_measures, brief, dashboard, dashboard_qa,
-                            data, ingest, report, service_kpis, validate)
+                            data, ingest, medicaid_reporting, report,
+                            service_kpis, validate)
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE, "client_analytics.db")
@@ -81,6 +82,36 @@ def main():
     svc_summary = service_kpis.build_executive_summary(
         svc_overall, svc_by_cat, svc_exceptions)
     svc_files = service_kpis.write_outputs(OUT_DIR, svc_by_cat, svc_summary)
+    med_members = medicaid_reporting.generate_members()
+    med_claims = medicaid_reporting.generate_claims()
+    med_valid_m, med_m_exceptions = medicaid_reporting.validate_members(
+        med_members)
+    med_valid_c, med_c_exceptions = medicaid_reporting.validate_claims(
+        med_claims)
+    med_exceptions = med_m_exceptions + med_c_exceptions
+    med_reg, med_mismatches = medicaid_reporting.regulatory_report(
+        med_valid_c)
+    if med_mismatches:
+        print(f"MEDICAID RECONCILIATION FAILED: {len(med_mismatches)} "
+              f"mismatches", file=sys.stderr)
+        for m in med_mismatches:
+            print(" ", m, file=sys.stderr)
+        return 1
+    med_op, med_aging = medicaid_reporting.operational_report(med_valid_c)
+    med_conn = medicaid_reporting.open_memory_db(med_valid_m, med_valid_c)
+    med_def_failures = medicaid_reporting.validate_report_definitions(
+        med_conn)
+    med_conn.close()
+    if med_def_failures:
+        print(f"MEDICAID REPORT DEFINITIONS FAILED: "
+              f"{len(med_def_failures)} failures", file=sys.stderr)
+        for m in med_def_failures:
+            print(" ", m, file=sys.stderr)
+        return 1
+    med_summary = medicaid_reporting.build_stakeholder_summary(
+        med_reg, med_op, med_exceptions)
+    med_files = medicaid_reporting.write_outputs(
+        OUT_DIR, med_reg, med_op, med_aging, med_summary)
     print(summary)
     print(f"Dashboard QA: {'PASS' if qa['checks_passed'] else 'FAIL'}; "
           f"report: {qa_path}; spec: {spec_path}; "
@@ -97,6 +128,11 @@ def main():
           f"{svc_overall['fill_rate_pct']:.2f}%, on-time "
           f"{svc_overall['on_time_pct']:.2f}%; files: "
           f"{', '.join(svc_files)}.")
+    print(f"Medicaid LOB reporting: {len(med_valid_c)} valid claims, "
+          f"{len(med_valid_m)} valid members, "
+          f"{len(med_exceptions)} exceptions; "
+          f"${sum(r['paid_total'] for r in med_reg):,.2f} paid; "
+          f"files: {', '.join(med_files)}.")
     print(f"Exceptions queued: {len(exceptions)} "
           f"({len(txn_exceptions)} transaction, {len(acct_exceptions)} account).")
     return 0

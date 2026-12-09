@@ -1,0 +1,4 @@
+report,purpose,parameters,grouping,schedule
+Monthly Regulatory Report — Enrollment and Claims,"State-facing monthly roll-up: enrolled members, claims and paid amounts by category.","month (optional, default all months)","month, then category","monthly, 5th business day"
+Operational Report — Claims Turnaround and Aging,"Day-to-day operations: how fast claims are paid and how many sit unpaid, by age bucket.","category (optional, default all categories)",category,weekly
+Enrollment by Parish,Market view: enrolled members by Louisiana parish for a reporting month.,month (required),parish,monthly

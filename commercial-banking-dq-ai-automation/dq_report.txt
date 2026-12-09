@@ -1,0 +1,38 @@
+Commercial Banking Data Quality & AI Automation
+=======================================================
+
+Rows profiled: 10 borrowers, 15 loans, 9 payments
+Controls run: 11, passed: 3, failed: 8
+Data-quality score: 0.273
+Governance coverage: 6 of 7 governed fields have controls (86%)
+Reconciliation (segment outstanding, SQL vs Python): max abs diff 0.00, PASS
+
+Failed controls:
+  DQ-01 [high] Borrower risk rating must be present — 1 offending row(s), owner Credit Risk Steward
+  DQ-03 [critical] Loan id must be unique — 1 offending row(s), owner Data Engineering
+  DQ-04 [critical] Outstanding amount must be zero or positive — 1 offending row(s), owner Loan Operations Steward
+  DQ-05 [high] Outstanding amount must not exceed commitment — 1 offending row(s), owner Loan Operations Steward
+  DQ-06 [medium] Maturity date must be after origination date — 1 offending row(s), owner Loan Operations Steward
+  DQ-07 [critical] Every loan must point at a known borrower — 1 offending row(s), owner Data Engineering
+  DQ-08 [high] Every payment must point at a known loan — 1 offending row(s), owner Data Engineering
+  DQ-09 [medium] Payment amounts must be positive — 1 offending row(s), owner Loan Operations Steward
+
+AI triage (highest impact first):
+  DQ-03 impact=10 [AUTO-APPROVED] Deduplicate on the business key, quarantine the duplicate rows, keep the earliest load, and add a unique constraint at ingest.
+      root cause: No source-system tag on the failing rows; route to Data Engineering for a manual source check.
+  DQ-04 impact=10 [NEEDS HUMAN APPROVAL] Quarantine the row, correct the value with the owning steward, and add a range/type guard at ingest.
+      root cause: Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.
+  DQ-07 impact=10 [AUTO-APPROVED] Hold the orphan record in quarantine and reconcile against the source system; do not invent the missing parent.
+      root cause: Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.
+  DQ-01 impact=6 [NEEDS HUMAN APPROVAL] Backfill the missing value from the source system of record and add a not-null guard at ingest.
+      root cause: Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.
+  DQ-05 impact=6 [NEEDS HUMAN APPROVAL] Quarantine the row, correct the value with the owning steward, and add a range/type guard at ingest.
+      root cause: Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.
+  DQ-08 impact=6 [AUTO-APPROVED] Hold the orphan record in quarantine and reconcile against the source system; do not invent the missing parent.
+      root cause: Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.
+  DQ-06 impact=3 [NEEDS HUMAN APPROVAL] Quarantine the row, correct the value with the owning steward, and add a range/type guard at ingest.
+      root cause: Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.
+  DQ-09 impact=3 [NEEDS HUMAN APPROVAL] Quarantine the row, correct the value with the owning steward, and add a range/type guard at ingest.
+      root cause: Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.
+
+Automation: 3 of 8 triaged issues auto-approved (38%); 5 need a human steward.

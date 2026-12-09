@@ -1,0 +1,324 @@
+{
+  "metrics": {
+    "controls_run": 11,
+    "controls_passed": 3,
+    "controls_failed": 8,
+    "dq_score": 0.273,
+    "offending_rows_by_severity": {
+      "critical": 3,
+      "high": 3,
+      "medium": 2,
+      "low": 0
+    },
+    "issues_triaged": 8,
+    "auto_approved_actions": 3,
+    "human_approval_required": 5,
+    "governance_coverage": {
+      "governed_fields": 7,
+      "fields_with_controls": 6,
+      "coverage": 0.86
+    },
+    "reconciliation_max_abs_diff": 0.0,
+    "reconciliation_passed": true
+  },
+  "controls": [
+    {
+      "check_id": "DQ-01",
+      "description": "Borrower risk rating must be present",
+      "asset": "borrowers.risk_rating",
+      "owner": "Credit Risk Steward",
+      "severity": "high",
+      "category": "completeness",
+      "passed": false,
+      "offending_rows": 1,
+      "total_rows": 10,
+      "failure_rate": 0.1,
+      "offenders": [
+        {
+          "borrower_id": "B1009",
+          "name": "Delta Logistics LLC",
+          "source_system": "servicing"
+        }
+      ]
+    },
+    {
+      "check_id": "DQ-02",
+      "description": "Loan outstanding amount must be present",
+      "asset": "loans.outstanding_amt",
+      "owner": "Loan Operations Steward",
+      "severity": "high",
+      "category": "completeness",
+      "passed": true,
+      "offending_rows": 0,
+      "total_rows": 15,
+      "failure_rate": 0.0,
+      "offenders": []
+    },
+    {
+      "check_id": "DQ-03",
+      "description": "Loan id must be unique",
+      "asset": "loans.loan_id",
+      "owner": "Data Engineering",
+      "severity": "critical",
+      "category": "uniqueness",
+      "passed": false,
+      "offending_rows": 1,
+      "total_rows": 15,
+      "failure_rate": 0.0667,
+      "offenders": [
+        {
+          "loan_id": "L2001",
+          "n": 2
+        }
+      ]
+    },
+    {
+      "check_id": "DQ-04",
+      "description": "Outstanding amount must be zero or positive",
+      "asset": "loans.outstanding_amt",
+      "owner": "Loan Operations Steward",
+      "severity": "critical",
+      "category": "validity",
+      "passed": false,
+      "offending_rows": 1,
+      "total_rows": 15,
+      "failure_rate": 0.0667,
+      "offenders": [
+        {
+          "loan_id": "L2011",
+          "outstanding_amt": -50000.0,
+          "source_system": "servicing"
+        }
+      ]
+    },
+    {
+      "check_id": "DQ-05",
+      "description": "Outstanding amount must not exceed commitment",
+      "asset": "loans.outstanding_amt",
+      "owner": "Loan Operations Steward",
+      "severity": "high",
+      "category": "validity",
+      "passed": false,
+      "offending_rows": 1,
+      "total_rows": 15,
+      "failure_rate": 0.0667,
+      "offenders": [
+        {
+          "loan_id": "L2012",
+          "outstanding_amt": 1650000.0,
+          "commitment_amt": 1500000.0,
+          "source_system": "servicing"
+        }
+      ]
+    },
+    {
+      "check_id": "DQ-06",
+      "description": "Maturity date must be after origination date",
+      "asset": "loans.maturity_date",
+      "owner": "Loan Operations Steward",
+      "severity": "medium",
+      "category": "validity",
+      "passed": false,
+      "offending_rows": 1,
+      "total_rows": 15,
+      "failure_rate": 0.0667,
+      "offenders": [
+        {
+          "loan_id": "L2013",
+          "origination_date": "2025-01-15",
+          "maturity_date": "2024-01-15",
+          "source_system": "servicing"
+        }
+      ]
+    },
+    {
+      "check_id": "DQ-07",
+      "description": "Every loan must point at a known borrower",
+      "asset": "loans.borrower_id",
+      "owner": "Data Engineering",
+      "severity": "critical",
+      "category": "referential integrity",
+      "passed": false,
+      "offending_rows": 1,
+      "total_rows": 15,
+      "failure_rate": 0.0667,
+      "offenders": [
+        {
+          "loan_id": "L2014",
+          "borrower_id": "B9999",
+          "source_system": "servicing"
+        }
+      ]
+    },
+    {
+      "check_id": "DQ-08",
+      "description": "Every payment must point at a known loan",
+      "asset": "payments.loan_id",
+      "owner": "Data Engineering",
+      "severity": "high",
+      "category": "referential integrity",
+      "passed": false,
+      "offending_rows": 1,
+      "total_rows": 9,
+      "failure_rate": 0.1111,
+      "offenders": [
+        {
+          "payment_id": "P3008",
+          "loan_id": "L2999",
+          "source_system": "servicing"
+        }
+      ]
+    },
+    {
+      "check_id": "DQ-09",
+      "description": "Payment amounts must be positive",
+      "asset": "payments.amount",
+      "owner": "Loan Operations Steward",
+      "severity": "medium",
+      "category": "validity",
+      "passed": false,
+      "offending_rows": 1,
+      "total_rows": 9,
+      "failure_rate": 0.1111,
+      "offenders": [
+        {
+          "payment_id": "P3009",
+          "amount": 0.0,
+          "source_system": "servicing"
+        }
+      ]
+    },
+    {
+      "check_id": "DQ-10",
+      "description": "Risk rating must be in the 1-6 scale",
+      "asset": "borrowers.risk_rating",
+      "owner": "Credit Risk Steward",
+      "severity": "medium",
+      "category": "validity",
+      "passed": true,
+      "offending_rows": 0,
+      "total_rows": 10,
+      "failure_rate": 0.0,
+      "offenders": []
+    },
+    {
+      "check_id": "DQ-11",
+      "description": "Facility type must be a known type",
+      "asset": "loans.facility_type",
+      "owner": "Data Engineering",
+      "severity": "low",
+      "category": "validity",
+      "passed": true,
+      "offending_rows": 0,
+      "total_rows": 15,
+      "failure_rate": 0.0,
+      "offenders": []
+    }
+  ],
+  "triage": [
+    {
+      "check_id": "DQ-03",
+      "description": "Loan id must be unique",
+      "asset": "loans.loan_id",
+      "owner": "Data Engineering",
+      "severity": "critical",
+      "category": "uniqueness",
+      "offending_rows": 1,
+      "root_cause": "No source-system tag on the failing rows; route to Data Engineering for a manual source check.",
+      "remediation": "Deduplicate on the business key, quarantine the duplicate rows, keep the earliest load, and add a unique constraint at ingest.",
+      "impact_score": 10,
+      "auto_approved": true
+    },
+    {
+      "check_id": "DQ-04",
+      "description": "Outstanding amount must be zero or positive",
+      "asset": "loans.outstanding_amt",
+      "owner": "Loan Operations Steward",
+      "severity": "critical",
+      "category": "validity",
+      "offending_rows": 1,
+      "root_cause": "Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.",
+      "remediation": "Quarantine the row, correct the value with the owning steward, and add a range/type guard at ingest.",
+      "impact_score": 10,
+      "auto_approved": false
+    },
+    {
+      "check_id": "DQ-07",
+      "description": "Every loan must point at a known borrower",
+      "asset": "loans.borrower_id",
+      "owner": "Data Engineering",
+      "severity": "critical",
+      "category": "referential integrity",
+      "offending_rows": 1,
+      "root_cause": "Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.",
+      "remediation": "Hold the orphan record in quarantine and reconcile against the source system; do not invent the missing parent.",
+      "impact_score": 10,
+      "auto_approved": true
+    },
+    {
+      "check_id": "DQ-01",
+      "description": "Borrower risk rating must be present",
+      "asset": "borrowers.risk_rating",
+      "owner": "Credit Risk Steward",
+      "severity": "high",
+      "category": "completeness",
+      "offending_rows": 1,
+      "root_cause": "Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.",
+      "remediation": "Backfill the missing value from the source system of record and add a not-null guard at ingest.",
+      "impact_score": 6,
+      "auto_approved": false
+    },
+    {
+      "check_id": "DQ-05",
+      "description": "Outstanding amount must not exceed commitment",
+      "asset": "loans.outstanding_amt",
+      "owner": "Loan Operations Steward",
+      "severity": "high",
+      "category": "validity",
+      "offending_rows": 1,
+      "root_cause": "Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.",
+      "remediation": "Quarantine the row, correct the value with the owning steward, and add a range/type guard at ingest.",
+      "impact_score": 6,
+      "auto_approved": false
+    },
+    {
+      "check_id": "DQ-08",
+      "description": "Every payment must point at a known loan",
+      "asset": "payments.loan_id",
+      "owner": "Data Engineering",
+      "severity": "high",
+      "category": "referential integrity",
+      "offending_rows": 1,
+      "root_cause": "Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.",
+      "remediation": "Hold the orphan record in quarantine and reconcile against the source system; do not invent the missing parent.",
+      "impact_score": 6,
+      "auto_approved": true
+    },
+    {
+      "check_id": "DQ-06",
+      "description": "Maturity date must be after origination date",
+      "asset": "loans.maturity_date",
+      "owner": "Loan Operations Steward",
+      "severity": "medium",
+      "category": "validity",
+      "offending_rows": 1,
+      "root_cause": "Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.",
+      "remediation": "Quarantine the row, correct the value with the owning steward, and add a range/type guard at ingest.",
+      "impact_score": 3,
+      "auto_approved": false
+    },
+    {
+      "check_id": "DQ-09",
+      "description": "Payment amounts must be positive",
+      "asset": "payments.amount",
+      "owner": "Loan Operations Steward",
+      "severity": "medium",
+      "category": "validity",
+      "offending_rows": 1,
+      "root_cause": "Failing rows arrive from the servicing system feed; the defect most likely enters at that feed, before the DQ controls run.",
+      "remediation": "Quarantine the row, correct the value with the owning steward, and add a range/type guard at ingest.",
+      "impact_score": 3,
+      "auto_approved": false
+    }
+  ]
+}

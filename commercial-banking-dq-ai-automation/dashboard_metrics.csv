@@ -1,0 +1,2 @@
+controls_run,controls_passed,controls_failed,dq_score,issues_triaged,auto_approved_actions,human_approval_required,governed_fields,fields_with_controls,governance_coverage,reconciliation_max_abs_diff,reconciliation_passed
+11,3,8,0.273,8,3,5,7,6,0.86,0.0,True

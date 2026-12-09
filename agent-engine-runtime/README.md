@@ -18,6 +18,25 @@ harness (`agent_engine/browser.py`: CDP-style commands, Playwright-style
 locators, and extension hooks over seeded pages — a deterministic
 simulator, not a real browser).
 
+**Update for the SAP — Data and Applied Scientist, SuccessFactors HCM**
+role (Dec 9, 2026, 744000166034853 / REF6191M): an HCM agentic module
+(`agent_engine/hcm.py`) for the areas this JD names — a RAG pipeline
+over a seeded HCM ontology corpus (org structure, job taxonomy,
+onboarding, leave, promotion, performance review, offboarding, time,
+benefits, data access) with sentence-aware chunking, extractive
+answers with citations, and a grounding-verification gate that refuses
+when no passage supports the answer; context engineering (prompt
+templates, a token-budgeted context window, memory + retrieval
+injection); a LangGraph-shaped state graph (plan → retrieve → act →
+verify → answer) with conditional edges, a loop cap, and multi-agent
+lifecycle roles with handoff; and an evaluation harness scoring
+groundedness, tool accuracy, and correct refusals on seeded tasks.
+The graph mirrors LangGraph's StateGraph node/edge shape; LangGraph
+itself is not a dependency and no LLM is called — planning and routing
+are deterministic rules over the seeded ontology, and retrieval is
+token overlap re-ranked on topical (stopword-filtered, lightly
+stemmed) content tokens, not embeddings.
+
 All data is synthetic and seeded. No network calls, no model calls, no
 credentials. Standard library only, plus pytest for tests.
 
@@ -58,6 +77,11 @@ credentials. Standard library only, plus pytest for tests.
   dispatch, Playwright-style locators (`text_content`, `click`, `fill`),
   and `BrowserExtension` hooks that observe navigations and commands.
   Deterministic and offline — a harness shape, not a real browser.
+- **HCM RAG + agent graph** (`agent_engine/hcm.py`): seeded HCM
+  ontology corpus; RAG with chunking, retrieval, extractive cited
+  answers and a grounding gate; context engineering (templates,
+  token-budgeted window); a LangGraph-shaped state graph with
+  multi-agent lifecycle roles, handoff, and an evaluation harness.
 
 ## Run it
 
@@ -72,7 +96,8 @@ python -m agent_engine.cli search "refund policy"
 
 ## Test results
 
-**46 passed, 0 failed** (goal venv Python 3.12, pytest 9.2.0).
+**69 passed, 0 failed** (system Python 3, pytest 9.2.0, Dec 9, 2026:
+46 pre-existing + 23 new HCM tests).
 
 Coverage: step order and shared context, retry-then-recover, give-up
 after retries, step-budget exceeded, concurrent `run_many` (4 agents
@@ -83,7 +108,13 @@ denial, audit logging, end-to-end demo agent, and CLI commands — plus
 the Perplexity update: local/headless/custom executors, interactive-step
 skipping in headless runs, executor registry rules, payload allow /
 needs-approval / block verdicts and gate enforcement, and the browser
-harness (navigation, CDP dispatch, locators, extension observation).
+harness (navigation, CDP dispatch, locators, extension observation) —
+plus the SAP HCM update: chunking that keeps sentences whole, routing
+to lifecycle specialist roles, extractive cited answers and correct
+refusals on unsupported questions, grounding verification, prompt
+templates and context-window budgets, state-graph runs with handoff,
+and the evaluation harness (6/6 answerable tasks grounded, 2/2
+correct refusals).
 
 ## Honest limits
 
@@ -98,3 +129,7 @@ CDP command dispatch, locator handling, and extension observation, not
 real browser automation — no browser binary, no network, no real pages.
 The payload classifier is rule-based (patterns and allowlists), not a
 model, and its PII rules catch shaped patterns, not all personal data.
+The HCM module answers extractively from seeded synthetic HR text, not
+from real SuccessFactors data; its agents are deterministic rule-based
+policies, not live LLM calls, and its retrieval is token overlap, not
+embeddings or a vector index.

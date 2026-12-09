@@ -9,7 +9,11 @@ multi-tenant isolation). The Perplexity Agent Engine update adds the
 execution-environment abstraction (local / headless / custom executors),
 a payload classifier for secure-by-design tool calls, and a simulated
 browser harness (CDP-style commands, Playwright-style locators,
-extension hooks). All data is synthetic and seeded; no network,
+extension hooks). The SAP SuccessFactors HCM update adds an HCM RAG
+pipeline over a seeded HR ontology corpus, context engineering
+(prompt templates, token-budgeted context windows), a LangGraph-shaped
+state graph, multi-agent lifecycle roles with handoff, and an
+evaluation harness. All data is synthetic and seeded; no network,
 no model calls, no credentials.
 """
 
@@ -33,6 +37,21 @@ from .executors import (
 from .payloads import PayloadGate, PayloadVerdict, classify_payload
 from .browser import BrowserExtension, BrowserSession, Locator, SeededPage
 from .sdk import Engine, demo_agent_steps
+from .hcm import (
+    SEEDED_EVAL_TASKS,
+    ContextWindow,
+    EvalTask,
+    GraphState,
+    HcmHarness,
+    HcmRagPipeline,
+    HcmStateGraph,
+    PromptTemplate,
+    RagAnswer,
+    chunk_document,
+    demo_hcm_agent,
+    estimate_tokens,
+    route_stage,
+)
 
 __all__ = [
     "AgentRuntime",
@@ -63,4 +82,17 @@ __all__ = [
     "SeededPage",
     "Engine",
     "demo_agent_steps",
+    "SEEDED_EVAL_TASKS",
+    "ContextWindow",
+    "EvalTask",
+    "GraphState",
+    "HcmHarness",
+    "HcmRagPipeline",
+    "HcmStateGraph",
+    "PromptTemplate",
+    "RagAnswer",
+    "chunk_document",
+    "demo_hcm_agent",
+    "estimate_tokens",
+    "route_stage",
 ]

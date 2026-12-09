@@ -9,11 +9,12 @@ from __future__ import annotations
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from iam_platform.audit import decision_counts, init_db, log_event
+from iam_platform.authz_scale import AuthzDecisionService
 from iam_platform.eks_access import EKSAccess
 from iam_platform.federation import IdentityProvider, RoleTrustPolicy, assume_role_with_federation
 from iam_platform.jit import JITStore
@@ -124,6 +125,23 @@ def main() -> None:
         f.write(render_scp("deny_risky_actions",
                            ["iam:CreateUser", "iam:Delete*", "s3:DeleteBucket"]))
     print("  Terraform modules written to terraform/ (role, Identity Center, SCP)")
+
+    # 8. Distributed authorization decisions at scale.
+    svc = AuthzDecisionService(["shard-a", "shard-b", "shard-c"])
+    for i in range(30):
+        svc.write_tuple(f"user-{i}", "viewer", f"doc-{i}")
+    svc.check("user-0", "viewer", "doc-0", now=now)
+    svc.check("user-0", "viewer", "doc-0", now=now)  # cache hit
+    svc.check("mallory", "admin", "doc-0", now=now)  # deny by default
+    moved = svc.add_shard("shard-d")
+    still_allowed = svc.check(
+        "user-0", "viewer", "doc-0",
+        now=now + timedelta(minutes=5)).allowed
+    m = svc.metrics()
+    print(f"  Authz scale: {m['total_checks']} checks, "
+          f"{m['cache_hits']} cache hit, {m['decisions_logged']} logged, "
+          f"hit rate {m['cache_hit_rate']}, rebalance moved {moved} tuples, "
+          f"post-rebalance check allowed: {still_allowed}")
 
 
 if __name__ == "__main__":

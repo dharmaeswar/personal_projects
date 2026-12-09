@@ -53,6 +53,18 @@ systems.
 - **Reports** (`iam_platform/report.py`) — per-account least-privilege
   scores and an access-drift report (expired grants swept, guardrail
   gaps, standing access, audit decision counts).
+- **Distributed authorization decisions** (`iam_platform/authz_scale.py`,
+  CrowdStrike Auth update, Dec 9, 2026) — a sharded decision service for
+  the 1+ trillion decisions/day shape of the role: a consistent-hash ring
+  (64 virtual nodes per shard) places each authorization tuple on a
+  primary shard with a replica on the next shard; checks go through a
+  TTL decision cache first, then the owning shard, and deny by default
+  when no tuple exists; `check_batch` groups requests by shard so one
+  round trip per shard answers the batch; every decision lands in a
+  partitioned, append-only decision log for audit and replay; `add_shard`
+  rebalances tuples onto the new shard and checks keep passing
+  afterwards. Demo: 30 seeded tuples, 4 checks, 1 cache hit, 4 logged
+  decisions, rebalance moves 10 tuples.
 
 ## How it differs from the sibling projects in this repo
 
@@ -75,14 +87,16 @@ python run_platform.py
 
 Demo run: vends `prod-messaging` (account 100000000005), approves 2
 JIT grants, federates one session, adds 1 EKS access entry and 1 IRSA
-association, writes 2 audit events, and generates 3 Terraform files.
+association, writes 2 audit events, generates 3 Terraform files, and
+runs the sharded authz service (30 tuples, 4 checks, 1 cache hit, 4
+logged decisions, rebalance moves 10 tuples to the new shard).
 
 ## Tests
 
-51 pytest tests pass: org vending and drift (8), policy evaluation and
+67 pytest tests pass: org vending and drift (8), policy evaluation and
 least-privilege scoring (12), JIT lifecycle (10), federation and SCIM
 (9), Terraform generation (3), EKS access entries and IRSA (6), audit
-log and reports (3).
+log and reports (3), distributed authorization decisions (16).
 
 ## Honest limits
 
@@ -91,6 +105,9 @@ is contacted; the Terraform is validated by tests that parse the
 generated text, not by applying it; the demo org, accounts, grants,
 and audit events are hand-written synthetic data, not observed access
 history. Written in Python; the posting also names Go, which Dharma
-does not claim. No dedicated platform-access team role is in the job
+does not claim. The distributed-decision module is a single-process
+model of sharding, caching, and partitioned logging with deterministic
+simulated latencies — not a production authz service at trillion-decision
+scale. No dedicated platform-access team role is in the job
 record — the project models that work; the resume does not claim
 otherwise.

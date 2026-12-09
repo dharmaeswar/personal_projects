@@ -414,6 +414,48 @@ standard-library-only Python over seeded, synthetic data.
 hashing, idempotent re-onboarding, min-cell-size suppression, and the
 audit trail. Full suite: 212 tests passing (197 before this update + 15).
 
+## Versioned Ads API contracts and microservice orchestration (new, Dec 9, 2026)
+
+Built for a Software Engineer, Ads role at Reddit (Greenhouse 8460679),
+whose PERM-format special skill requirements are distributed systems
+architecture, high-concurrency backend development, microservices design
+and orchestration, relational and NoSQL data modeling, event-driven
+architecture, cloud infrastructure, scalability and performance tuning,
+containerization and deployment automation, API design and contract
+management, and big data processing and ETL pipelines:
+`ads_etl/ad_api.py` covers the API-design, high-concurrency and
+orchestration parts in standard-library-only Python.
+
+- **API contracts** — `ContractRegistry` holds versioned endpoint
+  contracts (request/response schemas); `check_compat` proves a new
+  version is backwards compatible: it may add optional fields, but it
+  may not drop a required field, change a field type, or make an
+  optional field required.
+- **Idempotent writes** — `IdempotencyStore` records a create call's
+  result under a client-supplied key, so a retried request (the normal
+  shape of at-least-once delivery) returns the stored result instead of
+  creating a duplicate ad; reusing a key with a different payload is a
+  conflict. The store is thread-safe, so concurrent retries create the
+  ad exactly once.
+- **Rate limiting** — `RateLimiter` is a per-client token bucket, the
+  performance-tuning guard in front of a high-concurrency backend; the
+  clock is injected so the behaviour is deterministic in tests.
+- **Circuit breaker** — `CircuitBreaker` trips open after N consecutive
+  downstream failures and half-opens after a cooldown, so one flaky
+  service cannot cascade through the ads backend; a probe success closes
+  it, a probe failure re-opens it.
+- **Saga orchestration** — `create_campaign_saga` runs a campaign create
+  across three services (ads, budget, targeting) as a saga: each step
+  has a compensating action, and the first failure runs the
+  compensations in reverse order so no partial campaign is left behind;
+  a compensation that itself fails is recorded, not hidden.
+
+26 new tests cover contract validation and compat checks, idempotent
+retries (including 8 concurrent threads), token-bucket refill and
+per-client isolation, breaker open / half-open / close transitions, and
+saga commit, reverse compensation and compensation failure. Full suite:
+238 tests passing (212 before this update + 26).
+
 ## Honest limits
 
 - The API source is simulated in-process (seeded, deterministic): it
@@ -449,3 +491,9 @@ audit trail. Full suite: 212 tests passing (197 before this update + 15).
   encryption at rest, and GDPR/CCPA are modelled as consent/opt-out
   rules only — not legal advice, and no Go, Scala, or real AWS service
   is used here.
+- The versioned API contracts, idempotency store, rate limiter,
+  circuit breaker and saga are in-memory, single-process models: they
+  prove the contract-compat, exactly-once, token-bucket, breaker and
+  compensate-on-failure logic, not a production schema registry,
+  distributed idempotency store, rate-limiting service, or distributed
+  transaction. There is no HTTP server and no Go, Scala, or Thrift.

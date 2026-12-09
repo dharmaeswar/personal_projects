@@ -137,6 +137,8 @@ ads_etl/
   cost.py        cost model: scan/compute pricing, partition-pruning
                  savings, full-vs-incremental refresh, recommendations
   privacy.py     minimum-cell-size gate for privacy-safe published aggregates
+  partner_onboarding.py  partner audience onboarding: consent gating, opt-outs,
+                 hashed identifiers, min-cell-size segment export, audit log
   report.py      renders validation_report.txt
   spec_conformance.py  QA spec checks on served ad responses (SPEC-01 … SPEC-08)
 run_pipeline.py  runner
@@ -144,7 +146,7 @@ run_api_extract.py runner: API extraction into bronze, writes api_extraction_rep
 run_agent.py     runner: pipeline + data-ops agent, writes agent_report.*
 run_cost.py      runner: pipeline + cost model, writes cost_report.*
 run_spec_conformance.py  runner: seeded QA run, writes spec_conformance_report.txt
-tests/           197 pytest tests
+tests/           212 pytest tests
 ```
 
 ## ML infrastructure — feature serving (new, Dec 2026)
@@ -377,6 +379,41 @@ labelled as an extrapolation, not a measured run. 20 new tests cover
 the arithmetic, pruning, refresh comparison, recommendations, and
 report reconciliation. Full suite: 197 tests passing.
 
+## Partner audience onboarding with consent handling (new, Dec 9, 2026)
+
+Built for a Senior Software Engineer, Ads Product Engineering role at
+Reddit (Greenhouse 8433650), which requires integrating third-party
+platforms through secure data exchange and audience onboarding, and
+privacy-compliant processing with consent / opt-out handling under
+GDPR and CCPA: `ads_etl/partner_onboarding.py` models that flow in
+standard-library-only Python over seeded, synthetic data.
+
+- **Partner registry** — partners register with a region (EU / US /
+  OTHER) and the purposes they may use data for (targeting,
+  measurement, personalization); unknown regions, purposes, or
+  duplicate ids are rejected.
+- **Consent gating** — a record is onboarded only when the partner is
+  registered, the purpose is allowed for that partner, the user gave
+  explicit consent for that purpose, and the user has not opted out.
+  Every rejection names its reason ("no consent record on file",
+  "no consent for purpose 'targeting'", "user opted out").
+- **Hashed identifiers** — every raw identifier is normalised and
+  SHA-256 hashed before storage or sharing; no raw email or device id
+  ever appears in an accepted record, an exchange payload, or the
+  audit log.
+- **Opt-out** — opting out removes the user from every onboarded
+  segment and blocks later onboarding; re-consenting re-allows it.
+- **Segment export** — exports apply the same minimum-cell-size gate
+  as `privacy.py`: a segment with fewer than 5 members is suppressed,
+  not published.
+- **Audit log** — every registration, consent, onboarding decision,
+  opt-out, and export is logged with a sequence number, so any
+  decision traces back to the consent record behind it.
+
+15 new tests cover consent gating, opt-out removal and re-consent,
+hashing, idempotent re-onboarding, min-cell-size suppression, and the
+audit trail. Full suite: 212 tests passing (197 before this update + 15).
+
 ## Honest limits
 
 - The API source is simulated in-process (seeded, deterministic): it
@@ -408,3 +445,7 @@ report reconciliation. Full suite: 197 tests passing.
   absolute dollars are fractions of a cent and the 10M-events/day
   figure is a linear extrapolation, not a measured run. It proves the
   pricing and recommendation logic, not a real cloud bill.
+- Partner onboarding is an in-memory model: no real partner API, no
+  encryption at rest, and GDPR/CCPA are modelled as consent/opt-out
+  rules only — not legal advice, and no Go, Scala, or real AWS service
+  is used here.

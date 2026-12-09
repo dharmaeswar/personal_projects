@@ -32,6 +32,12 @@ audio, no real provider, and no Twilio affiliation.
   (3 attempts) plus a circuit breaker: 3 consecutive failed calls open it,
   later calls fail fast, and after a 30 s cooldown one probe call decides
   whether it closes or re-opens. Counters feed `GET /v1/metrics`.
+- **Live sessions** (`session/`) — `VoiceSessionManager` owns a voice
+  session end to end: connect, sequenced segments, heartbeats, reconnection
+  that replays only unacknowledged segments, checkpointed crash recovery,
+  graceful degradation to text-only mode when the speech model is down, and
+  failover to a second region. A reconnect never loses an unacked segment and
+  never replays an acked one; after 3 missed heartbeats the session fails.
 - **Intelligence** (`GET /v1/calls/{id}/intelligence`) — transcript, sentiment
   score/label, one-line summary, topics (BILLING, COMPLAINT, SCHEDULING,
   COMPLIMENT, TECHNICAL, SUPPORT, GENERAL), WER, latency to first byte,
@@ -68,7 +74,7 @@ readiness probes on `/v1/health`, CPU/memory requests and limits).
 
 ## Tests
 
-**32 tests, all passing** (`./run_tests.sh`, run Dec 3, 2026):
+**46 tests, all passing** (`./run_tests.sh`, run Dec 9, 2026):
 
 - `SimulatedAiaasClientTest` (7) — transcription keeps most reference words,
   deterministic per call, latency in budget, positive/negative sentiment,
@@ -85,6 +91,13 @@ readiness probes on `/v1/health`, CPU/memory requests and limits).
   sample rate / phone number, idempotent replay returns 200 + header,
   404s, analyze → 202 then intelligence available, 409 before READY,
   list + health + metrics.
+- `VoiceSessionManagerTest` (14) — session starts CONNECTING on its home
+  region, connect moves it ACTIVE, segments are sequenced from 1, ack
+  advances the acknowledged position, reconnect replays only unacked
+  segments, 4 missed heartbeats fail the session, checkpoint + crash
+  recovery replays after the checkpoint only, degrade keeps the call up in
+  text-only mode and restore returns full voice, failover moves the session
+  to its second region, closed sessions reject new segments.
 
 A live smoke test of the running server (Dec 3, 2026) confirmed the full arc
 over real HTTP: health `UP`, ingest → `201`, analyze → `202`, intelligence

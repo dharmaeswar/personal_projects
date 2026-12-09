@@ -99,6 +99,18 @@ safeguard design, not a HIPAA certification.
   incomplete evidence. Exposed as `POST /prior-auth/decide` and
   `GET /prior-auth/queue`. All policies and requests are synthetic.
 
+## Database-to-deployment pipeline (Cedars-Sinai Data Scientist, Req 22287, Dec 9, 2026)
+
+The posting asks for database-to-deployment pipelines in Python/SQL, production model deployment, code testing and validation, standard scikit-learn models, and Tableau/Fabric-style visualization. The new module (`clinical_agent/model_deploy.py`, `run_model_deploy.py`) is that shape over seeded synthetic patient features:
+
+- **SQL extract** (`sql_feature_extract`) — the documented Oracle-style query that builds the feature table (age, comorbidity count, prior visits, abnormal labs, medications, days since last visit) from an EMR warehouse; here it runs over seeded data so the pipeline is testable without a database.
+- **Models** — Linear Regression (length of stay), Random Forest, SVM and Gaussian Naive Bayes (30-day readmission), plus a linear-trend time-series forecast of monthly utilization, all evaluated on a held-out split only.
+- **Deployment gate** — a model ships only when regression R² ≥ 0.30, MAE ≤ 2.0 days, classifier accuracy ≥ 0.70, F1 ≥ 0.60 and time-series MAPE ≤ 15%; otherwise the run is HELD with each failing metric named.
+- **Model card + monitoring spec** — the deployment artifact (models, metrics, gate verdict, data, seed) and a Tableau / Microsoft Fabric-style dashboard spec (accuracy, MAE, drift, forecast vs actual).
+- **Honest limits:** XGBoost is named in the posting but is NOT trained here — the library is not installed in this demo environment, and the model card lists it as a candidate, not a result. All data is synthetic; this is not healthcare employment experience.
+
+Run it with `python run_model_deploy.py` (exit code 0 only when the gate says DEPLOY).
+
 ## How it differs from the other projects in this repo
 
 - `commercial-agent-eval-harness` evaluates agents against acceptance
@@ -118,6 +130,7 @@ python run_assistant.py
 python run_assistant.py --request "Review this patient's blood pressure medication." --patient P-1002
 python run_assistant.py --request "The patient reports chest pain." --patient P-1001 --approve
 python run_assistant.py --eval
+python run_model_deploy.py
 ```
 
 ## Serve it
@@ -151,5 +164,6 @@ python -m pytest tests/ -q
   (policy retrieval, field extraction, approve/deny/pend, review queue,
   domain events) + `POST /prior-auth/decide`, `GET /prior-auth/queue`
 - `clinical_agent/api.py` — FastAPI REST layer (`/health`, `/ask`, `/kb/search`, `/eval`, `/prior-auth/decide`, `/prior-auth/queue`)
-- `run_assistant.py` — demo CLI (`--eval` runs the suite)
+- `clinical_agent/model_deploy.py` — database-to-deployment pipeline: SQL feature extract, scikit-learn models (regression, Random Forest, SVM, Naive Bayes), time-series forecast, deployment gate, model card, Tableau/Fabric monitoring spec
+- `run_model_deploy.py` — demo CLI for the deployment pipeline
 - `tests/` — pytest suite

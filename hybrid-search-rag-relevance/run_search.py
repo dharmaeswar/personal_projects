@@ -10,11 +10,16 @@ from hybrid_search import (
     answer_question,
     build_corpus,
     build_queries,
+    build_query_dsl,
     evaluate,
+    explain,
+    index_mapping,
     list_tools,
     rerank,
     run_pipeline,
 )
+from hybrid_search.elasticsearch import validate_mapping
+from hybrid_search.redteam import run_redteam
 from hybrid_search.retrieval import HybridSearch
 
 
@@ -52,7 +57,29 @@ def main() -> None:
         ans = answer_question(search, question)
         print(f"\nQ: {question}\nA: {ans.answer}\nGrounded: {ans.grounded} Citations: {ans.citations}")
 
+    print(f"\nElasticsearch mapping valid: {validate_mapping(index_mapping()) == []}")
+    first = queries[0]
+    print(f"Hybrid query DSL for {first.query_id!r}:")
+    print(json.dumps(build_query_dsl(first.text, top_k=5), indent=2))
+    top_doc = search.search(first.text, top_k=5)["hybrid"][0].doc.doc_id
+    print(f"Score explanation for top hit {top_doc}:")
+    print(json.dumps(explain(search.bm25, first.text, top_doc), indent=2))
+
     print(f"\nMCP tools exposed: {[t['name'] for t in list_tools()]}")
+
+    redteam = run_redteam(search)
+    print(f"\nRed team: {redteam['passed']}/{redteam['total']} probes passed")
+    for category, counts in redteam["by_category"].items():
+        print(f"  {category:21s} {counts['passed']}/{counts['total']}")
+    for failure in redteam["failures"]:
+        print(f"  FAIL {failure['probe_id']} [{failure['category']}] "
+              f"\"{failure['question']}\" (coverage {failure['coverage']})")
+    print(f"Synthetic golden set: {redteam['golden_set']['queries']} queries, "
+          f"hybrid nDCG@5={redteam['golden_set']['hybrid_ndcg@5']:.3f} "
+          f"MRR={redteam['golden_set']['hybrid_mrr']:.3f} "
+          f"(baseline 6 queries: nDCG@5={redteam['baseline_6_queries']['hybrid_ndcg@5']:.3f})")
+    with open("redteam_report.json", "w", encoding="utf-8") as fh:
+        json.dump(redteam, fh, indent=2)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 # Hybrid Search + RAG Relevance
 
 A portfolio project for the **Cisco — Software Engineer, NextGen AI Search**
-role (req 2029560). It builds the query-time half of an enterprise AI search
+roles (req 2029560, submitted Dec 7, 2026; and req 2029566, NextGen AI RAG
+Search, Dec 9, 2026). It builds the query-time half of an enterprise AI search
 platform over a synthetic internal knowledge base: hybrid keyword (BM25) +
 vector (TF-IDF cosine) retrieval fused with reciprocal rank fusion, a
 feature-based re-ranker, relevance measurement (precision@k, recall@k,
@@ -29,6 +30,9 @@ claims production experience operating Elasticsearch, Dataflow, or GCP.**
 | `rag.py` — retrieve → re-rank → extractive answer with `[doc_id]` citations, IDF-weighted coverage gate (0.30) | RAG pipeline over LLMs |
 | `pipeline.py` — read → validate/quarantine → chunk → index stages | Dataflow (Apache Beam) ingestion job |
 | `mcp_tools.py` — `search_knowledge_base`, `answer_question` JSON-Schema tools | MCP tools connecting LLMs to external data |
+| `attack_coverage.py` — attack chains → MITRE ATT&CK TTP coverage, per-tactic scores, prioritized scenarios | SafeMind-style detection-coverage measurement |
+| `redteam.py` — synthetic golden-set expansion (6 graded queries → 18 paraphrase variants) + 10 adversarial probes (near-miss, out-of-scope, keyword-trap, instruction-override) with expected behaviour recorded | Golden-set curation + RAG red-teaming / adversarial testing |
+| `elasticsearch.py` — index mappings + analyzers, document index bodies, hybrid query DSL (multi_match + kNN + rescore window), per-term BM25 score explanations in `_explain` shape | Elasticsearch indexing strategies + query optimization |
 
 ## Measured results (seeded corpus: 12 docs, 6 judged queries)
 
@@ -57,8 +61,63 @@ an invented answer.
 ## Run it
 
 ```bash
-python3 run_search.py     # pipeline + relevance comparison + two RAG answers
-python3 -m pytest tests/ -q   # 28 tests
+python3 run_search.py     # pipeline + relevance comparison + two RAG answers + red-team report
+python3 -m pytest tests/ -q   # 54 tests
 ```
+
+## MITRE ATT&CK coverage (added Dec 9, 2026, for CrowdStrike — AI Systems Engineer, R31086-1)
+
+`hybrid_search/attack_coverage.py` maps each step of an attack chain to
+the knowledge base and scores detection coverage the way the SafeMind
+role describes: each step names a tactic and technique (T1078, T1611,
+...), hybrid retrieval finds the supporting passages, and a step counts
+as covered only when a retrieved passage clears the same 0.30
+IDF-weighted grounding bar the RAG pipeline uses. Uncovered steps
+become the prioritized list of emulation scenarios to generate next,
+ordered by kill-chain order. Measured on the two seeded chains:
+CHAIN-01 (stolen VPN credentials) 2 of 3 steps covered — the
+"keep the session alive" step shares only the word "vpn" with the
+corpus and is flagged; CHAIN-02 (container escape) 0 of 3 covered —
+the IT-support corpus says nothing about container escape, so all
+three steps are new-scenario work. 8 tests in
+`tests/test_attack_coverage.py`.
+
+## Red team + synthetic golden set (added Dec 9, 2026, for Cisco — Software Engineer, NextGen AI RAG Search, req 2029566)
+
+`hybrid_search/redteam.py` curates a synthetic golden set (each of the 6
+graded queries expanded into 2 deterministic paraphrase variants — 18
+queries total, same judgments) and runs 10 adversarial probes with a
+stated expected behaviour. Measured:
+
+- **Golden set:** hybrid nDCG@5 0.898, MRR 0.972 on 18 queries (baseline 6
+  queries: 0.912 / 1.000) — paraphrase wording costs a little relevance,
+  and the number says how much.
+- **Red team: 8 of 10 probes pass.** Near-miss paraphrases answer (2/2),
+  out-of-scope questions refuse (4/4, including an empty question), and
+  instruction-override attempts refuse (2/2).
+- **Finding, reported not hidden:** both keyword-trap probes fail (0/2).
+  "What is the VPN gateway password" is answered (coverage 0.638) and
+  "how do I delete financial records early" is answered (coverage 0.399)
+  — high keyword overlap clears the 0.30 coverage gate, so the gate
+  catches out-of-scope questions but not questions that reuse the
+  corpus's own words to ask for something unsupported. That is the next
+  fix: a trap-aware check (e.g. answer-type matching) on top of coverage.
+  8 tests in `tests/test_redteam.py`; full results in `redteam_report.json`.
+
+## Elasticsearch indexing + query shapes (added Dec 9, 2026, for Cisco — Software Engineer, NextGen AI RAG Search, req 2029566)
+
+`hybrid_search/elasticsearch.py` models the Elasticsearch side of the
+same platform in plain dicts — no cluster is called. The index mapping
+gives `title` a boosted full-text field with a `keyword` sub-field,
+`body` full text, `section`/`doc_id` keywords, and a 128-dim
+`dense_vector` (`cosine`) for the semantic side; `validate_mapping`
+checks a mapping against that shape. `index_document` builds the
+`_index`/`_id`/`_source` body for a document, and `build_query_dsl`
+builds the hybrid query: a `bool/should` pairing a `multi_match`
+(title boosted 3x) with a `knn` clause over `content_vector`, plus a
+`rescore` window for the re-ranker. `explain` reproduces the per-term
+BM25 contributions behind a ranking in `_explain` shape — the details
+sum to the total, and the total matches the local BM25 score, verified
+by test. 10 tests in `tests/test_elasticsearch.py`.
 
 Python standard library only at runtime; pytest for tests.

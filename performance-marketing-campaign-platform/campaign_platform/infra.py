@@ -34,6 +34,12 @@ def terraform_config(env: str, region: str = "us-east-1") -> dict:
                            "glue_version": "4.0", "worker_type": "G.1X",
                            "number_of_workers": 5 if env == "prod" else 2},
             },
+            "aws_lambda_function": {
+                "delivery_trigger": {"function_name": f"{prefix}-delivery-trigger",
+                                     "handler": "campaign_platform.lambda_handler.lambda_handler",
+                                     "runtime": "python3.12", "timeout": 60,
+                                     "memory_size": 256 if env == "prod" else 128},
+            },
             "databricks_workspace": {
                 "main": {"name": f"{prefix}-workspace",
                          "sku": "premium" if env == "prod" else "standard"},

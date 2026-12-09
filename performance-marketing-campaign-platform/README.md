@@ -69,12 +69,36 @@ This project fixes that with one pipeline:
   workspace, Snowflake external stage) generated from one environment
   definition; staging and prod differ only by variables.
 
+## AWS trigger: S3 -> Lambda -> Glue
+
+Added for the Northwestern Mutual Associate Software Engineer role
+(JR-46340, Milwaukee, Dec 9, 2026), whose stack is Java, Databricks,
+SQL, and AWS (S3, Lambda, Glue) for marketing-campaign data:
+
+- **Lambda** (`campaign_platform/lambda_handler.py`) — an S3 ObjectCreated
+  event on the bronze bucket fires the function; it parses the
+  `<platform>/YYYY-MM-DD/delivery.csv` key, validates the file's rows
+  against that platform's schema contract, and only starts the Glue
+  ingest job when the file is clean. A dirty file is quarantined with a
+  reason and no Glue run starts, so bad delivery data fails fast and
+  cheap instead of landing in silver.
+- **Glue** (`infra.py`) — the Terraform generator already provisions the
+  `aws_glue_job` ingest job (Glue 4.0, G.1X workers); the Lambda hands it
+  `--S3_INPUT`, `--PLATFORM`, and `--RUN_DATE`. The generator now also
+  provisions the `aws_lambda_function` delivery trigger itself.
+- **Databricks** — the pandas steps name the Spark operation each one
+  mirrors, so the same logic maps one-to-one onto a real PySpark job on
+  Databricks; the Terraform generator provisions the workspace too.
+
+Runs locally with plain dicts (no boto3, no AWS account); the Lambda
+handler is covered by 5 of the 30 pytest tests.
+
 ## How to run
 
 ```bash
 pip install -r requirements.txt
 python run_pipeline.py            # writes output/report.md + report.json
-python -m pytest -q               # 25 tests
+python -m pytest -q               # 30 tests
 ```
 
 ## Results (seeded run — `python run_pipeline.py`)
@@ -101,6 +125,7 @@ campaign_platform/
   ai_assist.py      LLM-assist draft summary + evaluator + human gate
   orchestration.py  Airflow-style DAG with retries
   infra.py          Terraform config generator (AWS/Databricks/Snowflake)
+  lambda_handler.py S3-triggered Lambda: contract check, then Glue start
 run_pipeline.py     end-to-end run + report
-tests/              25 pytest tests
+tests/              30 pytest tests
 ```

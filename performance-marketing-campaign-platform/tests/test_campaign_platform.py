@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from campaign_platform import ai_assist, ingest, orchestration, pacing, planning, quality, warehouse
+from campaign_platform import ai_assist, ingest, lambda_handler, orchestration, pacing, planning, quality, warehouse
 from campaign_platform.infra import render_main_tf, terraform_config
 
 CAMPAIGNS = [
@@ -297,8 +297,77 @@ def test_terraform_config_and_render():
     config = terraform_config("prod")
     assert config["resource"]["aws_glue_job"]["ingest"]["number_of_workers"] == 5
     assert config["resource"]["databricks_workspace"]["main"]["sku"] == "premium"
+    assert config["resource"]["aws_lambda_function"]["delivery_trigger"]["runtime"] == "python3.12"
     hcl = render_main_tf(config)
     assert 'resource "aws_s3_bucket" "bronze"' in hcl
     assert 'resource "databricks_workspace" "main"' in hcl
+    assert 'resource "aws_lambda_function" "delivery_trigger"' in hcl
     with pytest.raises(ValueError):
         terraform_config("qa")
+
+
+# --- lambda trigger (S3 -> contract check -> Glue) ---
+
+def _s3_event(platform: str = "meta") -> dict:
+    return {"Records": [{"s3": {"bucket": {"name": "perf-marketing-prod-bronze"},
+                                "object": {"key": f"{platform}/2026-10-02/delivery.csv"}}}]}
+
+
+def _clean_rows() -> list[dict]:
+    return [{"campaign_id": "cmp_prada2_social", "date": "2026-10-02", "impressions": 1000,
+             "clicks": 40, "spend": 120.0, "actions": 3}]
+
+
+def test_parse_s3_event_extracts_platform_and_date():
+    loc = lambda_handler.parse_s3_event(_s3_event())
+    assert loc == {"bucket": "perf-marketing-prod-bronze",
+                   "key": "meta/2026-10-02/delivery.csv",
+                   "platform": "meta", "date": "2026-10-02"}
+
+
+def test_parse_s3_event_rejects_bad_events():
+    with pytest.raises(ValueError):
+        lambda_handler.parse_s3_event({})
+    with pytest.raises(ValueError):
+        lambda_handler.parse_s3_event({"Records": []})
+    with pytest.raises(ValueError):
+        lambda_handler.parse_s3_event(_s3_event("unknown_platform"))
+    with pytest.raises(ValueError):
+        lambda_handler.parse_s3_event(
+            {"Records": [{"s3": {"bucket": {"name": "b"}, "object": {"key": "flat.csv"}}}]})
+    with pytest.raises(ValueError):
+        lambda_handler.parse_s3_event(
+            {"Records": [{"s3": {"bucket": {"name": ""}, "object": {"key": "meta/2026-10-02/d.csv"}}}]})
+
+
+def test_clean_file_starts_glue_job():
+    result = lambda_handler.handle_delivery_file(_s3_event(), _clean_rows())
+    assert result["accepted_rows"] == 1
+    assert result["quarantined_rows"] == 0
+    assert result["glue_started"] is True
+    args = result["glue_job"]["Arguments"]
+    assert args["--S3_INPUT"] == "s3://perf-marketing-prod-bronze/meta/2026-10-02/delivery.csv"
+    assert args["--PLATFORM"] == "meta"
+    assert args["--RUN_DATE"] == "2026-10-02"
+
+
+def test_dirty_file_quarantines_and_skips_glue():
+    rows = _clean_rows() + [{"campaign_id": "cmp_prada2_social", "date": "2026-10-02",
+                             "impressions": 10, "clicks": 40, "spend": 5.0, "actions": 0}]
+    result = lambda_handler.handle_delivery_file(_s3_event(), rows)
+    assert result["accepted_rows"] == 1
+    assert result["quarantined_rows"] == 1
+    assert result["glue_started"] is False
+    assert "glue_job" not in result
+    assert "clicks exceed impressions" in result["quarantine"][0]["_quarantine_reason"]
+
+
+def test_lambda_handler_status_codes():
+    ok = lambda_handler.lambda_handler(_s3_event(), rows=_clean_rows())
+    assert ok["statusCode"] == 200
+    bad = lambda_handler.lambda_handler(
+        _s3_event(), rows=[{"campaign_id": "cmp_prada2_social", "date": "2026-10-02",
+                            "impressions": -1, "clicks": 0, "spend": 1.0, "actions": 0}])
+    assert bad["statusCode"] == 422
+    with pytest.raises(ValueError):
+        lambda_handler.lambda_handler(_s3_event())

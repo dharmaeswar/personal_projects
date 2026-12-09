@@ -1,15 +1,18 @@
 """Command line for the Developer Experience Portal demo.
 
 Commands: catalog-add, catalog-list, template-scaffold, plugin-register,
-gate-evaluate, slo-check. Reads and writes JSON; exit 0 on success,
-1 on a failed gate or SLO, 2 on bad input. All data is synthetic.
+gate-evaluate, slo-check, api-register, mfe-register. Reads and writes
+JSON; exit 0 on success, 1 on a failed gate, SLO or MFE compat check,
+2 on bad input. All data is synthetic.
 """
 
 import argparse
 import json
 import sys
 
+from devex_portal.api_catalog import ApiCatalog, fetch_plan
 from devex_portal.catalog import ServiceCatalog
+from devex_portal.micro_frontends import MfeRegistry, PortalShell
 from devex_portal.pipelines import PipelineRun, QualityGate
 from devex_portal.slo import SloChecker, load_test_summary
 from devex_portal.templates import PluginRegistry, scaffold
@@ -55,6 +58,15 @@ def build_parser():
     slo.add_argument("--error-rate-pct", type=float, required=True)
     slo.add_argument("--p95-target-ms", type=float, default=250)
     slo.add_argument("--error-target-pct", type=float, default=1.0)
+
+    api = sub.add_parser("api-register", help="register one API endpoint")
+    api.add_argument("--file", required=True, help="JSON file with one endpoint")
+
+    mfe = sub.add_parser("mfe-register", help="register one micro-frontend")
+    mfe.add_argument("--file", required=True, help="JSON file with one MFE")
+    mfe.add_argument("--shell-version", required=True)
+    mfe.add_argument("--shared-dep", action="append", default=[],
+                     help="dep=version pinned by the shell, repeatable")
     return parser
 
 
@@ -102,6 +114,24 @@ def main(argv=None):
                 args.p95_target_ms, args.error_target_pct).check(
                     args.p95_ms, args.error_rate_pct)
             return _emit(result, 0 if result["verdict"] == "PASS" else 1)
+        if args.command == "api-register":
+            catalog = ApiCatalog()
+            endpoint = catalog.register(_load_json_file(args.file))
+            return _emit({"registered": endpoint,
+                          "fetch_plan": fetch_plan(endpoint)})
+        if args.command == "mfe-register":
+            registry = MfeRegistry()
+            mfe = registry.register(_load_json_file(args.file))
+            pinned = {}
+            for item in args.shared_dep:
+                key, _, value = item.partition("=")
+                if not key or not value:
+                    raise ValueError("shared deps look like dep=version, got: %r" % item)
+                pinned[key] = value
+            shell = PortalShell(args.shell_version, pinned)
+            problems = shell.check_mfe(mfe)
+            return _emit({"registered": mfe, "compatible": not problems,
+                          "problems": problems}, 0 if not problems else 1)
     except (ValueError, KeyError, OSError, json.JSONDecodeError) as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 2

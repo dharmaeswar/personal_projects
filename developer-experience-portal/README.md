@@ -33,8 +33,28 @@ company's platform, real services, or real incidents.
   checked against per-service targets, plus a load-test summary with an
   SLA verdict (throughput, p95, error percentage).
 - **CLI** (`devex_portal/cli.py`) — `catalog-add`, `catalog-list`,
-  `template-scaffold`, `plugin-register`, `gate-evaluate`, `slo-check`.
-  JSON in, JSON out; exit 0 pass, 1 failed gate/SLO, 2 bad input.
+  `template-scaffold`, `plugin-register`, `gate-evaluate`, `slo-check`,
+  `api-register`, `mfe-register`.
+  JSON in, JSON out; exit 0 pass, 1 failed gate/SLO/MFE-compat, 2 bad input.
+
+## Workday update (Dec 9, 2026)
+
+Updated for the Workday Software Development Engineer, Developer Platform
+role (Req JR-0107838): two new modules cover the UI Platform side of the
+JD — the front-end surfaces and developer tooling of the Workday Developer
+Portal. `devex_portal/api_catalog.py` adds the portal's API catalog:
+REST and GraphQL endpoint registration with version and auth scheme
+(OAuth 2.0 client credentials, OIDC, API key), backward-compatibility
+checks that flag removed required fields and auth-scheme changes, and
+client-side fetch plans (auth step, cache key, loading/error/empty/ready
+states) with an HTTP error classifier (401 refresh, 429 retry-after,
+5xx retry with backoff, 4xx fail). `devex_portal/micro_frontends.py`
+adds the micro-frontend registry: route-prefix registration with overlap
+rejection, shell-version ranges, and singleton shared-dependency checks
+(React, React DOM and the design system must match the shell's pinned
+versions exactly). `run_demo.py` now demonstrates both, the CLI gains
+`api-register` and `mfe-register`, and `tests/test_api_catalog.py` and
+`tests/test_micro_frontends.py` add 35 tests.
 
 ## CrowdStrike update (Dec 9, 2026)
 
@@ -82,9 +102,12 @@ vs 1.0% target → PASS).
 
 ## Tests
 
-77 pytest tests pass: catalog validation and lookup, template rendering
+112 pytest tests pass: catalog validation and lookup, template rendering
 and input errors, plugin version ranges, gate rules (failed tests,
 coverage floor, critical vulns, exact-boundary cases), SLO breaches,
 CLI exit codes for pass, fail and bad input, plus 21 golden-path tests
 (GitLab CI templates, Helm values, supply-chain gate, observability
-defaults, rollout risk).
+defaults, rollout risk), 19 API-catalog tests (endpoint validation,
+versioning and backward-compat rules, error classification, fetch plans)
+and 16 micro-frontend tests (route overlap, shell version ranges,
+singleton shared-dependency matching).

@@ -1,0 +1,164 @@
+{
+  "by_category": {
+    "config": 1,
+    "flaky": 2,
+    "unknown": 1
+  },
+  "exit_code": 2,
+  "failed": 4,
+  "failures": [
+    {
+      "category": "unknown",
+      "prompt": "You are triaging a CI test failure. Use ONLY the retrieved known-fix documents below. If none matches, say so.\n\nFailing test: test_checkout_price_empty_cache (suite: checkout)\nError: NullPointerException in checkout pricing after cache miss\n\nRetrieved known fixes:\n- [KF-001] (score 0.558) Null check after cache miss in checkout pricing\n  NullPointerException in checkout pricing after a cache miss. Root cause: the price lookup returns None on a cold cache and the caller dereferences it without a guard. Fix: add a null guard and fall back to the database price, then warm the cache. Test: checkout pricing with an empty cache.\n- [KF-007] (score 0.128) Dependency version drift breaks the PDF renderer\n  PDF renderer tests fail after a minor version bump of the rendering library. Root cause: the library changed its default font metrics in a minor release and the lockfile was not pinned. Fix: pin the library version, regenerate golden files, and add a version guard. Test: PDF rendering golden-file comparison.\n- [KF-005] (score 0.127) Timezone-dependent date assertion fails after midnight UTC\n  Date assertion fails only on runs after midnight UTC. Root cause: the test builds the expected date from local time while the service uses UTC. Fix: construct both dates in UTC and freeze the clock in the test. Test: date boundary around midnight UTC.\n\nWrite a triage note: likely cause, category, and the fix to try first, citing the document id for each claim.",
+      "recommendations": [
+        {
+          "doc_id": "KF-001",
+          "fix": "add a null guard and fall back to the database price, then warm the cache",
+          "score": 0.558,
+          "title": "Null check after cache miss in checkout pricing"
+        },
+        {
+          "doc_id": "KF-007",
+          "fix": "pin the library version, regenerate golden files, and add a version guard",
+          "score": 0.128,
+          "title": "Dependency version drift breaks the PDF renderer"
+        },
+        {
+          "doc_id": "KF-005",
+          "fix": "construct both dates in UTC and freeze the clock in the test",
+          "score": 0.127,
+          "title": "Timezone-dependent date assertion fails after midnight UTC"
+        }
+      ],
+      "retrieved_doc_ids": [
+        "KF-001",
+        "KF-007",
+        "KF-005"
+      ],
+      "status": "fail",
+      "suite": "checkout",
+      "summary": "Most similar known issue is KF-001 (Null check after cache miss in checkout pricing, score 0.558): add a null guard and fall back to the database price, then warm the cache",
+      "test": "test_checkout_price_empty_cache"
+    },
+    {
+      "category": "flaky",
+      "prompt": "You are triaging a CI test failure. Use ONLY the retrieved known-fix documents below. If none matches, say so.\n\nFailing test: test_payment_retry_sandbox (suite: payments)\nError: Timeout waiting for sandbox gateway response\n\nRetrieved known fixes:\n- [KF-002] (score 0.204) Flaky payment retry caused by fixed sleep instead of backoff\n  Payment retry test fails intermittently with a timeout. Root cause: the test sleeps a fixed 200ms and the sandbox gateway sometimes answers slower. Fix: replace the fixed sleep with exponential backoff and a 5 second deadline, and retry on timeout only. Test: payment retry against the sandbox gateway.\n\nWrite a triage note: likely cause, category, and the fix to try first, citing the document id for each claim.",
+      "recommendations": [
+        {
+          "doc_id": "KF-002",
+          "fix": "replace the fixed sleep with exponential backoff and a 5 second deadline, and retry on timeout only",
+          "score": 0.204,
+          "title": "Flaky payment retry caused by fixed sleep instead of backoff"
+        }
+      ],
+      "retrieved_doc_ids": [
+        "KF-002"
+      ],
+      "status": "fail",
+      "suite": "payments",
+      "summary": "Most similar known issue is KF-002 (Flaky payment retry caused by fixed sleep instead of backoff, score 0.204): replace the fixed sleep with exponential backoff and a 5 second deadline, and retry on timeout only",
+      "test": "test_payment_retry_sandbox"
+    },
+    {
+      "category": "flaky",
+      "prompt": "You are triaging a CI test failure. Use ONLY the retrieved known-fix documents below. If none matches, say so.\n\nFailing test: test_parallel_suite_pool (suite: data)\nError: Connection pool timeout: no connection available after 30s\n\nRetrieved known fixes:\n- [KF-003] (score 0.336) Database connection pool exhausted under parallel tests\n  Connection refused and pool timeout errors when the suite runs in parallel. Root cause: each test class opens its own pool and the database caps connections at 20. Fix: share one pool per worker, cap parallelism at 4, and close connections in teardown. Test: parallel suite run with the connection pool.\n\nWrite a triage note: likely cause, category, and the fix to try first, citing the document id for each claim.",
+      "recommendations": [
+        {
+          "doc_id": "KF-003",
+          "fix": "share one pool per worker, cap parallelism at 4, and close connections in teardown",
+          "score": 0.336,
+          "title": "Database connection pool exhausted under parallel tests"
+        }
+      ],
+      "retrieved_doc_ids": [
+        "KF-003"
+      ],
+      "status": "fail",
+      "suite": "data",
+      "summary": "Most similar known issue is KF-003 (Database connection pool exhausted under parallel tests, score 0.336): share one pool per worker, cap parallelism at 4, and close connections in teardown",
+      "test": "test_parallel_suite_pool"
+    },
+    {
+      "category": "config",
+      "prompt": "You are triaging a CI test failure. Use ONLY the retrieved known-fix documents below. If none matches, say so.\n\nFailing test: test_search_startup_ci (suite: search)\nError: Missing environment variable SEARCH_API_KEY\n\nRetrieved known fixes:\n- [KF-006] (score 0.363) Missing environment variable in CI for the search service\n  Search service tests fail in CI with missing environment variable SEARCH_API_KEY. Root cause: the variable is set locally but never added to the CI secrets. Fix: add SEARCH_API_KEY to CI secrets and fail fast with a named error when it is absent. Test: search service startup in CI.\n\nWrite a triage note: likely cause, category, and the fix to try first, citing the document id for each claim.",
+      "recommendations": [
+        {
+          "doc_id": "KF-006",
+          "fix": "add SEARCH_API_KEY to CI secrets and fail fast with a named error when it is absent",
+          "score": 0.363,
+          "title": "Missing environment variable in CI for the search service"
+        }
+      ],
+      "retrieved_doc_ids": [
+        "KF-006"
+      ],
+      "status": "fail",
+      "suite": "search",
+      "summary": "Most similar known issue is KF-006 (Missing environment variable in CI for the search service, score 0.363): add SEARCH_API_KEY to CI secrets and fail fast with a named error when it is absent",
+      "test": "test_search_startup_ci"
+    }
+  ],
+  "flake_report": [
+    {
+      "fails": 3,
+      "flake_rate": 0.5,
+      "flaky": true,
+      "passes": 3,
+      "runs": 6,
+      "test": "test_parallel_suite_pool"
+    },
+    {
+      "fails": 3,
+      "flake_rate": 0.5,
+      "flaky": true,
+      "passes": 3,
+      "runs": 6,
+      "test": "test_payment_retry_sandbox"
+    },
+    {
+      "fails": 1,
+      "flake_rate": 0.167,
+      "flaky": false,
+      "passes": 5,
+      "runs": 6,
+      "test": "test_date_boundary_utc"
+    },
+    {
+      "fails": 6,
+      "flake_rate": 0.0,
+      "flaky": false,
+      "passes": 0,
+      "runs": 6,
+      "test": "test_checkout_price_empty_cache"
+    },
+    {
+      "fails": 6,
+      "flake_rate": 0.0,
+      "flaky": false,
+      "passes": 0,
+      "runs": 6,
+      "test": "test_search_startup_ci"
+    }
+  ],
+  "flaky_tests": [
+    {
+      "fails": 3,
+      "flake_rate": 0.5,
+      "flaky": true,
+      "passes": 3,
+      "runs": 6,
+      "test": "test_parallel_suite_pool"
+    },
+    {
+      "fails": 3,
+      "flake_rate": 0.5,
+      "flaky": true,
+      "passes": 3,
+      "runs": 6,
+      "test": "test_payment_retry_sandbox"
+    }
+  ],
+  "passed": 1,
+  "total": 5,
+  "verdict": "block"
+}

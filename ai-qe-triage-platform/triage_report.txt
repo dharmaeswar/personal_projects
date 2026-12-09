@@ -1,0 +1,19 @@
+QE TRIAGE GATE — verdict: BLOCK (exit 2)
+Tests: 5 total, 1 passed, 4 failed
+Failures by category: config=1, flaky=2, unknown=1
+
+- test_checkout_price_empty_cache [unknown]
+  Most similar known issue is KF-001 (Null check after cache miss in checkout pricing, score 0.558): add a null guard and fall back to the database price, then warm the cache
+
+- test_payment_retry_sandbox [flaky]
+  Most similar known issue is KF-002 (Flaky payment retry caused by fixed sleep instead of backoff, score 0.204): replace the fixed sleep with exponential backoff and a 5 second deadline, and retry on timeout only
+
+- test_parallel_suite_pool [flaky]
+  Most similar known issue is KF-003 (Database connection pool exhausted under parallel tests, score 0.336): share one pool per worker, cap parallelism at 4, and close connections in teardown
+
+- test_search_startup_ci [config]
+  Most similar known issue is KF-006 (Missing environment variable in CI for the search service, score 0.363): add SEARCH_API_KEY to CI secrets and fail fast with a named error when it is absent
+
+Flaky tests (pass and fail across runs):
+- test_parallel_suite_pool: flake rate 0.5 (3 fails / 6 runs)
+- test_payment_retry_sandbox: flake rate 0.5 (3 fails / 6 runs)

@@ -18,6 +18,17 @@ added for the Aflac Software Engineer III role (Job 8854, Nov 28, 2026): the JD
 names Spring Actuator and paginated collections with `isEmpty()` vs. `size() > 0`
 as explicit practices, so both are implemented here with tests.
 
+The dispensing-order module (`pharmacy/`, `POST /api/dispensing-orders`) was
+added for the Cardinal Health Engineer, Application Development and Maintenance
+role (Req 20192095, Dec 9, 2026): it models extracting one legacy
+pharmacy-platform function into a cloud-native Spring Boot microservice — a
+dispensing order moves RECEIVED -> PREPARED -> QA_RELEASED -> DISPATCHED, can
+be CANCELLED from RECEIVED or PREPARED only, replays an idempotency key instead
+of creating a duplicate order, and writes an append-only event per transition
+in the same step. Orders carry only a de-identified reference, never a patient
+name, and all data is synthetic demo data; nothing here describes a real
+Cardinal Health or Nuclear Pharmacy system.
+
 All data is synthetic demo data. There is no Bank of America affiliation, no real
 account data, and no production system behind this service.
 
@@ -51,6 +62,11 @@ account data, and no production system behind this service.
 | POST | `/api/accounts/{id}/transfer` | `{"toAccountId","amount","idempotencyKey?"}` | source account |
 | GET | `/api/accounts/{id}/transactions` | — | transaction history |
 | GET | `/api/accounts/{id}/transactions/paged?page=0&size=20` | — | one page: `{content, page, size, totalElements, totalPages}`; size 1–100 |
+| POST | `/api/dispensing-orders` | `{"orderReference","drugName","doseActivityMbq","quantity","destinationSite","idempotencyKey?"}` | order, status RECEIVED |
+| GET | `/api/dispensing-orders/{id}` | — | order, or 404 |
+| GET | `/api/dispensing-orders?status=PREPARED` | — | orders, optionally filtered by status |
+| POST | `/api/dispensing-orders/{id}/advance` | `{"toStatus":"PREPARED\|QA_RELEASED\|DISPATCHED\|CANCELLED"}` | order at the new status, or 400 |
+| GET | `/api/dispensing-orders/{id}/events` | — | the order's events in write order |
 
 Error responses share one shape: `{"status","error","details","timestamp"}`.
 
@@ -213,6 +229,52 @@ a digital-asset lifecycle on top of the account service — `POST
 | GET | `/api/digital-assets/events?correlationId=...` | — | outbox events in write order, or one movement's replay |
 | POST | `/api/digital-assets/reconcile` | `[{"correlationId","amount","status"}]` | `{matched, missingInProvider, missingLocally, amountMismatches, duplicateCorrelationIds, clean}` |
 
+## Field Rewards: advisor points, tiers & batch accrual (Northwestern Mutual Software Engineer II, JR-46456, Milwaukee WI, Dec 9, 2026)
+
+Added for the Northwestern Mutual Software Engineer II role (Field Rewards
+technology portfolio, JR-46456): a rewards-points service on top of the
+account platform — `POST /api/rewards/accounts`, `POST
+/api/rewards/accounts/{id}/earn`, `POST /api/rewards/accounts/{id}/redeem`,
+`GET /api/rewards/accounts/{id}`, `GET /api/rewards/accounts/{id}/activities`,
+`GET /api/rewards/accounts/{id}/events`, `POST /api/rewards/batch-accrual`
+(`rewards/RewardService`, `rewards/RewardAccount`, `rewards/RewardActivity`,
+`rewards/RewardEvent`).
+
+- An advisor's rewards account starts at 0 points, BRONZE tier. Tiers are
+  derived from the balance: BRONZE below 1,000, SILVER from 1,000 to 4,999,
+  GOLD at 5,000 and above. Points are whole numbers, never money.
+- Earn and redeem amounts must be positive. Replaying an idempotency key
+  returns the original activity instead of moving points twice.
+- A redeem past the balance is recorded as DECLINED with reason
+  `INSUFFICIENT_POINTS` — a decline is a business outcome, not an error —
+  and leaves the balance untouched; the decline stays visible in the
+  account's activity history and event log.
+- Batch accrual (`POST /api/rewards/batch-accrual`) applies a list of earn
+  entries in one call — the JD's batch-processing and data-movement work. A
+  bad entry never fails the batch: an unknown account is quarantined as
+  `UNKNOWN_ACCOUNT`, non-positive points as `INVALID_POINTS`, and the report
+  reconciles (applied + quarantined equals entries received, and
+  `totalPointsApplied` equals the points actually added). A duplicate
+  idempotency key inside a batch replays the original accrual instead of
+  applying points twice.
+- Every activity writes an append-only event in the same step, keyed by
+  account id so one account's events replay in write order for
+  root-cause analysis. Advisor references are de-identified strings; no
+  real advisor, client, or rewards data is used, and nothing here claims a
+  Northwestern Mutual affiliation or a live rewards system. Storage is
+  in-memory; SQL persistence is a stated gap, not a claim — SQL work in the
+  resume comes from the LSEG and Community Dreams Foundation roles.
+
+| Method | Endpoint | Body | Result |
+|---|---|---|---|
+| POST | `/api/rewards/accounts` | `{"advisorReference"}` | account, 0 points, BRONZE |
+| GET | `/api/rewards/accounts/{id}` | — | account with balance and tier, or 404 |
+| POST | `/api/rewards/accounts/{id}/earn` | `{"points","source","idempotencyKey?"}` | activity `APPLIED` |
+| POST | `/api/rewards/accounts/{id}/redeem` | `{"points","source","idempotencyKey?"}` | activity `APPLIED`, or `DECLINED` with reason `INSUFFICIENT_POINTS` |
+| GET | `/api/rewards/accounts/{id}/activities` | — | the account's activities in write order |
+| GET | `/api/rewards/accounts/{id}/events` | — | the account's events in write order |
+| POST | `/api/rewards/batch-accrual` | `{"entries":[{"accountId","points","source","idempotencyKey?"}]}` | `{entriesReceived, applied, quarantined, totalPointsApplied, clean, quarantinedEntries}` |
+
 ## Legacy migration & Kafka-style event consumption (CVS Health Senior Software Development Engineer, R0970733, Remote CA, Dec 8, 2026)
 
 Added for the CVS Health Senior Software Development Engineer role (R0970733):
@@ -294,7 +356,7 @@ curl -X POST localhost:8080/api/accounts \
 
 ## Tests
 
-`mvn test` — 109 tests, all passing:
+`mvn test` — 141 tests, all passing:
 
 - `AccountServiceTest` (14 tests): opening-balance rules, deposit/withdraw, overdraft
   rejection with unchanged balance, exact-balance withdrawal, transfer legs and
@@ -349,6 +411,30 @@ curl -X POST localhost:8080/api/accounts \
   accounts stored with the right balances, consumer offsets advancing per key,
   v1 event upgrade with duplicate delivery skipped, and unknown schema versions
   dead-lettered with the version named.
+- `DispensingOrderServiceTest` (10 tests): order starts RECEIVED, full lifecycle
+  to DISPATCHED, stage-skipping and dispatch-before-QA-release rejected with the
+  order unchanged, cancel allowed from RECEIVED or PREPARED only, DISPATCHED is
+  terminal, idempotent replay creates one order, unknown orders raise not-found,
+  events record every transition in order with the order id as partition key,
+  and list filters by status.
+- `DispensingOrderControllerTest` (6 tests, MockMvc): create then advance through
+  the full lifecycle over HTTP, illegal transition returns 400 with the order
+  unchanged, unknown order returns 404, five validation errors return 400, the
+  events endpoint grows with transitions, and idempotent replay over HTTP returns
+  the same order id.
+- `RewardServiceTest` (11 tests): new account starts at 0 BRONZE, earn moves the
+  tier to SILVER at 1,000 and GOLD at 5,000, idempotent earn replay moves points
+  once, redeem reduces the balance, redeem past the balance is declined with
+  reason INSUFFICIENT_POINTS and the balance untouched, non-positive points
+  rejected, unknown account raises not-found, batch accrual applies all entries
+  with totals reconciling, batch accrual quarantines unknown accounts and bad
+  points with reasons named and counts reconciling, and events replay in write
+  order with the account id as partition key.
+- `RewardControllerTest` (5 tests, MockMvc): earn-then-redeem over HTTP with tier
+  checks, redeem past the balance returns DECLINED with reason
+  INSUFFICIENT_POINTS and the balance unchanged, unknown account returns 404,
+  batch accrual over HTTP applies one entry and quarantines two with totals
+  reconciling, and a zero-points earn returns 400 with one validation error.
 
 ## CI / quality
 
@@ -376,7 +462,10 @@ src/main/java/com/dharma/banking/
   dto/         CreateAccountRequest, MoneyRequest, TransferRequest,
                AccountResponse, TransactionResponse, ErrorResponse,
                AuthorizePaymentRequest, PaymentResponse,
-               AddCartItemRequest, CheckoutRequest, CartResponse, OrderResponse
+               AddCartItemRequest, CheckoutRequest, CartResponse, OrderResponse,
+               CreateDispensingOrderRequest, AdvanceOrderRequest, DispensingOrderResponse,
+               CreateRewardAccountRequest, RewardPointsRequest, RewardAccountResponse,
+               RewardActivityResponse, BatchAccrualRequest, BatchAccrualReport
   repository/  AccountRepository (interface) + InMemoryAccountRepository
   service/     AccountService + AccountNotFoundException + InsufficientFundsException
                + PaymentService (authorize / capture / void, idempotency, outbox, switch metrics,
@@ -388,6 +477,15 @@ src/main/java/com/dharma/banking/
                DigitalAssetTransferRequest, BurnRequest, ProviderStatementEntry,
                ReconciliationReport, DigitalAssetResponse, DigitalAssetService
                (mint / transfer / burn, idempotency, correlation, reconciliation)
+  migration/   AccountMigrationService, LegacyAccountRecord, MigrationEvent,
+               MigrationReport, MigrationEventConsumer
+               (legacy extract migration, quarantine, reconciliation, versioned events)
+  pharmacy/    DispensingOrder, DispensingOrderEvent, DispensingOrderService,
+               DispensingOrderController, DispensingOrderNotFoundException
+  rewards/     RewardAccount, RewardActivity, RewardEvent, RewardService,
+               RewardController, RewardAccountNotFoundException
+               (earn / redeem with tiers, idempotency, declined redeems,
+               batch accrual with quarantine + reconciliation, event replay)
   switching/   SwitchRouter (BIN-based network routing, PAN masking)
   exception/   GlobalExceptionHandler (one error shape for every failure)
   gateway/     RequestContextFilter, RateLimitFilter, RateLimiter, RequestMetrics,
@@ -400,4 +498,7 @@ src/test/java/com/dharma/banking/
   digitalassets/DigitalAssetServiceTest.java  digitalassets/DigitalAssetControllerTest.java
   switching/SwitchRouterTest.java
   gateway/RateLimiterTest.java  gateway/GatewayFiltersTest.java
+  pharmacy/DispensingOrderServiceTest.java  pharmacy/DispensingOrderControllerTest.java
+  migration/AccountMigrationServiceTest.java
+  rewards/RewardServiceTest.java  rewards/RewardControllerTest.java
 ```

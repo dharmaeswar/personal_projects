@@ -1,6 +1,8 @@
 package com.dharma.banking.exception;
 
 import com.dharma.banking.dto.ErrorResponse;
+import com.dharma.banking.pharmacy.DispensingOrderNotFoundException;
+import com.dharma.banking.rewards.RewardAccountNotFoundException;
 import com.dharma.banking.service.AccountNotFoundException;
 import com.dharma.banking.service.InsufficientFundsException;
 import java.util.List;
@@ -18,6 +20,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> notFound(AccountNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, "Account not found", List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(DispensingOrderNotFoundException.class)
+    public ResponseEntity<ErrorResponse> dispensingOrderNotFound(DispensingOrderNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Dispensing order not found", List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(RewardAccountNotFoundException.class)
+    public ResponseEntity<ErrorResponse> rewardAccountNotFound(RewardAccountNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Rewards account not found", List.of(ex.getMessage())));
     }
 
     @ExceptionHandler(InsufficientFundsException.class)

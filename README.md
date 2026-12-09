@@ -1,188 +1,100 @@
-# Enterprise AI Agent Platform
+# GTM Revenue Analytics Warehouse
 
-Role project for **BlackRock — Applied AI Engineer, Software Engineering,
-Associate (Req R267006)**: a next-generation enterprise AI agent platform
-that lets teams create, test, deploy and operate intelligent agents at
-scale — the platform the posting's team is building. It covers the
-posting's core surface: full-stack agent lifecycle, agent execution, tool
-integration, context and memory, multi-agent orchestration, secure
-scalable APIs, durable workflow orchestration, and reusable connectors to
-enterprise data, documents, databases and applications.
+A portfolio project for the **Together AI — GTM Data Analytics Engineer**
+(Greenhouse 5309022007) application. It builds the data foundation the
+posting describes: Salesforce opportunities, HubSpot contacts, Amplitude
+product-usage events and billing invoices become a governed, dashboard-ready
+warehouse in Snowflake style — with dbt-style models, dimensional modeling,
+data-quality checks and one governed definition per metric.
 
-All data is synthetic and seeded. No network calls, no live LLM calls, no
-credentials. The agents are deterministic rule-based policies, so every
-run is reproducible offline; a live LLM plugs into the same orchestrator
-step interfaces. Standard library only, plus pytest for tests.
+**Update Dec 9, 2026 — Snowflake Analytics Engineer (ASHREQ-8991):** added the
+data-quality monitoring system the posting calls for (source-to-target
+reconciliation + anomaly detection) and the daily Airflow DAG that
+orchestrates the whole pipeline, with quality and monitoring gating the
+dashboards. No other behaviour changed; all original results still hold.
 
-Updated Dec 5, 2026 for **C.H. Robinson — Software Engineering III, AI
-Platform (Req R49929)**: the team builds shared tools, frameworks and
-patterns so product teams ship faster, including agentic workflows. Two
-new modules target that surface directly — `model_providers.py` (one
-interface for cloud-hosted models, Azure Cognitive Services and Google
-Vertex AI) and `mcp.py` (an MCP JSON-RPC 2.0 adapter over the tool
-registry, so agents discover and call tools through a typed, versioned,
-scope-checked protocol) — plus `ToolRegistry.list_tools()` to publish tool
-contracts for discovery.
+**All data is synthetic and seeded in code.** No real Together AI, Salesforce,
+HubSpot, Amplitude, billing or customer data is used, and nothing here ran in
+production or at any real company. The warehouse runs locally on SQLite as a
+stand-in for Snowflake; the SQL is plain ANSI so the same statements run
+against Snowflake with the warehouse name swapped in.
 
-Updated Dec 5, 2026 for **Target — Sr Engineer, Agentic Developer AI
-Platform / ThinkTank (Req R0000482170)**: the team builds Target's
-enterprise platform for developing, evaluating, deploying, and operating
-intelligent AI agents at scale. Two new modules target that surface
-directly — `evaluation.py` (offline test suites with per-category quality
-metrics plus online sampled evaluation that flags drift against the
-offline baseline) and `observability.py` (per-run tracing spans, dashboard
-aggregates for success rate and p50/p95 latency, and alert rules that fire
-before a degrading agent reaches more users).
+## Problem statement
 
-Updated Dec 9, 2026 for **Target — Sr Engineer, Forward Deployed
-Engineer (FDE), AI Platforms team (Req R0000475428)**: the team embeds
-with product teams to productionize AI-powered applications on the
-enterprise platform and turns repeatable solutions into reusable
-platform capabilities. New module `fde_kit.py` targets that surface
-directly — `Engagement` (the discover → prototype → evaluate →
-harden → handoff lifecycle with a production-readiness verdict from
-the offline evaluation), `ReferenceApp` (a retrieval-grounded
-reference implementation that cites a document id per claim and
-refuses when no enterprise evidence matches), `PatternLibrary`
-(patterns harvested from engagements, promoted to named platform
-capabilities only on an explicit decision), and `ClientSdk` (one
-traced, dashboard-recorded call that retrieves context and returns a
-grounded answer, so product teams adopt the platform through a single
-stable surface). Demo run: 4/4 offline eval cases pass, readiness
-READY, grounded rate 0.67 over 3 demo questions (one refused for no
-evidence).
+GTM, Finance and Product teams need trusted answers — "how much open pipeline
+do we have, what is the win rate, how much revenue did we recognise this
+month, and which accounts are actually using the product?" — but the sources
+disagree: opportunities live in Salesforce, contacts in HubSpot, usage in
+Amplitude and revenue in billing, each with its own schema version, bad rows
+and no shared definitions. Raw feeds cannot answer analytical questions
+directly: a stage change rewrites history, the same metric gets defined two
+ways in two dashboards, and a stale load ships without anyone noticing.
 
-## The problem
+## What it does
 
-An enterprise agent platform has to do four things at once: let teams ship
-agents safely (versioned, tested, deployable, retirable); ground every
-answer in enterprise evidence (documents, holdings, policy) instead of
-letting the model invent numbers; survive failures (a workflow that dies
-halfway must resume, not restart); and prove who called what (every tool
-call is scope-checked and audited). This project implements each of those
-as a separate module with tests.
+| Module | JD responsibility it covers |
+|---|---|
+| `gtm_analytics/seed.py` | **Source systems**: Salesforce opportunities, HubSpot contacts, Amplitude usage events, billing invoices — every record tagged with source system + schema version |
+| `gtm_analytics/contracts.py` | **Extract, clean, analyse with correctness**: typed contract per source; bad rows quarantined with the named reason, never silently dropped; duplicate ids rejected |
+| `gtm_analytics/warehouse.py` | **Dimensional modeling in Snowflake style**: star schema — `dim_account` (SCD Type 2 on segment), `dim_opportunity` (SCD Type 2 on stage), `dim_date`, `fact_pipeline`, `fact_revenue`, `fact_product_usage`; watermark loads; idempotent re-runs |
+| `gtm_analytics/models.py` + `models/*.sql` | **dbt models**: staging → intermediate → marts, wired with `{{ ref() }}`, run in dependency order from `models/schema.yml` |
+| `gtm_analytics/metrics.py` | **One definition per metric**: open pipeline, win rate, avg deal size, monthly revenue, pipeline coverage vs quota, avg sales cycle, tokens per account — dashboards and ad-hoc queries read the same registry |
+| `gtm_analytics/quality.py` | **Data quality**: orphan opportunities, negative amounts, duplicate ids, missing close dates, orphan usage events, revenue reconciliation — a failed check blocks the report, it does not ship bad numbers |
+| `gtm_analytics/monitoring.py` | **Data quality monitoring system** (Snowflake Analytics Engineer, Dec 9, 2026): source-to-target reconciliation — Salesforce opportunity rows/amounts, paid-invoice totals and Amplitude event/token totals must match the warehouse exactly — plus anomaly detection on daily invoice, opportunity and usage series (rolling mean/std z-score, |z| >= 3 alerts, >= 5 critical); a critical alert or failed reconciliation fails the run |
+| `dags/gtm_analytics_dag.py` | **Orchestration (Airflow)**: daily DAG `gtm_revenue_analytics` — extract → validate contracts → load warehouse → build dbt models → quality checks → monitoring → dashboards; a failed quality or monitoring step stops the DAG before any dashboard ships; tasks share state through the file-backed warehouse database |
+| `gtm_analytics/dashboards.py` | **Dashboards and deep dives**: GTM pipeline dashboard, Finance revenue summary, Product usage summary, segment deep-dive for ad-hoc business-performance analysis |
+| `gtm_analytics/readout.py` | **Monthly business-performance readout + quarterly board summary**: latest month vs prior month (recognised revenue, MoM change, pipeline, win rate, coverage) written as a leadership narrative, with every number traced to a registry definition; the board summary rolls the same metrics up across the quarter |
 
-## What it is
+## Layout
 
-- `agent_platform/registry.py` — agent lifecycle: create → test → deploy
-  → retire. A new version sends a deployed agent back to testing; a
-  retired agent takes no new versions.
-- `agent_platform/tools.py` — tool registry with scope-based authorization
-  (deny by default) and an audit log. Deterministic tools over seeded
-  data: `search_documents`, `query_holdings`, `portfolio_value`,
-  `check_limit` (5% single-holding limit).
-- `agent_platform/retrieval.py` — RAG retrieval: deterministic
-  TF-IDF-weighted token-overlap ranking over enterprise policy
-  documents. Every hit carries its document id for citations.
-- `agent_platform/memory.py` — short-term working memory (capped) plus
-  long-term episodic memory; recall is tenant-isolated — another tenant's
-  turns are never returned.
-- `agent_platform/orchestrator.py` — multi-agent pipeline: planner →
-  retriever → executor → composer → validator. The composer answers only
-  from retrieved evidence and tool outputs, one citation per claim; the
-  validator re-checks every number in the answer against tool outputs and
-  rejects the answer if a number cannot be traced.
-- `agent_platform/workflows.py` — durable workflow engine: steps run in
-  order with per-step retries, every completed step is checkpointed to
-  the run store, a failure runs compensating tools for completed steps,
-  and `resume()` re-runs only the steps that have not yet succeeded.
-- `agent_platform/store.py` — SQLite persistence for runs and step
-  checkpoints (same table shapes as the PostgreSQL DDL in `schema.sql`).
-- `agent_platform/connectors.py` — enterprise connectors: documents,
-  holdings database (SQLite here; `schema.sql` is the PostgreSQL DDL),
-  and a client application.
-- `agent_platform/service.py` — HTTP API (stdlib `http.server`):
-  `POST /agents`, `GET /agents`, `POST /agents/{id}/deploy`,
-  `POST /agents/{id}/ask`, `GET /runs/{id}`, `GET /health`.
-- `agent_platform/model_providers.py` — cloud-hosted model interface:
-  `ModelProvider.complete()` with usage (tokens, latency) on every
-  response. `AzureCognitiveServicesProvider` and `VertexAIProvider` are
-  deterministic offline stubs answering only from a seeded prompt map;
-  an unseeded prompt raises instead of inventing an answer. A real
-  deployment swaps the stub body for an HTTP call; agents and the
-  registry never change. `ProviderRegistry` resolves providers by name.
-- `agent_platform/mcp.py` — MCP JSON-RPC 2.0 adapter over the tool
-  registry: `initialize` negotiates the protocol version,
-  `tools/list` publishes each tool's typed input schema, `tools/call`
-  validates arguments and enforces caller scopes before dispatch.
-  Standard error codes; notifications get no response; batches supported.
-- `agent_platform/evaluation.py` — offline evaluation suites: scored test
-  cases with per-category pass rates and average latency, plus online
-  evaluation that samples production runs and flags drift when sampled
-  quality falls below the offline baseline.
-- `agent_platform/observability.py` — per-run tracing spans with a
-  slowest-span lookup, dashboard aggregates (success rate, p50/p95
-  latency, errors by category), and alert rules that fire when a metric
-  crosses its threshold.
-- `agent_platform/fde_kit.py` — forward-deployed engineering kit:
-  engagement lifecycle with a readiness verdict, retrieval-grounded
-  reference app, pattern library with explicit promotion, and a thin
-  client SDK over the platform.
-
-## Run it
-
-```bash
-python -m pytest -q          # 84 tests
-python run_demo.py            # deploy an agent, answer a question, run a workflow
-python run_fde_demo.py        # FDE engagement: reference app, eval gate, readiness, handoff
-python run_payments_demo.py   # merchant-support agent, anomaly scan, chargeback Q&A
-python -m agent_platform.service   # API on http://127.0.0.1:8080 (demo token: demo-token)
+```
+gtm_analytics/
+  seed.py        deterministic synthetic sources (Salesforce / HubSpot / Amplitude / billing)
+  contracts.py   per-source validation + quarantine
+  warehouse.py   star schema, SCD Type 2, watermark loads, facts
+  models.py      dbt-style runner (ref resolution + ordered execution)
+  metrics.py     governed metric registry + computation
+  quality.py     data-quality checks
+  dashboards.py  GTM / Finance / Product dashboards + segment deep-dive
+  readout.py     monthly business-performance readout + quarterly board summary
+models/          dbt-style SQL: int_opportunity_enriched, mart_pipeline,
+                 mart_revenue, mart_product_usage + schema.yml
+tests/           pytest suite (contracts, warehouse, models, metrics, quality, dashboards, readout, monitoring, DAG)
+dags/            Airflow DAG: gtm_analytics_dag.py (daily, 7 tasks, quality + monitoring gate dashboards)
+run_pipeline.py  end-to-end run: seed -> stage -> warehouse -> models -> checks -> monitoring -> dashboards
 ```
 
-## Demo output (seeded data)
+## Results (real run, Dec 9, 2026 — updated for Snowflake Analytics Engineer)
 
-- Agent `portfolio-assistant` deployed; question "Is ACME within the
-  single-holding limit?" answered from DOC-001 (5% limit) plus tool
-  outputs: ACME is 12,000 shares @ $84.50 = $1,014,000.00, weight 32.71%
-  — BREACH. Every number in the answer traces to a tool output.
-- Portfolio value $3,099,500.00 across 3 seeded holdings.
-- Workflow `daily-limit-check`: the limit-check step fails once
-  (transient error), succeeds on retry (2 attempts), and all 3 steps are
-  checkpointed in the run store.
+```
+loaded: Salesforce 8 opps, HubSpot 5 contacts, Amplitude 6 events, billing 5 invoices
+quarantined: 0 rows on every source
+models: int_opportunity_enriched 8 rows, mart_pipeline 6 stages,
+        mart_revenue 2 periods, mart_product_usage 5 rows
+quality: 6/6 checks passed
+monitoring: 5/5 source-to-target reconciliations passed, 0 anomaly alerts
+  (opportunity rows 8 = 8, opportunity amount $1,261,000 = $1,261,000,
+   paid invoices $127,083.33 = $127,083.33, usage events 6 = 6, tokens 6,910,000 = 6,910,000)
+Airflow DAG: gtm_revenue_analytics, @daily, 7 tasks, 2 retries, quality + monitoring gate dashboards
+tests: 49 pytest tests passing (39 original + 7 monitoring + 3 DAG)
+open pipeline: $489,000 | win rate: 66.67% | coverage: 1.63x vs $300k quota
+avg sales cycle: 72.3 days | revenue: Oct $60,000, Nov $67,083.33
+monthly readout: Nov 2026 revenue $67,083.33, up 11.8% MoM; board summary:
+total recognised revenue $127,083.33 across Oct–Nov 2026
+```
 
-## Payments agent pack (added Dec 2026 for the Worldpay Senior Associate AI Engineer role, Req R0077896)
-
-The same platform, pointed at payments work — the posting's team builds
-digital agents, conversational AI, intelligent automation and pattern
-recognition for a payments enterprise, with GenAI/RAG and MLOps:
-
-- **Merchant-support agent** (`payments.py`): answers chargeback,
-  settlement, refund, PCI and dispute-evidence questions only from
-  retrieved policy passages and transaction records, with one citation
-  per claim; a question with no matching passage says so instead of
-  guessing. Seeded policy: 120-day chargeback window, 10-business-day
-  evidence deadline, T+1 settlement, tokenized card data.
-- **Pattern recognition** (`flag_anomalies`): deterministic rules over
-  13 seeded transactions — amount over 3x the merchant median ticket,
-  velocity bursts (over 5 transactions by one merchant in one hour),
-  cross-border high-value (card country differs, amount over $200).
-  Demo run flags 8: one $480.00 outlier against a $51.88 median, one
-  $310.00 cross-border transaction, and six transactions in one hour.
-- **Payments tools** (`tools.py`, scope `payments:read`):
-  `search_payments_policy`, `lookup_transaction`, `flag_anomalies`,
-  `settlement_status` — same scope-checked, audited registry as the
-  portfolio tools. Settlement is T+1 business day: a Friday transaction
-  settles Monday.
-- `run_payments_demo.py` deploys the `merchant-support` agent, runs the
-  anomaly scan, and answers a chargeback question grounded in PAY-001.
+Run it: `python3 run_pipeline.py` (writes `output/run_report.json`,
+`output/monthly_readout.txt`, `output/board_summary.txt` and
+`output/warehouse.db`). Tests: `python -m pytest tests/ -q`.
 
 ## Honest limits
 
-- The agents are deterministic policies, not a live LLM: no prompting,
-  tool-use or agent reasoning is demonstrated against a real model.
-- Retrieval uses TF-IDF-weighted token overlap, not a real embedding model, so
-  ranking is keyword-driven, not semantic.
-- The payments anomaly detector is deterministic rules, not a trained
-  model: no classification, NLP or computer-vision model is trained or
-  served here, and no real payment data or API is used.
-- The API's demo token is fixed (`demo-token`); never use it in production.
-- The service is single-process with an in-memory store by default; the
-  PostgreSQL schema is provided but no live database is connected.
-- The model providers are offline stubs: no Azure or Vertex AI call is
-  made, and an unseeded prompt raises rather than answering. No live
-  cloud-hosted model use is demonstrated.
-- The MCP adapter covers `initialize`, `ping`, `tools/list` and
-  `tools/call` only — no resources, prompts, sampling or stdio transport.
-- TypeScript / Node.js / React (the posting's core stack) are not used:
-  this project is Python, matching Dharma's verified Python record. The
-  full-stack surface is represented by the HTTP API, not a React UI.
+Standard library only; no live Snowflake, dbt, Salesforce, HubSpot or
+Amplitude calls and no real company systems. The SQL is ANSI and runs on
+SQLite here; the production target is Snowflake with dbt. Hex and Metabase
+are BI tools named in the JD — this project produces the governed marts
+those tools would read, it does not embed either BI tool. The resume does
+NOT claim Hex, Metabase, Salesforce, HubSpot or Amplitude as production
+experience — the project demonstrates the exact patterns (multi-source
+ingest, dbt modeling, dimensional modeling, governed metrics, GTM
+dashboards) those tools implement.

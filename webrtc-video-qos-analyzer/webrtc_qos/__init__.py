@@ -7,6 +7,11 @@ team runs: SDP offer/answer validation, packet-level QoS analysis
 (RFC 3550 jitter, loss, freezes), simulcast / adaptive-bitrate decisions
 and a data-driven QoS regression report.
 
+Updated Dec 9, 2026 for Uber's Software Engineer II, Streaming Platform
+(305660): adds `eval.py`, an automated streaming-protocol evaluation
+framework (WebRTC / MoQ / HLS / DASH) scored against application
+requirements — the evaluation duty in that JD.
+
 This is NOT real libwebrtc, not a real media server and not a browser
 client: it models the protocol logic (SDP parsing, RTP sequencing,
 jitter/loss math, ABR control) in portable Python so the logic can be
@@ -17,4 +22,4 @@ WebRTC experience; that gap is stated plainly in the application notes.
 Standard library only at runtime (pytest is the only dev dependency).
 """
 
-__all__ = ["sdp", "rtp", "metrics", "abr", "report"]
+__all__ = ["sdp", "rtp", "metrics", "abr", "report", "eval"]

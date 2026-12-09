@@ -34,6 +34,24 @@ offline baseline) and `observability.py` (per-run tracing spans, dashboard
 aggregates for success rate and p50/p95 latency, and alert rules that fire
 before a degrading agent reaches more users).
 
+Updated Dec 9, 2026 for **Target — Sr Engineer, Forward Deployed
+Engineer (FDE), AI Platforms team (Req R0000475428)**: the team embeds
+with product teams to productionize AI-powered applications on the
+enterprise platform and turns repeatable solutions into reusable
+platform capabilities. New module `fde_kit.py` targets that surface
+directly — `Engagement` (the discover → prototype → evaluate →
+harden → handoff lifecycle with a production-readiness verdict from
+the offline evaluation), `ReferenceApp` (a retrieval-grounded
+reference implementation that cites a document id per claim and
+refuses when no enterprise evidence matches), `PatternLibrary`
+(patterns harvested from engagements, promoted to named platform
+capabilities only on an explicit decision), and `ClientSdk` (one
+traced, dashboard-recorded call that retrieves context and returns a
+grounded answer, so product teams adopt the platform through a single
+stable surface). Demo run: 4/4 offline eval cases pass, readiness
+READY, grounded rate 0.67 over 3 demo questions (one refused for no
+evidence).
+
 ## The problem
 
 An enterprise agent platform has to do four things at once: let teams ship
@@ -96,12 +114,17 @@ as a separate module with tests.
   slowest-span lookup, dashboard aggregates (success rate, p50/p95
   latency, errors by category), and alert rules that fire when a metric
   crosses its threshold.
+- `agent_platform/fde_kit.py` — forward-deployed engineering kit:
+  engagement lifecycle with a readiness verdict, retrieval-grounded
+  reference app, pattern library with explicit promotion, and a thin
+  client SDK over the platform.
 
 ## Run it
 
 ```bash
-python -m pytest -q          # 71 tests
+python -m pytest -q          # 84 tests
 python run_demo.py            # deploy an agent, answer a question, run a workflow
+python run_fde_demo.py        # FDE engagement: reference app, eval gate, readiness, handoff
 python run_payments_demo.py   # merchant-support agent, anomaly scan, chargeback Q&A
 python -m agent_platform.service   # API on http://127.0.0.1:8080 (demo token: demo-token)
 ```

@@ -19,6 +19,14 @@ prices, pre-trade evaluation of a candidate trade, trade-flow summary,
 PnL attribution in carry/rate/spread legs, and spread time-series
 z-scores — for the pre-trade relative value, trading activity, trade
 flow intelligence and PnL analysis duties in that JD.
+Updated Dec 9, 2026 for BlackRock's Quantitative Investment Risk
+Analyst, Fixed Income (Associate) role (Req R267386): added an
+independent risk-oversight challenge module (`fi_risk/challenge.py`) —
+limit checks (duration band, DV01 cap, sector concentration, worst
+scenario loss), breach/watch flagging and a deep-dive summary for risk
+meetings — for the RQA duties of independent constructive challenge of
+portfolio risk taking, day-to-day risk management and regular risk
+meetings with deep dives on risk and performance.
 
 **All market data is synthetic and seeded in code.** No real issuer,
 CUSIP, position or market data appears anywhere, and nothing here was
@@ -35,6 +43,7 @@ used in production or by any real company.
 | `fi_risk/var.py` | **VaR & capital** — seeded 1-day historical VaR 95/99 and expected shortfall from DV01-implied P&L volatility; stress-loss capital requirement with concentration add-on |
 | `fi_risk/attribution.py` | **Risk drivers, attribution & backtest** — DV01 split into rate (key-rate bucket) and spread (per-sector) drivers; combined-scenario P&L decomposed into rate, spread and interaction legs that reconcile to the total; 60-day seeded DV01 backtest against full repricing |
 | `fi_risk/pretrade.py` | **Pre-trade relative value** — rich/cheap screen vs. seeded market prices (`data/market_prices.csv`) with implied spreads and sector z-scores; pre-trade evaluation of a candidate trade (price, duration, convexity, DV01, scenario P&L); trade-flow summary (buy/sell counts, net flow per sector, largest trade); PnL attribution in carry/rate/spread/residual legs; seeded spread history and z-scores for time-series analysis |
+| `fi_risk/challenge.py` | **Independent risk challenge** — limit checks (duration band, DV01 cap, sector concentration, worst scenario loss) with BREACH/WATCH/PASS flags and a deep-dive summary (worst scenario, top DV01 sector, duration-driving key-rate bucket) for risk meetings |
 | `fi_risk/report.py` | **Reporting** — plain-text and JSON risk reports for the business team |
 
 ## How it differs from the other projects in this repo
@@ -53,7 +62,7 @@ losses into a capital number.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests/   # 42 tests
+python -m pytest -q tests/   # 47 tests
 python run_risk.py            # text report on the seeded $90.6mm book
 python run_risk.py --json     # JSON report
 python run_risk.py --out risk_report.txt

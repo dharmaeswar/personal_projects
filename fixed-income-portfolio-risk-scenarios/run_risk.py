@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from fi_risk import (backtest_dv01, bootstrap_curve,
+from fi_risk import (backtest_dv01, bootstrap_curve, challenge_summary,
                      decompose_scenario_pnl, evaluate_trade,
                      load_market_prices, load_portfolio, Portfolio,
                      pnl_attribution, relative_value_screen,
@@ -71,6 +71,7 @@ def main():
                           attribution=attribution)
 
     text = render_text(report)
+    text += "\n" + challenge_summary(portfolio, curve, scenarios) + "\n"
     text += "\nPRE-TRADE RELATIVE VALUE (seeded market prices)\n"
     text += "=" * 60 + "\n"
     market_prices = load_market_prices(

@@ -11,6 +11,7 @@ and seeded in code — no real issuer, CUSIP or market data appears anywhere.
 
 from .attribution import (backtest_dv01, decompose_scenario_pnl,
                          risk_driver_attribution)
+from .challenge import challenge_summary, check_limits, deep_dive
 from .bonds import Bond
 from .curves import ZeroCurve, bootstrap_curve
 from .portfolio import Portfolio, load_portfolio

@@ -30,6 +30,15 @@ from mmm_geo.lead_scoring import (
     lead_scoring_summary_lines,
     lead_value,
 )
+from mmm_geo.lifecycle import (
+    cac_payback,
+    engagement_predictors,
+    generate_lifecycle,
+    lifecycle_summary_lines,
+    ltv_by_cohort,
+    ltv_curve,
+    retention_curve,
+)
 from mmm_geo.mmm import fit_mmm, recommend_reallocation
 from mmm_geo.monitoring import monitor_mmm, monitoring_summary_lines
 
@@ -84,6 +93,19 @@ def main():
     lead_routed = assign_mql_tiers(lead_fit["scored"])
     lead_val = lead_value(lead_routed)
     lead_routed.to_csv(os.path.join(DATA, "leads.csv"), index=False)
+
+    # User lifecycle: cohort retention, LTV and CAC payback — the
+    # lifecycle half the Notion Growth Marketing role asks for: where
+    # users drop off, which behaviours predict long-term engagement,
+    # and whether LTV covers CAC.
+    lifecycle = generate_lifecycle()
+    lifecycle.to_csv(os.path.join(DATA, "lifecycle.csv"), index=False)
+    retention = retention_curve(lifecycle)
+    retention.to_csv(os.path.join(DATA, "retention_curve.csv"), index=False)
+    ltv = ltv_curve(lifecycle)
+    ltv_cohort = ltv_by_cohort(lifecycle)
+    ltv_cohort.to_csv(os.path.join(DATA, "ltv_by_cohort.csv"), index=False)
+    predictors = engagement_predictors(lifecycle, at_week=8)
 
     # Chart 1: MMM channel contributions.
     fig, ax = plt.subplots(figsize=(8, 4))
@@ -171,6 +193,7 @@ def main():
     lines.append("")
     lines.extend(lead_scoring_summary_lines(
         lead_fit, lead_cal, lead_routed, lead_val))
+    lines.extend(lifecycle_summary_lines(retention, ltv, predictors, cac=150.0))
     lines.extend(budget_pacing_summary_lines(budget, pacing, paybacks, lag))
     with open(os.path.join(OUT, "report.md"), "w") as f:
         f.write("\n".join(lines) + "\n")

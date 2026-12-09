@@ -54,3 +54,22 @@ Last-touch under-credits the assisting channels: Shapley gives email and organic
 - Calibration (predicted vs observed MQL rate by score band): (0.0458, 0.235]: pred 0.15 vs obs 0.16 (n=658); (0.235, 0.421]: pred 0.32 vs obs 0.33 (n=574); (0.421, 0.608]: pred 0.51 vs obs 0.50 (n=379); (0.608, 0.795]: pred 0.69 vs obs 0.66 (n=236); (0.795, 0.982]: pred 0.87 vs obs 0.84 (n=153).
 - MQL tiers: cold 942, excluded 67, hot 425, nurture 112, warm 454. Competitor domains are excluded and leads below the 0.5 enrichment floor go to nurture, not to sales.
 - Expected pipeline value of the scored leads: $34,448,142 (mean $17,224 per lead).
+## User lifecycle: cohort retention, LTV and CAC payback
+
+Seeded synthetic users in weekly signup cohorts. Week 0 is active for every user; later weeks follow a survival process whose churn hazard is lower for users who activated in week 0.
+- Week-8 retention: 32.7% overall — 52.3% for activated users vs 8.3% for users who never activated.
+- First-week depth predicts retention too: users active 4+ days in week 0 retain at 51.5% by week 8 vs 23.9% for shallow week-0 users — activation and early depth are the behaviours that predict long-term engagement.
+- 12-week LTV per acquired user: $162.90; 26-week LTV: $222.94.
+- CAC payback: cumulative LTV covers a $150 CAC in week 10 — inside the 26-week window.
+
+## Paid-media budget pacing & payback (added Dec 2, 2026)\n
+Flat quarterly plan (mean weekly spend x 13 weeks) vs actuals; pacing snapshot at the last week; payback of a $1k pulse at $1,500 per incremental sale; attribution-lag check on modelled vs platform-reported conversions.\n
+- Budget quarters: 40 channel-quarters, 16 OVER plan by >10%, 17 UNDER plan by >10%.
+- Pacing at week 13 of quarter 8: 2 channels AHEAD of plan, 2 BEHIND.
+- Payback (paid_search): $1,139 of value from a $1k pulse over 12 weeks; pays back in week 4.
+- Payback (paid_social): $722 of value from a $1k pulse over 12 weeks; does NOT pay back in 12 weeks.
+- Payback (display): $495 of value from a $1k pulse over 12 weeks; does NOT pay back in 12 weeks.
+- Payback (video): $495 of value from a $1k pulse over 12 weeks; does NOT pay back in 12 weeks.
+- Payback (email): $1,310 of value from a $1k pulse over 12 weeks; pays back in week 3.
+- Attribution lag: estimated lag 2 weeks (r=0.474), mean absolute gap 4.7%, 3 weeks flagged (>15% divergence).
+

@@ -54,6 +54,15 @@ into the generator so every estimate can be checked against a known answer.
    of modelled vs platform-reported conversions and flags weeks where
    the two diverge by more than 15%.
 
+7. **User lifecycle, LTV & CAC payback** (`mmm_geo/lifecycle.py`,
+   added Dec 9, 2026 for the Notion Data Scientist, Growth Marketing
+   posting) — the lifecycle half: 4,000 synthetic users in 8 weekly
+   signup cohorts, cohort retention curves overall and split by
+   week-0 activation, engagement predictors (activation and first-week
+   depth) for week-8 retention, cumulative LTV per acquired user by
+   week since signup with per-cohort LTV, and the CAC payback week at
+   a given CAC.
+
 ## Results (seeded run — `python run_analysis.py`)
 
 - MMM: R² (train) 0.993; holdout MAPE 0.5% (last 12 weeks). Total
@@ -73,6 +82,12 @@ into the generator so every estimate can be checked against a known answer.
   p = 0.044). True lift in the simulation is 45.0 — both estimators recover
   it. Recommendation: KEEP RUNNING paid social; the pause cost real
   incremental signups.
+- User lifecycle (4,000 users, 8 weekly cohorts, 26 weeks): week-8
+  retention 32.7% overall — 52.3% for users who activated in week 0 vs
+  8.3% for users who never activated; users active 4+ days in week 0
+  retain at 51.5% by week 8 vs 23.9% for shallow week-0 users. 12-week
+  LTV per acquired user $162.90; 26-week LTV $222.94. A $150 CAC pays
+  back in week 10.
 - Model monitoring (holdout weeks as new production weeks): verdict WATCH —
   new-week MAPE 0.5%, identical to the holdout baseline (ratio 1.0x), so
   prediction error has not drifted; but 5 of 7 series are flagged for

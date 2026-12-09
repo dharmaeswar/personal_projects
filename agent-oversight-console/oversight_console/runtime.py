@@ -63,6 +63,9 @@ def _run_step(rng: random.Random, name: str, tool: str, stall_prob: float,
         "tool": tool,
         "status": "stalled" if stalled else "done",
         "stall_reason": stall_reason if stalled else None,
+        # Reason the step nearly failed on, kept when a retry recovers it:
+        # discovery uses this to group near-misses monitoring never sees.
+        "near_miss_reason": None,
         "retried": False,
         "latency_s": latency_s,
         "tokens": tokens,
@@ -76,6 +79,7 @@ def _run_step(rng: random.Random, name: str, tool: str, stall_prob: float,
         if not retry_stalled:
             step["status"] = "done"
             step["stall_reason"] = None
+            step["near_miss_reason"] = stall_reason
     return step
 
 

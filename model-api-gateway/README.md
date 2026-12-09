@@ -108,6 +108,44 @@ here describes a real platform, real customers, or real billing data.
   with autoscaling node pools, plus the gateway namespace, so the same
   gateway runs in both clouds. A portfolio template: never applied
   against a real cloud account, and it holds no credentials.
+- **Sharding and partitioning** (`gateway/sharding.py`) — a
+  consistent-hash ring with virtual nodes that spreads per-key state
+  across gateway shards, so adding or removing a shard moves only the
+  affected keys (about 21% on a 4→5 shard grow in the demo); a
+  partition-aware router with per-shard request counts that flags hot
+  shards; and a concurrent scatter-gather fan-out with a batch
+  deadline, so one slow key cannot stall the rest. Updated Dec 9,
+  2026 for **CrowdStrike — Sr. Engineer, Cloud – Core API (Req
+  R30321)**: the APIGW team scales to millions of events per second,
+  and sharding, partitioning, horizontal scaling, multi-threading and
+  concurrency are the JD's core asks. See the section below.
+
+## Sharding and partitioning
+
+Built for the CrowdStrike Core API application: the gateway's
+per-key state has to scale horizontally instead of living on one
+node.
+
+- **Consistent-hash ring** — each shard owns 128 virtual nodes on
+  the ring, so the key spread stays even with few shards. On 4,000
+  synthetic keys across 4 shards the demo shows 958–1,098 keys per
+  shard; adding a 5th shard moves 836 keys (20.9%), all of them to
+  the new shard, and removing a shard moves only its own 790 keys
+  (19.8%). Nothing is re-hashed wholesale.
+- **Partition-aware routing** — a key always maps to the same shard,
+  so a shard's counters stay local and a request never needs a
+  cross-shard lookup. `ShardRouter` counts routed requests per shard
+  and flags hot shards before they saturate.
+- **Concurrent fan-out** — `fan_out` runs one handler per key on a
+  thread pool with a single batch deadline: the demo fans out 200
+  lookups in 1.04s with 199 done and 1 slow key timed out instead of
+  stalling the batch. Handlers still running after the deadline keep
+  running in the background; their results are discarded.
+- **Tests** — 14 new tests in `tests/test_sharding.py` (136 passing
+  in total), including distribution bounds, move-only-affected-keys
+  on add/remove, add-then-remove restoring assignments, and a
+  4-thread concurrent-routing safety check. `run_sharding_demo.py`
+  shows the full arc on seeded keys.
 
 ## Marketplace partner intelligence
 

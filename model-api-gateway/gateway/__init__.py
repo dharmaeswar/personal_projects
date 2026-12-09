@@ -14,6 +14,7 @@ from .mcp_gateway import (
 )
 from .ratelimit import RateLimiter, TokenBucket
 from .router import Backend, ModelRegistry, Router
+from .sharding import ConsistentHashRing, ShardRouter, fan_out
 from .metering import Meter, UsageRecord, build_invoice, price_for
 from .observability import Metrics
 
@@ -25,6 +26,7 @@ __all__ = [
     "ToolDefinition", "ToolGateway", "ToolRegistry", "ValidationError",
     "RateLimiter", "TokenBucket",
     "Backend", "ModelRegistry", "Router",
+    "ConsistentHashRing", "ShardRouter", "fan_out",
     "Meter", "UsageRecord", "build_invoice", "price_for",
     "Metrics",
 ]

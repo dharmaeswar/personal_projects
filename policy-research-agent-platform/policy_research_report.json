@@ -1,0 +1,139 @@
+{
+  "seed": 0,
+  "corpus_documents": 12,
+  "tasks": [
+    {
+      "question": "What are the incident reporting duties for frontier AI models?",
+      "status": "complete",
+      "citations": [
+        "POL-001",
+        "POL-003",
+        "POL-004"
+      ],
+      "obligations": 8,
+      "stalls": []
+    },
+    {
+      "question": "What privacy duties apply to automated profiling of consumers?",
+      "status": "complete",
+      "citations": [
+        "POL-002",
+        "POL-004",
+        "POL-007"
+      ],
+      "obligations": 9,
+      "stalls": []
+    },
+    {
+      "question": "What are the disclosure duties for AI agents acting in commerce?",
+      "status": "complete",
+      "citations": [
+        "POL-004",
+        "POL-009",
+        "POL-011"
+      ],
+      "obligations": 7,
+      "stalls": []
+    }
+  ],
+  "inventions_ranked": [
+    {
+      "disclosure_id": "INV-005",
+      "title": "Verbatim-reproduction filter for training outputs",
+      "score": 0.978,
+      "patent_candidate": true
+    },
+    {
+      "disclosure_id": "INV-001",
+      "title": "Citation-grounded answer synthesis",
+      "score": 0.97,
+      "patent_candidate": true
+    },
+    {
+      "disclosure_id": "INV-003",
+      "title": "Privacy-preserving profiling opt-out sync",
+      "score": 0.83,
+      "patent_candidate": true
+    },
+    {
+      "disclosure_id": "INV-006",
+      "title": "Minor-safe chatbot guardrail profile",
+      "score": 0.812,
+      "patent_candidate": true
+    },
+    {
+      "disclosure_id": "INV-002",
+      "title": "Agent identity disclosure badge",
+      "score": 0.633,
+      "patent_candidate": false
+    },
+    {
+      "disclosure_id": "INV-004",
+      "title": "Incident reporting pipeline for frontier models",
+      "score": 0.46,
+      "patent_candidate": false
+    }
+  ],
+  "patent_candidates": 4,
+  "compliance": {
+    "findings": [
+      {
+        "source": "INV-006",
+        "kind": "email",
+        "severity": "critical",
+        "detail": "email pattern found: j.park@example.com"
+      }
+    ],
+    "critical_count": 1,
+    "verdict": "FAIL"
+  },
+  "filing_brief": {
+    "question": "What are the incident reporting duties for frontier AI models?",
+    "status": "complete",
+    "citations": [
+      "POL-001",
+      "POL-003",
+      "POL-004"
+    ],
+    "obligations": [
+      "Maintain current technical documentation",
+      "Run model evaluations and report serious incidents",
+      "Meet cybersecurity duties for systemic-risk models",
+      "Publish capability evaluations before deployment",
+      "Disclose training compute above the reporting threshold",
+      "Report serious incidents within 72 hours",
+      "Substantiate AI capability claims before publication",
+      "Avoid unqualified human-level performance claims"
+    ],
+    "by_jurisdiction": {
+      "EU": 1,
+      "US Federal": 2
+    },
+    "patent_candidates": [
+      {
+        "disclosure_id": "INV-005",
+        "title": "Verbatim-reproduction filter for training outputs",
+        "score": 0.978
+      },
+      {
+        "disclosure_id": "INV-001",
+        "title": "Citation-grounded answer synthesis",
+        "score": 0.97
+      },
+      {
+        "disclosure_id": "INV-003",
+        "title": "Privacy-preserving profiling opt-out sync",
+        "score": 0.83
+      }
+    ],
+    "compliance_verdict": "FAIL",
+    "compliance_findings": [
+      {
+        "source": "INV-006",
+        "kind": "email",
+        "severity": "critical",
+        "detail": "email pattern found: j.park@example.com"
+      }
+    ]
+  }
+}

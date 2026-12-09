@@ -1,0 +1,29 @@
+REGULATORY FILING BRIEF — What are the incident reporting duties for frontier AI models?
+Status: complete | Compliance: FAIL
+
+Citations:
+  - POL-001
+  - POL-003
+  - POL-004
+
+Obligations identified:
+  - Maintain current technical documentation
+  - Run model evaluations and report serious incidents
+  - Meet cybersecurity duties for systemic-risk models
+  - Publish capability evaluations before deployment
+  - Disclose training compute above the reporting threshold
+  - Report serious incidents within 72 hours
+  - Substantiate AI capability claims before publication
+  - Avoid unqualified human-level performance claims
+
+Jurisdictions:
+  - EU: 1 document(s)
+  - US Federal: 2 document(s)
+
+Top patent candidates:
+  - INV-005: Verbatim-reproduction filter for training outputs (score 0.978)
+  - INV-001: Citation-grounded answer synthesis (score 0.97)
+  - INV-003: Privacy-preserving profiling opt-out sync (score 0.83)
+
+Compliance findings:
+  - [critical] INV-006: email pattern found: j.park@example.com

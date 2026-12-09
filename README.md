@@ -1,74 +1,188 @@
-# Fixed-Income Portfolio Risk & Scenario Analysis Engine
+# Enterprise AI Agent Platform
 
-A portfolio-level fixed-income risk engine built in Python (standard
-library only) for an Investment Solutions team: it prices a multi-sector
-bond book off a bootstrapped yield curve and reports portfolio risk,
-yield-curve and credit-spread scenario P&L, historical VaR / expected
-shortfall, and a stress-loss capital view. It was built for Franklin
-Templeton's Software Engineer role in Pasadena (Req 867658): production-
-grade fixed-income risk solutions for customized client needs, covering
-portfolio risk, scenario analysis and regulatory capital, in Python, SQL
-and Linux. Updated Dec 6, 2026 for Nomura's Senior Quantitative Analyst
-(Fixed Income) role (Req 1348533000): added risk-driver attribution,
-scenario P&L decomposition and a DV01 backtest for the portfolio risk
-management, performance attribution and backtesting duties in that JD.
+Role project for **BlackRock — Applied AI Engineer, Software Engineering,
+Associate (Req R267006)**: a next-generation enterprise AI agent platform
+that lets teams create, test, deploy and operate intelligent agents at
+scale — the platform the posting's team is building. It covers the
+posting's core surface: full-stack agent lifecycle, agent execution, tool
+integration, context and memory, multi-agent orchestration, secure
+scalable APIs, durable workflow orchestration, and reusable connectors to
+enterprise data, documents, databases and applications.
 
-**All market data is synthetic and seeded in code.** No real issuer,
-CUSIP, position or market data appears anywhere, and nothing here was
-used in production or by any real company.
+All data is synthetic and seeded. No network calls, no live LLM calls, no
+credentials. The agents are deterministic rule-based policies, so every
+run is reproducible offline; a live LLM plugs into the same orchestrator
+step interfaces. Standard library only, plus pytest for tests.
 
-## What it does
+Updated Dec 5, 2026 for **C.H. Robinson — Software Engineering III, AI
+Platform (Req R49929)**: the team builds shared tools, frameworks and
+patterns so product teams ship faster, including agentic workflows. Two
+new modules target that surface directly — `model_providers.py` (one
+interface for cloud-hosted models, Azure Cognitive Services and Google
+Vertex AI) and `mcp.py` (an MCP JSON-RPC 2.0 adapter over the tool
+registry, so agents discover and call tools through a typed, versioned,
+scope-checked protocol) — plus `ToolRegistry.list_tools()` to publish tool
+contracts for discovery.
 
-| Module | JD item |
-|---|---|
-| `fi_risk/curves.py` | **Yield curve** — bootstraps zero rates from par yields, discount factors, parallel / steepener / flattener / twist shifts, half-open key-rate buckets |
-| `fi_risk/bonds.py` | **Pricing & risk** — semiannual bond pricing off the curve plus spread, yield-to-maturity, effective duration/convexity by repricing, DV01, key-rate durations |
-| `fi_risk/portfolio.py` | **Book** — loads the portfolio from CSV (SQL-style tabular source), market value, value-weighted duration/DV01, sector breakdown |
-| `fi_risk/scenarios.py` | **Scenario analysis** — 9 named scenarios: parallel ±100bp, steepener, flattener, credit spreads +50/+100bp and a severe +200bp widening, MBS prepayment surge, combined rates-down/spreads-wide |
-| `fi_risk/var.py` | **VaR & capital** — seeded 1-day historical VaR 95/99 and expected shortfall from DV01-implied P&L volatility; stress-loss capital requirement with concentration add-on |
-| `fi_risk/attribution.py` | **Risk drivers, attribution & backtest** — DV01 split into rate (key-rate bucket) and spread (per-sector) drivers; combined-scenario P&L decomposed into rate, spread and interaction legs that reconcile to the total; 60-day seeded DV01 backtest against full repricing |
-| `fi_risk/report.py` | **Reporting** — plain-text and JSON risk reports for the business team |
+Updated Dec 5, 2026 for **Target — Sr Engineer, Agentic Developer AI
+Platform / ThinkTank (Req R0000482170)**: the team builds Target's
+enterprise platform for developing, evaluating, deploying, and operating
+intelligent AI agents at scale. Two new modules target that surface
+directly — `evaluation.py` (offline test suites with per-category quality
+metrics plus online sampled evaluation that flags drift against the
+offline baseline) and `observability.py` (per-run tracing spans, dashboard
+aggregates for success rate and p50/p95 latency, and alert rules that fire
+before a degrading agent reaches more users).
 
-## How it differs from the other projects in this repo
+Updated Dec 9, 2026 for **Target — Sr Engineer, Forward Deployed
+Engineer (FDE), AI Platforms team (Req R0000475428)**: the team embeds
+with product teams to productionize AI-powered applications on the
+enterprise platform and turns repeatable solutions into reusable
+platform capabilities. New module `fde_kit.py` targets that surface
+directly — `Engagement` (the discover → prototype → evaluate →
+harden → handoff lifecycle with a production-readiness verdict from
+the offline evaluation), `ReferenceApp` (a retrieval-grounded
+reference implementation that cites a document id per claim and
+refuses when no enterprise evidence matches), `PatternLibrary`
+(patterns harvested from engagements, promoted to named platform
+capabilities only on an explicit decision), and `ClientSdk` (one
+traced, dashboard-recorded call that retrieves context and returns a
+grounded answer, so product teams adopt the platform through a single
+stable surface). Demo run: 4/4 offline eval cases pass, readiness
+READY, grounded rate 0.67 over 3 demo questions (one refused for no
+evidence).
 
-- `municipal-bond-pricing-risk` prices single municipal bonds (OAS, yield-to-worst, relative value) — instrument pricing, not portfolio risk.
-- `term-structure-mbs-valuation` values single MBS pass-throughs with a Hull-White model — instrument valuation, not scenario analysis across a book.
-- `pricing-risk-analytics-library` is a general derivatives pricing library (Black-Scholes, PDE, Monte Carlo) — pricing maths, not a portfolio risk system.
-- `risk-reporting-automation` automates a daily risk-reporting workflow (ingest, limit checks, sign-off) — reporting operations, not risk analytics.
+## The problem
 
-This project has a different idea and problem statement: portfolio-level
-risk for an investment-solutions book — one engine that prices the whole
-book, runs the scenario set the business asks for, and turns the worst
-losses into a capital number.
+An enterprise agent platform has to do four things at once: let teams ship
+agents safely (versioned, tested, deployable, retirable); ground every
+answer in enterprise evidence (documents, holdings, policy) instead of
+letting the model invent numbers; survive failures (a workflow that dies
+halfway must resume, not restart); and prove who called what (every tool
+call is scope-checked and audited). This project implements each of those
+as a separate module with tests.
 
-## Run
+## What it is
+
+- `agent_platform/registry.py` — agent lifecycle: create → test → deploy
+  → retire. A new version sends a deployed agent back to testing; a
+  retired agent takes no new versions.
+- `agent_platform/tools.py` — tool registry with scope-based authorization
+  (deny by default) and an audit log. Deterministic tools over seeded
+  data: `search_documents`, `query_holdings`, `portfolio_value`,
+  `check_limit` (5% single-holding limit).
+- `agent_platform/retrieval.py` — RAG retrieval: deterministic
+  TF-IDF-weighted token-overlap ranking over enterprise policy
+  documents. Every hit carries its document id for citations.
+- `agent_platform/memory.py` — short-term working memory (capped) plus
+  long-term episodic memory; recall is tenant-isolated — another tenant's
+  turns are never returned.
+- `agent_platform/orchestrator.py` — multi-agent pipeline: planner →
+  retriever → executor → composer → validator. The composer answers only
+  from retrieved evidence and tool outputs, one citation per claim; the
+  validator re-checks every number in the answer against tool outputs and
+  rejects the answer if a number cannot be traced.
+- `agent_platform/workflows.py` — durable workflow engine: steps run in
+  order with per-step retries, every completed step is checkpointed to
+  the run store, a failure runs compensating tools for completed steps,
+  and `resume()` re-runs only the steps that have not yet succeeded.
+- `agent_platform/store.py` — SQLite persistence for runs and step
+  checkpoints (same table shapes as the PostgreSQL DDL in `schema.sql`).
+- `agent_platform/connectors.py` — enterprise connectors: documents,
+  holdings database (SQLite here; `schema.sql` is the PostgreSQL DDL),
+  and a client application.
+- `agent_platform/service.py` — HTTP API (stdlib `http.server`):
+  `POST /agents`, `GET /agents`, `POST /agents/{id}/deploy`,
+  `POST /agents/{id}/ask`, `GET /runs/{id}`, `GET /health`.
+- `agent_platform/model_providers.py` — cloud-hosted model interface:
+  `ModelProvider.complete()` with usage (tokens, latency) on every
+  response. `AzureCognitiveServicesProvider` and `VertexAIProvider` are
+  deterministic offline stubs answering only from a seeded prompt map;
+  an unseeded prompt raises instead of inventing an answer. A real
+  deployment swaps the stub body for an HTTP call; agents and the
+  registry never change. `ProviderRegistry` resolves providers by name.
+- `agent_platform/mcp.py` — MCP JSON-RPC 2.0 adapter over the tool
+  registry: `initialize` negotiates the protocol version,
+  `tools/list` publishes each tool's typed input schema, `tools/call`
+  validates arguments and enforces caller scopes before dispatch.
+  Standard error codes; notifications get no response; batches supported.
+- `agent_platform/evaluation.py` — offline evaluation suites: scored test
+  cases with per-category pass rates and average latency, plus online
+  evaluation that samples production runs and flags drift when sampled
+  quality falls below the offline baseline.
+- `agent_platform/observability.py` — per-run tracing spans with a
+  slowest-span lookup, dashboard aggregates (success rate, p50/p95
+  latency, errors by category), and alert rules that fire when a metric
+  crosses its threshold.
+- `agent_platform/fde_kit.py` — forward-deployed engineering kit:
+  engagement lifecycle with a readiness verdict, retrieval-grounded
+  reference app, pattern library with explicit promotion, and a thin
+  client SDK over the platform.
+
+## Run it
 
 ```bash
-pip install -r requirements.txt
-python -m pytest -q tests/   # 28 tests
-python run_risk.py            # text report on the seeded $90.6mm book
-python run_risk.py --json     # JSON report
-python run_risk.py --out risk_report.txt
+python -m pytest -q          # 84 tests
+python run_demo.py            # deploy an agent, answer a question, run a workflow
+python run_fde_demo.py        # FDE engagement: reference app, eval gate, readiness, handoff
+python run_payments_demo.py   # merchant-support agent, anomaly scan, chargeback Q&A
+python -m agent_platform.service   # API on http://127.0.0.1:8080 (demo token: demo-token)
 ```
 
-## Demo result
+## Demo output (seeded data)
 
-`python run_risk.py` on the seeded 20-bond book (6 Treasuries, 6
-investment-grade corporates, 4 agency MBS, 4 municipals):
+- Agent `portfolio-assistant` deployed; question "Is ACME within the
+  single-holding limit?" answered from DOC-001 (5% limit) plus tool
+  outputs: ACME is 12,000 shares @ $84.50 = $1,014,000.00, weight 32.71%
+  — BREACH. Every number in the answer traces to a tool output.
+- Portfolio value $3,099,500.00 across 3 seeded holdings.
+- Workflow `daily-limit-check`: the limit-check step fails once
+  (transient error), succeeds on retry (2 attempts), and all 3 steps are
+  checkpointed in the run store.
 
-- Market value $90,599,017; portfolio duration 9.10 years; DV01 $82,425 per 1bp
-- Key-rate durations: 0–2y 0.23, 2–5y 1.14, 5–10y 3.69, 10–30y 4.04 years
-- Worst scenario: Parallel +100bp, -$7,649,869 (-8.44%); severe credit spreads +200bp, -$7,052,686 (-7.78%); credit spreads +100bp, -$3,708,181 (-4.09%)
-- 1-day VaR 95% $752,395, VaR 99% $1,141,629, expected shortfall 99% $1,373,799
-- Capital requirement $14,702,555 (worst rate loss + severe spread stress loss, no concentration add-on); capital held at 5% of market value covers 0.31x — the report shows the shortfall plainly rather than hiding it
-- Risk-driver attribution: rate DV01 $2,096 (0–2y), $10,351 (2–5y), $33,403 (5–10y), $36,575 (10–30y); spread DV01 $34,326 Agency MBS, $14,451 IG corporates, $7,424 municipals, $26,157 Treasuries
-- Combined scenario (rates -100bp + spreads +50bp) decomposes exactly: rate leg +$8,922,262, spread leg -$1,902,612, interaction -$317,749, total +$6,701,901
-- DV01 backtest over 60 seeded days: mean absolute error $2,100, max error $19,754, sign accuracy 100%, worst daily loss -$1,441,795
+## Payments agent pack (added Dec 2026 for the Worldpay Senior Associate AI Engineer role, Req R0077896)
 
-## Honesty notes
+The same platform, pointed at payments work — the posting's team builds
+digital agents, conversational AI, intelligent automation and pattern
+recognition for a payments enterprise, with GenAI/RAG and MLOps:
 
-- The capital view is an **internal stress-loss view**, not a regulatory filing calculation: the requirement is the worst scenario loss plus the credit-spread stress loss, with a concentration add-on. No Basel/regulatory weights are claimed.
-- The VaR history is seeded and deterministic; the daily P&L volatility is derived from the book's own DV01 and a stated 6bp daily yield-move assumption.
-- The MBS prepayment surge shortens pass-through effective life by 25% and widens MBS spreads 75bp — a stated modelling choice, not a prepayment model fit to real data.
-- The portfolio is loaded from CSV; the SQL in this author's record (complex SQL/PL/SQL at AMDOCS, SQL automation at Community Dreams Foundation) is the verified database work — this project uses a tabular file source, not a live database.
-- No Aladdin experience is claimed: Aladdin is a preferred qualification in the posting and a gap in the record (see the application NOTES.md).
+- **Merchant-support agent** (`payments.py`): answers chargeback,
+  settlement, refund, PCI and dispute-evidence questions only from
+  retrieved policy passages and transaction records, with one citation
+  per claim; a question with no matching passage says so instead of
+  guessing. Seeded policy: 120-day chargeback window, 10-business-day
+  evidence deadline, T+1 settlement, tokenized card data.
+- **Pattern recognition** (`flag_anomalies`): deterministic rules over
+  13 seeded transactions — amount over 3x the merchant median ticket,
+  velocity bursts (over 5 transactions by one merchant in one hour),
+  cross-border high-value (card country differs, amount over $200).
+  Demo run flags 8: one $480.00 outlier against a $51.88 median, one
+  $310.00 cross-border transaction, and six transactions in one hour.
+- **Payments tools** (`tools.py`, scope `payments:read`):
+  `search_payments_policy`, `lookup_transaction`, `flag_anomalies`,
+  `settlement_status` — same scope-checked, audited registry as the
+  portfolio tools. Settlement is T+1 business day: a Friday transaction
+  settles Monday.
+- `run_payments_demo.py` deploys the `merchant-support` agent, runs the
+  anomaly scan, and answers a chargeback question grounded in PAY-001.
+
+## Honest limits
+
+- The agents are deterministic policies, not a live LLM: no prompting,
+  tool-use or agent reasoning is demonstrated against a real model.
+- Retrieval uses TF-IDF-weighted token overlap, not a real embedding model, so
+  ranking is keyword-driven, not semantic.
+- The payments anomaly detector is deterministic rules, not a trained
+  model: no classification, NLP or computer-vision model is trained or
+  served here, and no real payment data or API is used.
+- The API's demo token is fixed (`demo-token`); never use it in production.
+- The service is single-process with an in-memory store by default; the
+  PostgreSQL schema is provided but no live database is connected.
+- The model providers are offline stubs: no Azure or Vertex AI call is
+  made, and an unseeded prompt raises rather than answering. No live
+  cloud-hosted model use is demonstrated.
+- The MCP adapter covers `initialize`, `ping`, `tools/list` and
+  `tools/call` only — no resources, prompts, sampling or stdio transport.
+- TypeScript / Node.js / React (the posting's core stack) are not used:
+  this project is Python, matching Dharma's verified Python record. The
+  full-stack surface is represented by the HTTP API, not a React UI.

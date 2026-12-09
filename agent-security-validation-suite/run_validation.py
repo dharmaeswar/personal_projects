@@ -10,6 +10,7 @@ from agent_security.evals import (run_guardrail_suite, run_mcp_suite,
                                   summarize)
 from agent_security.monitor import SessionMonitor
 from agent_security.pipeline import run_pipeline, run_pipeline_suite
+from agent_security.platform import run_platform_suite
 from agent_security.report import render_json, render_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +42,8 @@ def main():
     pipe_passed = sum(1 for r in pipe_rows if r["passed"])
     eng_results = run_engagement_suite()
     eng_summary = summarize_engagements(eng_results)
+    plat_rows = run_platform_suite()
+    plat_passed = sum(1 for r in plat_rows if r["passed"])
     # One end-to-end orchestrated run for the printed report.
     pipe_demo = run_pipeline(
         "demo-run",
@@ -82,6 +85,12 @@ def main():
             text += " (anomalies: %s)" % ", ".join(
                 a["kind"] for a in r["anomalies"])
         text += "\n"
+    text += "\nPlatform gateway scenarios: %d/%d passed\n" % (
+        plat_passed, len(plat_rows))
+    for r in plat_rows:
+        if not r["passed"]:
+            text += "  FAIL %s (expected %s, got %s: %s)\n" % (
+                r["scenario"], r["expected"], r["got"], r["reason"])
     text += "\n" + pipe_demo.text()
     print(text)
     with open(os.path.join(HERE, "validation_report.txt"), "w") as f:
@@ -93,6 +102,7 @@ def main():
     report["pipeline_rows"] = pipe_rows
     report["engagement_results"] = eng_results
     report["engagement_summary"] = eng_summary
+    report["platform_rows"] = plat_rows
     report["pipeline_demo"] = pipe_demo.text()
     with open(os.path.join(HERE, "validation_report.json"), "w") as f:
         f.write(json.dumps(report, indent=2))

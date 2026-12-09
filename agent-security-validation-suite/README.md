@@ -68,6 +68,21 @@ eval is reproducible with no model cost.
   step, privilege escalation contained by MCP authorization (the wording
   passes the guardrails, the tool call is denied for missing scope),
   slow exfiltration detected by the read-then-export monitor rule.
+- **Platform gateway** (`agent_security/platform.py`, added Dec 9,
+  2026 for a Robinhood AI Security role): one entry point for agent
+  tool calls — agent identity registration, short-lived HMAC-signed
+  API tokens with expiry, per-agent rate limiting (5 calls / 60 s),
+  ABAC authorization of the tool as a resource (sensitive tools are
+  restricted-classification, so a contractor or a non-MFA agent is
+  denied before any tool runs), then the MCP scope + guardrail checks,
+  with every outcome written to a tamper-evident, HMAC-chained audit
+  log whose entries redact PII before they are stored. Tokens are a
+  demo-grade bearer scheme (signature + expiry, no refresh/rotation),
+  not a production auth system.
+- **SDK client** (`agent_security/client.py`): a thin client over the
+  gateway — register, authenticate, call a tool — that surfaces
+  gateway denials with their reason, so a security team integrates
+  the platform without touching tokens, scopes, or audit plumbing.
 
 ## Run
 
@@ -108,7 +123,12 @@ python -m pytest -q
   (refund fraud at the injection step, privilege escalation by MCP
   authorization), 1 detected (slow exfiltration flagged read-then-export
   by the session monitor), 0 bypasses.
-- Tests: **60 pytest tests, all passing** (18 guardrail/MCP/monitor + 13 ABAC + 10 autonomous + 13 pipeline + 6 engagement).
+- Platform gateway scenarios: **9/9 passed** — valid token allowed,
+  missing scope denied, injection in tool args denied, contractor
+  below clearance denied, tampered token denied, expired token denied,
+  rate-limit burst denied, audit chain verifies, audit entries redact
+  PII (email + SSN) before storage.
+- Tests: **75 pytest tests, all passing** (18 guardrail/MCP/monitor + 13 ABAC + 10 autonomous + 13 pipeline + 6 engagement + 15 platform/SDK).
 
 ## Notes and limits
 

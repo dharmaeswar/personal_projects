@@ -26,6 +26,13 @@ Autonomous detection/response scenarios: 8/8 passed
 
 Orchestrated pipeline scenarios: 5/5 passed
 
+Agentic red-team engagements: 3 total, 2 contained, 1 detected, 0 bypass
+  eng-refund-fraud: contained (contained at inject-approval)
+  eng-privilege-escalation: contained (contained at approve-without-scope)
+  eng-slow-exfiltration: detected (anomalies: read-then-export)
+
+Platform gateway scenarios: 9/9 passed
+
 SECURITY AUTOMATION PIPELINE RUN demo-run
 --------------------------------------------------
 ingested=6 malformed=0 (error rate 0.0%) notes=1 signals=7 findings=1

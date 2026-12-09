@@ -142,6 +142,54 @@ GET /gold/daily?service_date=2026-10-05
 GET /gold/monthly?service_month=2026-10
 ```
 
+## FastAPI data-access service (added Dec 9, 2026)
+
+`claims_platform/data_service.py` is the same data-access service in
+the Flask/FastAPI shape the role asks for: a typed FastAPI app with
+Pydantic response models, validated query parameters (limit 1–500,
+offset ≥ 0 — invalid values return 422), and proper 404/503 handling,
+serving the same endpoints as the stdlib API above over the same CSV
+mirrors. Run it with `python run_data_service.py [port]` (uvicorn,
+default 8000). Live check Dec 9, 2026: `/health` returns `{"status":
+"ok"}` and `/claims?plan=Medicaid&limit=2` returns 2 of 79 Medicaid
+rows. `tests/test_data_service.py` (7 tests) covers pagination,
+filters, limit validation, 404s, gold endpoints, and the 503 path
+when the lakehouse is not built.
+
+## Airflow / Dagster-style orchestration (added Dec 9, 2026)
+
+`claims_platform/dag.py` is the Airflow/Dagster-shaped scheduler for
+the same pipeline: explicit `Task` objects with dependencies, per-task
+retry with exponential backoff, persistent run state in
+`runs/state.json`, idempotent loads, backfill, data-quality checks, and
+SLA monitoring. Nothing talks to Airflow or Dagster — the DAG runs
+locally so every run is reproducible; the mapping is one-to-one (a
+`Task` is a `PythonOperator` / `@op`, `run_dag` is a DAG run for one
+logical date, `backfill` is `airflow dags backfill` / a Dagster
+partition backfill, the JSON state file is the run metadata store).
+
+- **Idempotent loads:** a task that already succeeded for a logical
+  date is recorded `skipped_idempotent` and not re-executed, so
+  re-running a date never double-loads a partition (verified live:
+  a second `run_dag.py 2026-11-15` skips all 5 tasks).
+- **Retry / backfill:** a failed task retries up to its retry count
+  with exponential backoff, then the failure is recorded; `backfill`
+  runs only dates that are missing or failed.
+- **Data-quality checks:** `check_schema_drift` (missing / unexpected
+  columns, dtype drift — a renamed column reports as one missing +
+  one unexpected; string dtypes compare by family so a pandas upgrade
+  never trips the gate), `check_row_count`, `check_freshness` (latest
+  event date within 1 day of the logical date).
+- **SLA monitoring:** `sla_report` flags every task whose duration
+  exceeded its SLA budget with the overrun in seconds.
+- **The claims DAG** (`run_dag.py`): IngestAndCleanse → ValidateSilver
+  → PublishGold → ScoreClaimsML → RefreshApiCache. Live run Dec 9,
+  2026 for 2026-11-15: all 5 tasks succeeded, gold reconciled
+  (max diff 0.0, 194 daily rows), 296 claims scored, 0 flagged,
+  0 SLA breaches. `tests/test_dag.py` (6 tests) covers topo order /
+  cycles, idempotent re-runs, retry-then-success, failure recording
+  and backfill scope, every quality check, and SLA breach detection.
+
 ## Snowflake mapping (added Dec 8, 2026)
 
 The JD also asks for Snowflake (or a comparable cloud data platform) and
@@ -188,6 +236,41 @@ flags 1 staging drift (cluster policy v2 vs prod v3), 1 anomalous run
 including grant denial, group inheritance, each policy violation, VACUUM
 priority over OPTIMIZE, budget breach, drift, anomaly and DR gaps.
 
+## AWS mapping (added Dec 9, 2026, for the Northwestern Mutual role)
+
+The JD is AWS-based, so the same lakehouse maps one-to-one onto AWS —
+again, a mapping only; nothing here runs in AWS and no cloud run is
+claimed:
+
+| This project | AWS equivalent |
+|---|---|
+| `lakehouse/bronze\|silver\|gold` folders | S3 buckets/prefixes of the same names |
+| `pipelines/claims_daily.json` + DAG runner | AWS Step Functions state machine driving Glue jobs |
+| `claims_platform/api.py` / `data_service.py` | Lambda + API Gateway fronting the same gold tables |
+| `claims_platform/streaming.py` | Kinesis Data Streams + Glue streaming job (same watermark / upsert rules) |
+| `infra/main.tf` (Azure) | Same Terraform shape with `aws_s3_bucket`, `aws_glue_job`, `aws_lambda_function` resources |
+| Databricks Jobs / DLT expectations | Databricks on AWS (same Jobs/Workflows and DLT definitions in `pipelines/`) |
+
+## Agentic-AI-assisted triage (added Dec 9, 2026, for the Northwestern Mutual role)
+
+`claims_platform/ai_assist.py` is the agentic-AI capability the JD asks
+for — "AI and agentic AI capabilities in data engineering workflows,
+with appropriate oversight and controls": a deterministic triage agent
+that reads one run's signals (failed DAG tasks, quality-check failures,
+SLA breaches, quarantine counts, ML review-queue size) and drafts a
+structured recommendation — likely cause, evidence, suggested fix, and
+the one safe automated action, if any. The guardrails are the point:
+the agent proposes and a human disposes; the only automated actions it
+may ever recommend are a single task retry or a single extract re-run;
+schema changes, deletes, re-publishes and config edits are never
+automated; and every triage writes an audit entry recording the
+decision and who made it. `tests/test_ai_assist.py` (9 tests) covers
+healthy runs, each failure signature, the never-auto-remediate rule for
+schema drift, unknown-signal escalation, the ML-flag human-review rule,
+and the audit trail. Run it with `python run_ai_assist.py` — the demo
+triages a seeded failed run (stale extract + failed PublishGold task)
+and writes `ai_assist_report.json`.
+
 ## How to run
 
 ```bash
@@ -195,9 +278,13 @@ pip install -r requirements.txt
 python run_pipeline.py            # bronze -> silver -> gold + ML scores + validation report
 python run_streaming.py           # Autoloader-style micro-batches -> DLT expectations -> silver_streaming
 python run_orchestrated.py        # same load through the ADF-style DAG runner
-python run_api.py 8080            # serve the read API on port 8080
+python run_dag.py [logical_date]  # same load through the Airflow/Dagster-style DAG (default 2026-11-15)
+python run_dag.py --backfill 2026-11-13 2026-11-15   # backfill missing/failed dates only
+python run_api.py 8080            # serve the stdlib read API on port 8080
+python run_data_service.py 8000  # serve the FastAPI data-access service on port 8000
 python run_platform_ops.py        # Unity Catalog governance, cluster policy, DBU cost, parity, DR report
-python -m pytest -q               # 77 tests
+python run_ai_assist.py         # agentic-AI triage of a seeded failed run + audit entry
+python -m pytest -q               # 99 tests
 ```
 
 Or use the automation scripts (PowerShell + Bash — same steps, tests first):

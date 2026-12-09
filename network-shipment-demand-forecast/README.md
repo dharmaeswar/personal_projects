@@ -2,8 +2,10 @@
 
 An end-to-end enterprise data-science pipeline for a hub shipment
 network, built for the FedEx **Sr Data Scientist** role
-(Req P25-396611-1): turn vast, disparate data into descriptive,
-predictive and prescriptive analytics that leadership can act on.
+(Req P25-396611-1) and updated Dec 9, 2026 for the FedEx **Sr Data
+Scientist** role (Req P25-402786-1, Plano TX): turn vast, disparate
+data into descriptive, predictive and prescriptive analytics that
+leadership can act on.
 
 **All data is synthetic and seeded in code.** No real FedEx, customer,
 or shipment data appears anywhere, and nothing here ran in production
@@ -38,6 +40,14 @@ season.
    = forecast parcels / hub throughput; flags hub-days where required
    hours exceed staffed hours so planners add staff before the volume
    arrives.
+5. **Ask** (`demand_forecast/rag_qa.py`, added Dec 9, 2026 for Req
+   P25-402786-1) — retrieval-grounded Q&A over the leadership report:
+   a TF-IDF index (numpy only, no LLM, no API call) retrieves the most
+   relevant report passages and the answer quotes them with passage
+   numbers. A question the report does not cover gets an explicit
+   "no passage answers this" instead of a made-up number — the honest
+   shape of RAG, and a model-backed generator can plug into the same
+   interface later.
 
 ## Results (demo run)
 
@@ -68,9 +78,10 @@ worst shortfall MEM 2026-01-13, 4.2 hours short.
 - `demand_forecast/models.py` — naive, ridge, gradient boosting, ensemble.
 - `demand_forecast/backtest.py` — rolling-origin evaluation.
 - `demand_forecast/prescribe.py` — sort-hour staffing plan.
+- `demand_forecast/rag_qa.py` — TF-IDF retrieval + grounded Q&A over the report.
 - `demand_forecast/report.py` — plain-text leadership summary.
 - `run_demo.py` — CLI entry point.
-- `tests/` — 19 pytest tests.
+- `tests/` — 26 pytest tests (19 pipeline + 7 retrieval Q&A).
 
 ## Run it
 

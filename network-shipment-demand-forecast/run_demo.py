@@ -24,9 +24,15 @@ from demand_forecast.models import (
     inverse_mape_weights,
 )
 from demand_forecast.prescribe import prescribe
+from demand_forecast.rag_qa import answer_question
 from demand_forecast.report import build_report
 
 FORECAST_DAYS = 14
+
+SAMPLE_QUESTIONS = [
+    "which model has the lowest backtest MAPE",
+    "how many forecast hub-days need extra staffing",
+]
 
 
 def forecast_next_days(frame: pd.DataFrame, weights: dict, days: int = FORECAST_DAYS) -> pd.DataFrame:
@@ -81,6 +87,11 @@ def main() -> None:
     forecast = forecast_next_days(frame, weights)
     plan = prescribe(forecast)
     print("\n" + build_report(frame, results, forecast, plan))
+    print("\nRetrieval-grounded Q&A over the report (RAG, no LLM — answers")
+    print("quote report passages only, and say so when a question is not covered):")
+    report = build_report(frame, results, forecast, plan)
+    for question in SAMPLE_QUESTIONS:
+        print("\n" + answer_question(report, question).text())
     print("\nTop staffing shortfalls:")
     short = plan[plan["action"] == "ADD STAFF"].sort_values(
         "shortfall_hours", ascending=False).head(5)

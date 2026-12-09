@@ -33,6 +33,15 @@ company's systems.
 - **Stall diagnostics** (`oversight_console/diagnostics.py`) — aggregates
   stall reasons across runs to find the main failure mode, and compares
   success rates before and after a fix to measure whether the fix worked.
+- **Risk discovery** (`oversight_console/discovery.py`, new Dec 9, 2026
+  for the OpenAI Risk Discovery Analyst, Agentic Risks role) — finds what
+  stall-only monitoring misses: near-miss detection (completed steps that
+  only finished after a retry), weak-signal ranking of (tool, stall-reason)
+  clusters with z-scores against the overall near-miss rate, Wilson-interval
+  scale estimates from a sampled review of monitoring-cleared steps, and
+  early warning from near-miss rates across ordered run windows with a
+  trend slope and one-window forecast. `runtime.py` keeps the stall reason
+  on recovered steps (`near_miss_reason`) so near-misses stay attributable.
 - **Instrumentation** (`oversight_console/metrics.py`) — usage readout:
   tasks run, success rate, total steps, latency, tokens, cost, per task.
 - **Backend + dashboard** (`oversight_console/server.py`,
@@ -50,7 +59,13 @@ python run_console.py --seed 0 --tasks 30        # runs + writes the report
 python run_console.py --seed 0 --tasks 30 --serve # also serves the dashboard
 ```
 
-Then open http://127.0.0.1:8000. Tests: `python -m pytest -q` (24 tests).
+Then open http://127.0.0.1:8000. Tests: `python -m pytest -q` (32 tests).
+
+Risk discovery demo (seed 0, 90 baseline tasks, 495 steps,
+`discovery.discovery_report`): monitoring flags 5 stalls but misses 69
+near-misses — 6.8% coverage of failure-adjacent steps. Top weak signal:
+`read_doc` / `missing_data`, 11 near-misses, 0.183 rate vs 0.141 baseline
+(z 0.95), estimated total 1–19, recommendation monitor.
 
 ## Results (seed 0, `python run_console.py --seed 0 --tasks 30`)
 

@@ -34,6 +34,29 @@ python run_analysis.py --loss 0.01 --jitter 5 --out data
 | `webrtc_qos/metrics.py` | **QoS monitoring** — RFC 3550 interarrival jitter, packet-loss fraction, bitrate, frame rate, freeze detection from marker gaps |
 | `webrtc_qos/abr.py` | **Adaptive bitrate / congestion control** — GCC-style AIMD controller over a seeded bandwidth trace with a congestion dip; simulcast layer selection (low 250 / mid 900 / high 2500 kbps) |
 | `webrtc_qos/report.py` | **Quality-regression report** — pass/fail summary of each metric against thresholds, written as JSON + CSV |
+| `webrtc_qos/eval.py` | **Streaming-protocol evaluation framework** — scores WebRTC / MoQ / HLS / DASH against application requirements (latency, loss resilience, jitter, variable networks, scale, interactivity) with a weighted score and FIT / MARGINAL / NOT FIT verdict, written as JSON + CSV |
+
+## Uber Streaming Platform update (Dec 9, 2026)
+
+Built for Uber's **Software Engineer II, Streaming Platform (305660)**,
+whose JD asks for "an automated evaluation framework to assess streaming
+protocols and platforms against application requirements and operational
+needs". `webrtc_qos/eval.py` is that framework: each protocol carries
+typical reference values (latency, jitter, loss resilience — textbook /
+vendor-documented ballparks, not measurements of a real system), and
+`evaluate()` / `evaluate_all()` score a protocol against a stated
+requirement set. Two seeded requirement sets ship with it:
+
+- `av-telemetry` — AV connectivity over variable client networks:
+  max 500 ms latency, survive 5% loss, max 30 ms jitter, interactive.
+  WebRTC and MoQ score FIT (1.00); HLS and DASH are NOT FIT (latency,
+  jitter, interactivity fail).
+- `live-event-broadcast` — one-way broadcast at 500k scale, 10 s latency
+  budget: HLS and DASH score FIT; WebRTC is MARGINAL (scale check fails).
+
+```bash
+python -m pytest tests/test_eval.py -q   # 12 tests
+```
 
 ## Seeded runs (synthetic inputs, not measurements of a real system)
 

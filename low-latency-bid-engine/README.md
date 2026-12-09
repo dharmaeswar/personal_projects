@@ -22,12 +22,43 @@ built, tested, and reviewed on any machine.
 | `src/ring_buffer.h` | Lock-free single-producer / single-consumer ring buffer between intake and each worker — no locks on the hot path |
 | `src/engine.h` / `src/engine.cpp` | Worker-thread engine — round-robin intake across per-worker queues, highest bid wins, only the winner's price is reserved (losing bids never consume budget) |
 | `src/metrics.h` / `src/metrics.cpp` | Observability — latency histogram, p50/p95/p99, bid and no-bid-reason counters, a p99 alert budget (the on-call signal), JSON snapshot |
+| `src/matching.h` / `src/matching.cpp` | Rider-driver matching — pure eligibility check, weighted ETA/rating/load/fairness score, pluggable ML model scorer, deterministic A/B experiment variants |
 | `src/main.cpp` | Demo driver — 100 campaigns, 100,000 seeded auctions, paced 50,000 auctions/second feed across 4 workers |
+
+## Matching Platform update (Dec 9, 2026)
+
+Built as the role project update for **Uber — Software Engineer II,
+Matching Platform (Job 304215)**: the JD asks for a low-latency platform
+making millions of real-time match decisions per second, modular systems
+that let new products ship without rework, and an ML platform for
+matching (real-time inference, model deployment, experimentation).
+
+- **Eligibility is a pure function** (`Eligible`): online, enough seats,
+  under the 3-active-trip cap, ETA within the rider's max wait, and no
+  more than 2 zones away. The rule set changes without touching scoring
+  or the engine — the modular-architecture point.
+- **Weighted scoring** (`ScoreMatch`): ETA, driver rating, current load,
+  and an idle-time fairness term that spreads work to drivers waiting
+  longest (marketplace health), plus the model score.
+- **The ML platform is an interface** (`ModelScorer`): a deployed model
+  implements `Score()` and swaps in without rewriting the engine — model
+  deployment without rework. A seeded deterministic stub stands in for
+  the model so runs are reproducible with no model server.
+- **Experimentation is built in**: control weights keep fairness as a
+  small tie-breaker; challenger weights triple it. Requests are bucketed
+  deterministically by request id, so a scoring change ships as an A/B
+  test, not a global flip.
+- **Measured behaviour (this machine):** 10,000 seeded match decisions
+  over 50 drivers take about 0.4–1.1 µs per decision (runs vary with
+  machine load); all 10,000 matched. The decision path is pure
+  arithmetic over the candidate list — no I/O, no locks — so it fits
+  inside the same lock-free, histogram-measured hot path as the auction
+  engine.
 
 ## How to run
 
 ```bash
-make test   # 100 tests, all passing
+make test   # 323 tests, all passing (100 bid engine + 223 matching)
 make demo   # run the 100,000-auction demo, print throughput + latency
 ```
 

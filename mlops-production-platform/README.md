@@ -26,6 +26,15 @@ check at every step.
 
 ## What it does
 
+- **MCP tool server** (`mlops/mcp_tools.py`) — the platform as LLM-callable
+  tools (Model Context Protocol style): `list_models`, `predict`,
+  `drift_report`, `deployment_health`, `generate_sql` (template-based,
+  allowlisted SELECTs only, with prompt-injection and destructive-SQL
+  screens — the automated-SQL-generation agentic workflow), and
+  `promote_model`, which needs a server token plus `confirm=true` and
+  still goes through the registry's promotion gate. JSON-schema argument
+  validation, MCP-shaped `tools/list` / `tools/call` responses, and an
+  audit log of every call.
 - **Experiment tracking** (`mlops/tracking.py`) — MLflow-style run log:
   parameters, metrics, dataset fingerprint and code version per run;
   best-run selection; cross-run comparison that refuses to compare runs
@@ -80,6 +89,20 @@ check at every step.
   client with retries and a fallback backend, and a one-call RAG answer
   run that is traced, costed, guardrail-screened and gated on
   groundedness; the model is a deterministic stub, no API calls.
+
+## Update — Dec 9, 2026 (Paramount Senior ML Platform Engineer, 1383757900)
+
+The MCP tool-server module above was added for this role: the posting
+asks for an ML Ops platform plus an Agentic AI layer — self-serve,
+LLM-callable tools (Model Context Protocol), automated SQL generation,
+variance diagnostics and model post-mortems for stakeholders. The new
+`mlops/mcp_tools.py` exposes the registry, serving layer, monitor and a
+guarded SQL generator as six MCP-style tools (`list_models`, `predict`,
+`drift_report`, `deployment_health`, `generate_sql`, `promote_model`),
+with JSON-schema argument validation, an audit log, prompt-injection
+and destructive-SQL screens on the SQL tool, and a server-token plus
+explicit-confirm requirement on the one mutating tool — which still goes
+through the registry's promotion gate. Test suite now 107 tests passing.
 
 ## Update — Dec 8, 2026 (Humana Senior DevOps Engineer, R-430617)
 
@@ -155,6 +178,7 @@ mlops-production-platform/
     finetune.py             # LLM fine-tune eval loop, ship/hold verdict
     agentops.py             # RAG groundedness, guardrails, tracing, cost
     prompt_orchestration.py # prompt templates, RAG retrieval, model API
+    mcp_tools.py            # MCP tool server: platform as LLM-callable tools
   tests/
     test_tracking.py
     test_registry.py
@@ -166,6 +190,7 @@ mlops-production-platform/
     test_finetune.py
     test_agentops.py
     test_prompt_orchestration.py
+    test_mcp_tools.py
 ```
 
 ## Honest limits

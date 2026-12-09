@@ -28,11 +28,15 @@ release is promoted:
 - `qaops/contracts.py` — JSON contract validation for API responses: declare the expected shape
   (types, required keys, numeric ranges, enums, patterns, nested objects/arrays) and get back a list
   of violations; empty means the payload satisfies the contract.
+- `qaops/install_kit.py` — installation-kit verification (`tests/test_install_kit.py`): a kit is a
+  directory plus a JSON manifest of version and per-file SHA-256 checksums; `verify_kit` reports a
+  missing directory, a bad version, a missing or tampered file, or an unexpected extra file as a
+  readable violation list, and `build_manifest` builds the manifest a kit ships with.
 - `sample_api/server.py` — also serves `/trades`: 5,000 deterministic trade records, paged with
   `?limit=&offset=`, plus `/trades/<id>`.
 
 ```bash
-PYTHONPATH=. pytest -q          # 47 tests: API suite + volume + contract + qaops + ai_testing
+PYTHONPATH=. pytest -q          # 57 tests: API suite + volume + contract + qaops + ai_testing + install kit
 python3 run_gate.py             # health checks + suite + JSON gate report, exit 0 on PASS
 ```
 

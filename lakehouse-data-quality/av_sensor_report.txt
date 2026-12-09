@@ -1,0 +1,29 @@
+AV Sensor Data Lakehouse — demo run
+Recordings ingested: AV-01-2026-12-07, AV-02-2026-12-07
+Rows written to bronze: 2520
+Retry of first recording skipped as duplicate: True
+Bronze frames: 2520 | Silver frames: 2516 | Quarantined: 4
+Quarantine reasons: fix_quality invalid, payload_bytes out of range, point_count out of range, timestamp before recording day
+Gold rows: 2 | Gold snapshot id: 1 | Snapshots: 1
+Compaction plan: merge-on-read: compact 3 files into ~1 (3 small files totalling 60915 bytes; merge-on-read keeps old files until readers move over)
+
+Gold (query-ready trips):
+  AV-01-2026-12-07: 1256 frames, 6/6 sensors, coverage 1.0, duration 59.9s, gaps 0
+  AV-02-2026-12-07: 1260 frames, 6/6 sensors, coverage 1.0, duration 59.9s, gaps 0
+
+Prometheus metrics:
+# HELP av_frames_ingested_total Total sensor frames ingested into bronze
+# TYPE av_frames_ingested_total counter
+av_frames_ingested_total 2520
+# HELP av_frames_quarantined_total Sensor frames quarantined in silver
+# TYPE av_frames_quarantined_total counter
+av_frames_quarantined_total 4
+# HELP av_recordings_total Recordings ingested
+# TYPE av_recordings_total counter
+av_recordings_total 2
+# HELP av_silver_coverage_ratio Share of expected sensors present in gold
+# TYPE av_silver_coverage_ratio gauge
+av_silver_coverage_ratio 1.0
+# HELP av_ingest_lag_seconds Seconds between newest frame and ingest run
+# TYPE av_ingest_lag_seconds gauge
+av_ingest_lag_seconds 224833.7

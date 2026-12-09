@@ -1,5 +1,13 @@
 """Lakehouse data-quality toolkit: medallion pipeline + validation checks."""
 
+from .av_sensor import (
+    build_gold_trips,
+    build_silver_frames,
+    generate_recording,
+    ingest_recording,
+    render_prometheus_metrics,
+    run_av_sensor_lakehouse,
+)
 from .battery import (
     build_battery_gold,
     build_battery_silver,
@@ -114,7 +122,11 @@ from .modeling import Attribute, Entity, LogicalModel, Relationship, orders_mode
 
 __all__ = [
     "Attribute",
+    "build_gold_trips",
+    "build_silver_frames",
     "CheckResult",
+    "generate_recording",
+    "ingest_recording",
     "ColumnDef",
     "ConsumerState",
     "Entity",
@@ -175,7 +187,9 @@ __all__ = [
     "reconcile_gold",
     "reconcile_warehouse",
     "render_job_report",
+    "render_prometheus_metrics",
     "render_tuning_report",
+    "run_av_sensor_lakehouse",
     "run_all_checks",
     "run_battery_checks",
     "run_battery_telemetry",

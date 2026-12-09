@@ -857,6 +857,55 @@ gold/daily_revenue — retention 2555 days: 140 partitions (0 archived, 140 kept
 TOTAL: 161 rows archived to cold storage, 424 rows kept live
 ```
 
+## Added Dec 9, 2026 — AV sensor-data lakehouse (Uber Software Engineer II, Data Infrastructure, AV Labs, Job 305858)
+
+Added for an autonomous-vehicle data-infrastructure role, where the work
+is ingesting, storing and indexing petabyte-scale multimodal sensor data
+and turning raw vehicle recordings into query-ready datasets. One new
+module, `lakehouse/av_sensor.py`, run with `python run_av_sensor.py`:
+
+- **Multimodal ingest** (`generate_recording`, `ingest_recording`) —
+  synthetic 60-second recordings from six sensors (camera, lidar, radar,
+  IMU, GNSS, vehicle telemetry) on one shared vehicle timeline, written
+  as Parquet partitioned by `vehicle=<id>/date=<YYYY-MM-DD>` on object
+  storage. An ingest manifest makes re-ingesting the same recording a
+  no-op, so retries and reprocessing never duplicate rows; re-ingesting
+  the same recording id with different content raises unless the caller
+  passes `force=True` for an explicit backfill.
+- **Schema contracts** (`SENSOR_FRAME_SCHEMA`) — one contract per frame
+  with sensor-specific columns (lidar point count, radar return count,
+  GNSS fix quality, telemetry speed), enforced before any write lands.
+- **Silver + quarantine** (`build_silver_frames`) — dedup on the frame
+  key, range checks, GNSS fix-quality validation, and an out-of-window
+  timestamp check against the calendar day in the recording id. Bad
+  frames are quarantined with a reason, never dropped silently.
+- **Gold + snapshots** (`build_gold_trips`, `commit_gold_snapshot`) —
+  one query-ready row per recording (frame counts, sensor coverage,
+  duration, gap counts) committed as an immutable Iceberg-style
+  snapshot, so any earlier state reads back exactly (time travel).
+- **Layout** (`plan_partition_layout`) — the existing compaction planner
+  over the bronze partition files, so reads stay fast as the lake grows.
+- **Observability** (`render_prometheus_metrics`) — ingest/quarantine
+  counters and coverage/lag gauges in Prometheus text exposition format
+  for a batch monitor to scrape.
+
+## Results of the AV sensor run (real run, Dec 9, 2026)
+
+```text
+Recordings ingested: AV-01-2026-12-07, AV-02-2026-12-07
+Rows written to bronze: 2520
+Retry of first recording skipped as duplicate: True
+Bronze frames: 2520 | Silver frames: 2516 | Quarantined: 4
+Quarantine reasons: fix_quality invalid, payload_bytes out of range, point_count out of range, timestamp before recording day
+Gold rows: 2 | Gold snapshot id: 1 | Snapshots: 1
+Compaction plan: merge-on-read: compact 3 files into ~1 (3 small files totalling 60915 bytes; merge-on-read keeps old files until readers move over)
+Gold (query-ready trips):
+  AV-01-2026-12-07: 1256 frames, 6/6 sensors, coverage 1.0, duration 59.9s, gaps 0
+  AV-02-2026-12-07: 1260 frames, 6/6 sensors, coverage 1.0, duration 59.9s, gaps 0
+```
+
+Tests: **281 passed** (`.venv/bin/python -m pytest -q`) — 270 earlier tests plus 11 new in `tests/test_av_sensor.py`.
+
 ## Honest limits
 
 pandas + Parquet stand in for Delta Lake / Databricks; SQLite stands in
@@ -866,3 +915,11 @@ resume does NOT claim production Delta Lake, Lakebase, Lakeflow, or Unity
 Catalog experience — the project demonstrates the patterns at project
 level, and the Delta Lake depth gap stays flagged in the application
 package notes.
+
+The AV sensor extension runs locally with pandas + Parquet: no Spark
+cluster, no Iceberg runtime, no Prometheus server, and no real vehicle
+or sensor data is involved. It models the ingest, layout, versioning,
+contract and observability patterns of a sensor-data lakehouse; the
+resume does NOT claim production Spark, Ray, Flink, ROS 2, MCAP, or
+Prometheus/Grafana experience — those gaps stay flagged in the
+application package notes.

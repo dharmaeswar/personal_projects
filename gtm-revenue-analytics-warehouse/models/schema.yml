@@ -14,3 +14,6 @@ models:
   - name: mart_product_usage
     description: Product usage by account and event type (tokens, event count) for the Product dashboard.
     refs: [fact_product_usage, dim_account]
+  - name: mart_core_business_metrics
+    description: Core business metrics, one row per metric (revenue, retention, attribution by source, pipeline, customer counts, product usage) for the DIA self-serve API.
+    refs: [fact_revenue, fact_pipeline, fact_product_usage, mart_revenue, dim_opportunity]

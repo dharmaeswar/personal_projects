@@ -74,6 +74,8 @@ CREATE TABLE IF NOT EXISTS mart_revenue (
 CREATE TABLE IF NOT EXISTS mart_product_usage (
     account_id TEXT, event_type TEXT, total_tokens INTEGER, event_count INTEGER,
     PRIMARY KEY (account_id, event_type));
+CREATE TABLE IF NOT EXISTS mart_core_business_metrics (
+    metric_name TEXT PRIMARY KEY, metric_value REAL, unit TEXT);
 """
 
 

@@ -16,6 +16,7 @@ from gtm_analytics.dashboards import (deep_dive_segment, finance_revenue_summary
                                       gtm_pipeline_dashboard, product_usage_summary)
 from gtm_analytics.metrics import compute_metrics
 from gtm_analytics.models import run_models
+from gtm_analytics.monitoring import run_monitoring
 from gtm_analytics.quality import all_passed, run_all_checks
 from gtm_analytics.readout import (board_summary, monthly_readout,
                                    render_board_text, render_readout_text)
@@ -39,9 +40,13 @@ def run(db_path=None):
     account_keys, opp_keys = build_dimensions(conn)
     build_facts(conn, account_keys, opp_keys)
     report["models"] = run_models(conn)
+    report["core_business_metrics"] = {
+        row[0]: row[1] for row in conn.execute(
+            "SELECT metric_name, metric_value FROM mart_core_business_metrics")}
     checks = run_all_checks(conn)
     report["quality"] = checks
     report["quality_passed"] = all_passed(checks)
+    report["monitoring"] = run_monitoring(conn)
     report["metrics"] = compute_metrics(conn)
     report["gtm_dashboard"] = gtm_pipeline_dashboard(conn)
     report["finance_summary"] = finance_revenue_summary(conn)
@@ -67,6 +72,10 @@ if __name__ == "__main__":
     print(f"models: {r['models']}")
     print(f"quality passed: {r['quality_passed']} "
           f"({sum(1 for c in r['quality'] if c['passed'])}/{len(r['quality'])} checks)")
+    m = r["monitoring"]
+    print(f"monitoring passed: {m['passed']} "
+          f"({sum(1 for c in m['reconciliation'] if c['passed'])}/{len(m['reconciliation'])} reconciliations, "
+          f"{m['alert_count']} anomaly alerts)")
     print(f"open pipeline: ${d['open_pipeline_usd']:,.0f} | win rate: {d['win_rate']:.0%} "
           f"| coverage: {d['pipeline_coverage_vs_quota']}x | avg cycle: {d['avg_sales_cycle_days']} days")
     print(f"revenue by month: {r['finance_summary']}")

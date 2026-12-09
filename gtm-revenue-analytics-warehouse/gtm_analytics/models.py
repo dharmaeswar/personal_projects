@@ -3,7 +3,7 @@
 Model SQL lives in models/*.sql and is wired with {{ ref('name') }},
 resolved here to the warehouse table of the same name. Models run in
 the order declared in models/schema.yml, so a mart never builds on a
-model that has not run yet. This mirrors the JD's dbt-in-Snowflake
+model that has not run yet. This mirrors the JD's dbt-in-BigQuery
 pattern; the SQL is plain ANSI and runs locally on SQLite.
 """
 from __future__ import annotations
@@ -18,6 +18,7 @@ MODEL_ORDER = [
     "mart_pipeline",
     "mart_revenue",
     "mart_product_usage",
+    "mart_core_business_metrics",
 ]
 
 
@@ -39,6 +40,7 @@ def run_models(conn, models_dir=MODELS_DIR):
         table = {"int_opportunity_enriched": "int_opportunity_enriched",
                  "mart_pipeline": "mart_pipeline",
                  "mart_revenue": "mart_revenue",
-                 "mart_product_usage": "mart_product_usage"}[name]
+                 "mart_product_usage": "mart_product_usage",
+                 "mart_core_business_metrics": "mart_core_business_metrics"}[name]
         results[name] = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
     return results

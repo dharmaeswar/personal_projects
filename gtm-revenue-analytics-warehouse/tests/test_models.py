@@ -1,4 +1,6 @@
 """Model tests: dbt-style ref resolution, run order, mart fidelity."""
+import pytest
+
 from gtm_analytics.models import MODEL_ORDER, resolve_refs, run_models
 
 
@@ -10,7 +12,29 @@ def test_ref_resolution():
 
 def test_model_order_declared():
     assert MODEL_ORDER[0] == "int_opportunity_enriched"
-    assert MODEL_ORDER[1:] == ["mart_pipeline", "mart_revenue", "mart_product_usage"]
+    assert MODEL_ORDER[1:] == ["mart_pipeline", "mart_revenue",
+                               "mart_product_usage",
+                               "mart_core_business_metrics"]
+
+
+def test_mart_core_business_metrics(conn):
+    rows = dict(conn.execute(
+        "SELECT metric_name, metric_value FROM mart_core_business_metrics").fetchall())
+    # Revenue 60000 + 67083.33; 3 paying accounts; open pipeline 489000;
+    # win rate 2 won / 3 closed; 4 usage accounts; 6,910,000 tokens;
+    # retention: both Oct payers (Acme, Cobalt) still pay in Nov.
+    assert rows["total_recognised_revenue_usd"] == 127083.33
+    assert rows["paying_accounts"] == 3
+    assert rows["open_pipeline_usd"] == 489000.0
+    assert rows["win_rate"] == pytest.approx(2 / 3)
+    assert rows["active_usage_accounts"] == 4
+    assert rows["total_usage_tokens"] == 6910000
+    assert rows["retained_accounts_rate"] == 1.0
+    assert rows["revenue_mom_change_pct"] == pytest.approx(11.81, abs=0.01)
+    # Attribution: open pipeline by opportunity source.
+    assert rows["open_pipeline_usd:source:Outbound"] == 246000.0
+    assert rows["open_pipeline_usd:source:Inbound"] == 123000.0
+    assert rows["open_pipeline_usd:source:Expansion"] == 120000.0
 
 
 def test_mart_pipeline_matches_fact(conn):
@@ -42,5 +66,6 @@ def test_rerun_models_refreshes_marts(conn):
     assert results["mart_pipeline"] == 6
     assert results["mart_revenue"] == 2
     assert results["mart_product_usage"] == 5
+    assert results["mart_core_business_metrics"] == 11
     # Intermediate rebuilt, not duplicated.
     assert conn.execute("SELECT COUNT(*) FROM int_opportunity_enriched").fetchone()[0] == 8

@@ -50,7 +50,7 @@ graph-based approaches, supervised classifiers, dashboards, alerting).
 
 ```bash
 pip install -r requirements.txt   # pytest only
-python -m pytest -q               # 59 tests
+python -m pytest -q               # 67 tests
 python run_detection.py           # writes detection_report.json + detection_results.db + dashboard_summary.txt
 python run_text_abuse.py          # prints the text-abuse classifier report as JSON
 ```
@@ -120,6 +120,22 @@ discussion, and which are spam, harassment, or phishing?
    it is not a claim about real-world accuracy, where abusive language
    is far messier and adversarial. The insult word list is deliberately
    mild and stands in for the shape of abusive language, not its range.
+
+## Added for the Salesforce Data Scientist MTS, Trust Intelligence role (Dec 10, 2026)
+
+The same detection question, aimed at the SOC queue instead of the
+model: which alerts deserve an analyst's time, and which are noise?
+
+9. **SOC alert triage** (`botdetect/alert_triage.py`) — raw detection
+   alerts become a ranked review queue: alerts below a risk threshold
+   are suppressed as low-value, repeat alerts for the same account and
+   signature inside a 24-hour dedupe window collapse to the
+   highest-scoring one, and each queued alert keeps its top
+   contributing signals so an analyst sees why it fired. The result
+   reports queued / suppressed / deduped counts and the overall
+   noise-reduction rate, so alert-volume reduction is measured, not
+   asserted. 8 new tests; 67 pytest tests pass across the full suite.
+   All alerts are synthetic; nothing here describes a real SOC.
 
 ## Honest limits
 

@@ -1,0 +1,68 @@
+{
+  "candidate": "claims-rag-v1",
+  "documents": 6,
+  "chunks": 12,
+  "base": {
+    "questions": 6,
+    "mean_recall_at_3": 1.0,
+    "mean_groundedness": 1.0,
+    "hallucinated_answers": 0,
+    "mean_latency_ms": 0.05,
+    "max_latency_ms": 0.06,
+    "out_of_scope_refused": true,
+    "pii_redacted": true,
+    "per_question": [
+      {
+        "question": "What percent of clean claims are auto-adjudicated?",
+        "gold_doc": "CLM-001",
+        "recall_at_3": 1.0,
+        "groundedness": 1.0,
+        "hallucination": false,
+        "latency_ms": 0.06
+      },
+      {
+        "question": "What percent of paid claims are flagged for payment integrity review?",
+        "gold_doc": "CLM-002",
+        "recall_at_3": 1.0,
+        "groundedness": 1.0,
+        "hallucination": false,
+        "latency_ms": 0.06
+      },
+      {
+        "question": "How quickly are standard prior authorization decisions issued?",
+        "gold_doc": "CLM-003",
+        "recall_at_3": 1.0,
+        "groundedness": 1.0,
+        "hallucination": false,
+        "latency_ms": 0.04
+      },
+      {
+        "question": "What is the standard copay per office visit?",
+        "gold_doc": "CLM-004",
+        "recall_at_3": 1.0,
+        "groundedness": 1.0,
+        "hallucination": false,
+        "latency_ms": 0.03
+      },
+      {
+        "question": "What defect rate did the quarterly coding audit find?",
+        "gold_doc": "CLM-005",
+        "recall_at_3": 1.0,
+        "groundedness": 1.0,
+        "hallucination": false,
+        "latency_ms": 0.04
+      },
+      {
+        "question": "What percent of the billed amount are contracted providers reimbursed?",
+        "gold_doc": "CLM-006",
+        "recall_at_3": 1.0,
+        "groundedness": 1.0,
+        "hallucination": false,
+        "latency_ms": 0.05
+      }
+    ]
+  },
+  "prompt_variants_stable": true,
+  "seed3_hallucinated_answers": 6,
+  "seed4_mean_recall_at_3": 0.3333
+}

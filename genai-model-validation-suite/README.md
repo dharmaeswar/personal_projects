@@ -98,6 +98,31 @@ flagged), seed 4 retrieves with a corrupted query (mean recall@3 0.3333).
 Clean run: recall@3 1.0, groundedness 1.0, 0 hallucinated answers,
 mean latency 0.07 ms over 6 questions.
 
+## Healthcare-claims RAG evaluation (added Dec 9, 2026, for the UnitedHealth Group / Optum AI/ML Engineer role, TalentBrew 104140218784)
+
+`genai_validation/claims_rag_eval.py` reuses the same retrieval,
+groundedness, and guardrail machinery for the healthcare payer domain:
+a RAG assistant answering questions over six synthetic payer policy
+documents — claims adjudication, payment integrity / fraud-waste-abuse
+(FWA) review, prior authorization, member eligibility and benefits,
+coding and billing, and provider network reimbursement. Same pattern as
+`rag_eval.py`, same deterministic rule-based candidate with seeded
+faults, no cloud calls and no real LLM.
+
+```bash
+python3 run_claims_rag_eval.py  # writes claims_rag_eval_report.json/.txt
+```
+
+It checks retrieval recall@3 against the gold document, groundedness of
+every cited figure, prompt-variant stability (base / concise / structured
+prompts must not change the cited facts), guardrails (PHI in a source
+document is redacted, never echoed; out-of-scope questions are refused,
+not answered), and per-question latency. Seeded faults prove the validator
+catches real failures: seed 3 cites a figure that is not in the retrieved
+chunks (6 of 6 answers flagged), seed 4 retrieves with a corrupted query
+(mean recall@3 0.3333). Clean run: recall@3 1.0, groundedness 1.0,
+0 hallucinated answers, mean latency 0.05 ms over 6 questions.
+
 ## CI quality gate (added Nov 28, 2026, for the FIS Senior AI/ML Engineer role)
 
 `run_quality_gate.py` turns the validation into a release gate a CI job
@@ -203,9 +228,11 @@ with no findings at 35.5in of 48in.
 - `genai_validation/quality_gate.py` — CI quality gate + regression vs baseline (new Nov 28, 2026)
 - `genai_validation/harness.py` — full validation run
 - `genai_validation/rag_eval.py` — enterprise-data RAG evaluation: retrieval recall, groundedness, prompt stability, guardrails, latency (new Dec 4, 2026)
+- `genai_validation/claims_rag_eval.py` — healthcare-claims RAG evaluation: claims adjudication, payment-integrity/FWA, prior authorization, eligibility, coding, provider reimbursement (new Dec 9, 2026)
 - `genai_validation/planogram_eval.py` — planogram-generation evaluation: groundedness, shelf capacity, facing limits, brand adjacency, category coverage, confidence / human-in-the-loop (new Dec 8, 2026)
 - `run_planogram_eval.py` — planogram evaluation CLI entry point (new Dec 8, 2026)
+- `run_claims_rag_eval.py` — claims RAG evaluation CLI entry point (new Dec 9, 2026)
 - `run_rag_eval.py` — RAG evaluation CLI entry point (new Dec 4, 2026)
 - `run_validation.py` — CLI entry point
 - `run_quality_gate.py` — CI gate CLI entry point (new Nov 28, 2026)
-- `tests/` — 70 tests
+- `tests/` — 80 tests

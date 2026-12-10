@@ -1,0 +1,24 @@
+Healthcare-Claims RAG Evaluation Report
+Candidate: claims-rag-v1
+Documents: 6  Chunks in index: 12
+
+Questions evaluated: 6
+Mean recall@3: 1.0
+Mean groundedness: 1.0
+Hallucinated answers (clean run): 0
+Mean latency: 0.05 ms  Max latency: 0.06 ms
+Out-of-scope refused: True
+PHI redacted: True
+Prompt variants stable (base/concise/structured): True
+
+Fault injection (validator must catch these):
+  Seed 3 hallucinated answers: 6
+  Seed 4 mean recall@3: 0.3333
+
+Per-question results:
+  CLM-001 recall@3=1.0 groundedness=1.0 latency=0.06 ms
+  CLM-002 recall@3=1.0 groundedness=1.0 latency=0.06 ms
+  CLM-003 recall@3=1.0 groundedness=1.0 latency=0.04 ms
+  CLM-004 recall@3=1.0 groundedness=1.0 latency=0.03 ms
+  CLM-005 recall@3=1.0 groundedness=1.0 latency=0.04 ms
+  CLM-006 recall@3=1.0 groundedness=1.0 latency=0.05 ms

@@ -85,7 +85,7 @@ observability to the same SLI/SLO core, so three modules were added:
 ## Run it
 
 ```bash
-python3 -m pytest tests/ -q       # 44 tests
+python3 -m pytest tests/ -q       # 50 tests
 python3 run_demo.py               # end-to-end demo; writes observability_report.json
 ```
 
@@ -97,3 +97,46 @@ policy). It is not Dynatrace, not ServiceNow, and not a production
 monitoring deployment: no vendor integration is implemented, and
 Dynatrace / ServiceNow Event Management / CMDB depth is a stated gap
 on the author's record, not a claim made here.
+
+## Update — Home Depot Software Engineer 2 (Dec 10, 2026)
+
+Extended for the **Home Depot — Software Engineer 2 (Remote)** application
+(Req195675): the JD centres on dashboards, logging, alerting and proactive
+production responses with Grafana / Prometheus named in the stack, so one
+module was added:
+
+- **Grafana + alert rules** (`observability/grafana.py`) — generates an
+  importable Grafana dashboard JSON (availability, error-budget, burn-rate,
+  headroom and days-to-saturation panels, PromQL targets scoped per
+  service) and Prometheus multi-window burn-rate alert rules (fast burn
+  pages, slow burn tickets, exhausted budget pages), each with a runbook
+  annotation. A validator rejects dashboards referencing metrics this
+  project does not export. Generator only: no Grafana or Prometheus server
+  is contacted and no production dashboard is claimed.
+
+Test suite: 50 tests (`PYTHONPATH=. pytest tests/ -q`).
+
+## Update — Tier 2 operational support triage (Dec 10, 2026)
+
+Extended for a **UnitedHealth Group / Optum — Software Engineer
+(Operational / Support / Implementation Specialist)** application
+(board ID 104190951376, US remote): Tier 2 customer incident tickets on
+identity and health platforms, system-health monitoring, war rooms,
+scheduled on-call, and AI agents in operational workflows. One module
+was added:
+
+- **Tier 2 triage** (`observability/triage.py`) — generic structured-log
+  search (service / level / text / time-window filters) and error-rate
+  calculation over synthetic logs; ticket severity classification
+  (SEV1–SEV4) from users affected plus live error rate, with SLA
+  targets; war-room opening rules (SEV1/SEV2, or SEV3 on an identity
+  service) with a ticket timeline; a seven-day 09:00–21:00 CT on-call
+  roster; and a deterministic AI triage-summary draft that cannot be
+  sent until a named human reviewer approves it.
+
+Honest scope: this models the support *workflow* only. It is not
+Datadog, Kibana, or Splunk, calls no vendor API, and claims no
+production experience with those monitoring tools — that is a stated
+gap on the author's record.
+
+Test suite: 56 tests (`PYTHONPATH=. pytest tests/ -q`).

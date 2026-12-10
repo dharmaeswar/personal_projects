@@ -15,6 +15,12 @@ Routes:
   POST /v1/requests/{id}/approve     {idempotency_key}
   POST /v1/requests/{id}/decline
   POST /v1/payments/{id}/refund
+  POST /v1/payments/{id}/disputes   {opened_by, reason, description, idempotency_key}
+  GET  /v1/disputes/{id}            customer-facing status view
+  POST /v1/disputes/{id}/evidence   {actor, note}
+  POST /v1/disputes/{id}/review     {actor}
+  POST /v1/disputes/{id}/resolve    {outcome: refund|denied, actor}
+  POST /v1/disputes/{id}/withdraw   {actor}
 """
 from __future__ import annotations
 
@@ -22,6 +28,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .auth import ApiKeyAuth, AuthError
+from .disputes import DisputeService
 from .payments import PaymentService
 
 
@@ -48,6 +55,7 @@ class Api:
         # POST routes need "write", and each call spends one rate-limit
         # token from the caller's key.
         self.auth = auth
+        self.disputes = DisputeService(self.service)
 
     def handle(self, method: str, path: str, body: dict | None = None,
                headers: dict | None = None) -> tuple[int, dict]:
@@ -112,6 +120,34 @@ class Api:
                     and parts[3] == "decline":
                 req = self.service.decline_request(parts[2])
                 return 200, _request_view(req)
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "payments"] \
+                    and parts[3] == "disputes":
+                dispute = self.disputes.open_dispute(
+                    parts[2], body["opened_by"], body["reason"],
+                    description=body.get("description", ""),
+                    idempotency_key=body.get("idempotency_key"))
+                return 201, self.disputes.customer_status(dispute.dispute_id)
+            if method == "GET" and len(parts) == 3 and parts[:2] == ["v1", "disputes"]:
+                return 200, self.disputes.customer_status(parts[2])
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "disputes"] \
+                    and parts[3] == "evidence":
+                dispute = self.disputes.add_evidence(
+                    parts[2], body["actor"], body["note"])
+                return 200, self.disputes.customer_status(dispute.dispute_id)
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "disputes"] \
+                    and parts[3] == "review":
+                dispute = self.disputes.start_review(
+                    parts[2], actor=body.get("actor", "ops"))
+                return 200, self.disputes.customer_status(dispute.dispute_id)
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "disputes"] \
+                    and parts[3] == "resolve":
+                dispute = self.disputes.resolve(
+                    parts[2], body["outcome"], actor=body.get("actor", "ops"))
+                return 200, self.disputes.customer_status(dispute.dispute_id)
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "disputes"] \
+                    and parts[3] == "withdraw":
+                dispute = self.disputes.withdraw(parts[2], body["actor"])
+                return 200, self.disputes.customer_status(dispute.dispute_id)
             return 404, {"error": f"no route for {method} {path}"}
         except (KeyError, ValueError) as exc:
             return 400, {"error": str(exc)}

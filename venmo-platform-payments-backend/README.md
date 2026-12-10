@@ -13,7 +13,12 @@ for the **Clera — Product Engineer (Software Engineer)** role (Ashby
 17e6d532-8c3f-47b7-9504-67664a25efe0): API authentication with scoped
 keys and per-key rate limiting, SQL product analytics, a PostgreSQL
 schema, and a CI workflow — the JD's stated needs the first version
-did not cover.
+did not cover. Updated Dec 10, 2026 for the **Affirm — Software
+Engineer I, Fullstack (Disputes Platform)** role (Greenhouse
+8221921003, Remote US): a customer dispute and refund-resolution
+workflow (`venmo/disputes.py`) with evidence, review, refund/denied
+resolution, a plain-language customer status view, REST routes, and a
+declarative React status component (`frontend/DisputeStatus.jsx`).
 
 All data is synthetic. No real payments move, no real KYC is performed,
 no broker, cache server, or cloud resource is contacted. The Terraform
@@ -70,6 +75,18 @@ in `iac/` is declarative only and has never been applied.
   template: GitHub Actions only reads workflows at the repository
   root, so it is copied to `.github/workflows/` at the root when this
   service is deployed as its own repository.
+- **Disputes** (`venmo/disputes.py`, added Dec 10, 2026) — a customer
+  opens a dispute on a completed payment (one open case per payment,
+  idempotent open, payer-only), adds evidence, and the case moves
+  open → under_review → resolved_refund / resolved_denied / withdrawn.
+  A refund resolution reuses the existing refund path, so money returns
+  exactly once; a denied resolution moves no money. Every step
+  publishes an event and lands in the hash-chained audit trail.
+  `customer_status()` returns the plain-language view model (headline,
+  next step, amount, timeline, can-add-evidence) behind
+  `GET /v1/disputes/{id}`, rendered by the standalone declarative React
+  component in `frontend/DisputeStatus.jsx` (no bundled frontend app is
+  claimed).
 - **Observability** (`venmo/observability.py`) — counters, latency
   samples, structured logs, and a summary view.
 - **IaC** (`iac/`) — Terraform for AWS: VPC, ECS Fargate API service,
@@ -80,7 +97,7 @@ in `iac/` is declarative only and has never been applied.
 
 ```bash
 pip install -r requirements.txt   # pytest only (dev)
-python3 -m pytest -q              # 57 tests
+python3 -m pytest -q              # 67 tests
 python3 run_demo.py               # end-to-end demo, writes demo_report.json
 python3 -m venmo.api              # serve the API on 127.0.0.1:8080
 terraform -chdir=iac init         # validates the IaC (plan needs AWS creds)

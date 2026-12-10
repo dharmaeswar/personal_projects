@@ -116,3 +116,15 @@ PYTHONPATH=. python run_demo.py   # full pipeline, prints the summary
   not run on real Airflow/MLflow servers.
 - The data is synthetic: effects are planted, so the models recover
   known structure rather than discovering real-world signal.
+
+## Actuarial pricing-support toolkit (added Dec 2026)
+
+`insurance_loss_cost/actuarial_toolkit.py` adds the tooling around
+pricing and forecasting that an actuarial/underwriting team runs:
+SQL transform and validation of exposure/premium/claims extracts
+(segment loss ratio and loss cost, duplicate and outlier findings),
+log-linear loss-trend forecasting, indicated rate change versus a
+target loss ratio, Excel-ready CSV export, and a generated VBA
+refresh macro for the pricing sheet. 8 new tests in
+`tests/test_actuarial_toolkit.py` (standard library only). Synthetic
+data; no actuarial exam or credential claim.

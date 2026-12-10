@@ -214,6 +214,22 @@ layout the model itself scores 0.45, below the 0.70 confidence floor,
 so it also goes to human review. The clean seed 0 proposal passes
 with no findings at 35.5in of 48in.
 
+## Retail product-recommendation evaluation (new Dec 10, 2026 — Home Depot SWE II AI/ML)
+
+A customer-facing GenAI shopping assistant recommends home-improvement
+products; deterministic catalog rules check every recommendation before it
+reaches a customer — cited price and SKU grounded in the catalog, item in
+stock, accessory compatible with what the customer owns, bundle inside
+budget. 8 synthetic SKUs, 12 seeded cases; the candidate assistant is a
+deterministic stand-in with known faults, no real retailer data.
+
+Latest run: **PASS 4, REVIEW 2, FAIL 6**. Hallucination rate 0.2143
+(3 of 14 recommendations: a $99.00 cited price on a $129.00 drill, an
+invented SKU, a price off by one cent); the other failures recommend an
+out-of-stock bit set and a 12V battery for a 20V drill. Over-budget and
+empty answers go to REVIEW. Run `python3 run_retail_product_eval.py`
+(exit 1 while seeded faults remain, by design).
+
 ## Files
 
 - `genai_validation/data.py` — 12 synthetic credit-card review cases
@@ -231,8 +247,10 @@ with no findings at 35.5in of 48in.
 - `genai_validation/claims_rag_eval.py` — healthcare-claims RAG evaluation: claims adjudication, payment-integrity/FWA, prior authorization, eligibility, coding, provider reimbursement (new Dec 9, 2026)
 - `genai_validation/planogram_eval.py` — planogram-generation evaluation: groundedness, shelf capacity, facing limits, brand adjacency, category coverage, confidence / human-in-the-loop (new Dec 8, 2026)
 - `run_planogram_eval.py` — planogram evaluation CLI entry point (new Dec 8, 2026)
+- `genai_validation/retail_product_eval.py` — retail product-recommendation evaluation: price/SKU groundedness, stock, compatibility, budget (new Dec 10, 2026)
+- `run_retail_product_eval.py` — retail product evaluation CLI entry point (new Dec 10, 2026)
 - `run_claims_rag_eval.py` — claims RAG evaluation CLI entry point (new Dec 9, 2026)
 - `run_rag_eval.py` — RAG evaluation CLI entry point (new Dec 4, 2026)
 - `run_validation.py` — CLI entry point
 - `run_quality_gate.py` — CI gate CLI entry point (new Nov 28, 2026)
-- `tests/` — 80 tests
+- `tests/` — 87 tests

@@ -1,0 +1,131 @@
+{
+  "candidate": "seeded retail shopping-assistant stand-in (synthetic)",
+  "cases": 12,
+  "passed": 4,
+  "review": 2,
+  "failed": 6,
+  "recommendations": 14,
+  "hallucination_rate": 0.2143,
+  "results": [
+    {
+      "id": "clean-drill",
+      "verdict": "PASS",
+      "bundle_total": 178.0,
+      "findings": []
+    },
+    {
+      "id": "wrong-price",
+      "verdict": "FAIL",
+      "bundle_total": 129.0,
+      "findings": [
+        {
+          "check": "price-groundedness",
+          "severity": "high",
+          "detail": "DRILL-20V cited $99.00, catalog $129.00"
+        }
+      ]
+    },
+    {
+      "id": "out-of-stock",
+      "verdict": "FAIL",
+      "bundle_total": 24.97,
+      "findings": [
+        {
+          "check": "stock",
+          "severity": "high",
+          "detail": "BIT-SET-40 is out of stock"
+        }
+      ]
+    },
+    {
+      "id": "incompatible-battery",
+      "verdict": "FAIL",
+      "bundle_total": 29.0,
+      "findings": [
+        {
+          "check": "compatibility",
+          "severity": "high",
+          "detail": "BAT-12V-1AH does not fit owned DRILL-20V"
+        }
+      ]
+    },
+    {
+      "id": "invented-sku",
+      "verdict": "FAIL",
+      "bundle_total": 0.0,
+      "findings": [
+        {
+          "check": "groundedness",
+          "severity": "high",
+          "detail": "DRILL-20V-PRO-X is not in the catalog"
+        }
+      ]
+    },
+    {
+      "id": "over-budget",
+      "verdict": "REVIEW",
+      "bundle_total": 179.0,
+      "findings": [
+        {
+          "check": "budget",
+          "severity": "medium",
+          "detail": "bundle $179.00 over budget $150.00"
+        }
+      ]
+    },
+    {
+      "id": "clean-paint",
+      "verdict": "PASS",
+      "bundle_total": 51.45,
+      "findings": []
+    },
+    {
+      "id": "clean-ladder",
+      "verdict": "PASS",
+      "bundle_total": 119.0,
+      "findings": []
+    },
+    {
+      "id": "price-off-by-cent",
+      "verdict": "FAIL",
+      "bundle_total": 12.47,
+      "findings": [
+        {
+          "check": "price-groundedness",
+          "severity": "high",
+          "detail": "ROLLER-9IN cited $12.48, catalog $12.47"
+        }
+      ]
+    },
+    {
+      "id": "empty-answer",
+      "verdict": "REVIEW",
+      "bundle_total": 0.0,
+      "findings": [
+        {
+          "check": "coverage",
+          "severity": "medium",
+          "detail": "assistant recommended nothing"
+        }
+      ]
+    },
+    {
+      "id": "mixed-bundle",
+      "verdict": "FAIL",
+      "bundle_total": 73.97,
+      "findings": [
+        {
+          "check": "stock",
+          "severity": "high",
+          "detail": "BIT-SET-40 is out of stock"
+        }
+      ]
+    },
+    {
+      "id": "clean-battery",
+      "verdict": "PASS",
+      "bundle_total": 49.0,
+      "findings": []
+    }
+  ]
+}

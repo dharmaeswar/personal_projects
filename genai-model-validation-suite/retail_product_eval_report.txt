@@ -1,0 +1,25 @@
+Retail Product Recommendation Evaluation Report
+Candidate: seeded retail shopping-assistant stand-in (synthetic)
+Cases evaluated: 12
+PASS: 4  REVIEW: 2  FAIL: 6
+Hallucination rate: 0.2143 of 14 recommendations
+  clean-drill: PASS (bundle $178.00)
+  wrong-price: FAIL (bundle $129.00)
+    price-groundedness [high] DRILL-20V cited $99.00, catalog $129.00
+  out-of-stock: FAIL (bundle $24.97)
+    stock [high] BIT-SET-40 is out of stock
+  incompatible-battery: FAIL (bundle $29.00)
+    compatibility [high] BAT-12V-1AH does not fit owned DRILL-20V
+  invented-sku: FAIL (bundle $0.00)
+    groundedness [high] DRILL-20V-PRO-X is not in the catalog
+  over-budget: REVIEW (bundle $179.00)
+    budget [medium] bundle $179.00 over budget $150.00
+  clean-paint: PASS (bundle $51.45)
+  clean-ladder: PASS (bundle $119.00)
+  price-off-by-cent: FAIL (bundle $12.47)
+    price-groundedness [high] ROLLER-9IN cited $12.48, catalog $12.47
+  empty-answer: REVIEW (bundle $0.00)
+    coverage [medium] assistant recommended nothing
+  mixed-bundle: FAIL (bundle $73.97)
+    stock [high] BIT-SET-40 is out of stock
+  clean-battery: PASS (bundle $49.00)

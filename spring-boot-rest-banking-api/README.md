@@ -523,3 +523,12 @@ Bulkhead, caching, observability):
 
 Synthetic demo code only; no Frost Bank affiliation and no real downstream
 system is called.
+
+## Customer-facing content publishing (Hilton req 234535, Dec 10, 2026)
+
+Added for the Hilton Senior Software Engineer Java Full Stack role (Software
+Engineering Content team, Hilton.com): `content/ContentService` implements a
+CMS-style draft -> publish workflow with slug validation, version increments
+on every save, published-only reads (drafts never leak to readers), and a TTL
+read cache invalidated on publish so readers see the new version immediately.
+Covered by `ContentServiceTest` (6 tests).

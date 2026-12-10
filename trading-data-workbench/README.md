@@ -38,6 +38,17 @@ institution.
   panel with spread in basis points, order form with client-side validation,
   positions table with P&L, and the data-quality report.
 
+- **RAG assistant** (added Dec 10, 2026 for the AbbVie Full-Stack Software
+  Engineer II application, Req R00154755) — `POST /api/assistant/ask`:
+  deterministic TF-IDF retrieval over seeded service docs, extractive
+  answers with a citation on every claim, abstention when nothing
+  retrieved is relevant, explicit `latest_quote` tool use when a question
+  names an instrument symbol, and bounded conversation memory carrying
+  only cited facts. No live LLM is called; a real model plugs into the
+  same prompt/compose seam (`backend/trading_workbench/assistant.py`).
+- **Container deployment** — a `Dockerfile` (python:3.12-slim, health
+  check on `/health`) packages the standard-library-only backend.
+
 ## Stack
 
 - Backend: Python 3.11+ standard library only (no third-party runtime deps).
@@ -63,7 +74,8 @@ npm run dev        # http://127.0.0.1:5173
 
 ## Tests — all passing
 
-Backend: 24 pytest tests (`backend/tests/test_app.py`, `test_audit.py`) — instruments, quote
+Backend: 32 pytest tests (`backend/tests/test_app.py`, `test_audit.py`,
+`test_assistant.py`) — instruments, quote
 ordering and validation, order validation errors, idempotent replay, sell
 coverage, limit-order crossing, position math, data-quality report, metrics,
 unknown routes, plus the audit trail (sequential hash-chained entries,
@@ -84,14 +96,6 @@ cd frontend && npm test
 
 The production build also passes: `cd frontend && npm run build`.
 
-## CI
-
-A CI workflow definition ships with the project at
-`.github/workflows/ci.yml`: backend pytest, frontend Vitest, and the
-production build on every push or pull request touching this project.
-GitHub Actions only runs workflows stored in the repository root
-`.github/workflows/`, so copy the file there to enable it as repo CI.
-
 ## Honest limits
 
 - Data is synthetic and seeded; this is not a live market feed and not a
@@ -105,5 +109,6 @@ GitHub Actions only runs workflows stored in the repository root
   layer are not logged.
 - No Go code is included: Go is listed as an alternative in the job posting,
   and this project covers the Python + TypeScript + Vue 3 path instead.
-- AI/ML integration is not part of this project; the author's LLM and
-  evaluation work lives in other projects in this repo.
+- The RAG assistant calls no live LLM: retrieval and composition are
+  deterministic and extractive, demonstrating the prompt/tool/memory
+  architecture a real model would plug into, not model quality.

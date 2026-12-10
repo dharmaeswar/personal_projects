@@ -12,6 +12,7 @@ Endpoints:
     GET  /api/positions
     GET  /api/data-quality
     GET  /api/audit             (append-only order-decision audit trail)
+    POST /api/assistant/ask     (grounded RAG assistant, cited answers)
 
 Runs on ThreadingHTTPServer; the store lock serialises order writes so
 concurrent requests cannot oversell a position.
@@ -24,10 +25,12 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from .assistant import Assistant
 from .store import Store
 from .validation import check_quote_series, validate_order_payload, validate_quote
 
 STORE = Store()
+ASSISTANT = Assistant(store=STORE)
 STARTED_AT = time.time()
 REQUEST_COUNTS = {}
 COUNTS_LOCK = threading.Lock()
@@ -152,6 +155,16 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
         self._count(path)
+        if path == "/api/assistant/ask":
+            payload, error = _read_body(self)
+            if error:
+                return _json(self, 400, {"error": error})
+            try:
+                result = ASSISTANT.ask((payload or {}).get("question", ""))
+            except ValueError as exc:
+                return _json(self, 400, {"error": str(exc)})
+            result.pop("prompt", None)  # prompt is an internal seam, not API output
+            return _json(self, 200, result)
         if path != "/api/orders":
             return _json(self, 404, {"error": f"unknown route: {path}"})
         payload, error = _read_body(self)

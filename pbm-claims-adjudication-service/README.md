@@ -74,10 +74,11 @@ Requires Java 17+ and Maven 3.9+.
 
 ## Tests
 
-16 tests, all passing: 9 service tests (approve, each denial rule, duplicate
+23 tests, all passing: 9 service tests (approve, each denial rule, duplicate
 rejection, event publishing, member-id masking, lookup) and 7 MockMvc
 controller tests (201 approved, 409 duplicate, 201 denied, 400 on short NDC,
-400 on days supply over 90, 404 unknown claim, member id never in responses).
+400 on days supply over 90, 404 unknown claim, member id never in responses),
+4 data-quality checker tests and 3 test-summary-report tests (see below).
 
 ## What it deliberately does not claim
 
@@ -94,3 +95,27 @@ controller tests (201 approved, 409 duplicate, 201 denied, 400 on short NDC,
   pharmacy-claims ETL project, and the PBM-domain gap is flagged in the
   application notes.
 - No real member, claim, or pricing data; no Cigna system is contacted.
+
+## QA / testing update (Dec 10, 2026 — Cigna req 26015076-1, Scottsdale AZ)
+
+Extended for the Software Engineering Advisor (Scottsdale) JD, which centers on
+manual + automated testing, API testing, SQL database testing and data
+modeling:
+
+- `qa/ClaimDataQualityChecker` — database-testing checks over claim batches
+  (duplicate claim ids, orphan NDC pricing rows, amount vs quantity x unit
+  price, quantity/days-supply ranges, eligibility on fill date), each defect
+  root-caused by rule and reported without the member id.
+- `qa/TestSummaryReport` — test summary report generator: pass rates by suite
+  (smoke, regression, integration, API, UAT), defect list, READY/BLOCKED
+  sign-off line.
+- `postman/pbm-claims.postman_collection.json` — Postman API-testing
+  collection (smoke, duplicate-409 regression, negative-400, lookup) with
+  status/body assertions, including "member id is never returned".
+- `sql/snowflake_claims_star_schema.sql` — Snowflake-style dimensional model
+  (masked dim_member, dim_drug, dim_date, fact_claim) plus three
+  database-testing validation queries that must return zero rows.
+
+Still not claimed: Cucumber/Selenium, Zephyr, Splunk/New Relic, SAP Financial /
+HANA, DataStage, Cypress and Evinced are JD tools this project does not
+implement; they are flagged as gaps in the application notes.

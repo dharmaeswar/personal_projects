@@ -16,6 +16,7 @@ from .health import PipelineRun, pipeline_health, sla_breaches
 from .quality import BatchCheck, check_batch, freshness_minutes
 from .incidents import Incident, triage, match_runbook, needs_escalation
 from .automation import remediate, alert_digest
+from .component_job import JobResult, run_component_job, scan_for_secrets, triage_alert
 
 __all__ = [
     "PipelineRun",
@@ -30,4 +31,8 @@ __all__ = [
     "needs_escalation",
     "remediate",
     "alert_digest",
+    "JobResult",
+    "run_component_job",
+    "scan_for_secrets",
+    "triage_alert",
 ]

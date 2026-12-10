@@ -88,3 +88,33 @@ python -m pytest tests/ -q
 - INC-101 (failed extract, stale data) triages P2 with the
   failed-pipeline runbook and is escalated; the failed extract is
   re-run once automatically.
+
+## Visa update (Dec 10, 2026) — Associate Data Engineer (REF089618W, Foster City CA)
+
+Updated for **Visa — Associate Data Engineer**: support design,
+implementation and maintenance of data pipelines and processing jobs;
+execute component designs from senior engineers; create queries to
+extract and compile raw data and apply basic transformations; merge
+data into distributed systems; review and escalate pipeline alerts,
+fix basic problems and escalate complex ones; respect security,
+privacy and retention needs; use tools to investigate vulnerabilities
+in software code; unit testing in a common environment.
+
+New module `data_platform_operations/component_job.py` (standard
+library only, synthetic data, no Visa system touched):
+
+- `run_component_job` — one assigned component's batch job: dedupe on
+  id keeping the latest copy (re-runs are idempotent), quarantine rows
+  missing required fields with reasons, drop rows past the retention
+  window, mask card numbers and emails before any downstream write,
+  partition output by region for merge into a distributed store, and
+  report a control total.
+- `scan_for_secrets` — lightweight vulnerability scan of code/config
+  text (AWS keys, private-key blocks, hardcoded passwords, bearer
+  tokens); returns pattern names only, never the secrets.
+- `triage_alert` — basic runbook-fixable alerts (stale extract,
+  duplicate batch, null spike, late arrival) vs. always-escalate
+  kinds (security incident, breaking schema change, data loss);
+  repeating basic failures and unknown kinds escalate.
+
+Tests: `tests/test_component_job.py` (12 tests; full suite 38 pass).

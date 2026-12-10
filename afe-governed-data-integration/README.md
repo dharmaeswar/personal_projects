@@ -49,6 +49,20 @@ evidence pack and the CI policy check — all passing (see Demo results).
 No other module changed behaviour; the original 22 tests still pass, plus
 17 new tests in `tests/test_agent_governance.py` (39 total).
 
+## Updated for BlackRock — Associate Data Engineer, Data Office (Dec 2026)
+
+`afe_data/data_office.py` adds an enterprise data-product publishing flow:
+ingest CSV / TSV flat files and paginated API-shaped JSON, validate with a
+declarative expectation suite (not-null, unique, in-set, range — the
+Great-Expectations style of check, implemented directly; this project does
+not use that library), partition by date and hash-bucket by id for SQL
+analytics pruning, keep restricted datasets segregated by policy label,
+and block publication on a failed expectation or an SLA breach while still
+emitting lineage and observability metrics. 14 new tests in
+`tests/test_data_office.py` (53 total, all passing). Run it with
+`python -m afe_data.data_office`. Synthetic data only; no Snowflake,
+Databricks, Scala, or streaming system is called or claimed.
+
 ## How to run
 
 ```bash

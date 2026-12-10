@@ -9,7 +9,14 @@ cost per claim) are all respected, then forecasts next-quarter claim
 volume so the team can size the book before re-running the optimizer.
 
 Built for the CVS Health Data Scientist — PBM Pricing Optimization and
-Advanced Analytics role (R1049928). All data is synthetic and seeded;
+Advanced Analytics role (R1049928). Updated Dec 10, 2026 for CVS Health
+Data Scientist, Pharmacy Benefits (R1069422-1): added a member
+high-cost risk model (`pbm_pricing/member_model.py`) — logistic
+regression in numpy, seeded train/holdout validation (AUC, calibration
+bins), PSI drift monitoring, SQLite SQL segment rollup, and a
+deterministic plain-English stakeholder summary (a template over the
+validated numbers, not an LLM) — for the production Python/SQL and
+build/validate/deploy ML-model duties in that JD. All data is synthetic and seeded;
 nothing here describes a real drug, price, claim, or client guarantee.
 
 ## What it does
@@ -42,6 +49,13 @@ nothing here describes a real drug, price, claim, or client guarantee.
 - **Volume forecast** (`pbm_pricing/forecast.py`) — an OLS trend fit to
   24 months of seeded monthly claim volumes, forecasting the next 3
   months with a 95% prediction interval.
+- **Member risk model** (`pbm_pricing/member_model.py`) — 4,000 seeded
+  synthetic members; logistic regression predicts high pharmacy cost
+  next quarter. Holdout (1,000 members) AUC 0.756, base rate 24.8%,
+  top calibration bin predicted 50.2% vs observed 54.5%; high-risk
+  segment 92 members at 65.2% observed rate; drift PSI 0.023 (no
+  alarm) under a shifted-claims later period; segments rolled up in
+  SQLite SQL.
 - **Reporting** (`pbm_pricing/report.py`) — the full run summary as JSON
   (`pricing_summary.json`: savings, guarantee, binding constraints, per-drug
   prices) and the per-drug price table as CSV (`price_table.csv`).
@@ -73,7 +87,7 @@ claim) raises a plain `ValueError` instead of returning a bad price.
 pip install -r requirements.txt   # numpy, pandas, scipy, pytest
 python run_demo.py                # optimize, check guarantee, forecast, write reports
 python run_demo.py --guarantee-frac 0.97   # re-run with a looser client guarantee
-python -m pytest tests/ -q        # 27 tests
+python -m pytest tests/ -q        # 34 tests
 ```
 
 `run_tests.sh` runs the demo and the test suite in one step. Demo output
@@ -90,6 +104,7 @@ pbm-drug-pricing-optimizer/
 │   ├── optimizer.py       # LP pricing (scipy linprog / HiGHS), binding constraints
 │   ├── guarantees.py      # guarantee check, savings accounting, per-drug savings
 │   ├── forecast.py        # OLS claim-volume trend + 3-month forecast
+│   ├── member_model.py    # member high-cost risk model + validation/drift
 │   └── report.py          # JSON summary + CSV price table writers
 ├── tests/                 # 26 pytest tests (data, optimizer, guarantees, forecast, report)
 ├── run_demo.py            # end-to-end demo

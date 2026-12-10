@@ -76,3 +76,32 @@ WELD-01 — both found by the anomaly flags in the daily report.
   demo's own model of a print run.
 ```
 
+
+## Update for Intel — Software Application Development Engineer, JR028988 (Dec 10, 2026)
+
+The Intel Foundry posting (Hillsboro, OR, hybrid; Bachelor's + 0–1 years or
+Master's + 0) asks for full-stack factory-automation applications integrating
+with manufacturing execution systems, application/database software releases,
+configuration changes in manufacturing systems, secure coding across the SDLC,
+and Level 3 end-user support on 24/7 on-call rotations. A factory application
+layer (`telemetry_platform/factory_ops.py`, 8 tests in
+`tests/test_factory_ops.py`, 18 tests total) was added for it:
+
+- **SPC (Statistical Process Control)** — 3-sigma control limits from an
+  in-control baseline, beyond-limits flags, and a run-of-8 drift rule.
+- **MES work orders** — idempotent creation, a guarded lifecycle state
+  machine (CREATED → RELEASED → IN_PROGRESS → COMPLETED, with ON_HOLD /
+  CANCELLED / SCRAPPED), completion quantities that cannot over-report, and
+  a status board; every transition records its actor for audit.
+- **Configuration changes** — a change ships only with a reason, an approver
+  different from the requester, and a rollback value; apply records the
+  previous value and a SHA-256 checksum so rollback restores it exactly.
+- **Level 3 support** — SEV1/SEV2/SEV3 incidents with SLA timers
+  (30 / 120 / 1440 minutes), runbooks per failure kind (MES sync outage, SPC
+  alarm storm, config release failure, dashboard down), triage-before-resolve,
+  and an on-call summary of open and breached incidents.
+
+Honest limits: this update does **not** claim C#/.NET experience (the posting's
+named stack; this project is Python), semiconductor-fab or real MES experience,
+or any Intel affiliation. The MES, SPC, and support layers model those
+workflows over synthetic local data so every behaviour is testable offline.

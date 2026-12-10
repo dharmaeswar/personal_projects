@@ -34,6 +34,16 @@ and graded by benchmarks on real-world tasks instead of by intuition.
   A/B comparison with per-kind deltas and a verdict; Pareto-frontier
   tracking over (cost, quality) points.
 - **Developer feedback loop** (`sdlc_agents/feedback.py`) — after each stage an engineer records whether the agent's output was accepted, edited or rejected, with a 1–5 rating and short tags. The log rolls up into an acceptance rate per stage and a lessons-learned list: a tag becomes team guidance only when it recurs. `run_demo.py` seeds 6 demo feedback records; the roll-up lands in `sdlc_report.json` and `DASHBOARD.md`.
+- **Reusable CI/CD pipeline templates** (`sdlc_agents/pipeline_templates.py`, added
+  Dec 9, 2026 for the Comcast FreeWheel Software Engineer 2, Platform
+  Engineer, AI-SDLC role, R450315) — golden-path templates (`python-service`,
+  `ai-sdlc`, `python-library`) that render GitHub Actions workflows: stages
+  become jobs chained with `needs`, so a failed gate stage blocks everything
+  after it; gate stages (`tests`, `lint`, `security-scan`, `ai-review`) are
+  named in the workflow, and approval stages get an `environment:` block.
+  `validate()` rejects duplicate stage names, empty stages, and unknown
+  gates before anything renders. The `ai-sdlc` template runs the four stage
+  agents as pipeline jobs — codegen, AI review gate, testgen, release gate.
 - **Observability** (`sdlc_agents/observability.py`) — every run lands in
   SQLite; the dashboard reports pass rate by stage, spend by model, blocked
   releases, and unreviewed auto-merges (0 by design — the release gate
@@ -43,7 +53,7 @@ and graded by benchmarks on real-world tasks instead of by intuition.
 
 ```bash
 pip install -r requirements.txt   # pytest only
-python -m pytest -q               # 49 tests
+python -m pytest -q               # 62 tests
 python run_demo.py                # seeded run; writes sdlc_report.json + DASHBOARD.md
 ```
 
@@ -57,6 +67,16 @@ python run_demo.py                # seeded run; writes sdlc_report.json + DASHBO
 - Pareto frontier over (cost, quality): (0.02, 0.55), (0.10, 0.82), (0.35, 0.93).
 - Dashboard: 12 stage runs, 100% pass rate, 0 blocked releases.
 - Developer feedback (6 seeded demo records): 67% acceptance rate, average rating 3.83 / 5; lessons learned — `clean-patch` (2x, codegen), `needs-test` (2x, codegen + testgen).
+
+## Why this fits Comcast FreeWheel — Software Engineer 2, Platform Engineer, AI-SDLC (R450315)
+
+Updated Dec 9, 2026 for Comcast's FreeWheel Developer Experience role, which builds self-service platforms, CI/CD capabilities, automation, and developer tools, plus tooling and workflows for an AI-enabled SDLC. The JD's work maps onto this platform feature by feature:
+
+- **Self-service platforms and developer tools** — the tool server, context graph, and model router are the shared platform services the stage agents build on; the feedback loop and dashboard are the developer-facing surfaces engineers use to judge agent output.
+- **CI/CD platforms, pipelines, and reusable workflows** — the new pipeline-templates module ships golden-path templates that render GitHub Actions workflows with gated, chained jobs, so every service gets the same lint/test/scan/build/deploy discipline.
+- **AI-SDLC tooling and workflows** — the four stage agents carry a ticket through code generation, review, testing, and a release gate, and the `ai-sdlc` pipeline template runs them as CI jobs.
+- **Evaluating emerging technologies with proof-of-concepts** — the benchmark suites grade agent work against known answers with A/B verdicts and Pareto-frontier tracking, so a new tool is adopted on measured evidence.
+- **Automated testing, monitoring, observability, and security controls** — 62 pytest tests; every run lands in SQLite with pass rates, spend, and blocked releases on the dashboard; the review agent blocks secrets and `eval()` in diffs.
 
 ## Why this fits Rocket Servicing Tech — Software Engineer I (R-083877)
 

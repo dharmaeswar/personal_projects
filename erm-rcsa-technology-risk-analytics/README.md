@@ -64,3 +64,15 @@ python -m pytest tests/ -q  # 28 tests
 ```
 
 Python standard library only; pytest is the only test dependency.
+
+## Internal audit analytics (added Dec 10, 2026)
+
+`erm_rcsa/audit_analytics.py` adds the internal-audit workflow on top of
+the ERM register: audit-scoping risk scores per business unit (residual
+risk, failed controls, KRI breaches, time since last audit, volume),
+automated audit tests over transaction extracts (duplicate postings,
+round-dollar amounts, weekend postings, self-approval segregation-of-
+duties breaks, median/MAD amount outliers — each flag carries its
+reason), and a continuous-monitoring summary (coverage, exception rate,
+flags by test, flagged value) for dashboard reporting. Covered by
+`tests/test_audit_analytics.py`.

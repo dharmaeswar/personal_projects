@@ -79,3 +79,23 @@ the same model, and a refresh gate that quarantines defective rows
 named reasons instead of letting them reach a dashboard. CSV export is
 built in for self-service use. Synthetic data only; nothing drives a real
 Power BI service or warehouse. Tests: `tests/test_powerbi.py` (26 total).
+
+## Private-credit BI layer (added Dec 10, 2026, BlackRock PFS R265901)
+
+`credit_review_bi/private_credit.py` extends the project for a Business
+Intelligence Developer / Business Analyst role supporting public & private
+loan, CLO and long/short credit desks (BlackRock Private Financing
+Solutions, req R265901). It builds a seeded synthetic loan book (120 clean
+loans, $4,401.97M funded, $1,309.10M unfunded, 529.5 bps funded-weighted
+average spread), quarantines 3 planted defects (duplicate loan id,
+negative funded amount, funded exceeding commitment) with named reasons,
+and computes desk metrics in Python — exposure by sector/strategy/rating,
+maturity wall, top-borrower share (5.75%) and borrower HHI (0.0282). The
+MS-SQL (T-SQL) a BI developer would ship is catalogued in `MSSQL_QUERIES`
+(sector/strategy exposure, maturity wall with cumulative window, TOP 10
+borrowers, stale-NAV check; every query excludes quarantined rows), and
+`reconcile_sql` runs the portable equivalent in SQLite and fails if SQL
+and Python disagree. `dashboard_specs` defines matching Power BI pages
+and Tableau worksheets over the same governed measures. Synthetic data
+only; nothing drives a real SQL Server, Power BI or Tableau service.
+Tests: `tests/test_private_credit.py` (35 total, all passing).

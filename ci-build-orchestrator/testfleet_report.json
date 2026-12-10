@@ -1,0 +1,48 @@
+{
+  "allocation": {
+    "owner": "fw-merge-gate#128",
+    "drives": [
+      "d1",
+      "d2",
+      "d3"
+    ],
+    "testbed": "tb-1"
+  },
+  "fleet_summary": {
+    "drives_total": 6,
+    "testbeds_total": 2,
+    "by_state": {
+      "available": 5,
+      "reserved": 0,
+      "running": 0,
+      "maintenance": 0,
+      "quarantined": 1,
+      "offline": 0
+    },
+    "available_pct": 83.3,
+    "owners": []
+  },
+  "helm_values": {
+    "service": "testfleet-api",
+    "image": {
+      "repository": "ci/testfleet-api",
+      "tag": "1.4.2",
+      "pullPolicy": "IfNotPresent"
+    },
+    "replicaCount": 2,
+    "resources": {
+      "requests": {
+        "cpu": "250m",
+        "memory": "512Mi"
+      },
+      "limits": {
+        "cpu": "1",
+        "memory": "1Gi"
+      }
+    },
+    "probes": {
+      "readiness": "/ready",
+      "liveness": "/health"
+    }
+  }
+}

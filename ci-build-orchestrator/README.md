@@ -79,6 +79,23 @@ failure that was never their code.
   unhealthy target fails and opens an incident; a plan blocked at
   validation never reaches a target and opens none).
 
+- **Testfleet support** (`ci_orchestrator/testfleet.py`, added Dec 10, 2026
+  for an Everpure Software Engineer, Hyperscale CI and Testfleet Support
+  role) — a registry of testbeds and drives with explicit states
+  (available / reserved / running / maintenance / quarantined / offline)
+  and validated transitions; lease-based, all-or-nothing allocation that
+  matches model, capacity, firmware and site so a CI job finds the right
+  hardware on one testbed, with stuck reservations freed on lease expiry
+  and failed drives quarantined instead of reused; Jenkins jobs generated
+  from code (`generate_jenkins_job` / `render_jenkinsfile`, deterministic,
+  so job changes are code diffs); an Ansible-style fleet inventory
+  rendered from registry state that excludes quarantined/offline hosts;
+  and Helm values for deploying a CI service to Kubernetes that refuse
+  an unpinned `latest` image tag. Demo: `python run_testfleet.py`.
+  Honest limits: synthetic local data, Python only — no real testbed,
+  drive, Jenkins controller, Ansible run, or Go/Rust agent is involved,
+  and no firmware or hardware experience is claimed.
+
 ## Run it
 
 ```bash
@@ -86,7 +103,8 @@ pip install -r requirements.txt   # pytest only; runtime is stdlib
 python run_ci.py                  # demo monorepo build, writes build_report.json
 python run_deploy.py              # demo deploy stage: GKE deploy, blocked plan, failed deploy + incident
 python run_release.py             # demo release train: clean rollout to 100%, halted train + rollback, velocity
-python -m pytest -q               # 71 tests
+python run_testfleet.py           # demo testfleet allocation + generated Jenkinsfile + inventory
+python -m pytest -q               # 81 tests
 ```
 
 ## Results (seeded, reproducible)

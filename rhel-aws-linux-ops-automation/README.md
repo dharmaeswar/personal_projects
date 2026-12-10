@@ -59,11 +59,20 @@ application notes.
   tasks targeting unknown groups; a simulated run is idempotent — the second
   run reports no changes.
 
+- **Capacity planning** (`rhel_ops/capacity.py`, added Dec 10, 2026 for the
+  Adobe Production Service Engineer 3 application, R173852) — least-squares
+  trend over daily utilization samples per host/resource, forecast days
+  until an 85% saturation threshold, critical/warning/ok capacity alerts,
+  and a fleet report ordered by soonest saturation. Synthetic samples only;
+  no real host or monitoring system is contacted. This models capacity
+  logic — it is not production RHEL/SUSE administration or production
+  Ansible experience, which remain gaps on the author's record.
+
 ## Layout
 
 - `rhel_ops/inventory.py`, `patching.py`, `hardening.py`,
   `aws_workloads.py`, `monitoring.py`, `backup.py`, `incidents.py`,
-  `ansible.py`, `cli.py`
+  `ansible.py`, `capacity.py`, `cli.py`
 - `run_demo.py` — end-to-end demo (fleet of 8 servers, patch plan, hardening,
   AWS checks, alerts, backup report, ITIL records, playbook run)
 - `tests/` — pytest suite

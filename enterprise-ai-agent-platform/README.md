@@ -176,6 +176,20 @@ A Treasury Command Center on the platform: the cloud-native data, CI/CD, and AI-
 
 Demo run: 7/7 rows loaded, LCR 137.1% (above the 100% minimum), CET1 11.71% (above the 10.5% minimum), funding $480.0M with secured share 62.5%; offline eval 3/3 cases pass. All data is synthetic and seeded; no real Schwab data is used.
 
+## Natural-language assistant skills (added Dec 10, 2026 for Esri SDE I - AI Assistant, Req 2026-4848)
+
+An AI Assistant framework with framework-based skills, prompts and agents
+in Python (`agent_platform/assistant_skills.py`): three skills
+(search-catalog, explain-layer, summarize-analysis), each with its own
+prompt template; embedding-cosine skill routing and catalog retrieval;
+and a typed state graph (route -> retrieve -> prompt -> answer ->
+validate, with a refuse edge) orchestrating the agent. Answers are
+extractive with one citation per claim and refuse when unsupported.
+Embeddings are deterministic hashed token vectors and generation is a
+local stand-in: no live LLM, LangChain, Semantic Kernel, LangGraph, GIS
+or ArcGIS system is called, and the catalog is synthetic and seeded.
+`tests/test_assistant_skills.py` adds 10 tests (110 total passing).
+
 ## Honest limits
 
 - The agents are deterministic policies, not a live LLM: no prompting,

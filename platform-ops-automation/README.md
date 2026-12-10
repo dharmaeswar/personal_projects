@@ -378,3 +378,24 @@ PYTHONPATH=. python -m pytest -q   # 370 tests
   production support/on-call rotation experience is claimed. Go,
   ClickHouse and CircleCI are not used or claimed; the automation
   here is Python/Bash-shaped, matching the verified skill set.
+
+## Cloud application modules (added Dec 10, 2026, for HPE — Cloud Software Developer, req 1216528)
+
+- `ops/cloud_app_modules.py` — the cloud-developer workflow: register a
+  cloud application module per its feature specification (runtime
+  Python/Java/Golang/JavaScript, pinned semver image tag, CPU/memory
+  limits, replicas, health path, vault:// secret references), validate
+  it against security policies (no public ingress without authentication,
+  no plaintext secrets, no `latest` tag, resource caps), generate a test
+  plan from the feature spec (smoke, security, config and per-feature
+  cases) and run it as automated test cases, deploy only policy-clean
+  fully-tested modules, and debug deployed modules by error rate
+  (healthy / watch / roll back over a 5% threshold). Demo:
+  `python3 -m ops.cloud_app_modules`. 12 tests in
+  `tests/test_cloud_app_modules.py`; suite 349 passed excluding
+  `tests/test_platform_ops.py` (yaml missing in the local venv,
+  pre-existing environment issue).
+- Honest limits: synthetic modules only — no HPE system, cloud account,
+  or real deployment is contacted, and no production cloud-platform
+  experience is claimed. The module models the patterns the role
+  describes in Python, matching the verified skill set.

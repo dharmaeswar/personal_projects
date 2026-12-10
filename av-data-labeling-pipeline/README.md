@@ -66,3 +66,25 @@ python3 -m pytest tests/ -q
 - Auto-QA: 120/120 frames passed (100.0% pass rate)
 - Human time 568.0 min vs 720.0 min baseline — 21.1% saved;
   12.7 frames per human hour
+
+## Scene semantics & edge-case mining (added Dec 10, 2026)
+
+The Uber AV Labs Machine Learning Engineer I - Semantics role (req 305884,
+Sunnyvale, CA) adds rich semantics to driving data and mines long-tail
+edge cases for the L4 data lake. `labeling/semantics.py` models that layer
+on the same synthetic frames: rule-derived scene tags (adverse conditions,
+night/rain, dense scenes, vulnerable road users, mixed-agent scenes,
+small objects, low-confidence objects, possible occlusion from cross-class
+IoU), a transparent edge-case score (class rarity, model uncertainty,
+density, adverse conditions), top-k long-tail mining, and a scene-balanced
+slice picker so common scenes cannot crowd out night/rain data.
+
+Demo numbers (120 synthetic frames, seed 7): 60 adverse-condition frames,
+92 with vulnerable road users, 28 dense, 10 possible-occlusion; the top
+mined edge case is frame-0010 (urban-night, score 0.6985). Tags are
+rule-derived from box geometry and scene labels -- no learned model, no
+real driving data, no computer-vision or robotics claim.
+
+```bash
+python3 -m pytest tests/ -q   # 29 tests, incl. tests/test_semantics.py
+```

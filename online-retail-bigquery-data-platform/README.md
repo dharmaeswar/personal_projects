@@ -170,3 +170,36 @@ The run writes `work/warehouse.db`, `work/output/validation.json`,
 - Streaming: 6,005 clicks accepted, 12 late (2-hour watermark)
 - Silver: 2,500 orders, 6,000 clicks
 - Gold revenue: $1,315,592.68; validation 10 passed, 0 failed
+
+## Also used for: Walmart — Data Engineer III (R-2544970), Dec 10, 2026
+
+Updated Dec 10, 2026 for Walmart's External Data Engineering team role
+(Bentonville, AR; $90,000–$180,000). The JD asks for scalable data
+pipelines and ETL, data modeling/integration/transformation, data
+quality, governance and compliance across the lifecycle, Spark and data
+lakes, GCP (BigQuery, GCS, Dataproc), near real-time ingestion with Kafka
+and Spark Structured Streaming, SQL/NoSQL warehousing, Git/CI-CD,
+Airflow-style scheduling, Tableau/Looker, and GenAI/Agentic AI as a plus.
+
+How this project maps, honestly:
+
+- **External datasets integrated and transformed** — clickstream, orders,
+  catalog and inventory from multiple sources are stitched into governed
+  silver/gold warehouse tables (the external-data integration pattern).
+- **BigQuery-modeled warehouse** — gold marts (`fct_orders`,
+  `dim_customers`, `agg_daily_revenue`, `agg_click_funnel`) plus real
+  Dataform `.sqlx` models with `uniqueKey`/`nonNull` assertions; SQLite
+  stands in locally, no GCP run is claimed.
+- **Near real-time ingestion** — streaming micro-batches with a 2-hour
+  event-time watermark; 12 late events caught and counted, never lost
+  (mirrors Kafka + Spark Structured Streaming semantics locally).
+- **Quality, governance, compliance** — dedupe by key, quarantine with
+  reasons, validation report (10 passed, 0 failed on the seeded run),
+  metadata registry, and reliability SLO checks.
+- **Scale numbers (seeded run)** — 2,523 orders, 6,027 clicks, 400
+  customers, 150 products, 750 inventory snapshots; gold revenue
+  $1,315,592.68; session click-to-purchase conversion 0.4048.
+
+Gaps stated plainly: no production Scala, GCS, Dataproc, or Looker
+experience is claimed here — Spark work is PySpark, BigQuery tuning is
+from Community Dreams Foundation, and Kafka streaming is from AMDOCS.

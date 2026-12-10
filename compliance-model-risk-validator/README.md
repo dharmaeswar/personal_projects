@@ -48,6 +48,13 @@ fairness, and governance.
   bumps (one standard deviation for continuous inputs, 0 -> 1 flips for
   binary flags), ranked so the report names the model's key driver and
   flags it when a single input carries over half the AUC drop.
+- **Promotion gate** (`promotion.py`, new Dec 2026): the
+  champion/challenger decision itself — PROMOTE, HOLD, or REJECT with
+  reasons an examiner can follow. Hard stops: disparate-impact ratio
+  below the four-fifths floor, or challenger AUC materially below the
+  champion. Soft stops: marginal AUC loss, wide equal-opportunity
+  gap, PSI population shift, poor calibration — and missing fairness
+  or drift evidence is a HOLD, never a silent pass.
 - **Validation report** (`report.py`): the full pack — verdict,
   outcomes, decile capture, threshold trade-off, monitoring, fairness,
   governance gaps, and findings.

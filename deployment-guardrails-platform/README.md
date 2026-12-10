@@ -307,3 +307,16 @@ tests/           157 pytest tests (platform, IaC, health endpoints, build analyt
   Helm charts, Datadog, Thanos, and Kong Mesh are NOT claimed as
   production experience: the project models their checks in code
   only.
+
+## Cloud service readiness (added Dec 10, 2026)
+
+`deployment_guardrails/cloud_readiness.py` models the pre-deploy
+review for a hybrid-cloud service: it validates the declared spec
+(pinned non-`latest` image, at least 2 replicas for availability,
+TCP/UDP port in range, `/health` endpoint, positive CPU/memory
+limits, no plaintext-secret env vars), summarises latency samples
+with nearest-rank p50/p95/p99 percentiles, and recommends a replica
+count from measured utilisation against a 65% target (capped at 20).
+`readiness_report` returns a JSON-serialisable verdict. Covered by
+13 tests in `tests/test_cloud_readiness.py`; the full suite is 170
+tests. Synthetic and local only — no cloud account is contacted.

@@ -82,12 +82,35 @@ as an update to this project rather than a new one:
   shape, end-to-end loop, one-retry path, traces, metrics, error
   capture, JSON-RPC tool). Suite total is now **44 tests**.
 
+
+## Affirm update (Dec 10, 2026 — Affirm, Software Engineer II, Fullstack, Zero To One Labs, Greenhouse 8207833003)
+
+ZT1 runs hypothesis-driven experiments: prototype quickly, generate
+real signals, drive explicit kill-or-scale decisions, and monitor
+metrics with on-call escalation. One module was added for exactly
+that, as an update to this project rather than a new one:
+
+- **Experiment metrics** (`prototype_lab/experiment_metrics.py`) — a
+  two-variant (control/treatment) hypothesis experiment over a
+  prototype. Each exposure records conversion and error; the module
+  computes per-variant conversion/error rates, relative lift over
+  control, named guardrail checks (error rate cap with a plain
+  reason), an on-call alert level (`ok` / `warn` / `page`), and a
+  `kill` / `scale` / `keep_testing` decision: a breached error
+  guardrail kills and pages whatever conversion says, under 100
+  exposures per variant is no signal, lift >= +10% with guardrails
+  green scales, lift <= -5% kills, anything between keeps testing.
+- **New tests:** `tests/test_experiment_metrics.py` — 9 tests (scale,
+  kill on negative lift, min-exposure gate, inconclusive lift,
+  guardrail breach overriding lift, warn level, no-baseline case,
+  metric rates, input validation). Suite total is now **53 tests**.
+
 ## Run it
 
 ```bash
 python3 run_demo.py            # seed 2 ideas, scaffold, feedback, decisions
 python3 run_demo.py --port 8000  # also serve the API + prototype pages
-python3 -m pytest tests -q     # 44 tests
+python3 -m pytest tests -q     # 53 tests
 ```
 
 ## Results (seeded demo run)
@@ -127,8 +150,10 @@ prototype_lab/
   agent_tools.py  stdio JSON-RPC tool server for AI agents
   agent_loop.py   LangGraph-style plan-scaffold-validate-decide graph
   observability.py  Langfuse-style traces, Prometheus metrics, error capture
+  experiment_metrics.py  hypothesis experiments: lift, guardrails, kill/scale
 run_demo.py       seeded end-to-end demo (+ optional server)
 tests/
   test_prototype_lab.py   31 tests
   test_kensho_agent_loop.py   13 tests
+  test_experiment_metrics.py  9 tests
 ```

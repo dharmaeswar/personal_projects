@@ -90,3 +90,14 @@ python -m pytest -q
   chunking quality, not embedding-model quality. A real embedding model can
   replace `retrieval.embed` without changing the evaluation harness.
 - No cloud services, no production data, no credentials needed.
+
+## NL-to-SPL assistant update (Dec 10, 2026)
+
+Updated for Cisco Machine Learning Engineer, Splunk AI Assistant (req
+2030824): `rag_evaluator/nl_query.py` maps natural-language analytics
+requests to validated SPL-style queries over allowlisted indexes/fields,
+refuses injection/unsupported prompts instead of guessing SPL, and scores
+translation quality (precision/recall, p95 latency vs 500 ms SLA) on a
+7-case golden set — measured precision 1.000, recall 1.000. Deterministic
+local stand-in; no Splunk, LLM, AWS, or Kubernetes call is made and no
+production Splunk experience is claimed. 49 tests pass.

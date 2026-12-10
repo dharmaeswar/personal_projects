@@ -1,5 +1,6 @@
 package com.dharma.storeops.service;
 
+import com.dharma.storeops.common.MoneyTotals;
 import com.dharma.storeops.dto.CreateOrderRequest;
 import com.dharma.storeops.exception.ConflictException;
 import com.dharma.storeops.exception.NotFoundException;
@@ -41,19 +42,18 @@ public class OrderService {
             return orders.findByIdempotencyKey(request.getIdempotencyKey()).get();
         }
         List<OrderLine> lines = new ArrayList<>();
-        BigDecimal total = BigDecimal.ZERO;
         for (var lineReq : request.getLines()) {
             Product product = products.get(lineReq.getSku());
             lines.add(new OrderLine(product.getSku(), lineReq.getQuantity(), product.getPrice()));
-            total = total.add(product.getPrice().multiply(BigDecimal.valueOf(lineReq.getQuantity())));
         }
+        BigDecimal total = MoneyTotals.orderTotal(lines);
         for (OrderLine line : lines) {
             inventory.reserve(request.getStoreId(), line.getSku(), line.getQuantity());
         }
         PickupOrder order = new PickupOrder(
                 "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(),
                 request.getStoreId(), request.getCustomerName(), lines,
-                total.setScale(2), OrderStatus.PLACED, request.getIdempotencyKey());
+                total, OrderStatus.PLACED, request.getIdempotencyKey());
         orders.save(order);
         events.append("ORDER_PLACED", order.getId(),
                 lines.size() + " lines, total $" + order.getTotal() + ", store " + order.getStoreId());

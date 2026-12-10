@@ -61,7 +61,8 @@ python run_workflow.py            # privacy-rights workflow demo: writes workflo
 python run_mdm.py                 # MDM demo: writes mdm_report.txt + mdm_report.json
 python run_lineage.py             # lineage demo: writes lineage_report.txt + lineage_report.json
 python run_observability.py       # observability demo: writes observability_report.txt + observability_report.json
-python -m pytest -q               # tests
+python run_security_telemetry.py  # security-telemetry demo: writes security_telemetry_report.txt + security_telemetry_report.json
+python -m pytest -q               # tests (run with PYTHONPATH=. so the governance package resolves)
 ```
 
 Requires Python 3.12. The app code uses only the standard library, so it
@@ -90,7 +91,7 @@ Seeded catalog: **4 datasets** (`members`, `transactions`,
   (1 in `members`, 2 in `transactions`, 1 in `support_tickets`); the
   subject's 1 record in `loan_applications` was **kept under legal hold**
   and reported as held.
-- **Tests:** **209 passed** (`python -m pytest -q`) — 165 prior tests plus 44 new (17 MDM, 15 lineage, 12 observability) — including a determinism test — running each demo twice produces byte-identical reports. (The workflow report carries a random export request id, so its JSON differs run to run; the workflow *results* are identical.)
+- **Tests:** **234 passed** (`PYTHONPATH=. python -m pytest -q`) — 209 prior tests plus 25 new security-telemetry tests — including a determinism test — running each demo twice produces byte-identical reports. (The workflow report carries a random export request id, so its JSON differs run to run; the workflow *results* are identical.)
 
 ## Subject access / export — GDPR & CCPA rights requests (added Dec 2026)
 
@@ -283,6 +284,53 @@ python3 -m pytest tests/test_mdm.py tests/test_lineage.py tests/test_observabili
 
 **Honest limits:** the MDM engine is an in-memory matcher, not a production MDM hub — match rules, survivorship, and provenance are the tested logic; a production deployment would run the same rules as Spark jobs over Databricks/Snowflake tables. The lineage graph is seeded in code, not harvested from a real catalog; the observability monitor reads run records passed in, not a live orchestrator or metrics store.
 
+## Security telemetry — ingest, mask, detect, route (added Dec 2026)
+
+Built for UnitedHealth Group / Optum's **Senior Data Engineer
+(Security Data)** role (Req 2390610): the security-data side of the
+platform — telemetry events from SIEM, identity and cloud-audit
+sources are ingested, PII/PHI inside event payloads is masked before
+storage, rule-based detections run over the masked stream, and alerts
+are routed by severity, with events linked to MDM golden records so
+an investigation starts from one trusted identity.
+
+| Piece | What it does |
+|---|---|
+| `governance/security_telemetry.py` — `normalize_event` / `SecurityTelemetryPipeline.run` | **Ingest** — validates required fields (event id, timestamp, source, event type); malformed events are quarantined with a reason instead of silently dropped or loaded |
+| `governance/security_telemetry.py` — `mask_event` | **PII/PHI masking in telemetry** — SSN, MRN, credentials are hashed for non-privileged roles and email/phone partially masked, reusing the platform's masking rules; privileged roles (admin, data-engineer) see raw values; the original event is never mutated |
+| `governance/security_telemetry.py` — `detect_*` | **Detection** — brute force (6+ failed logins from one IP in 10 minutes), impossible travel (one user, two regions in 60 minutes), privilege escalation followed by bulk export within 30 minutes, off-hours bulk export (00:00–05:00); alerts are deduplicated by rule + subject and ranked critical → high → medium |
+| `governance/security_telemetry.py` — `link_to_golden` | **MDM linkage** — an event is tied to the golden record of the person it concerns by email or SSN, so a security investigation starts from one trusted identity |
+| `run_security_telemetry.py` | End-to-end demo over 15 synthetic events; writes `security_telemetry_report.txt` and `security_telemetry_report.json` |
+
+## Security telemetry demo results (real run)
+
+15 events received, **14 ingested, 1 quarantined** (truncated feed line,
+no timestamp or event type). **12 PII/PHI fields masked** for the analyst
+role — SSNs and MRNs hashed, never raw. **4 alerts** (2 critical, 1 high,
+1 medium):
+
+- **Brute force (critical):** 6 failed logins from 203.0.113.7 within 10 minutes.
+- **Privilege escalation → bulk export (critical):** u-dana escalated privileges, then exported 120,000 rows within 12 minutes.
+- **Impossible travel (high):** u-brian logged in from US-East, then EU-West, 20 minutes apart.
+- **Off-hours export (medium):** bulk export at 02:30 by u-chen.
+
+**8 events linked to MDM golden records** by email/SSN — including the
+data-access event carrying Alicia Gomez's SSN, linked to her merged
+golden record across Snowflake, S3 and Postgres.
+
+```bash
+python3 run_security_telemetry.py
+PYTHONPATH=. python3 -m pytest tests/test_security_telemetry.py -q   # 25 tests
+```
+
+**Honest limits:** the detectors are deterministic rules over a
+seeded batch, not a streaming SIEM — thresholds, windows and the
+quarantine path are the tested logic; a production deployment would
+run the same rules as a streaming job over Snowflake / Databricks
+tables and S3 telemetry, with alerts feeding the team's on-call
+routing instead of a text report. The masking reuses the platform's
+rule-based masking, not a trained PII detector.
+
 ## Layout
 
 ```
@@ -308,6 +356,8 @@ governance/
   lineage.py     # data lineage graph, tracing, impact analysis
   observability.py  # pipeline observability: freshness, volume,
                  # schema drift, health score, alerts
+  security_telemetry.py  # security telemetry: ingest, PII/PHI masking,
+                 # rule-based detection, MDM golden-record linkage
 run_governance.py
 run_dlp.py       # DLP demo over synthetic in-line traffic
 run_lakehouse.py # lakehouse demo: governed scans, cost, compaction
@@ -318,7 +368,8 @@ run_quality.py   # data-quality demo: 3 datasets, 13 rules, tickets
 run_mdm.py       # MDM demo: 7 source records, 4 golden records
 run_lineage.py   # lineage demo: members to reporting mart, impact analysis
 run_observability.py  # observability demo: 3 datasets, health scores, alerts
-tests/           # pytest suite (classify, masking, access, retention/erasure, export, demo, DLP, lakehouse, workflow, AI governance, data quality, MDM, lineage, observability)
+run_security_telemetry.py  # security-telemetry demo: 15 events, 4 alerts, MDM links
+tests/           # pytest suite (classify, masking, access, retention/erasure, export, demo, DLP, lakehouse, workflow, AI governance, data quality, MDM, lineage, observability, security telemetry)
 governance_report.txt / .json   # generated by the demo run
 dlp_report.txt / .json          # generated by the DLP demo run
 lakehouse_report.txt / .json    # generated by the lakehouse demo run
@@ -329,7 +380,26 @@ quality_report.txt / .json      # generated by the data-quality demo run
 mdm_report.txt / .json          # generated by the MDM demo run
 lineage_report.txt / .json      # generated by the lineage demo run
 observability_report.txt / .json  # generated by the observability demo run
+security_telemetry_report.txt / .json  # generated by the security-telemetry demo run
 ```
+
+## Reporting-asset governance (added Dec 10, 2026)
+
+`governance/reporting_governance.py` + `run_reporting_governance.py`,
+added for a CVS Health Data Scientist, DI STARS Reporting Governance
+application (R1107414). It consolidates a synthetic reporting-asset
+inventory from Tableau, Power BI, Snowflake and Excel into one SQLite
+governance repository: ownership/steward assignment, a certification
+workflow (owner + steward required, retired assets barred, stale
+certifications expire after 365 days), lifecycle tracking
+(draft/active/deprecated/retired), an append-only history log, and a
+governance dashboard summary (assets by platform/lifecycle, certified
+share of active assets, unowned / uncertified / stale exception lists).
+Demo result: 10 assets, 7 active, 4 certified active after the
+stewardship fix-up pass, 1 stale certification expired. 9 new tests;
+243 tests pass in the full suite. Honest limit: synthetic seeded data,
+local SQLite — not Snowflake, and no Snowflake Cortex AI or
+semantic-layer integration is claimed.
 
 ## Honest limits
 

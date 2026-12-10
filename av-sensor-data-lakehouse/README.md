@@ -84,3 +84,15 @@ alerts firing: []
   the application notes.
 - No real AV employment is claimed: this is a portfolio project built for
   this application, stated as such.
+
+
+## Semantic enrichment extension (Uber AV Labs Platform, req 305890)
+
+Added Dec 10, 2026: `lakehouse/semantics.py` models extracting semantic
+tags from synthetic scene descriptors, mining rare long-tail edge cases
+by tag rarity (near-miss, occluded pedestrian, unprotected left,
+construction zone), scoring evaluation-dataset coverage against required
+tags, and greedy set-cover selection of a compact eval set. Tests in
+`tests/test_semantics.py`. Honest scope: synthetic descriptors only; no
+perception model, computer vision, C++, onboard system, or real driving
+data is claimed.

@@ -1,0 +1,7 @@
+measure,dax_definition
+Total Revenue,SUM(fact_orders[revenue])
+Order Count,COUNTROWS(fact_orders)
+Avg Order Value,"DIVIDE([Total Revenue], [Order Count])"
+On-Time %,"DIVIDE(CALCULATE([Order Count], fact_orders[on_time]=TRUE), [Order Count])"
+Revenue MoM %,"DIVIDE([Total Revenue]-CALCULATE([Total Revenue], DATEADD(dim_month[month],-1,MONTH)), CALCULATE([Total Revenue], DATEADD(dim_month[month],-1,MONTH)))"
+Region Share %,"DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALL(dim_region)))"

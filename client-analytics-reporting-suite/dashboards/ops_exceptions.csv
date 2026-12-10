@@ -1,0 +1,5 @@
+order_id,reason
+ORD-0001,duplicate order_id
+ORD-BAD1,negative or missing revenue
+ORD-BAD2,unknown region
+ORD-BAD3,invalid month

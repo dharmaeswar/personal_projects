@@ -201,3 +201,19 @@ medicaid_stakeholder_summary.txt.
 ```
 
 Tests: 70 passed (`python -m pytest -q` → `70 passed in 1.40s`).
+
+## BI delivery pack (`client_analytics/bi_delivery.py`)
+
+Added Dec 10, 2026 for a Data Analyst III role (SQL / Power BI /
+Databricks / Excel-VBA). Generates the three hand-off artifacts a data
+analyst maintains from the one measures catalogue, so they cannot drift:
+Databricks SQL gold views (`vw_kpi_by_month`, `vw_kpi_by_channel`, plus a
+reconciliation query), a Power BI DAX measures file, and an Excel VBA
+refresh macro (refresh query tables, stamp refresh time, warn if stale).
+Totals are reconciled (months = channels = catalogue total) before
+anything is written; a mismatch writes nothing. These are generated text
+artifacts — nothing connects to Databricks, Power BI, or Excel.
+
+```bash
+python -m pytest tests/test_bi_delivery.py -q
+```

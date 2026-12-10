@@ -43,9 +43,25 @@ the methods, not production Stars data.
   measure and CAHPS composite, `(5 - stars) x weight` — the weighted
   stars left on the table — ranked worst first.
 
+## DI STARS reporting governance (added Dec 10, 2026)
+
+`stars/governance.py` adds the governance-reporting layer a Data
+Intelligence (DI) Stars team runs over its reporting assets, built for the
+**CVS Health — Sr. Analyst, DI STARS Reporting Governance (R1107446)**
+application. Over a synthetic 8-asset inventory (dashboards, reports,
+datasets, measure feeds) it tracks ownership, certification workflow state
+(draft / in_review / certified / expired), lifecycle (active / deprecated /
+retired) and refresh SLA, then reports compliance findings by named rule
+(unowned asset, expired certification, uncertified-in-use, refresh-SLA
+breach, deprecated-with-consumers), certification coverage (4 of 7 in-scope
+assets), and publish blockers — consumed assets that are not certified,
+owned, active and inside SLA (DI-003, DI-005, DI-008 in the seed).
+Certification requires an owner and a named reviewer. All assets synthetic;
+no real CVS/Aetna or CMS data, no production-tooling claim.
+
 ## Verified results
 
-- **Tests:** 23 passed, 0 failed (`python -m pytest -q`).
+- **Tests:** 32 passed, 0 failed (`python -m pytest -q`) — 23 Stars/CAHPS tests plus 9 governance tests (Dec 10, 2026).
 - **Demo** (`python3 run_demo.py`, 10 synthetic plans): overall ratings
   range 1.0–4.5 stars; weakest plan H00010 at 1.0 stars (prior year 2.5,
   improvement −1.5). Its largest shortfall is diabetes medication

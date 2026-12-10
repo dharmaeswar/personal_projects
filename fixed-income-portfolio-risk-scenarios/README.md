@@ -27,6 +27,14 @@ scenario loss), breach/watch flagging and a deep-dive summary for risk
 meetings — for the RQA duties of independent constructive challenge of
 portfolio risk taking, day-to-day risk management and regular risk
 meetings with deep dives on risk and performance.
+Updated Dec 10, 2026 for New York Life (NYLIM) Quantitative Research
+Analyst, Senior Associate (Req 95486): added a strategic/tactical
+asset-allocation module (`fi_risk/allocation.py`) — seeded multi-asset
+returns, shrinkage covariance, capped inverse-vol strategic weights,
+bounded tactical tilts, a walk-forward backtest with no lookahead, and
+risk-forecast validation plus allocation-drift monitoring — for the
+Python research toolkit, backtesting, and develop/validate/monitor
+allocation and risk-forecasting model duties in that JD.
 
 **All market data is synthetic and seeded in code.** No real issuer,
 CUSIP, position or market data appears anywhere, and nothing here was
@@ -44,6 +52,7 @@ used in production or by any real company.
 | `fi_risk/attribution.py` | **Risk drivers, attribution & backtest** — DV01 split into rate (key-rate bucket) and spread (per-sector) drivers; combined-scenario P&L decomposed into rate, spread and interaction legs that reconcile to the total; 60-day seeded DV01 backtest against full repricing |
 | `fi_risk/pretrade.py` | **Pre-trade relative value** — rich/cheap screen vs. seeded market prices (`data/market_prices.csv`) with implied spreads and sector z-scores; pre-trade evaluation of a candidate trade (price, duration, convexity, DV01, scenario P&L); trade-flow summary (buy/sell counts, net flow per sector, largest trade); PnL attribution in carry/rate/spread/residual legs; seeded spread history and z-scores for time-series analysis |
 | `fi_risk/challenge.py` | **Independent risk challenge** — limit checks (duration band, DV01 cap, sector concentration, worst scenario loss) with BREACH/WATCH/PASS flags and a deep-dive summary (worst scenario, top DV01 sector, duration-driving key-rate bucket) for risk meetings |
+| `fi_risk/allocation.py` | **Allocation research** — seeded equities/govt-bond/credit/cash returns, shrinkage covariance, capped inverse-vol strategic weights, bounded tactical tilts, walk-forward backtest (36m train / 12m hold, no lookahead), forecast-vs-realized vol validation, drift monitor |
 | `fi_risk/report.py` | **Reporting** — plain-text and JSON risk reports for the business team |
 
 ## How it differs from the other projects in this repo
@@ -62,7 +71,7 @@ losses into a capital number.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests/   # 47 tests
+python -m pytest -q tests/   # 58 tests
 python run_risk.py            # text report on the seeded $90.6mm book
 python run_risk.py --json     # JSON report
 python run_risk.py --out risk_report.txt
@@ -95,3 +104,11 @@ investment-grade corporates, 4 agency MBS, 4 municipals):
 - The portfolio is loaded from CSV; the SQL in this author's record (complex SQL/PL/SQL at AMDOCS, SQL automation at Community Dreams Foundation) is the verified database work — this project uses a tabular file source, not a live database.
 - The pre-trade screen compares model prices with **seeded synthetic market prices** (`data/market_prices.csv`), not real quotes; the trade tape in `run_risk.py` is a seeded demo, not real desk flow. The MBS prepayment surge shortens pass-through effective life by 25% and widens MBS spreads 75bp — a stated modelling choice, not a prepayment model fit to real data; the dedicated MBS prepayment work lives in `term-structure-mbs-valuation`.
 - No Aladdin experience is claimed: Aladdin is a preferred qualification in the posting and a gap in the record (see the application NOTES.md).
+
+- Allocation backtest (seeded 120 months, 7 annual rebalances, 84
+  out-of-sample months): annualized return 1.93%, realized vol 1.71%,
+  mean forecast vol 1.60%; forecast/realized vol ratio mean 1.25 across
+  7 blocks (range 0.82–1.86, not flagged biased at the 0.35 threshold);
+  strategic weights cap cash at 60%, equities ~11%, govt bonds ~16–20%,
+  credit ~9–14%; drift vs first rebalance inside the 5% tolerance.
+  Synthetic seeded data only — not a real allocation recommendation.

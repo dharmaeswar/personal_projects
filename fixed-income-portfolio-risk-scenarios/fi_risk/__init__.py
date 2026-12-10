@@ -9,6 +9,8 @@ capital view.  Python standard library only; all market data is synthetic
 and seeded in code — no real issuer, CUSIP or market data appears anywhere.
 """
 
+from .allocation import (allocation_summary, backtest_allocation,
+                         monitor_allocation, validate_risk_forecast)
 from .attribution import (backtest_dv01, decompose_scenario_pnl,
                          risk_driver_attribution)
 from .challenge import challenge_summary, check_limits, deep_dive

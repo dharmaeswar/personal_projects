@@ -91,3 +91,14 @@ responding to its command).
   can never drive a bad command or a false alarm.
 - The project is Python (Dharma's primary language); the service layer
   mirrors the REST shape of the Java/Spring Boot APIs on his resume.
+
+## Environmental monitoring layer (added Dec 2026)
+
+`bas_controller/ems.py` adds cleanroom/warehouse/lab environmental
+monitoring: temperature, humidity and differential-pressure limits
+per room class, excursion detection, an alarm acknowledgement
+workflow (open -> acknowledged -> closed, close note required), a
+hash-chained append-only audit trail so edits to history are
+detectable, and per-room trending summaries for reporting. 8 new
+tests in `tests/test_ems.py`; suite now 35 tests. Synthetic data;
+not a validated GxP system and no 21 CFR Part 11 claim.

@@ -64,11 +64,18 @@ only test dependency.
 - `credit_review_bi/quality.py` — quality checks, score, lineage, definitions
 - `credit_review_bi/governance.py` — metadata catalog, access governor
 - `credit_review_bi/metrics.py` — dashboard metrics and text report
-- `credit_review_bi/profiling.py` — dataset profiling: structure, formats,
-  distributions, key candidates and plain-language anomaly notes
-- `credit_review_bi/mapping.py` — source-to-target mapping specifications
-  (field-level rules, defaults, exception handling), their execution, and
-  row-count / amount reconciliation between source and target
 - `run_bi.py` — entry script (report + CSV)
-- `tests/` — pytest suite (data, quality, metrics, governance, profiling,
-  mapping)
+- `tests/` — pytest suite (data, quality, metrics, governance)
+
+## Power BI semantic-model export (added Dec 10, 2026, Ally Sr Analyst BI R2601289)
+
+`credit_review_bi/powerbi.py` turns the checked data into what a Power BI
+front-end team consumes: a star schema (`fact_loan_review` plus segment,
+risk-rating and severity dimensions), a five-measure DAX catalogue (Total
+Outstanding, Loan Count, Open Findings, Median Cycle Days, Data Quality
+Score) with plain-language definitions, warehouse SQL view definitions for
+the same model, and a refresh gate that quarantines defective rows
+(duplicate loan id, negative balance, missing rating, orphan finding) with
+named reasons instead of letting them reach a dashboard. CSV export is
+built in for self-service use. Synthetic data only; nothing drives a real
+Power BI service or warehouse. Tests: `tests/test_powerbi.py` (26 total).

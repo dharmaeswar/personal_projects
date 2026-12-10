@@ -102,3 +102,26 @@ python3 -m pytest tests/ -q    # 48 tests
 - The quote engine prices one option against a seeded order stream; it
   is a research simulation, not a production quoting system — no feed
   handlers, no exchange connectivity, no latency work.
+
+## 8. Vault allocation & rebalancing (`options/vault.py`)
+
+Extended for the Gauntlet — Quant Developer (Early Career) application:
+vault strategy lifecycle work (research inputs, allocation, backtesting,
+rebalancing, monitoring) modeled off-chain on synthetic seeded pools.
+
+- **Eligibility / due-diligence gates**: minimum liquidity, maximum
+  utilization, maximum risk score, positive yield.
+- **Allocation**: risk-adjusted yield weights (APY / (0.25 + risk)) with a
+  40% per-pool cap via water-filling and a 5% cash buffer for withdrawals.
+- **Rebalancing**: trades only when weight drift breaches a 5-point band,
+  with turnover costs (5 bps default) charged in the backtest.
+- **Monitoring**: alerts for cap, utilization, liquidity and risk-score
+  breaches, and for held pools missing from the feed.
+- **Backtest**: 180 seeded days across 6 synthetic pools (lending, yield,
+  RWA-style), weights set from prior-day states (no look-ahead); seeded run
+  returns +4.36% over 180 days (9.03% annualized), 7 rebalances, 0 alerts.
+
+Honest limits: all pools/yields are synthetic and seeded; this is an
+off-chain research model — no onchain calls, no keys, no smart contracts,
+and no claim of DeFi protocol experience. Test count is now 56
+(`python -m pytest tests/ -q`).

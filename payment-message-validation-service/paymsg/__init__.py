@@ -13,6 +13,7 @@ from .parse import Message, parse_pain001, parse_mt_style
 from .validate import ValidationError, bic_ok, iban_checksum_ok, validate_all, validate_message
 from .reconcile import LedgerRow, reconcile
 from .report import build_report
+from .rails import RouteDecision, convert_fx, pick_rail, route_payment
 
 __all__ = [
     "Message",
@@ -26,4 +27,8 @@ __all__ = [
     "validate_message",
     "reconcile",
     "build_report",
+    "RouteDecision",
+    "convert_fx",
+    "pick_rail",
+    "route_payment",
 ]

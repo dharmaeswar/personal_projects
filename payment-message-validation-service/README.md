@@ -6,7 +6,10 @@ and reconciles a file of messages against a ledger extract — the daily
 file-transfer validation work behind a Java/Spring payments service.
 
 Built as the role project for the SEI Software Engineer II (Java/SWIFT)
-role, Req R0038745, Oaks PA (Nov 27, 2026).
+role, Req R0038745, Oaks PA (Nov 27, 2026). Updated Dec 10, 2026 for
+the Ramp Software Engineer, International role (Ashby be75224c): a
+cross-border rail-routing layer (`paymsg/rails.py`) on top of the
+validator — the JD's local/international payments infrastructure shape.
 
 All data is synthetic. This is a generic validator for the *shape* of
 payment messages. It is **not** a SWIFT network client, claims no SWIFT
@@ -30,11 +33,23 @@ IBM MQ are gaps in the author's record and are not claimed here.
    mismatches. `control_sum` gives the per-currency file control total.
 4. **Report** — `paymsg.report.build_report` returns a dict summary and a
    printable text report listing every break and validation error.
+5. **Route** — `paymsg.rails.route_payment` decides how a validated
+   instruction would travel to its creditor: local rail by country +
+   payout currency (SEPA, UK Faster Payments, Mexico SPEI, US ACH),
+   correspondent-bank fallback, or a stablecoin corridor when preferred.
+   It checks the local identifier each rail demands (IBAN, sort
+   code/account, CLABE 3-7-1 checksum, ABA routing checksum, wallet
+   shape), converts FX with a spread off mid (Decimal, rounded to the
+   payout currency's ISO 4217 minor unit; a missing rate is an error,
+   never a silent 1.0), applies the rail cut-off, and lands the value
+   date after business-day settlement lag. Fees are illustrative bps.
+   No rail, bank, or stablecoin network is contacted; rules are
+   simplified shapes, not a compliance source.
 
 ## How to run
 
 ```bash
-python3 -m pytest -q        # 20 tests
+python3 -m pytest -q        # 38 tests
 python3 run_demo.py         # validate the samples and print the report
 ```
 
@@ -57,7 +72,9 @@ only the standard library.
 - `paymsg/validate.py` — IBAN/BIC/currency/amount/date checks
 - `paymsg/reconcile.py` — ledger matching, break types, control sums
 - `paymsg/report.py` — text + dict reconciliation report
+- `paymsg/rails.py` — rail routing, local-ID checksums, FX, value dates
 - `data/` — synthetic sample messages and ledger
 - `iac/terraform/main.tf` — declarative sketch of how this validator
   would be containerised and scheduled (never applied to a real account)
 - `tests/test_paymsg.py` — 20 tests
+- `tests/test_rails.py` — 18 tests

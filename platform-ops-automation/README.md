@@ -282,7 +282,7 @@ python ops/load_test.py --url http://127.0.0.1:8080 --requests 100 --concurrency
 ## Tests
 
 ```bash
-PYTHONPATH=. python -m pytest -q   # 361 tests
+PYTHONPATH=. python -m pytest -q   # 370 tests
 ```
 
 ## Supply-chain security + GitLab CI + Helm (added Dec 9, 2026, for CrowdStrike — Experienced Platform Engineer, R30811)
@@ -356,3 +356,25 @@ PYTHONPATH=. python -m pytest -q   # 361 tests
   The modules model the patterns the role operates; the resume does
   not claim production Argo CD, Vault, Ansible or on-premises
   Kubernetes operations.
+
+## Infra Execute request triage (added Dec 10, 2026, for CoreWeave — Software Engineer, Infrastructure Execute, GH 4734118006)
+
+- `ops/infra_execute_triage.py` — the first-line infrastructure-support
+  workflow: requests from Slack, Jira and office hours are classified
+  (kubernetes / terraform-iac / ci-cd / cloud / database / access /
+  observability) and severity-scored (sev1–sev4); well-scoped requests
+  with a repro resolve first-line, the rest escalate with a clear,
+  reproducible hand-off (summary, numbered repro steps, logs/config
+  checked, already attempted). Recurring requests (same normalized
+  signature, 3+) become automation + runbook candidates ranked by
+  toil minutes, and `toil_report` totals requests, resolve/escalate
+  split, category/channel mix and recoverable toil. Demo:
+  `python3 -m ops.infra_execute_triage` — 7 synthetic requests, 5
+  resolved first-line, 2 escalated, one 4x recurring CI interrupt
+  worth 80 toil minutes. 9 tests in
+  `tests/test_infra_execute_triage.py`; full suite 370 passed.
+- Honest limits: synthetic requests only — no Slack, Jira, Kubernetes,
+  Terraform, Argo CD, CircleCI or cloud account is contacted, and no
+  production support/on-call rotation experience is claimed. Go,
+  ClickHouse and CircleCI are not used or claimed; the automation
+  here is Python/Bash-shaped, matching the verified skill set.

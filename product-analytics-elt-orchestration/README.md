@@ -4,6 +4,8 @@ A portfolio project for a **Software Engineer II, Data Analytics & Engineering**
 
 **All data is synthetic and seeded.** No real user, pin, or product data is used, and nothing here is a claim about any real company.
 
+**Update Dec 10, 2026 — consumer-goods R&D Analytics Engineer:** added `product_analytics/rd_innovation.py`, a transparent ELT over ERP (SAP S/4-style) extracts — material master plus formulation/lab trials — for product-innovation analytics. Contract breaks (duplicate trial, unknown material, invalid lab result, negative cost, missing material key) are quarantined with reasons; SQL builds the documented `mart_innovation_kpis` model (one row per category: trials, pass rate, average cycle days, cost per passed trial) with uniqueness, relationships, reconciliation and range quality checks. Demo: `python run_rd_innovation.py` — 240 staged trials, 5 quarantined, pass rates 0.6667–0.7333 across the four categories, all 4 quality checks PASS. 5 new tests (`tests/test_rd_innovation.py`); SQLite stands in for the cloud warehouse and no real company or lab data is used.
+
 ## Problem statement
 
 Product teams need fast, consistent answers — daily actives, retention, funnels, session behaviour — but raw product events are messy: producers ship events that break the agreed schema, batches get re-delivered, late events arrive, and every team defines "retention" slightly differently. Ad-hoc queries against the raw stream are slow and disagree with each other.

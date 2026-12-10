@@ -52,8 +52,35 @@ counterparty) down to $55,800 by filling the cheapest counterparty first.
 
 ```bash
 python run_financing.py        # writes output/financing_summary.json, borrow_curve.csv, summary.md
-python -m pytest tests/ -q     # 33 tests
+python -m pytest tests/ -q     # 47 tests
 ```
+
+## Liquidity & Financing derived-data / BI analytics (added Dec 10, 2026)
+
+Added for the BlackRock Innovation & Data Analytics, Associate - Liquidity
+& Financing role (R267125): the in-business data-platform layer over the
+securities lending, securities financing and cash-management books
+(`financing/liquidity_analytics.py`, standard-library Python).
+
+- **ETL ingest with quarantine** - raw position rows are validated
+  (missing fields, duplicates, unknown desk, negative balance, balance
+  above lendable supply); bad rows are quarantined with plain reasons and
+  never loaded.
+- **Derived data** - per-position utilization, annualized fee/rebate/yield
+  revenue, cash drag versus a benchmark rate, and hard-to-borrow flags at
+  80%+ utilization.
+- **Centralized BI rollups** - aggregates by desk, counterparty and asset
+  class (balance, revenue, balance-weighted rate in bps, cash drag),
+  counterparty concentration flags above 40% of a desk, and reconciliation
+  of rollup totals back to position-level totals.
+- **BI extract + SQL** - a flat Power BI / Tableau-ready extract (dicts or
+  CSV) and the equivalent warehouse SQL (`DERIVED_SQL`) for the same
+  derived metrics.
+
+Demo book (seeded synthetic): 4 positions loaded, 1 quarantined;
+securities-lending balance $52.0M at a 73.46 bps weighted rate, cash drag
+$75,000/yr versus benchmark, rollups reconciled. 14 new tests in
+`tests/test_liquidity_analytics.py` (47 total).
 
 ## Honest scope
 

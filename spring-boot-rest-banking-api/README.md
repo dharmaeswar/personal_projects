@@ -502,3 +502,24 @@ src/test/java/com/dharma/banking/
   migration/AccountMigrationServiceTest.java
   rewards/RewardServiceTest.java  rewards/RewardControllerTest.java
 ```
+
+## Resiliency patterns (Frost Bank SWE II, Digital Services, R262438, Dec 10, 2026)
+
+Added for the Frost Bank Software Engineer II – Digital Services role, whose JD
+names distributed-system resiliency patterns (Circuit Breaker, Retry, Timeout,
+Bulkhead, caching, observability):
+
+- `resilience/CircuitBreaker.java` — opens after a configurable number of
+  consecutive downstream failures, fails fast while open (counting rejected
+  calls for observability), and allows one half-open trial call after the open
+  duration; success closes it and resets the failure count. Clock is injected
+  so tests control time.
+- `resilience/RetryPolicy.java` — bounded retry with exponential backoff for
+  transient failures only; a caller-supplied predicate decides which exceptions
+  are retryable, so bad input is never retried. The sleeper is injected so
+  tests record delays instead of really sleeping.
+- `ResilienceTest` (5 tests) covers open/fail-fast, half-open recovery,
+  failure-count reset, backoff sequence, and non-retryable failures.
+
+Synthetic demo code only; no Frost Bank affiliation and no real downstream
+system is called.

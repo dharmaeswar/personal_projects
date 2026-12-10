@@ -108,6 +108,19 @@ audience export filtering, latency percentiles and alert rules).
 - Python only, standard library only. The FreeWheel posting also lists
   Go; Go is not a verified skill here and no Go code is claimed.
 
+## Also used for: Comcast (FreeWheel) — Entry Level Software Engineer, R445138, Dec 10, 2026
+
+Updated Dec 10, 2026 for the Comcast FreeWheel Entry Level Software
+Engineer role (R445138; 0–2 yrs; AWS, C++, Go, Java). Added
+`ad_decisioning/api.py` + `tests/test_api.py`: an API-Gateway-style
+event router (`POST /decide`, `GET /health`, `GET /summary`) with
+strict request validation that collects every field error, JSON
+error bodies, and an AWS Lambda-shaped `lambda_handler(event,
+context)` factory. Honest limits: standard library only, the Lambda
+contract is mirrored locally — no AWS deployment is claimed; Go
+remains a gap (C++ and Java are the verified compiled languages).
+Full suite: 46 pytest tests passing.
+
 ## License
 
 MIT

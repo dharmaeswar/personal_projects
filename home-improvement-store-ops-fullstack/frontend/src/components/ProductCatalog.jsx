@@ -1,9 +1,9 @@
-export default function ProductCatalog({ products }) {
+export default function ProductCatalog({ products, onAdd }) {
   if (products.length === 0) return <p>No products found.</p>;
   return (
     <table>
       <thead>
-        <tr><th>SKU</th><th>Product</th><th>Department</th><th>Price</th><th>Unit</th></tr>
+        <tr><th>SKU</th><th>Product</th><th>Department</th><th>Price</th><th>Unit</th>{onAdd && <th>Cart</th>}</tr>
       </thead>
       <tbody>
         {products.map((p) => (
@@ -13,6 +13,12 @@ export default function ProductCatalog({ products }) {
             <td>{p.department}</td>
             <td>${p.price.toFixed(2)}</td>
             <td>{p.unit}</td>
+            {onAdd && (
+              <td>
+                <button type="button" aria-label={`Add ${p.name} to cart`}
+                  onClick={() => onAdd(p)}>Add to cart</button>
+              </td>
+            )}
           </tr>
         ))}
       </tbody>

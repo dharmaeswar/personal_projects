@@ -1,9 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import ProductCatalog from './components/ProductCatalog';
 import InventoryPanel from './components/InventoryPanel';
 import OrderBoard from './components/OrderBoard';
 import CreateOrderForm from './components/CreateOrderForm';
 import { listProducts, getInventory, listOrders, createOrder, transitionOrder } from './lib/api';
+import { addItem, removeItem, setQuantity, toOrderLines } from './lib/cart';
+
+// Code-split the checkout panel: it loads only when the purchase flow renders.
+const CheckoutPanel = lazy(() => import('./components/CheckoutPanel'));
 
 const STORE_ID = '3505';
 
@@ -15,6 +19,8 @@ export default function App() {
   const [loadError, setLoadError] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [cart, setCart] = useState([]);
+  const [checkoutError, setCheckoutError] = useState('');
 
   const refresh = useCallback(async () => {
     try {
@@ -42,6 +48,20 @@ export default function App() {
       await refresh();
     } catch (err) {
       setFormError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleCheckout({ customerName }) {
+    setSubmitting(true);
+    setCheckoutError('');
+    try {
+      await createOrder(STORE_ID, customerName, toOrderLines(cart), `web-${Date.now()}`);
+      setCart([]);
+      await refresh();
+    } catch (err) {
+      setCheckoutError(err.message);
     } finally {
       setSubmitting(false);
     }
@@ -75,12 +95,23 @@ export default function App() {
             {departments.map((d) => <option key={d} value={d}>{d}</option>)}
           </select>
         </label>
-        <ProductCatalog products={products} />
+        <ProductCatalog products={products} onAdd={(p) => setCart((c) => addItem(c, p))} />
       </section>
 
       <section>
         <h2>Store {STORE_ID} inventory</h2>
         <InventoryPanel rows={inventory} storeId={STORE_ID} />
+      </section>
+
+      <section>
+        <h2>Cart and checkout</h2>
+        <Suspense fallback={<p>Loading checkout…</p>}>
+          <CheckoutPanel cart={cart} inventoryRows={inventory}
+            onSetQuantity={(sku, qty) => setCart((c) => setQuantity(c, sku, qty))}
+            onRemove={(sku) => setCart((c) => removeItem(c, sku))}
+            onCheckout={handleCheckout} submitting={submitting}
+            serverError={checkoutError} />
+        </Suspense>
       </section>
 
       <section>

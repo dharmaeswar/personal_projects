@@ -11,6 +11,17 @@ application (JR-02684821, Charlotte NC): enterprise-scale customer-facing
 applications, event-driven architecture with Kafka, Docker, Kubernetes,
 cloud-native development, and PostgreSQL/MongoDB-style data stores.
 
+**December 2026 update — Lowe's Software Engineer, Frontend (Digital)
+(JR-02681837, Purchase/checkout team):** the frontend now has a cart and
+checkout flow — add-to-cart from the catalog, an accessible responsive
+checkout panel (labelled controls, aria-live cart summary, role=alert
+validation, visible focus, mobile layout), pure cart state helpers with
+cent-exact subtotals and pickup-stock validation, async REST checkout
+through the existing order API with server errors surfaced, and the
+checkout panel code-split with React.lazy. Tests use Vitest + React
+Testing Library (Jest-style APIs); no Cypress end-to-end suite and no
+TypeScript conversion are claimed — the frontend is JavaScript/JSX.
+
 **Demo project. Synthetic data only.** No Lowe's affiliation, no real
 store, product, order, or customer data, and no production system. All
 SKUs, prices, and stock levels are invented seed data.
@@ -46,11 +57,21 @@ summary. See "Event-driven seam" below.
 `GET /api/metrics` (product/order/event counts, orders by status).
 
 **Frontend** (React + Vite, in `frontend/`) — product catalog with a
-department filter, store inventory panel with available stock, a pickup
-order form, and an order board with Mark ready / Mark picked up / Cancel
-actions. The Vite dev server proxies `/api` to the backend on :8080; the
+department filter and add-to-cart, store inventory panel with available
+stock, a cart/checkout panel (quantity controls, cent-exact subtotal,
+pickup-name and stock validation, async checkout, lazy-loaded chunk), a
+pickup order form, and an order board with Mark ready / Mark picked up /
+Cancel actions. The Vite dev server proxies `/api` to the backend on :8080; the
 production image serves the built bundle from nginx and proxies `/api` to
 the backend Service.
+
+## Reusable library and design docs
+
+`backend/.../common/MoneyTotals.java` is the shared money-arithmetic
+library (BigDecimal, scale 2, HALF_UP) used by order pricing, so rounding
+lives in one tested place instead of per-module copies.
+`docs/TECHNICAL_DESIGN.md` records components, key behaviors (idempotency,
+all-or-nothing reservation, state machine, inventory guards), and limits.
 
 ## Event-driven seam (Kafka)
 
@@ -75,7 +96,7 @@ Backend (Java 17, Maven):
 
 ```bash
 cd backend
-./run_tests.sh        # 18 tests
+./run_tests.sh        # 22 tests
 mvn spring-boot:run   # serves on :8080
 ```
 
@@ -84,7 +105,7 @@ Frontend (Node 24):
 ```bash
 cd frontend
 npm install
-npm test              # 10 tests
+npm test              # 24 tests
 npm run build         # production bundle in dist/
 npm run dev           # Vite dev server on :5173, proxies /api to :8080
 ```
@@ -96,15 +117,19 @@ frontend build on every push (`.github/workflows/ci.yml`).
 
 ## Tests
 
-- Backend, 18 tests (`backend/src/test`): order creation totals and
+- Backend, 22 tests (`backend/src/test`): order creation totals and
   reserves stock, idempotency replay returns the same order, short stock
   fails the whole order, full pickup lifecycle consumes stock, illegal
   transitions are 409s, cancel releases the reservation, receive/write-off/
-  count rules, and MockMvc coverage of the order, product, event, health,
+  count rules, given/when/then behavior specs for the shared `common/MoneyTotals`
+  reusable library (exact-cent order totals, HALF_UP rounding, negative-quantity
+  rejection), and MockMvc coverage of the order, product, event, health,
   and metrics endpoints.
-- Frontend, 10 tests (`frontend/src`): API client (endpoint paths,
-  request bodies, server error messages), product catalog rendering, and
-  order-board actions per status.
+- Frontend, 24 tests (`frontend/src`): API client (endpoint paths,
+  request bodies, server error messages), product catalog rendering,
+  order-board actions per status, cart state helpers (merge, quantity,
+  cent-exact subtotal, checkout/stock validation), and checkout panel
+  rendering, accessible controls, validation alert, and submit flow.
 
 ## API quick reference
 

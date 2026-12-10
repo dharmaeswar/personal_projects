@@ -511,3 +511,33 @@ tests/
 pip install pytest
 python -m pytest tests/ -q
 ```
+
+## CX telemetry & lifecycle insights (added Dec 10, 2026)
+
+Updated for the Cisco — Backend Software Engineer application
+(req 2031267, CX Engineering / Cisco IQ, Austin hybrid): a
+customer-experience infrastructure module (`payments_api/cx_telemetry.py`)
+for monitoring device health, automating operational workflows, and
+surfacing predictive lifecycle insights from telemetry streams.
+
+- `POST /v1/cx/devices` — register a device (model, site, software
+  version, recommended version, lifecycle end date); ids and versions
+  are validated, duplicates rejected.
+- `POST /v1/cx/devices/{id}/telemetry` — ingest a telemetry sample
+  (CPU/memory %, interface errors, latency); JSON/YAML config text is
+  parsed with a regex to extract the hostname.
+- `GET /v1/cx/devices/{id}/insights` — health score (0–100) with
+  findings (cpu_saturated, memory_pressure, interface_errors_high,
+  latency_high), days to lifecycle end, upgrade availability, and
+  queued automation actions (open_support_case, schedule_upgrade,
+  plan_refresh), each queued at most once per device.
+- `GET /v1/cx/fleet/summary` — healthy / degraded / critical counts
+  across the registered fleet.
+- `schema_cx.sql` — the PostgreSQL schema the in-memory store mirrors
+  row for row (devices, telemetry_samples, automation_actions with a
+  unique constraint backing the once-per-device action rule, plus a
+  latest-sample-per-device view).
+- 20 CX tests (`tests/test_cx_telemetry.py`): validation, config
+  parsing, health scoring, lifecycle/upgrade actions, fleet summary,
+  and live HTTP round trips. Full suite: 162 tests passing
+  (Dec 10, 2026).

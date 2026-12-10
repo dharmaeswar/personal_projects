@@ -50,6 +50,10 @@ Endpoints:
   POST /v1/identity/query      -> filtered event query for ML models / LLM agents
   GET  /v1/identity/quality    -> data quality + freshness summary (raises stale alerts)
   GET  /v1/identity/alerts     -> active identity-pipeline alerts
+  POST /v1/cx/devices          -> register an infrastructure device
+  POST /v1/cx/devices/{id}/telemetry -> ingest a telemetry sample
+  GET  /v1/cx/devices/{id}/insights  -> health score + lifecycle insights
+  GET  /v1/cx/fleet/summary    -> fleet health counts
 
 Checkout writes through to the (simulated) ledger with retry + backoff.
 Structured JSON logs go to stdout: one line per request with method, path,
@@ -74,6 +78,7 @@ from .comms import (
     UserPreferences,
     build_digest,
 )
+from .cx_telemetry import CxStore, validate_device, validate_telemetry
 from .enterprise import (
     EnterpriseStore,
     validate_check,
@@ -146,6 +151,7 @@ def make_handler(
     identity_store: IdentityStore,
     insights_store: InsightsStore,
     refund_store: RefundStore,
+    cx_store: CxStore,
 ):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -327,6 +333,25 @@ def make_handler(
                     self._send(200, order.to_dict())
                     self._log(200, started)
                 return
+            if path == "/v1/cx/fleet/summary":
+                self._send(200, cx_store.fleet_summary())
+                self._log(200, started)
+                return
+            if (
+                len(parts) == 5
+                and parts[0] == "v1"
+                and parts[1] == "cx"
+                and parts[2] == "devices"
+                and parts[4] == "insights"
+            ):
+                insight = cx_store.insights(parts[3])
+                if insight is None:
+                    self._send(404, {"error": "device not found"})
+                    self._log(404, started)
+                else:
+                    self._send(200, insight)
+                    self._log(200, started)
+                return
             if path == "/v1/enterprise/alerts":
                 self._send(
                     200, {"alerts": enterprise_store.active_alerts()}
@@ -482,6 +507,31 @@ def make_handler(
             started = time.time()
             path = urlparse(self.path).path
             try:
+                if path == "/v1/cx/devices":
+                    body = self._read_json()
+                    device = cx_store.register_device(validate_device(body))
+                    self._send(201, device)
+                    self._log(201, started)
+                    return
+                cx_parts = [p for p in path.split("/") if p]
+                if (
+                    len(cx_parts) == 5
+                    and cx_parts[0] == "v1"
+                    and cx_parts[1] == "cx"
+                    and cx_parts[2] == "devices"
+                    and cx_parts[4] == "telemetry"
+                ):
+                    if cx_store.get_device(cx_parts[3]) is None:
+                        self._send(404, {"error": "device not found"})
+                        self._log(404, started)
+                        return
+                    body = self._read_json()
+                    sample = cx_store.ingest_telemetry(
+                        cx_parts[3], validate_telemetry(body)
+                    )
+                    self._send(201, sample)
+                    self._log(201, started)
+                    return
                 if path == "/v1/comms/messages":
                     body = self._read_json()
                     key = self.headers.get("Idempotency-Key") or body.get("idempotency_key")
@@ -828,11 +878,12 @@ def create_server(
     identity_store = IdentityStore()
     insights_store = InsightsStore()
     refund_store = RefundStore()
+    cx_store = CxStore()
     insights_store.flags.set_flag("spending_insights_v2", 50)
     insights_store.flags.set_flag("planner_onboarding", 100)
     handler = make_handler(
         store, idempotency, ledger, comms, policy_store, events, quotes, retail_store,
-        enterprise_store, identity_store, insights_store, refund_store,
+        enterprise_store, identity_store, insights_store, refund_store, cx_store,
     )
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     server.loan_store = store  # type: ignore[attr-defined]
@@ -847,6 +898,7 @@ def create_server(
     server.identity_store = identity_store  # type: ignore[attr-defined]
     server.insights_store = insights_store  # type: ignore[attr-defined]
     server.refund_store = refund_store  # type: ignore[attr-defined]
+    server.cx_store = cx_store  # type: ignore[attr-defined]
     return server
 
 

@@ -1,0 +1,86 @@
+{
+  "scenarios": [
+    {
+      "scenario": "scenario-0",
+      "score": 1.0,
+      "attempts": 1,
+      "tool_calls": [
+        "create_ticket",
+        "get_ticket",
+        "close_ticket"
+      ],
+      "span_count": 4
+    },
+    {
+      "scenario": "scenario-1",
+      "score": 1.0,
+      "attempts": 1,
+      "tool_calls": [
+        "create_ticket",
+        "get_ticket",
+        "close_ticket"
+      ],
+      "span_count": 4
+    },
+    {
+      "scenario": "scenario-2",
+      "score": 1.0,
+      "attempts": 2,
+      "tool_calls": [
+        "create_ticket",
+        "get_ticket",
+        "close_ticket"
+      ],
+      "span_count": 4
+    },
+    {
+      "scenario": "scenario-3",
+      "score": 1.0,
+      "attempts": 1,
+      "tool_calls": [
+        "create_ticket",
+        "get_ticket",
+        "close_ticket"
+      ],
+      "span_count": 4
+    },
+    {
+      "scenario": "scenario-4",
+      "score": 1.0,
+      "attempts": 1,
+      "tool_calls": [
+        "create_ticket",
+        "get_ticket",
+        "close_ticket"
+      ],
+      "span_count": 4
+    },
+    {
+      "scenario": "scenario-5",
+      "score": 1.0,
+      "attempts": 1,
+      "tool_calls": [
+        "create_ticket",
+        "get_ticket",
+        "close_ticket"
+      ],
+      "span_count": 4
+    }
+  ],
+  "judge_calibration": {
+    "n": 6,
+    "agreement": 1.0,
+    "cohen_kappa": 1.0,
+    "mean_signed_bias": 0.0,
+    "false_pass": 0,
+    "false_fail": 0
+  },
+  "example_diff": {
+    "diverged_at": 1,
+    "a": "get_ticket",
+    "b": "delete_ticket",
+    "identical_prefix": [
+      "create_ticket"
+    ]
+  }
+}

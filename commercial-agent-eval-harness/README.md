@@ -204,3 +204,31 @@ grounded).
   `agent_eval/tracer.py` — they are harness constants, not measured model
   pricing or production latency.
 - The harness runs locally in plain Python (standard library + pytest).
+
+## Trajectory eval, span tracing, stateful simulation (added Dec 10, 2026)
+
+`agent_eval/trajectory.py` scores what an agent did across a multi-step
+trajectory through a world it changed, not just its final text:
+
+- **Span tree** — OpenTelemetry-shaped spans (trace/span/parent ids,
+  attributes, status) for tool calls and outcomes, sensitive-attribute
+  redaction, and traceparent-shaped context propagation. A local span
+  model, not the OpenTelemetry SDK or a collector.
+- **Stateful world** — hermetic per-run fake ITSM store: writes persist
+  during a run (a created ticket is visible to a later read), reset
+  restores an identical baseline, and creates are idempotent on a
+  caller key so retries never duplicate state.
+- **Rubric judge + calibration** — deterministic rubric over trajectory
+  and final state (goal reached, no forbidden action, no error spans,
+  tool efficiency, final-state consistency), calibrated against human
+  labels with agreement, Cohen's kappa, and mean signed bias. A
+  rule-based stand-in, not an LLM judge.
+- **Run-to-run diff** — first-divergence fault attribution between two
+  trajectories.
+- **Orchestration** — asyncio bounded-concurrency scenario runs with
+  per-run isolation, retries on transient failure, and deterministic
+  sorted output regardless of completion order.
+
+Run `python run_trajectory_eval.py` (writes `trajectory_report.json`);
+130 pytest tests pass across the full suite. All data is synthetic; no
+real ServiceNow/Moveworks systems, agents, or data are used or claimed.

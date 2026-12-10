@@ -1,5 +1,36 @@
 # Business Systems Automation Hub
 
+## Update for Intuit — Software Engineer 2, Mid Market Verticals, Job ID 25427 (Dec 10, 2026)
+
+The Intuit Enterprise Builders posting expands a financial platform into
+mid-market industry verticals with AI and modern frameworks: hands-on
+coding, design/code peer review, defect resolution through QA and
+production, Agile/Scrum delivery, an object-oriented language (Java, C#,
+Python, C++), SDLC, REST/SOAP web services, and unit testing / TDD. A new
+verticals layer (`bizhub/verticals.py`, 11 tests in
+`tests/test_verticals.py`) models that shape in Python:
+
+- **Vertical templates** — construction, professional services, retail, and
+  manufacturing, each declaring required profile fields, a chart-of-
+  accounts seed, and the features switched on for that industry, so one
+  core product expands by configuration instead of forks.
+- **Validated, idempotent onboarding** — a company profile is checked
+  against its template, missing fields are rejected by name, replaying an
+  onboarding returns the original record, and moving a company to a
+  different vertical is refused.
+- **AI-style field mapping** — legacy field names are mapped onto template
+  fields by a deterministic keyword mapper; unmapped fields and missing
+  required fields are reported, never guessed silently. No model is
+  called — this is the testable stand-in for an AI mapping assistant.
+- **REST-style service boundary** — `(method, path) -> (status, payload)`
+  dispatch for listing verticals, onboarding, field mapping, and company
+  lookup, with 400/404/422 errors instead of exceptions.
+
+Honest limits: all data is synthetic; no Intuit system, QuickBooks data, or
+customer is involved, and no Java/C# code is claimed by this module — the
+Java/Spring Boot evidence lives in the sibling `spring-boot-rest-banking-api`
+and `mortgage-servicing-fullstack` projects. Full suite: 104 tests passing.
+
 Role project for **Datadog — Senior Automation Engineer (R22528)**, New York, NY
 (hybrid). The posting asks for production-grade integrations, automations,
 agents, and internal apps across Workday, Greenhouse, NetSuite, and
@@ -145,3 +176,38 @@ tenant, gateway, or virtual desktop is involved. Dharma has not used
 Power Automate Desktop, Power Platform, or HVD in a production role —
 that stays a gap in the application package's NOTES.md, and the resume
 does not claim those tools.
+
+## Update for Salesforce — MTS, Software Engineer: ES & Finance Platform, Data and Innovations, JR360029 (Dec 9, 2026)
+
+The Salesforce posting is for the internal ES (Employee Success) &
+Finance Platform: the data layer that joins Workday people data with
+NetSuite finance data, validates it before close, and serves it to
+downstream consumers. A new finance-data layer (`bizhub/finance_data.py`,
+18 tests in `tests/test_finance_data.py`, 93 tests total) was added for it:
+
+- **Journal validation** — each line needs exactly one positive side
+  (debit or credit), a known chart-of-accounts code, and an open fiscal
+  period; a journal whose lines do not balance is quarantined as a whole.
+  Invalid lines are quarantined with reasons, never posted silently.
+- **Trial balance** — per-account debit/credit totals from validated
+  journals, with a balance check and variance flags against the prior
+  period (moves over $1,000 and 5% are flagged for human review).
+- **Duplicate detection** — the same journal id posted twice, or two
+  lines with identical content, are flagged before close.
+- **Feed freshness SLAs** — each finance feed carries an age-vs-SLA
+  verdict; a stale feed blocks the close instead of feeding it old
+  numbers.
+- **Cost-centre allocation** — a Workday cost-centre change propagates to
+  finance allocations under the SOX segregation-of-duties gate (approver
+  must differ from requester); a denied allocation is returned, not
+  written.
+- **Close-readiness rollup** — one summary for the dashboard: journals
+  valid/quarantined, trial balance balanced, stale feeds, denied
+  allocations, and whether the close is ready.
+
+Honest limits: this models the shape of an ES & Finance data platform in
+local Python over synthetic data. It does not call Workday, NetSuite, or
+any Salesforce system, and no real employee or financial data is involved.
+Dharma has not worked on Salesforce's internal ES & Finance Platform —
+that stays a gap in the application package's NOTES.md, and the resume
+does not claim it.

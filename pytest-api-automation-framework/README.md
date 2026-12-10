@@ -36,7 +36,7 @@ release is promoted:
   `?limit=&offset=`, plus `/trades/<id>`.
 
 ```bash
-PYTHONPATH=. pytest -q          # 57 tests: API suite + volume + contract + qaops + ai_testing + install kit
+PYTHONPATH=. pytest -q          # 70 tests: API suite + volume + contract + qaops + ai_testing + install kit + BDD
 python3 run_gate.py             # health checks + suite + JSON gate report, exit 0 on PASS
 ```
 
@@ -54,3 +54,20 @@ Deterministic, stdlib-only helpers that mirror AI-assisted SDET workflows — no
 pip install pytest
 PYTHONPATH=. pytest -q
 ```
+
+## BDD scenarios, grouped suites, JUnit reporting (`qaops/bdd.py`)
+
+A stdlib-only quality-engineering layer in the shape of a CI QA stack —
+Cucumber-style feature files, TestNG-style tag groups, and the JUnit XML
+report Jenkins publishes. It is **not** Cucumber, TestNG, Selenium, or
+Playwright, and claims none of them: it parses Gherkin-like text
+(`Feature` / `Scenario` / `Given` / `When` / `Then`, with `And`/`But`
+inheriting the previous keyword and `@tag` lines per scenario), maps each
+step to a Python callable by regex, filters scenarios by include/exclude
+tags (the group mechanism), retries flaky scenarios while keeping the
+attempt count visible, reports unmatched steps as `undefined` instead of
+passing them, and renders `junit_xml()` plus a `summarize()` gate dict a
+pipeline step can enforce. Browser steps plug in as ordinary callables, so
+a real WebDriver/Playwright step definition replaces a stub without
+changing feature files or reporting. Covered by `tests/test_bdd.py`
+(13 tests); full suite is 70 tests.

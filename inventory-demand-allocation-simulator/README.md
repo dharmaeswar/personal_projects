@@ -19,7 +19,7 @@ layer was added (`inventory_ds/demand_planning.py`, `run_demand_planning.py`)
 — cohort conversion rates with Wilson intervals, a logistic conversion model
 scored on later cohorts, per-variant log-log price elasticity, a
 rolling-origin conversion backtest, and expected orders from open
-reservations. The earlier modules are unchanged. It answers the core question: how do we put the right inventory in the
+reservations. Updated Dec 10, 2026 for the BD Data Analyst, Supply Chain Planning role (Franklin Lakes, NJ, posting 104369431312): a supply-planning KPI layer was added (`inventory_ds/supply_planning.py`) — OTIF with late/short root-cause buckets, backlog aging, inventory-accuracy scoring, allocation-escalation queue, data-cleansing alerts, and a KPI dashboard dict. The earlier modules are unchanged. It answers the core question: how do we put the right inventory in the
 right places at the right times, and prove the sourcing policy works?
 
 **Demo project. Synthetic data only.** Nothing here contacts Stitch Fix, a real
@@ -84,6 +84,7 @@ are generated from a fixed seed for demonstration.
 - `inventory_ds/demand_planning.py` — cohort conversion (Wilson intervals),
   logistic conversion model, log-log price elasticity, conversion backtest,
   expected orders from open reservations.
+- `inventory_ds/supply_planning.py` — OTIF, backlog aging, inventory accuracy, allocation escalations, data-cleansing alerts (Dec 10, 2026).
 - `inventory_ds/report.py` — charts and the markdown summary report.
 - `inventory_ds/data_gen.py` — deterministic synthetic data generator (seeded).
 - `run_analysis.py` — CLI entry point: generate data, forecast, allocate, simulate, A/B test, report.
@@ -128,5 +129,4 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
   (R² 0.65), style_C −0.93 (R² 0.70), style_D −0.80 (R² 0.43), all p < 0.001.
   Rolling-origin conversion backtest: mean absolute error 0.011 across 3 folds.
   Expected orders from 2,158 open reservations: 1,279 (95% range 1,230–1,327).
-- Tests: 32 passed (23 earlier + 9 new for the demand-planning layer), run with
-  the project venv's pytest.
+- Tests: 39 total (32 earlier + 7 new for the supply-planning KPI layer, verified Dec 10, 2026).

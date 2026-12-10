@@ -8,6 +8,7 @@ developed and tested without AWS:
   GET    /v1/products/{id}/published  latest published version
   POST   /v1/products/{id}/publish?version=N   run the publish workflow
   GET    /v1/products/{id}/suggest?version=N   defaults, warnings, score
+  GET    /v1/search?q=mesh[&module=materials]  search published configs
   GET    /health                       liveness check
 
 Run:  python run_api.py   (listens on $PORT, default 8080)
@@ -30,6 +31,9 @@ def _dispatch(method: str, path: str, query: dict, body: bytes) -> tuple[int, di
         "pathParameters": {},
         "queryStringParameters": {k: v[0] for k, v in query.items()},
     }
+    if parts == ["v1", "search"] and method == "GET":
+        result = handlers.search_configs(event)
+        return result["statusCode"], json.loads(result["body"])
     if parts == ["health"] and method == "GET":
         return 200, {"status": "ok"}
     if parts == ["v1", "products"] and method == "POST":

@@ -87,3 +87,16 @@ def suggest_config(event: dict, _context=None) -> dict:
     except KeyError:
         return _response(404, {"error": "product not found"})
     return _response(200, body)
+
+
+def search_configs(event: dict, _context=None) -> dict:
+    query = event.get("queryStringParameters") or {}
+    q = query.get("q", "")
+    if not q.strip():
+        return _response(400, {"error": "q query parameter is required"})
+    service = _service()
+    body = {
+        "results": service.search(q, module=query.get("module") or None),
+        "facets": service.search_facets(q),
+    }
+    return _response(200, body)

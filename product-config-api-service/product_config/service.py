@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from .ai_assist import suggest_defaults
 from .models import ProductConfig
+from .search import ConfigSearchIndex
 from .store import ConfigStore
 
 # Step Functions-style state machine: allowed transitions.
@@ -92,3 +93,18 @@ class ConfigService:
         """Attribute default suggestions for a config (see ai_assist)."""
         config = self.get(product_id, version)
         return suggest_defaults(config)
+
+    def search(self, query: str, module: str | None = None) -> list[dict]:
+        """Search latest published configs (Elasticsearch-style index)."""
+        return self._search_index().search(query, module=module)
+
+    def search_facets(self, query: str) -> dict:
+        return self._search_index().facets(query)
+
+    def _search_index(self) -> ConfigSearchIndex:
+        configs = []
+        for product_id in self.store.list_products():
+            published = self.store.latest_published(product_id)
+            if published is not None:
+                configs.append(published)
+        return ConfigSearchIndex(configs)

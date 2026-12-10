@@ -10,4 +10,4 @@ Demo project. All products, attributes, and traffic are synthetic.
 Nothing here describes a real Nike system, real products, or real data.
 """
 
-__all__ = ["models", "store", "service", "handlers", "api", "ai_assist"]
+__all__ = ["models", "store", "service", "handlers", "api", "ai_assist", "search"]

@@ -7,7 +7,9 @@ DynamoDB-style key-value store, a Step Functions-style publish workflow,
 Terraform infrastructure as code, and a CI pipeline that runs the tests.
 
 Built as a portfolio project for the Nike — Software Engineer II, CP&I
-(Consumer Product & Innovation) application (Job ID R-97791): the team
+(Consumer Product & Innovation) application (Job ID R-97791), and
+updated Dec 10, 2026 for the Nike SWE I R-97294 / SWE II R-98394
+CP&I applications: the team
 builds modular, configurable, API-first tooling for internal product
 creation, consumed by modern single-page web apps. All products,
 attributes, and traffic here are synthetic. Nothing describes a real
@@ -39,6 +41,12 @@ Nike system, real products, or real data.
 - **Infrastructure** (`infra/main.tf`) — Terraform for the DynamoDB
   table, four Lambda functions, an HTTP API, and the Step Functions
   publish state machine. Not applied; code only.
+- **Search** (`product_config/search.py`, added Dec 10, 2026) — an
+  Elasticsearch-style inverted index over the latest published config
+  per product: ANDed term queries ranked by term frequency, an
+  optional module filter, and attribute-value facets. Draft/review
+  versions are never indexed, so search cannot leak unpublished work.
+  Served at `GET /v1/search?q=mesh[&module=materials]`.
 - **CI** (`.github/workflows/ci.yml`) — runs pytest and smoke-tests the
   API server on every push.
 
@@ -51,6 +59,7 @@ Nike system, real products, or real data.
 | GET | `/v1/products/{id}/published` | Latest published version |
 | POST | `/v1/products/{id}/publish?version=N` | Run the publish workflow |
 | GET | `/v1/products/{id}/suggest?version=N` | Defaults, warnings, completeness |
+| GET | `/v1/search?q=mesh` | Search published configs + facets |
 | GET | `/health` | Liveness check |
 
 ## Run it

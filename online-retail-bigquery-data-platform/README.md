@@ -203,3 +203,26 @@ How this project maps, honestly:
 Gaps stated plainly: no production Scala, GCS, Dataproc, or Looker
 experience is claimed here — Spark work is PySpark, BigQuery tuning is
 from Community Dreams Foundation, and Kafka streaming is from AMDOCS.
+
+## Also used for: Home Depot — Machine Learning 2 (Remote), Req200423, Dec 10, 2026
+
+Updated Dec 10, 2026 for the Home Depot Machine Learning 2 (Remote)
+role (Req200423; min 1 yr, preferred 1–3 yrs; Python, BigQuery/SQL,
+scikit-learn/TensorFlow/PyTorch, GCP Vertex AI, clustering /
+forecasting / anomaly detection, CI/CD, REST). Added
+`retail_platform/ml_models.py` + `tests/test_ml_models.py`:
+
+- **Forecasting** — trend + day-of-week seasonal daily-revenue
+  forecaster over the gold daily-revenue shape, scored on a 30-day
+  holdout against a naive baseline (seeded demo: MAE 367.30 vs naive
+  506.05, beats naive).
+- **Clustering** — deterministic seeded k-means customer segmentation
+  (z-score standardized, k-means++ init); seeded demo segments 400
+  synthetic customers into 132 / 118 / 150.
+- **Anomaly detection** — z-score flagging on daily revenue; the two
+  planted anomalies (day 60 spike, day 150 dip) are both caught.
+- **Serving shape** — a Vertex-AI-shaped local prediction endpoint
+  (JSON instances in, predictions out). Honest limits: standard
+  library only, mirrors the scikit-learn fit/predict pattern; no GCP,
+  Vertex AI, TensorFlow or PyTorch run is claimed, and front-end
+  (Node.js/React/D3) and Gensim are gaps, not claimed.

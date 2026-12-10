@@ -114,8 +114,11 @@ class Loan:
     status: str = "active"
     schedule: list[dict] = field(default_factory=list)
     paid_cents: int = 0
+    refunded_cents: int = 0
+    customer_credit_cents: int = 0
 
     def to_dict(self) -> dict:
+        total_due = sum(s["installment_cents"] for s in self.schedule)
         return {
             "id": self.id,
             "principal_cents": self.principal_cents,
@@ -125,7 +128,12 @@ class Loan:
             "customer_id": self.customer_id,
             "status": self.status,
             "paid_cents": self.paid_cents,
-            "total_due_cents": sum(s["installment_cents"] for s in self.schedule),
+            "refunded_cents": self.refunded_cents,
+            "customer_credit_cents": self.customer_credit_cents,
+            "total_due_cents": total_due,
+            "remaining_balance_cents": (
+                total_due - self.paid_cents - self.refunded_cents
+            ),
         }
 
     def apply_payment(self, amount_cents: int) -> dict:
@@ -137,12 +145,12 @@ class Loan:
         if amount_cents <= 0:
             raise ValidationError("amount_cents must be positive")
         total_due = sum(s["installment_cents"] for s in self.schedule)
-        remaining = total_due - self.paid_cents
+        remaining = total_due - self.paid_cents - self.refunded_cents
         if amount_cents > remaining:
             raise ValidationError(
                 f"amount_cents exceeds remaining balance of {remaining} cents"
             )
         self.paid_cents += amount_cents
-        if self.paid_cents == total_due:
+        if self.paid_cents + self.refunded_cents == total_due:
             self.status = "paid_off"
         return self.to_dict()

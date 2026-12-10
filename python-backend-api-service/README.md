@@ -6,7 +6,10 @@ create an installment loan, fetch its amortization schedule, and apply
 payments against it.
 
 Built for the Affirm — Software Engineer II, Backend application
-(Greenhouse job ID 8196112003).
+(Greenhouse job ID 8196112003). Updated Dec 10, 2026 for the Affirm —
+Software Engineer I, Backend role (Greenhouse 8222697003, refund
+experience team): a refund module (`payments_api/refunds.py`) on top of
+the loan service — the JD team's customer-facing refund shape.
 
 ## What it does
 
@@ -19,6 +22,28 @@ Built for the Affirm — Software Engineer II, Backend application
 - `POST /v1/loans/{id}/payments` — apply a payment; overpayments are
   rejected and the loan flips to `paid_off` when fully paid.
 - `GET /health` — liveness check.
+
+Refund experience (`payments_api/refunds.py`, added Dec 10, 2026):
+
+- `POST /v1/loans/{id}/refunds` — apply a merchant refund (amount +
+  reason: returned item, merchant cancelled, duplicate charge, price
+  adjustment, other). Cumulative refunds are capped at the loan
+  principal, so a duplicated merchant webhook cannot refund the same
+  purchase twice. Accepts an `Idempotency-Key` header: a retry returns
+  the original refund instead of moving money again.
+- The refund first reduces the remaining balance; any part beyond it
+  (the customer already paid more than is now owed) is recorded as
+  customer credit to be returned, never silently dropped. A fully
+  refunded loan closes as `refunded`.
+- Every refund carries a plain-language explanation ("Your remaining
+  balance was reduced by $30.00 to $90.00") and a status timeline
+  (received -> processed) for a customer-facing surface.
+- `GET /v1/loans/{id}/refunds` — refund summary and history for a loan;
+  `GET /v1/refunds/{id}` — one refund with its timeline.
+- 9 refund tests (`tests/test_refunds.py`): validation, partial and
+  full refunds, customer credit, principal cap, idempotent retry,
+  payment-after-refund balance, and live HTTP round trips. Full suite:
+  142 tests passing (Dec 10, 2026).
 
 It also has a Communications Platform module (`payments_api/comms.py`)
 for transactional messaging about the loan product:

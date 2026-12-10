@@ -6,6 +6,9 @@ Endpoints:
   GET  /v1/loans/{id}           -> loan summary
   GET  /v1/loans/{id}/schedule  -> amortization schedule
   POST /v1/loans/{id}/payments  -> apply a payment
+  POST /v1/loans/{id}/refunds   -> apply a merchant refund (Idempotency-Key header)
+  GET  /v1/loans/{id}/refunds   -> refund summary + history for a loan
+  GET  /v1/refunds/{id}         -> one refund with status timeline
   POST /v1/comms/messages       -> send a templated message (Idempotency-Key header)
   GET  /v1/comms/messages/{id}  -> message delivery record
   GET  /v1/comms/delivery       -> delivery monitoring summary
@@ -88,6 +91,7 @@ from .insurance import (
     validate_policy,
 )
 from .models import Loan, ValidationError, build_schedule, validate_checkout
+from .refunds import RefundStore, validate_refund
 from .retail import RetailStore, validate_order, validate_product
 
 logger = logging.getLogger("payments_api")
@@ -141,6 +145,7 @@ def make_handler(
     enterprise_store: EnterpriseStore,
     identity_store: IdentityStore,
     insights_store: InsightsStore,
+    refund_store: RefundStore,
 ):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -226,6 +231,24 @@ def make_handler(
                     self._log(404, started)
                 else:
                     self._send(200, {"loan_id": loan.id, "schedule": loan.schedule})
+                    self._log(200, started)
+                return
+            if len(parts) == 4 and parts[0] == "v1" and parts[1] == "loans" and parts[3] == "refunds":
+                loan = store.get(parts[2])
+                if loan is None:
+                    self._send(404, {"error": "loan not found"})
+                    self._log(404, started)
+                else:
+                    self._send(200, refund_store.for_loan(loan))
+                    self._log(200, started)
+                return
+            if len(parts) == 3 and parts[0] == "v1" and parts[1] == "refunds":
+                refund = refund_store.get(parts[2])
+                if refund is None:
+                    self._send(404, {"error": "refund not found"})
+                    self._log(404, started)
+                else:
+                    self._send(200, refund.to_dict())
                     self._log(200, started)
                 return
             if path == "/v1/events":
@@ -534,6 +557,19 @@ def make_handler(
                     self._send(200, updated)
                     self._log(200, started)
                     return
+                if len(parts) == 4 and parts[0] == "v1" and parts[1] == "loans" and parts[3] == "refunds":
+                    loan = store.get(parts[2])
+                    if loan is None:
+                        self._send(404, {"error": "loan not found"})
+                        self._log(404, started)
+                        return
+                    cleaned = validate_refund(self._read_json())
+                    key = self.headers.get("Idempotency-Key")
+                    refund, created = refund_store.create(loan, cleaned, key)
+                    code = 201 if created else 200
+                    self._send(code, refund.to_dict())
+                    self._log(code, started)
+                    return
                 if path == "/v1/policies":
                     cleaned = validate_policy(self._read_json())
                     key = _quote_key(cleaned)
@@ -791,11 +827,12 @@ def create_server(
     enterprise_store = EnterpriseStore()
     identity_store = IdentityStore()
     insights_store = InsightsStore()
+    refund_store = RefundStore()
     insights_store.flags.set_flag("spending_insights_v2", 50)
     insights_store.flags.set_flag("planner_onboarding", 100)
     handler = make_handler(
         store, idempotency, ledger, comms, policy_store, events, quotes, retail_store,
-        enterprise_store, identity_store, insights_store,
+        enterprise_store, identity_store, insights_store, refund_store,
     )
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     server.loan_store = store  # type: ignore[attr-defined]
@@ -809,6 +846,7 @@ def create_server(
     server.enterprise_store = enterprise_store  # type: ignore[attr-defined]
     server.identity_store = identity_store  # type: ignore[attr-defined]
     server.insights_store = insights_store  # type: ignore[attr-defined]
+    server.refund_store = refund_store  # type: ignore[attr-defined]
     return server
 
 

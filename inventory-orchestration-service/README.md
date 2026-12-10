@@ -110,3 +110,31 @@ enforcement and replay, and the live HTTP API on an ephemeral port.
 16 more tests cover the WMS layer (`tests/test_wms.py`): receive/putaway,
 replenishment, the pick/pack/ship flow and its guards, and automation
 dispatch/ack — 37 tests in total, all passing.
+
+## Pharmaceutical distribution layer — added Dec 10, 2026
+
+Updated for the McKesson — Software Development Engineer role
+(JR0153758, Irving TX / remote US): the lot-level backend rules a
+pharmaceutical distributor enforces, in
+`inventory_orchestration/pharma.py` with real SQL (sqlite3):
+
+- **FEFO allocation** — orders draw earliest-expiry lots first (SQL
+  `ORDER BY expiry`); expired and quarantined lots are never allocated,
+  and short stock returns a visible partial allocation, not padding.
+- **Cold chain** — refrigerated lots only allocate to orders flagged for
+  refrigerated handling; a mismatch is rejected.
+- **Audit trail + recall trace** — every allocation writes an audit row;
+  `recall_trace(lot_id)` lists every order that received a lot.
+- **Expiry-risk report** — SQL query for lots expiring within N days
+  with stock still on hand.
+- **Idempotent allocation** per order id, so a retried request in a
+  distributed system never reserves twice.
+
+The same FEFO rule is also implemented as a dependency-free C++17 core
+in `cpp/fefo_allocator.hpp` (the kind of component a C++ backend/desktop
+service links directly), with self-contained tests:
+`./cpp/build.sh` (g++ -std=c++17). Honest limit: no MFC/Windows desktop
+UI is claimed — the C++ is portable standard C++17.
+
+7 new tests in `tests/test_pharma.py` — 44 tests in total, all passing,
+plus the C++ test binary.

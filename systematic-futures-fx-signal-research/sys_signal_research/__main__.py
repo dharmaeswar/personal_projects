@@ -26,6 +26,8 @@ from .signals import (
     moving_average_crossover,
     time_series_momentum,
 )
+from .flows import flows_report
+from .research_validation import research_validation_report
 from .swaps import generate_swap_curve, swaps_report
 from .vol_cost import vol_cost_report
 
@@ -105,6 +107,14 @@ def run_research(seed=42):
     # forecast accuracy, dispersion signal, and the cost model.
     vol_cost_section = vol_cost_report(prices)
 
+    # Fund-flow / crowding leg: flow-momentum signal, crowding proxy
+    # and the hit rate of following flows.
+    flows_section = flows_report(prices)
+
+    # Research-validation leg: Fama-MacBeth/Newey-West rigor checks on
+    # the equity alpha signals, with data-quality gates.
+    validation_section = research_validation_report()
+
     return {
         "instruments": list(prices.columns),
         "n_days": int(len(prices)),
@@ -117,6 +127,8 @@ def run_research(seed=42):
         "sim_vs_actual_gap_es": gap,
         "swaps": swap_section,
         "vol_cost": vol_cost_section,
+        "flows": flows_section,
+        "research_validation": validation_section,
         "equity_factor_risk": {
             "total_vol": round(eq_summary["total_vol"], 4),
             "factor_vol": round(eq_summary["factor_vol"], 4),

@@ -92,6 +92,53 @@ real fund, strategy, or live return.
 - The research report (`python -m sys_signal_research`) now includes a `vol_cost` section with the same figures.
 - `tests/test_vol_cost.py` — 11 tests: EWMA annualisation and bounds, no look-ahead, forecast-accuracy sanity, dispersion positivity, signal bounds and warm-up, next-day position application, cost-model arithmetic (spread-only at zero size, square-root growth with participation), bad-input rejection, trade-cost totals, and the full report.
 
+## Fund-flow and crowding research (new, Dec 2026 — built for the Millennium Quant Analyst Program role)
+
+- `flows.py`: the program's flows theme — the last quant theme the project did not yet model.
+  - `generate_fund_flows`: seeded synthetic daily net fund flows per instrument ($m/day), an AR(1) around zero with a roughly one-month episode length.
+  - `flow_momentum_signal`: trailing 63-day cumulative flow, z-scored against its own 252-day history and clipped to [-1, 1]; follows persistent flows, uses only data up to day *t*.
+  - `crowding`: trailing 63-day average pairwise correlation of instrument returns — the crowding proxy; crowded trades move together, so the number rises toward 1.
+  - `crowding_flag`: flags days where crowding is at or above 0.5.
+  - `flow_signal_hit_rate`: share of days the lagged flow signal gets the next day's return sign right, reported honestly even when it is near 0.5.
+  - `flows_report`: one-call summary — mean daily flow per instrument, flow-signal hit rate, mean and max crowding, share of crowded days.
+- The research report (`python -m sys_signal_research`) now includes a `flows` section with the same figures.
+- `tests/test_flows.py` — 7 tests: seeded reproducibility, signal bounds and warm-up, no look-ahead, crowding bounds and variation, flag/threshold agreement, hit rate as a share, and the full report.
+- No real fund-flow data is used anywhere in this module, and nothing here claims a live return.
+
+## Research-result validation (new, Dec 10, 2026 — built for an AQR Quantitative Researcher, Global Stock Selection role)
+
+- `research_validation.py`: the independent statistical-rigor check on a
+  signal's evidence, separate from building the signal itself.
+  - `data_quality_report`: onboarding gates for a price panel — missing,
+    non-positive, stale (carry-forward) and extreme-move cells counted,
+    never silently cleaned; pass/warn verdict.
+  - `winsorize_cross_section`: clip each day's cross-section to quantile
+    bounds so outliers cannot drive a regression.
+  - `fama_macbeth`: daily cross-sectional OLS of next-day returns on
+    value, quality and 12-1 momentum, with Newey-West (HAC) standard
+    errors on the coefficient means. Warm-up days where a signal has no
+    cross-sectional variation are skipped, not treated as zero effect.
+    On the seeded panel (230 usable days): value coef 0.000397,
+    t = 2.64; quality coef 0.000320, t = 2.82; momentum coef 0.000192,
+    t = 1.44 — momentum is not significant and the report says so.
+  - `multiple_testing`: Bonferroni and Benjamini-Hochberg adjusted
+    p-values across the signals tried. Value and quality survive BH
+    (adjusted p = 0.0133 each); momentum does not (p = 0.151).
+  - `subperiod_stability`: split-half coefficient means with sign-flip
+    flags — momentum flips sign across halves (+0.000496 / -0.000113),
+    value and quality do not.
+  - `research_validation_report`: one-call summary; verdict `pass` only
+    if data gates pass, at least one signal survives BH, and survivors
+    are sign-consistent across halves. Seeded panel verdict: `pass`.
+- The research report (`python -m sys_signal_research`) now includes a
+  `research_validation` section with the same figures.
+- `tests/test_research_validation.py` — 14 tests: clean/dirty data-quality
+  gates, winsorize bounds, Newey-West lag-0 equivalence and HAC inflation
+  under autocorrelation, Fama-MacBeth coefficient recovery, Bonferroni/BH
+  arithmetic, sign-flip detection, end-to-end report and reproducibility.
+- No real market data is used anywhere in this module, and nothing here
+  claims a live return or any affiliation with AQR.
+
 ## Robust research procedures
 
 - **Walk-forward validation** (`robustness.py`): the best momentum
@@ -135,9 +182,11 @@ PYTHONPATH=. python run_demo.py
 - `sys_signal_research/equity_alpha.py` — cross-sectional equity alpha: IC, signal decay, long-short backtest
 - `sys_signal_research/swaps.py` — synthetic swap curve, roll-down carry, rate momentum, receive-fixed P&L
 - `sys_signal_research/vol_cost.py` — EWMA vol forecasts and accuracy, dispersion signal, square-root transaction costs
+- `sys_signal_research/flows.py` — synthetic fund flows, flow-momentum signal, crowding proxy
+- `sys_signal_research/research_validation.py` — data-quality gates, Fama-MacBeth + Newey-West, multiple-testing control
 - `sys_signal_research/signals.py` — momentum, crossover, carry, mean reversion
 - `sys_signal_research/backtest.py` — backtester, vol targeting, risk parity, metrics
 - `sys_signal_research/portfolio.py` — combine strategy backtests into one book
 - `sys_signal_research/robustness.py` — walk-forward, cost sensitivity, decay, gap
-- `tests/` — 9 test modules (72 tests)
+- `tests/` — 11 test modules (93 tests)
 - `README.md`, `requirements.txt`, `.gitignore`, `run_demo.py`

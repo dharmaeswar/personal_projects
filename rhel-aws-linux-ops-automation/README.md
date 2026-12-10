@@ -84,3 +84,26 @@ python3 -m pytest tests/ -q
 python3 run_demo.py
 python3 -m rhel_ops.cli --help
 ```
+
+## Implementation / go-live readiness (`rhel_ops/implementation.py`)
+
+Added Dec 10, 2026 for an Implementation Engineer application. Models the
+checks before a platform go-live, over plain data structures only — no real
+hosts, clients, or connectivity protocols are touched, and no exchange/FIX
+connectivity or client-delivery experience is claimed:
+
+- **Environment validation** — client hostname (FQDN), supported Java
+  version (11/17/21), app port range, required env vars (`JAVA_HOME`,
+  `APP_HOME`, `LOG_DIR`, `CONFIG_DIR`), absolute directory paths, and a
+  real Git branch; every problem is listed in a stable order.
+- **Staged checklist** — `provision → configure → integrate → test →
+  sign_off → go_live`, completed strictly in order; `configure` is refused
+  while the environment config is invalid, and stages can be blocked with
+  a reason and later unblocked.
+- **Shell runbook rendering** — deterministic Bash (`set -euo pipefail`)
+  exporting the env vars, checking the Java version, checking out the Git
+  branch, creating directories, and probing the app port.
+- **Readiness report** — JSON-ready GO / NO-GO verdict with config
+  problems, completed/next stages, blockers, and progress percent.
+
+Covered by `tests/test_implementation.py` (12 tests; 88 in the full suite).

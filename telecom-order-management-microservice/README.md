@@ -155,3 +155,13 @@ src/test/java/com/dharma/telecom/order/
   OrderServiceTest.java  CatalogCacheTest.java  CircuitBreakerTest.java
   TriageServiceTest.java  OrderControllerTest.java
 ```
+
+## Commerce pricing and OAuth2 scope guard (added Dec 10, 2026)
+
+Added for the AT&T Senior Software Engineering role (R-126267, Bothell WA):
+`service/PricingService` quotes checkout totals from a plan catalog with
+promotion codes (`SAVE10` = 10% off; `SAVE20` = 20% off at/above $200;
+unknown plans/promotions rejected), and `service/OAuthScopeGuard` checks an
+OAuth2-style `Bearer` scope header (`orders:read` / `orders:write`) before a
+write. Demo scope parsing only — no real token validation, catalog, or
+payment system is claimed. Tests: `PricingAndScopeTest` (6 tests).

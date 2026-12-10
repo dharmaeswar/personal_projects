@@ -39,6 +39,18 @@ any real company's systems.
   SQLite tables `releases` (gate outcome per service + version) and
   `rollout_events` (stage promotions and rollbacks), queryable by
   service and version, with a rollback count per service.
+- **Automated SLOs + burn-rate alerts** (`release_automation/slo.py`,
+  added Dec 10, 2026 for a Release Engineering / SRE role) — teams
+  declare an availability SLO (e.g. 99.9% over 30 days); the module
+  computes error-budget consumption, fast/slow-window burn rates, and
+  a multi-window page/ticket/none alert decision, plus a self-service
+  production-readiness checklist (metrics, tracing, logging, alerting,
+  SLO, canary, automated rollback, on-call owner, runbook). Demo:
+  `python3 -m release_automation.slo` — healthy window at 99.960%
+  availability / 40% budget consumed, incident windows page at 30x/15x
+  burn, readiness 9/9. Inputs are caller-supplied counts; no real
+  monitoring system (Prometheus, tracing backend, service mesh) is
+  used or claimed.
 - **Release report** (`release_automation/report.py`) — one text
   report per release: pass/fail per gate with reasons, rollout
   timeline, and rollback events.
@@ -50,7 +62,7 @@ any real company's systems.
 suite through the CI step runner, so the gate input is real):
 
 ```
-CI step: unit tests PASSED (27 passed in 0.35s)
+CI step: unit tests PASSED (40 passed)
   checkout-api v2.4.0: SHIPPED (100%)
   search-api v3.1.0: ROLLED BACK at 25%
   billing-worker v1.9.2: BLOCKED (2/5 gates)
@@ -75,7 +87,7 @@ history in `release_history/releases.db`.
 ```bash
 pip install -r requirements.txt   # pytest only; everything else is stdlib
 python3 run_release.py            # demo: gates, canary rollouts, reports
-python3 -m pytest -q              # 27 tests
+python3 -m pytest -q              # 40 tests
 ```
 
 ## Layout
@@ -88,9 +100,11 @@ release_automation/
   history.py     SQLite release history store (releases, rollout_events)
   ci_runner.py   subprocess CI step runner (timeout, fail-fast)
   report.py      release report generator (gates, timeline, rollbacks)
+  slo.py         automated SLOs, error budgets, burn-rate alerts,
+                 production-readiness checklist
 run_release.py   runner: CI step -> gates -> canary -> history -> reports
 releases.json    demo release definitions (services, gates input, metrics)
-tests/           27 pytest tests
+tests/           40 pytest tests (incl. test_slo.py)
 ```
 
 ## Honest limits

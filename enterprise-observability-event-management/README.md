@@ -85,7 +85,7 @@ observability to the same SLI/SLO core, so three modules were added:
 ## Run it
 
 ```bash
-python3 -m pytest tests/ -q       # 50 tests
+python3 -m pytest tests/ -q       # 64 tests
 python3 run_demo.py               # end-to-end demo; writes observability_report.json
 ```
 
@@ -140,3 +140,28 @@ production experience with those monitoring tools — that is a stated
 gap on the author's record.
 
 Test suite: 56 tests (`PYTHONPATH=. pytest tests/ -q`).
+
+## Update — Microsoft Site Reliability Engineer IC2 (Dec 10, 2026)
+
+Extended for the **Microsoft — Site Reliability Engineer, IC2** application
+(job 200070019, Redmond WA, Cloud Operations & Innovation): internal
+platforms for infrastructure, network, security and operations teams,
+contributing to inventory and IP address management, monitoring pipelines,
+operational reporting, and validation of integrated infrastructure data.
+One module was added:
+
+- **Infra inventory / IPAM / telemetry data quality**
+  (`observability/infra_inventory.py`) — subnet allocation with overlap
+  rejection, free-block search and utilization reporting; inventory
+  reconciliation (missing / unexpected / stale / mismatched assets);
+  telemetry validation over network, security, datacenter and infra
+  sources (stale series, missing sources, minute gaps, invalid negative
+  counts); recurring health-check failure detection and per-check pass
+  rates for operational dashboards and runbooks.
+
+Honest scope: CIDR arithmetic and synthetic-record checks in plain Python.
+Not a production IPAM product, calls no vendor API, and describes no real
+datacenter, network or security data. No PowerShell or Windows
+administration is claimed — those remain gaps on the author's record.
+
+Test suite: 64 tests (`PYTHONPATH=. pytest tests/ -q`).

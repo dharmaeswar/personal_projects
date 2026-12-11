@@ -83,7 +83,7 @@ PYTHONPATH=. python3 -m pytest -q      # test suite
 - Portfolio P&L (champion): interest income $2,485,268.42, charge-offs
   $471,610.39, net revenue **$2,013,658.03**.
 - SQL reconciliation: **0 gaps** — Python and SQL segment aggregates agree.
-- Tests: **35 passed**.
+- Tests: **54 passed** (including the CLIP valuations module below).
 
 ## Honest limits (stated plainly)
 
@@ -107,3 +107,32 @@ PYTHONPATH=. python3 -m pytest -q      # test suite
   consumer-card **acquisition** strategy — approval cutoffs, initial
   credit lines, risk-based pricing, A/B policy experiments, and segment
   performance monitoring. This one does.
+
+## ML evaluation (added Dec 11, 2026)
+
+`card_strategy/ml_evaluation.py` runs the design-to-validation loop for a
+Financial Services data-science role over the same seeded portfolio:
+confusion matrix with precision/recall/F1 at a chosen threshold,
+rank-based ROC AUC, calibration by score decile, a vintage backtest by
+application cohort (predicted vs realised default rate), and risk-band
+segment clusters. Standard library only; all data synthetic.
+
+## Credit Line Increase Program (CLIP) valuations (added Dec 2026)
+
+`card_strategy/clip_valuations.py` values credit-line increases on
+existing accounts, the customer-management valuations work behind a
+Credit Line Increase Program: eligibility gates (score, delinquencies,
+utilisation, DTI), incremental revolving balance by segment, interest
+income less expected charge-offs (PD x LGD), funding and servicing
+cost, discounted to incremental NPV per account over 3 years. A
+conservative policy (10% increase, $2,000 cap) is compared with an
+aggressive policy (25%, $5,000 cap) on NPV per exposure dollar, with
+segment NPV/exposure/expected-loss tables for monitoring.
+
+Seeded demo (5,000 synthetic accounts, seed 42): 2,268 accounts are
+CLIP-eligible. Conservative grants $2,892,690.54 exposure for
+$220,244.43 NPV ($97.11/account, $0.0761 per exposure dollar);
+aggressive grants $7,231,725.59 for $708,421.93 NPV ($312.36/account,
+$0.0980 per exposure dollar) — recommendation AGGRESSIVE on NPV per
+exposure dollar. Balance-response and cost assumptions are stated in
+the module; all data is synthetic.

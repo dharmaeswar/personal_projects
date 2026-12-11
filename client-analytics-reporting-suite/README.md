@@ -217,3 +217,28 @@ artifacts — nothing connects to Databricks, Power BI, or Excel.
 ```bash
 python -m pytest tests/test_bi_delivery.py -q
 ```
+
+## Wealth Management quant analytics (`client_analytics/wealth_analytics.py`)
+
+Added Dec 11, 2026 for a Quant Analytics Associate - Wealth Management
+role (segmentation, financial products and money movements; statistical
+methods and causal inference; AI / agentic AI use cases; SQL + Python).
+Over 240 seeded synthetic wealth clients and 4,800 monthly money-movement
+rows (Sep-Dec 2026) across managed, mutual fund, ETF, banking and lending
+products: rule-based segmentation (Emerging Affluent / Affluent / High Net
+Worth / Ultra High Net Worth) with asset shares; net flows by product
+cross-checked in SQLite SQL against the Python totals (0 mismatches);
+Welch t-test and Cohen's d for treated vs control net flow;
+difference-in-differences estimate of a synthetic advisor-outreach pilot
+(+$6,201 per client-month; parallel trends assumed, not tested, on
+invented data); variance inflation factors (all ~1.01 on the seeded book,
+inf under planted perfect collinearity); ridge regression for net-flow
+drivers; cosine look-alike scores to the High Net Worth centroid; and a
+value/(effort+risk) ranking of AI use cases (money-movement anomaly
+alerts first). All data is synthetic; nothing uses real client, advisor
+or balance data or claims any affiliation with JPMorganChase.
+
+```bash
+python -m client_analytics.wealth_analytics
+python -m pytest tests/test_wealth_analytics.py -q  # 12 tests; full suite 71 passed
+```

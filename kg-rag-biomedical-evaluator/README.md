@@ -113,5 +113,26 @@ because every claim must carry a citation to a retrieved passage. See
 - `kg_rag/evaluate.py` — benchmark harness (KG-RAG vs text-only)
 - `kg_rag/feedback.py` — human-in-the-loop feedback and edge reweighting
 - `kg_rag/bioassay.py` — bioassay ETL, SQLite warehouse, graph extension, dashboard
+- `kg_rag/promotion.py` — alpha-to-beta promotion gate + build-vs-buy scorecard (Dec 11, 2026, Pfizer Translational AI Engineer req 4962398-1)
 - `run_pipeline.py`, `run_evaluation.py`, `run_bioassay.py` — entry points
-- `tests/` — pytest suite (42 tests)
+- `tests/` — pytest suite (51 tests)
+
+## Alpha-to-beta promotion gate + build-vs-buy (Dec 11, 2026)
+
+Added for a Pfizer Translational AI Engineer application (req 4962398-1),
+whose posting owns promotion of internal AI tools from alpha to beta and
+build-vs-buy evaluation of commercial GenAI tools. `kg_rag/promotion.py`:
+
+- `promotion_gate(benchmark_result)` checks the KG-RAG summary against
+  explicit fit-for-purpose bars (recall@3 >= 0.90, groundedness = 1.00,
+  completeness >= 0.90), requires recall not below the text-only
+  baseline, and allows no silent abstentions on answerable questions.
+  Verdict is PROMOTE or HOLD, with every failed check named with its
+  measured value and bar. On the seeded benchmark above it PROMOTEs.
+- `build_vs_buy(build_scores, buy_scores)` is a weighted 0-5 scorecard
+  over capability, cost, security, scientific fit and workflow
+  readiness. Ties recommend BUY (internal maintenance is the costlier
+  default); the inputs are recorded so the human go/no-go is auditable.
+
+All data remains synthetic; this is an evaluation-harness demo, not a
+claim of real biomedical or Pfizer work.

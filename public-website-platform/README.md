@@ -89,3 +89,24 @@ npm run dev                        # Vite dev server on :5173, proxies /api to :
 See `docs/ai-assisted-workflow.md` for how AI tools were used to build this
 project: structured prompts, review of every suggestion, and tests proving
 each change before it was kept.
+
+## December 2026 update — Stripe Frontend Engineer, Payments & Risk (8289422)
+
+Merchant checkout + risk-review flow, end to end:
+
+- **React `CheckoutForm`** (`frontend/src/components/CheckoutForm.jsx`) —
+  dollars converted to integer cents client-side, validated before any
+  request, submitted with one idempotency key and retries so a
+  double-click never charges twice; the server risk decision is surfaced
+  plainly (confirmed / held for risk review with reasons / blocked).
+- **Checkout service** (`backend/website_platform/checkout.py`) — payment
+  intents validated (integer cents, currency allowlist, amount cap),
+  deterministic risk scoring from amount, attempt velocity, new-customer
+  and billing/IP country mismatch mapping to allow / review / deny with
+  plain reasons, idempotent create and confirm, token references only
+  (`tok_...` + last four; a raw card number is rejected).
+
+Honest scope: synthetic data, no real payment processed, no Stripe
+affiliation. The frontend is React/JavaScript (Vite) — production
+TypeScript depth is **not** claimed; that gap is stated in the
+application notes. Tests: 40 backend (pytest) + 13 frontend (Vitest).

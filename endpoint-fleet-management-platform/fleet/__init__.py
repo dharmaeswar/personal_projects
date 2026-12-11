@@ -22,6 +22,11 @@ from .apps import AppDeployment, AppStore
 from .patching import PatchPolicy, PatchTracker
 from .certs import CertStore, Certificate
 from .compliance import ComplianceChecker
+from .sensor_quality import (
+    ReleaseSignals,
+    RepoHealth,
+    SensorQualityStore,
+)
 from .edge_provisioning import (
     EdgeDevice,
     EdgeProvisioner,
@@ -41,6 +46,9 @@ __all__ = [
     "PatchTracker",
     "CertStore",
     "ComplianceChecker",
+    "ReleaseSignals",
+    "RepoHealth",
+    "SensorQualityStore",
     "EdgeDevice",
     "EdgeProvisioner",
     "OSImage",

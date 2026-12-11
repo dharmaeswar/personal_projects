@@ -1,0 +1,154 @@
+{
+  "dashboard": {
+    "releases": [
+      {
+        "version": "7.23.0",
+        "platform": "windows",
+        "endpoints": 2400000,
+        "health_score": 100.0,
+        "verdict": "healthy",
+        "signals": {
+          "crash_rate": {
+            "value": 0.0003,
+            "status": "pass"
+          },
+          "install_failure_rate": {
+            "value": 0.003,
+            "status": "pass"
+          },
+          "cpu_p95_pct": {
+            "value": 4.2,
+            "status": "pass"
+          },
+          "memory_p95_mb": {
+            "value": 185.0,
+            "status": "pass"
+          },
+          "detection_latency_p95_s": {
+            "value": 13.0,
+            "status": "pass"
+          },
+          "heartbeat_gap_rate": {
+            "value": 0.0012,
+            "status": "pass"
+          }
+        }
+      },
+      {
+        "version": "7.24.0",
+        "platform": "windows",
+        "endpoints": 1800000,
+        "health_score": 89.1,
+        "verdict": "watch",
+        "signals": {
+          "crash_rate": {
+            "value": 0.0016,
+            "status": "warn"
+          },
+          "install_failure_rate": {
+            "value": 0.004,
+            "status": "pass"
+          },
+          "cpu_p95_pct": {
+            "value": 5.1,
+            "status": "pass"
+          },
+          "memory_p95_mb": {
+            "value": 210.0,
+            "status": "pass"
+          },
+          "detection_latency_p95_s": {
+            "value": 11.0,
+            "status": "pass"
+          },
+          "heartbeat_gap_rate": {
+            "value": 0.001,
+            "status": "pass"
+          }
+        }
+      },
+      {
+        "version": "7.24.0",
+        "platform": "linux",
+        "endpoints": 650000,
+        "health_score": 100.0,
+        "verdict": "healthy",
+        "signals": {
+          "crash_rate": {
+            "value": 0.0002,
+            "status": "pass"
+          },
+          "install_failure_rate": {
+            "value": 0.002,
+            "status": "pass"
+          },
+          "cpu_p95_pct": {
+            "value": 3.4,
+            "status": "pass"
+          },
+          "memory_p95_mb": {
+            "value": 160.0,
+            "status": "pass"
+          },
+          "detection_latency_p95_s": {
+            "value": 9.0,
+            "status": "pass"
+          },
+          "heartbeat_gap_rate": {
+            "value": 0.0008,
+            "status": "pass"
+          }
+        }
+      }
+    ],
+    "total_endpoints": 4850000,
+    "endpoint_weighted_health_score": 96.0,
+    "unhealthy_releases": [],
+    "attention_queue": [
+      {
+        "repo": "sensor-ui",
+        "risk_score": 41.8,
+        "stale_prs": 19,
+        "open_prs": 31,
+        "ci_failure_rate": 0.22,
+        "flaky_test_rate": 0.11,
+        "days_since_release": 23
+      },
+      {
+        "repo": "sensor-build",
+        "risk_score": 28.9,
+        "stale_prs": 9,
+        "open_prs": 18,
+        "ci_failure_rate": 0.14,
+        "flaky_test_rate": 0.06,
+        "days_since_release": 12
+      },
+      {
+        "repo": "sensor-core",
+        "risk_score": 8.3,
+        "stale_prs": 6,
+        "open_prs": 42,
+        "ci_failure_rate": 0.03,
+        "flaky_test_rate": 0.02,
+        "days_since_release": 4
+      }
+    ]
+  },
+  "windows_7_24_vs_7_23": {
+    "version": "7.24.0",
+    "previous_version": "7.23.0",
+    "platform": "windows",
+    "score_delta": -10.9,
+    "signal_deltas": {
+      "crash_rate": 0.0013,
+      "install_failure_rate": 0.001,
+      "cpu_p95_pct": 0.9,
+      "memory_p95_mb": 25.0,
+      "detection_latency_p95_s": -2.0,
+      "heartbeat_gap_rate": -0.0002
+    },
+    "regressions": [
+      "crash_rate"
+    ]
+  }
+}

@@ -86,9 +86,32 @@ Linux administration, automation, testing and data pipelines.
   (firewall off, OS below target), MBP-002 and AND-302 (OS below
   target).
 
+## Sensor quality update (Dec 11, 2026)
+
+Updated for the CrowdStrike Software Engineer II, Sensor Quality MatriX
+role (Req R30742): `fleet/sensor_quality.py` is the backend behind a
+sensor release-quality dashboard. It ingests per-release health signals
+(crash rate, install failures, p95 CPU/memory, detection latency,
+heartbeat gaps) per platform cohort, scores each release 0-100 with
+warn/fail thresholds and a healthy/watch/unhealthy verdict, compares a
+release with the previous one and flags regressions, ranks repos by a
+repo-health risk score (stale PRs, CI failure rate, flaky tests, days
+since release) into an attention queue for a repo-health rotation, and
+emits one dashboard summary dict — endpoint-weighted health score,
+unhealthy releases, attention queue — as the single source of truth a
+dashboard frontend would consume. Re-ingesting a version+platform
+replaces rather than duplicates. Demo: `python3
+run_sensor_quality_demo.py` writes `sensor_quality_report.json`
+(Windows 7.24.0 scores 89.1/watch on a crash-rate regression vs 7.23.0;
+endpoint-weighted score 96.0 across 4.85M synthetic endpoints).
+`tests/test_sensor_quality.py` adds 12 tests. Honest scope: plain
+Python, in-memory, synthetic data — no Django, React, LogScale,
+PostgreSQL or Valkey is used or claimed; it models the metrics/API
+logic those tools would sit behind.
+
 ## Tests
 
-`python3 -m pytest tests/ -q` — 36 tests, all passing:
+`python3 -m pytest tests/ -q` — 48 tests, all passing:
 
 - Devices: enrollment, duplicate rejection, unsupported platform,
   unenroll/retire, partner scoping, per-platform counts.
@@ -101,6 +124,9 @@ Linux administration, automation, testing and data pipelines.
 - Certs: duplicate live cert blocked, renewal, expiry window,
   expired detection, invalid dates rejected.
 - Compliance: report names each failing control per device.
+- Sensor quality: healthy/warn/fail scoring and verdicts, threshold
+  boundaries, input validation, re-ingest replaces, regression
+  compare, repo-risk ranking, endpoint-weighted dashboard.
 - Edge provisioning: image rejected for wrong hardware or build tool,
   provisioning needs an image before it can start, full run reaches
   ready with a certificate issued in 10 minutes, degraded disk I/O

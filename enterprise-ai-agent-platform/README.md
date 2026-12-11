@@ -190,6 +190,22 @@ local stand-in: no live LLM, LangChain, Semantic Kernel, LangGraph, GIS
 or ArcGIS system is called, and the catalog is synthetic and seeded.
 `tests/test_assistant_skills.py` adds 10 tests (110 total passing).
 
+## Interaction pipeline update (Dec 11, 2026)
+
+Updated for an early-career Software Engineer role on an enterprise AI
+platform team (backend services, REST APIs, event-driven systems, ML
+model API integration). New module
+`agent_platform/interaction_pipeline.py`: interaction events (voice,
+chat, email, ticket) are validated, de-duplicated by idempotency key,
+queued, and enriched (sentiment + topics) through a deterministic
+offline model-client seam that a real ML model API plugs into.
+Transient model API failures retry up to 3 attempts, then the event
+goes to a dead-letter list with its error and full status timeline
+(queued -> processing -> enriched / dead_letter) for debugging, plus
+pipeline metrics (submitted, duplicates, enriched, retries,
+dead-lettered). `tests/test_interaction_pipeline.py` adds 7 tests
+(117 total passing).
+
 ## Honest limits
 
 - The agents are deterministic policies, not a live LLM: no prompting,

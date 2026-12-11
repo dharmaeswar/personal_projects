@@ -19,6 +19,11 @@ Engineer I, Fullstack (Disputes Platform)** role (Greenhouse
 workflow (`venmo/disputes.py`) with evidence, review, refund/denied
 resolution, a plain-language customer status view, REST routes, and a
 declarative React status component (`frontend/DisputeStatus.jsx`).
+Updated Dec 11, 2026 for the **PayPal — Software Engineer
+(R0139261, New York City / Austin; Venmo Commerce and Pay with
+Venmo)** role: merchant onboarding, business profiles and commerce
+discovery (`venmo/merchants.py`) — the JD's stated backend scope
+besides checkout.
 
 All data is synthetic. No real payments move, no real KYC is performed,
 no broker, cache server, or cloud resource is contacted. The Terraform
@@ -124,3 +129,25 @@ that day, 1 refunded, request funnel 1/1 converted, no review flags.
   it is not a sanctions vendor, and no real KYC is performed.
 - The Terraform has never been applied; no AWS resources exist.
 - Limits are calendar-day / calendar-month windows, not rolling windows.
+
+## Merchant onboarding, profiles and discovery (Dec 11, 2026)
+
+- **Onboarding** (`venmo/merchants.py`) — APPLIED -> UNDER_REVIEW ->
+  APPROVED / REJECTED (reason required) state machine. Applying is
+  idempotent on the idempotency key, one live application per
+  business email, and a rejected merchant may reapply. Category,
+  email, tax-id-last-4 and opaque payout-token validation on apply.
+- **Business profiles** — display name, description, website and
+  logo reference update after onboarding; the public profile never
+  exposes the tax identifier or payout token.
+- **Commerce discovery** — keyword + category search over APPROVED
+  merchants only, exact-name matches ranked first; pending and
+  rejected merchants never appear.
+- **Checkout gate** — `checkout_eligibility` returns every blocking
+  reason until a merchant is APPROVED, so checkout never accepts
+  payments for an unreviewed or rejected business.
+- REST routes: `POST /v1/merchants`, `.../{id}/review`,
+  `.../{id}/decide`, `.../{id}/profile`, `GET .../{id}`,
+  `GET .../{id}/checkout-eligibility`, `POST /v1/discovery/search`.
+- 10 merchant tests (`tests/test_merchants.py`); full suite 77
+  tests passing (Dec 11, 2026).

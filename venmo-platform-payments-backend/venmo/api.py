@@ -21,6 +21,13 @@ Routes:
   POST /v1/disputes/{id}/review     {actor}
   POST /v1/disputes/{id}/resolve    {outcome: refund|denied, actor}
   POST /v1/disputes/{id}/withdraw   {actor}
+  POST /v1/merchants                {legal_name, business_email, category, tax_id_last4, payout_token, ...}
+  POST /v1/merchants/{id}/review
+  POST /v1/merchants/{id}/decide    {approve, reason}
+  POST /v1/merchants/{id}/profile   {display_name, description, website, logo_ref}
+  GET  /v1/merchants/{id}           public business profile
+  GET  /v1/merchants/{id}/checkout-eligibility
+  POST /v1/discovery/search         {query, category, limit}
 """
 from __future__ import annotations
 
@@ -29,6 +36,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .auth import ApiKeyAuth, AuthError
 from .disputes import DisputeService
+from .merchants import MerchantService
 from .payments import PaymentService
 
 
@@ -56,6 +64,7 @@ class Api:
         # token from the caller's key.
         self.auth = auth
         self.disputes = DisputeService(self.service)
+        self.merchants = MerchantService()
 
     def handle(self, method: str, path: str, body: dict | None = None,
                headers: dict | None = None) -> tuple[int, dict]:
@@ -148,6 +157,46 @@ class Api:
                     and parts[3] == "withdraw":
                 dispute = self.disputes.withdraw(parts[2], body["actor"])
                 return 200, self.disputes.customer_status(dispute.dispute_id)
+            if method == "POST" and parts == ["v1", "merchants"]:
+                merchant = self.merchants.apply(
+                    body["legal_name"], body["business_email"],
+                    body["category"], body["tax_id_last4"],
+                    body["payout_token"],
+                    display_name=body.get("display_name", ""),
+                    description=body.get("description", ""),
+                    website=body.get("website", ""),
+                    idempotency_key=body.get("idempotency_key"))
+                return 201, merchant.public_profile()
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "merchants"] \
+                    and parts[3] == "review":
+                merchant = self.merchants.start_review(parts[2])
+                return 200, merchant.public_profile()
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "merchants"] \
+                    and parts[3] == "decide":
+                merchant = self.merchants.decide(
+                    parts[2], bool(body.get("approve")),
+                    reason=body.get("reason", ""))
+                return 200, merchant.public_profile()
+            if method == "POST" and len(parts) == 4 and parts[:2] == ["v1", "merchants"] \
+                    and parts[3] == "profile":
+                merchant = self.merchants.update_profile(
+                    parts[2],
+                    display_name=body.get("display_name"),
+                    description=body.get("description"),
+                    website=body.get("website"),
+                    logo_ref=body.get("logo_ref"))
+                return 200, merchant.public_profile()
+            if method == "GET" and len(parts) == 4 and parts[:2] == ["v1", "merchants"] \
+                    and parts[3] == "checkout-eligibility":
+                return 200, self.merchants.checkout_eligibility(parts[2])
+            if method == "GET" and len(parts) == 3 and parts[:2] == ["v1", "merchants"]:
+                merchant = self.merchants.merchants[parts[2]]
+                return 200, merchant.public_profile()
+            if method == "POST" and parts == ["v1", "discovery", "search"]:
+                return 200, {"merchants": self.merchants.discover(
+                    query=body.get("query", ""),
+                    category=body.get("category"),
+                    limit=int(body.get("limit", 20)))}
             return 404, {"error": f"no route for {method} {path}"}
         except (KeyError, ValueError) as exc:
             return 400, {"error": str(exc)}

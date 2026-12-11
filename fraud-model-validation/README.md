@@ -37,6 +37,17 @@ institution.
   score-band bad rates and the bureau-score Gini; decision-cutoff analysis
   (approval rate, approved bad rate, bad capture at cutoffs 620–680);
   vintage bad rates by booking month; and 30-to-90 DPD roll rates.
+- **Payments data-science workflow** (new, Dec 2026): end-to-end DS on a
+  seeded synthetic payments extract (30,007 raw rows across wallet, card,
+  bank-transfer and pay-later channels) — data-quality gate (7 duplicate
+  ids, 32 missing amounts, 20 negative amounts, 15 invalid hours) with an
+  auditable cleaning log (29,934 clean rows, 0 nulls), segment fraud-rate
+  reporting by channel and country with Wilson confidence intervals, a
+  two-proportion z-test for stakeholder segment questions (pay-later
+  1.01% vs wallet 0.65%, p = 0.037), feature engineering (log amount,
+  night, cross-border, new device, velocity, channel), and a logistic
+  risk model on a time-based split (test AUC 0.764; top-2% flag captures
+  12.7% of fraud at 4.5% precision).
 - **Model approval workflow** (new, Nov 2026): a model-inventory record and
   an approval gate over the validation evidence — ROC-AUC, KS, outcomes
   sample size, calibration gap, worst feature PSI, and fairness flag-rate
@@ -77,33 +88,6 @@ institution.
   baseline; A/B lift +2.48pp (p=0.0118) with the approval guardrail
   breached — conversion-only targeting pulled in more marginal
   members, so offers are ranked by conversion x approval probability.
-- **Predictive-model development** (new, Dec 2026): a documented grid
-  search that tunes the gradient-boosting challenger (8 trials over
-  n_estimators, learning rate, max depth, scored by validation ROC-AUC);
-  assumption-reliability checks on the champion — max decile calibration
-  gap, decile rank-order inversions, and per-feature sensitivity to a +1
-  standard-deviation shift, with a documented escalation flag when a
-  calibration or top-decile check breaches its limit; and a side-by-side
-  comparison of champion, tuned challenger, and benchmark with a
-  recommendation — a challenger-promotion review is flagged when the
-  tuned challenger beats the champion by more than 0.01 ROC-AUC.
-  Seeded run: tuned challenger ROC-AUC 0.750 vs champion 0.710 (+0.040,
-  so a challenger-promotion review is flagged); champion calibration gap
-  0.015 with 4 minor decile inversions, no escalation.
-- **ML lifecycle** (new, Dec 2026, for a Machine Learning Engineer /
-  fraud-platform role): a feature pipeline over transaction, device, and
-  behavioral events (log amount, amount z-score, night and new-device
-  flags, 1h/24h velocity ratio, cross-border x card-not-present
-  interaction, log account age) — a pandas implementation of the pipeline
-  that would run as a Spark / Databricks job in production; a
-  neural-network fraud scorer (scikit-learn MLP, one hidden layer of 16,
-  class-balanced sample weights for the ~2% fraud rate); a JSON-backed
-  experiment registry with versioned runs and a promotion gate that only
-  promotes a run beating the live model by 0.01 ROC-AUC; scoring-latency
-  measurement; and a PSI-based retraining signal. Seeded run: champion
-  ROC-AUC 0.710 vs neural network 0.670, so the network is NOT promoted
-  (gain -0.040) and stays in staging; scoring takes 0.94 ms per 1,000
-  transactions; no retraining triggered (worst PSI 0.007).
 - **Delivery-driver fraud-signal analytics** (new, Nov 2026): seeded
   synthetic driver activity for a Spark Driver-style delivery
   platform — behavioral signals (delivery velocity, night share,
@@ -133,15 +117,6 @@ python run_driver_signals.py
 This prints the driver fraud-signal report and writes it to
 `driver_fraud_signals_report.txt`, plus the BI summary CSV
 `driver_fraud_signals_bi_summary.csv`.
-
-```bash
-python run_ml_lifecycle.py
-```
-
-This runs the ML lifecycle demo — feature pipeline, champion vs
-neural-network training, experiment tracking with a promotion gate,
-scoring latency, and a drift-triggered retraining check — and writes
-`ml_lifecycle_report.txt` and `experiments.json` (the run registry).
 
 ## Tests
 
@@ -176,26 +151,18 @@ PYTHONPATH=. python -m pytest -q
   Platt-calibrated approval model with certainty split, next-best-offer
   ranking (NDCG@3 vs popularity baseline), A/B readout with Welch
   t-test, bootstrap CI and approval-rate guardrail
-- `fraud_validation/model_development.py` — predictive-model
-  development: challenger grid-search optimization, champion
-  assumption-reliability checks (calibration, rank ordering, feature-shift
-  sensitivity, escalation flag), champion / tuned challenger / benchmark
-  comparison with a recommendation, report section builder
+- `fraud_validation/payments_ds.py` — payments data-science workflow:
+  seeded payments generator with injected quality issues, data-quality
+  report and auditable cleaning, Wilson-interval segment reporting,
+  two-proportion z-test, feature engineering, time-split logistic risk
+  model, one-call stakeholder report
 - `fraud_validation/driver_fraud_signals.py` — delivery-driver
   fraud-signal analytics: seeded driver-activity generator,
   data-quality profiling / cleansing / validation, fraud rate by
   signal bucket (behavioral, geolocation, metadata), BI summary
   table by region and night band, report section builder
-- `fraud_validation/ml_lifecycle.py` — ML lifecycle: feature
-  pipeline (transaction / device / behavioral events), neural-network
-  fraud scorer (scikit-learn MLP with class-balanced sample weights),
-  JSON-backed experiment registry with versioned runs and a
-  promotion gate, scoring-latency measurement, PSI-based
-  retraining signal, report section builder
 - `fraud_validation/report.py` — plain-text validation report writer
 - `run_validation.py` — CLI entry point
-- `run_ml_lifecycle.py` — CLI entry point for the ML lifecycle
-  demo (writes `ml_lifecycle_report.txt` and `experiments.json`)
 - `run_driver_signals.py` — CLI entry point for the driver
   fraud-signal analytics (writes `driver_fraud_signals_report.txt`
   and `driver_fraud_signals_bi_summary.csv`)

@@ -432,3 +432,27 @@ PYTHONPATH=. python -m pytest -q   # 370 tests
   no production operator/CRD, Go, or on-call rotation experience is
   claimed. The module models the paved-road patterns in Python,
   matching the verified skill set.
+
+## Multi-tenant PaaS guardrails (added Dec 11, 2026, for Box — Software Engineer III, Platform as a Service (Kubernetes), Req R03444)
+
+- `ops/paas_tenant_guardrails.py` — the admission-time checks a
+  Kubernetes Platform-as-a-Service team runs before a tenant workload
+  lands on the shared platform: admission validation in the shape of a
+  validating webhook / OPA-Gatekeeper policy (pinned image tags,
+  non-root, no privileged or host-network containers, named service
+  account for workload identity, CPU/memory requests and limits inside
+  platform caps, readiness+liveness probes), tenant isolation
+  (default-deny NetworkPolicy plus ResourceQuota with 90% headroom),
+  reliability checks (PodDisruptionBudget leaves a replica during
+  voluntary disruptions; HPA min/max/target-CPU bounds), golden-path
+  Helm values validation before rendering, and cost rightsizing hints
+  from synthetic p95 usage. Demo: `python3 -m ops.paas_tenant_guardrails`
+  — one tenant ADMITTED with a CPU rightsizing hint, one REJECTED with
+  12 listed violations. 15 tests in
+  `tests/test_paas_tenant_guardrails.py`; full suite 420 passed.
+- Honest limits: synthetic tenant specs only — no Kubernetes cluster,
+  Helm release, ArgoCD, Istio/Linkerd, Calico, Prometheus or cloud
+  account is contacted, and no production PaaS operations, operator/
+  controller, or on-call rotation experience is claimed. The module
+  models the platform patterns in Python, matching the verified skill
+  set (Kubernetes, Terraform, Helm charts in `helm/`, EKS, CI/CD).

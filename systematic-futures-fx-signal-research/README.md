@@ -190,3 +190,18 @@ PYTHONPATH=. python run_demo.py
 - `sys_signal_research/robustness.py` — walk-forward, cost sensitivity, decay, gap
 - `tests/` — 11 test modules (93 tests)
 - `README.md`, `requirements.txt`, `.gitignore`, `run_demo.py`
+
+## ML predictive-model research (new, Dec 2026 — Two Sigma Quantitative Software Engineer)
+
+- `sys_signal_research/ml_forecast.py`: quantitative software for predictive-model
+  research — point-in-time features (lag returns, rolling vol, MA ratio, RSI,
+  z-score; verified no look-ahead), expanding-window walk-forward ridge
+  forecasting of next-day returns (folds optionally evaluated concurrently,
+  identical results), out-of-sample evaluation (information coefficient with
+  t-stat / p-value, hit rate), a cost-aware long/short backtest of the ML
+  signal, and a versioned in-memory model registry with a serving `predict`
+  stub. NumPy / pandas / SciPy only; all data synthetic and seeded.
+- `tests/test_ml_forecast.py` — 9 tests: no-look-ahead feature check,
+  out-of-sample-only forecasts, parallel == serial folds, metric sanity,
+  perfect-forecast IC = 1, costs reduce return, registry versioning/serving,
+  empty-registry and too-little-data errors. Full suite: 102 passed.

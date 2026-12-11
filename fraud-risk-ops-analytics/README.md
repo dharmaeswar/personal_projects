@@ -39,6 +39,39 @@ about any real institution.
   investigator to work first. Keys are derived deterministically from the
   seeded case id, so the existing case set and every measured number below
   are unchanged.
+- **Payments & commercial-abuse investigations** (`fraud_ops/commerce_abuse.py`,
+  new Dec 10, 2026): seeded synthetic subscription-commerce accounts labelled
+  refund fraud, synthetic identity, account misuse (seat sharing), unauthorized
+  resale, subscription/trial fraud, affiliate abuse or legitimate. Per-account
+  risk signals (refund ratio and amount ratio, chargebacks, device/region
+  spread, identity mismatch, shared license keys, trial cycles, self-referrals)
+  feed transparent weighted detection logic mapping to allow / review /
+  enforce-recommended with human-readable reasons — enforcement is only a
+  recommendation for a human investigator. A ranked investigation queue works
+  highest score and refund exposure first, and a detection summary reports
+  capture by abuse type against the legitimate false-positive rate. On 600
+  seeded accounts: 87.0% overall abuse capture, 1.33% false-positive rate,
+  199 accounts queued for review or enforcement recommendation.
+- **Marketplace regulatory-operations analytics**
+  (`fraud_ops/regulatory_ops.py`, new Dec 11, 2026): the reporting layer
+  for Financial Crimes and Seller Verification operations — case and
+  alert volumes by queue (seller verification, financial crimes,
+  sanctions screening), review-outcome mix, alert quality (confirmed
+  rate over resolved reviews, pending excluded), median time to
+  resolution, and throughput per reviewer-day. Operational forecasts
+  (trailing-28-day weekday means x a trend ratio clipped to
+  [0.8, 1.25], backtested on a 14-day holdout) feed a staffing/capacity
+  plan: required reviewers per queue-day, the gap vs staffed reviewers,
+  and the projected backlog if understaffed. A SQLite SQL layer answers
+  the same partner questions from one trusted table, and every metric
+  ships with a documented definition and grain — the self-serve
+  contract that replaces repeatable one-off data requests. On 7,074
+  seeded cases over 84 days: seller verification 3,819 cases
+  (45.5/day, 18.5% confirmed), financial crimes 2,324 (27.7/day, 37.4%
+  confirmed), sanctions screening 931 (11.1/day, 10.4% confirmed);
+  median time to resolution ~8.9 hours per queue; 14-day forecast
+  1,302 cases with holdout MAPE 18–25% by queue. Run:
+  `python3 -m fraud_ops.regulatory_ops`.
 - **Validation and quality rigor** (`fraud_ops/validation.py`): duplicate
   case ids, missing key fields, positive amounts, SLA matching the queue
   target, non-negative resolution times, valid outcomes and eras. A run
@@ -49,7 +82,7 @@ about any real institution.
 ```bash
 pip install -r requirements.txt   # pytest only; the code itself is stdlib
 python3 run_ops_analytics.py      # writes ops_report.json and ops_report.txt
-python3 -m pytest tests -q        # 27 tests
+python3 -m pytest tests -q        # 49 tests
 ```
 
 ## Measured results (seeded data, 2,268 cases over 90 days)

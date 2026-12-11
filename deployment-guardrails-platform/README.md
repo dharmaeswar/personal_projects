@@ -320,3 +320,21 @@ count from measured utilisation against a 65% target (capped at 20).
 `readiness_report` returns a JSON-serialisable verdict. Covered by
 13 tests in `tests/test_cloud_readiness.py`; the full suite is 170
 tests. Synthetic and local only — no cloud account is contacted.
+
+## Configuration drift & secure delivery (added Dec 11, 2026)
+
+`deployment_guardrails/drift_secure_delivery.py` models the DevOps
+checks around a release: `detect_drift` diffs desired-state config
+(as declared in infrastructure-as-code / environment config) against
+observed state and reports added, removed, and changed keys by dotted
+path, never echoing secret-bearing values; `scan_secrets` flags likely
+secrets in pipeline/config text (cloud access keys, private-key
+headers, token/password assignments) with masked excerpts and
+placeholder exemptions; `check_branch_protection` validates
+merge-request controls (protected branch, required approvals,
+code-owner review, required CI status checks, no force-push, stale
+approvals dismissed); `delivery_gate` combines all three into one
+pass/block verdict, with drift passable only under a recorded waiver.
+Covered by 10 tests in `tests/test_drift_secure_delivery.py`; the full
+suite is 180 tests. Synthetic and local only — no cloud account, Git
+host, or secrets manager is contacted.

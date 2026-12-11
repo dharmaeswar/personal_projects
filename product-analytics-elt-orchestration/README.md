@@ -90,3 +90,22 @@ python -m pytest -q
 - Deduplication is "first occurrence wins" on `event_id`, which makes re-delivered batches idempotent.
 - Quality failures block the publish step in the DAG: bad data never reaches the catalog.
 - The orchestrator is intentionally small — the behaviour that matters (dependency order, retry once, skip downstream, record attempts) is what is tested.
+
+## Update Dec 11, 2026 — consumer subscription / cost-of-goods analytics
+
+Added `product_analytics/consumer_subscription.py` for a consumer
+AI-education Data Analyst role: onboarding funnel (signup →
+onboarding_complete → first_session → subscribe), weekly cohort
+retention (week-1/week-4), engagement and completion by activity, and
+cost of goods — cost per completed session, per active child and per
+subscriber — from SQL marts over seeded synthetic families/sessions.
+Contract breaks (duplicate session, unknown family, invalid activity,
+negative minutes/cost) are quarantined with reasons. KPI definitions
+live as code (`KPI_DEFINITIONS`) and an independent dashboard-style
+aggregate is reconciled against the mart, naming any metric that
+disagrees. Demo: `python run_consumer_subscription.py` — 600 families,
+5,110 staged sessions, 4 quarantined, activation 0.6817, subscription
+conversion 0.2783, COGS $0.1919/completed session and
+$5.27/subscriber, all quality and reconciliation checks PASS.
+5 new tests (`tests/test_consumer_subscription.py`); SQLite stands in
+for BigQuery, no dbt/Metabase is used, and no real company data is used.

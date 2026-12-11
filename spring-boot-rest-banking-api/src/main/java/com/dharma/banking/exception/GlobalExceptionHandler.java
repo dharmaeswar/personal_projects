@@ -1,6 +1,7 @@
 package com.dharma.banking.exception;
 
 import com.dharma.banking.dto.ErrorResponse;
+import com.dharma.banking.legal.LegalContractNotFoundException;
 import com.dharma.banking.pharmacy.DispensingOrderNotFoundException;
 import com.dharma.banking.rewards.RewardAccountNotFoundException;
 import com.dharma.banking.service.AccountNotFoundException;
@@ -32,6 +33,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> rewardAccountNotFound(RewardAccountNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ErrorResponse(404, "Rewards account not found", List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(LegalContractNotFoundException.class)
+    public ResponseEntity<ErrorResponse> legalContractNotFound(LegalContractNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Legal contract not found", List.of(ex.getMessage())));
     }
 
     @ExceptionHandler(InsufficientFundsException.class)

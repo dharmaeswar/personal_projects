@@ -532,3 +532,34 @@ CMS-style draft -> publish workflow with slug validation, version increments
 on every save, published-only reads (drafts never leak to readers), and a TTL
 read cache invalidated on publish so readers see the new version immediately.
 Covered by `ContentServiceTest` (6 tests).
+
+## Legal Technology: contract lifecycle, intelligence search & anomaly checks (Visa Software Engineer Junior Level, REF090648W, Dec 11, 2026)
+
+Added for the Visa Software Engineer (Junior Level) role in Corporate IT Legal
+Technology (Foster City, CA), whose portfolio covers Contract Lifecycle
+Management, Contract Intelligence and Search, Legal AI, and workflow
+automation, built with Java/J2EE, Spring Boot, RESTful APIs, microservices,
+and Generative AI. The `legal/` module implements that shape locally:
+
+- `POST /api/legal-contracts` — idempotent contract intake (replaying a key
+  returns the original contract); contracts carry only a de-identified matter
+  reference and synthetic clauses, never a real counterparty or document.
+- Workflow automation: `DRAFT -> IN_REVIEW -> APPROVED -> EXECUTED`, with
+  `TERMINATED` allowed from `APPROVED` or `EXECUTED` only; illegal moves
+  return HTTP 400 and every transition writes an append-only audit event
+  (`GET /api/legal-contracts/{id}/events`).
+- `GET /api/legal-contracts/search?q=...&limit=...` — contract intelligence
+  search ranking clauses by query-term frequency (heading matches count
+  double). This is a deterministic local stand-in for the embeddings / RAG
+  retrieval a production Legal AI service would use; no LLM or embedding
+  model is called, and no production Legal AI experience is claimed.
+- `GET /api/legal-contracts/{id}/anomalies` — anomaly detection flagging
+  missing required clause families (confidentiality, termination, governing
+  law, liability) by name before approval.
+- Validation on every write (blank matter reference, missing clauses return
+  HTTP 400 with per-field errors); unknown contracts return HTTP 404 in the
+  shared error shape. Logs never include clause text or matter references.
+
+Covered by `LegalContractServiceTest` (12 tests) and
+`LegalContractControllerTest` (6 tests, MockMvc). Synthetic demo code only;
+no Visa affiliation and no real legal data or system is used.

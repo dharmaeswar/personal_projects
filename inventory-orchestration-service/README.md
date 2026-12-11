@@ -138,3 +138,26 @@ UI is claimed — the C++ is portable standard C++17.
 
 7 new tests in `tests/test_pharma.py` — 44 tests in total, all passing,
 plus the C++ test binary.
+
+## Stores & supply-chain replenishment layer — added Dec 11, 2026
+
+Updated for the Target — Engineer, Stores & Supply Chain application
+(R0000476444, Brooklyn Park, MN): the store side of a retail network in
+`inventory_orchestration/stores.py` (`StoreReplenishmentPlanner`):
+
+- **Store levels** — per store/SKU on-hand, presentation minimum, capacity
+  maximum, forecast daily sales and safety stock; `days_of_cover` and a
+  lead-time-aware `needs_replenishment` trigger (forecast sales over the
+  lead time breaching the presentation minimum).
+- **DC-to-store planning** — `plan_replenishment` fills up to store
+  capacity from distribution centers, shortest lead time first, consuming
+  DC stock; a shortfall is reported in the plan, never padded. Planning is
+  idempotent per key, so a retried request never double-ships.
+- **Guest availability** — `available_to_promise` for pickup/checkout
+  flows: on-hand minus reserved minus safety stock, never below zero.
+- **Events** — each plan and shipment receipt appends an event record
+  (`stores.replenishment_planned`, `stores.shipment_received`), the shape
+  a Kafka producer would publish to a stores topic.
+
+8 new tests in `tests/test_stores.py` — 52 tests in total, all passing,
+plus the C++ test binary.

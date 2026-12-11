@@ -228,3 +228,13 @@ tests/           pytest suite (contracts, SCD2, idempotency, checks, analytics, 
 data/            sample JSON feeds
 output/          warehouse.db, run_report.json, analytics.json, lineage.json (generated)
 ```
+
+## Curated data layer (Dec 11, 2026)
+
+`src/curated_layer.py` homogenizes account records from two source
+shapes into one conformed schema, runs data-quality checks
+(completeness, validity, duplicate snapshots), quarantines bad rows
+with named reasons, and builds a curated monthly mart by line of
+business for analytics/BI use, with ANSI warehouse SQL for the mart.
+Synthetic data only. Tests: `tests/test_curated_layer.py` (7 tests;
+88 passed in the full suite).

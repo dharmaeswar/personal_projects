@@ -196,3 +196,16 @@ p-value on the subgroup alone cannot support that claim.
 - The dataset is synthetic and invented — no real subjects or trial data.
 - No claim is made about any production system; this is a local evaluation
   harness for agentic analytics workflows.
+
+## GenAI platform product analytics (new, Dec 2026 — Visa Product Analyst fit)
+
+A product-analytics layer for an internal generative-AI platform, the
+analysis a Product Analyst on a GenAI platform team runs:
+`agentic_stats/platform_analytics.py` generates seeded synthetic usage
+(24 teams, 8 weeks, 5 workflows, 4 model providers) and computes the
+adoption funnel (registered -> activated -> weekly-active), LLM eval
+pass rates by workflow with Wilson 95% intervals, weekly KPIs (calls,
+active teams, eval pass rate, cost per call), OKR progress against
+targets with on-track flags, and RICE-style backlog prioritisation
+(impact x confidence / effort). Run `python run_platform_analytics.py`.
+All data is synthetic; no real platform, user, or model data.

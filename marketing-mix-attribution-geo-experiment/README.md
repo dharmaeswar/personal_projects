@@ -122,6 +122,18 @@ python run_analysis.py   # writes output/report.md and two charts
 python -m pytest -q      # 40 tests
 ```
 
+8. **Customer segmentation & predictive classification**
+   (`mmm_geo/segmentation.py`, added Dec 11, 2026 for Deloitte's AI and
+   Data Science Engineer II posting, req 354500) — EDA on 4,000 synthetic
+   customers (25.6% conversion; sessions the strongest signal, recency gap
+   negative), log1p + standardisation feature transformation, K-means
+   clustering (k=4) recovering the four planted segments at 0.948 mean
+   purity with segment conversion rates from 1.5% to 57.5%, and a
+   stratified-sampling train/test split comparing logistic regression
+   (held-out AUC 0.826) against gradient-boosted trees (0.796) for
+   conversion prediction. Conversion is generated from a known logistic
+   rule, so both models are checked against a known answer.
+
 ## Layout
 
 - `mmm_geo/data_gen.py` — seeded synthetic data + documented ground truth
@@ -131,6 +143,7 @@ python -m pytest -q      # 40 tests
 - `mmm_geo/monitoring.py` — distribution-shift + prediction-drift monitoring, OK / WATCH / RETRAIN
 - `mmm_geo/budget_pacing.py` — quarterly budget vs actuals, weekly pacing, payback curves, attribution-lag check
 - `mmm_geo/lead_scoring.py` — logistic lead scorer, calibration, MQL tiers, lead value
+- `mmm_geo/segmentation.py` — EDA, feature transformation, K-means segmentation, logistic vs boosted-tree classification
 - `mmm_geo/report.py` — runs everything, writes `output/report.md`
 - `data/` — generated CSVs (weekly mix, geo panel, journeys)
 - `output/` — `report.md`, `mmm_contributions.png`, `geo_holdout.png`
@@ -138,6 +151,7 @@ python -m pytest -q      # 40 tests
 - `tests/test_monitoring.py` — 9 tests, all passing
 - `tests/test_budget_pacing.py` — 9 tests, all passing
 - `tests/test_lead_scoring.py` — 9 tests, all passing
+- `tests/test_segmentation.py` — 6 tests, all passing (54 total in suite)
 
 ## Methods notes
 

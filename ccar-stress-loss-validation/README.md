@@ -87,6 +87,23 @@ data is used, and nothing here is a claim about any real institution.
   95% prediction interval, benchmarking against a naive-mean challenger,
   and an SR 11-7-style documentation pack (purpose, methodology, data and
   limitations, validation results, findings).
+- **Loan modeling framework** (new, Dec 2026, `ccar_validation/loan_modeling.py`):
+  segment-level (C&I, CRE, consumer mortgage, auto/other consumer) stock-flow
+  PPNR loan forecasting for CCAR-style stress testing and BAU planning —
+  total commitment, funded, unfunded, drawdown, attrition/runoff, prepayment
+  and origination components over 9 quarters under BAU / baseline / adverse /
+  severely adverse macro paths. Behavioural rates carry sign priors a
+  validator would check (drawdown rises with unemployment, origination falls
+  in stress, prepayment falls as yields rise); the identity
+  commitment = funded + unfunded holds every quarter. Seeded demo: Q9 funded
+  $73,325m (BAU) vs $64,371m (severely adverse), PPNR/quarter $1,198m vs
+  $1,053m; 9-quarter originations $16,999m vs $6,823m; attrition-rate OLS
+  backtest MAE 0.00073 vs 0.00191 naive. Five governance controls (identity,
+  non-negative balances, stress origination/drawdown ordering, positive
+  PPNR) all pass. Honest limits: parameters are illustrative, not estimated
+  on real loan-level panel data; no credit-loss/CECL, deposit-beta or
+  ALM/IRR modelling; scenario paths are illustrative, not Federal Reserve
+  CCAR scenarios, and no SR 26-2 / MRM compliance is claimed.
 - **Ongoing monitoring**: mean drift in basis points and Population Stability
   Index (PSI) per feature.
 
@@ -146,6 +163,10 @@ PYTHONPATH=. python -m pytest -q
 - `ccar_validation/ppnr.py` — PPNR model validation: component regressions
   on macro drivers, baseline/adverse/severely adverse scenario forecasts,
   sensitivity, backtesting, benchmarking, SR 11-7-style documentation pack
+- `ccar_validation/loan_modeling.py` — loan modeling framework: funded /
+  unfunded / commitment, drawdown, attrition/runoff, prepayment and
+  origination by segment; BAU + CCAR-style scenarios; PPNR contribution;
+  governance controls and attrition backtest
 - `ccar_validation/report.py` — plain-text validation report writer
 - `run_validation.py` — CLI entry point
 - `tests/` — pytest test suite

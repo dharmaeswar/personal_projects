@@ -195,3 +195,26 @@ as an argument. Writes `payments_report.txt`.
 - No fine-tuning in the demo: the pipeline covers context engineering,
   evaluation, validation and deployment reporting; a fine-tuned generator
   would replace the Analyst's rule-based composition.
+
+## Enterprise AI governance layer (added Dec 11, 2026)
+
+Updated for **SEI — Data Scientist II / Software Engineer II, Enterprise AI
+(R0037210-1)**: the posting builds enterprise LLM/RAG/agent solutions with
+governance, security, observability, testing and monitoring across the
+lifecycle. `bank_rag/governance.py` wraps the pipeline in those controls:
+
+- **Prompt registry:** versioned prompt templates; only an approved version
+  renders, approving a new version retires the previous one — a prompt
+  change is a reviewed release, not a silent edit.
+- **Input guardrails:** prompt-injection phrases are blocked before
+  retrieval; PII (email, SSN-shaped, card-shaped) is redacted, not blocked.
+- **Output guardrails:** an answer ships only with citations and no PII;
+  an uncited answer is held, never shown.
+- **Observability:** every governed run records a trace (steps, latency,
+  guardrail verdicts) aggregating to success and blocked rates.
+- **Evaluation gate:** seeded cases must clear accuracy and groundedness
+  thresholds before release.
+
+Run it: `python run_governance_demo.py` — 3 questions (covenant check OK,
+injection blocked, PII redacted), evaluation gate passed, writes
+`governance_report.txt`. Suite: 76 tests pass.

@@ -1,5 +1,30 @@
 # Business Systems Automation Hub
 
+## Update for Oracle — Application Software Engineer 1, Req 351466 (Dec 11, 2026)
+
+The Oracle posting is an entry-level application software role (Java /
+Python / SQL, Bachelor's). A new enterprise-application layer
+(`bizhub/enterprise_apps.py`, 13 tests in `tests/test_enterprise_apps.py`)
+models that shape in Python over SQLite SQL:
+
+- **Application records** across business modules (procurement, finance,
+  HR, supply chain) with field validation and integer-cent amounts.
+- **Guarded approval workflow** — DRAFT -> SUBMITTED -> APPROVED/REJECTED
+  -> POSTED (plus CANCELLED), illegal moves rejected with 409, and
+  segregation of duties: the approver must differ from the requester.
+- **Idempotent submission** — replaying an idempotency key returns the
+  original record instead of creating a duplicate.
+- **SQL reporting** — filtered search plus a GROUP BY module/status
+  aggregate (count and total amount), backed by a module/status index.
+- **Append-only audit trail** and a REST-style `(method, path)` dispatch
+  returning 201/400/403/404/409/422 instead of exceptions.
+
+Honest limits: all data is synthetic and local. No Oracle system, Oracle
+Database, or Oracle Applications product is involved or claimed; the SQL
+here is SQLite, and the Java evidence lives in the sibling
+`spring-boot-rest-banking-api` project.
+
+
 ## Update for Intuit — Software Engineer 2, Mid Market Verticals, Job ID 25427 (Dec 10, 2026)
 
 The Intuit Enterprise Builders posting expands a financial platform into

@@ -75,14 +75,14 @@ the two layers the storage engine was missing:
 - `docstore/query.py` — secondary indexes, cost-based query planner, logical plans with explain(), quorum-read execution
 - `docstore/transactions.py` — optimistic multi-key transactions: snapshot reads, validate-then-commit, abort on conflict
 - `docstore/cli.py` — `demo` command: full end-to-end storage story
-- `tests/` — pytest suite (64 tests)
+- `tests/` — pytest suite (70 tests)
 
 ## How to run
 
 ```bash
 python -m docstore.cli demo            # 200 docs, 5 nodes, 3 zones
 python -m docstore.cli demo --docs 30 --nodes 5
-python -m pytest tests/ -q             # 64 tests
+python -m pytest tests/ -q             # 70 tests
 ```
 
 Example demo output (30 docs):
@@ -112,3 +112,17 @@ capacity: 6/6 nodes live, 90 stored docs, 2940 bytes
   version.
 - The logical clock advances on every read/write and drives tiering;
   there is no wall-clock dependence, so tests are deterministic.
+
+## MongoDB Cluster Scalability update (Dec 11, 2026)
+
+Updated for **MongoDB — Software Engineer, Cluster Scalability
+(Greenhouse 8416855, NYC/Remote NA)**. Adds `docstore/balancer.py`:
+chunk splitting at the median shard key when a chunk exceeds a size
+cap, a greedy balancer planning throttled online migrations
+(donor -> recipient, `max_moves` cap) until shard load imbalance is
+within threshold, and an elasticity check recommending scale-out
+when mean keys per shard passes a high-water mark. Honest limit:
+Python model of partitioning/movement semantics on synthetic data;
+production MongoDB cluster machinery is C++ and C++ database
+internals are a gap on the author's record, not claimed here.
+6 new tests in `tests/test_balancer.py`; 70 tests pass.

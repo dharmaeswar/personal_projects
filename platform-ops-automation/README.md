@@ -172,6 +172,16 @@ claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
   are both supported through the `tenant_mode` variable. Demo HCL only
   — no Terraform binary is invoked and no real Azure subscription is
   contacted.
+- `ops/engops_triage.py` — Engineering Operations triage and release
+  gates (added Dec 11, 2026, for a Microsoft Software Engineer,
+  Engineering Operations IC2 application): deterministic incident
+  triage from observed signals (unknown signals escalate to a human,
+  never guessed), customer-impact scoring, and a proactive release
+  gate where failed, missing, or not-run checks all block. This is the
+  auditable guardrail layer an LLM-powered workflow would call; it is
+  not itself an LLM, contacts no model or cloud service, and claims
+  no production EngOps/Azure experience. Synthetic data only.
+  Tests: `python -m pytest tests/test_engops_triage.py -q`.
 - `ops/agent_platform.py` — multi-tenant agent platform service component
   (added Dec 7, 2026, for an Oracle Senior Platform Software Engineer
   application, Generative AI Agent Platform Service): versioned service

@@ -238,3 +238,22 @@ with named reasons, and builds a curated monthly mart by line of
 business for analytics/BI use, with ANSI warehouse SQL for the mart.
 Synthetic data only. Tests: `tests/test_curated_layer.py` (7 tests;
 88 passed in the full suite).
+
+## Financial-reporting models (Dec 11, 2026)
+
+`src/financial_reporting.py` adds warehouse models for a lending /
+embedded-finance reporting stack: advances, repayments, outstanding
+balances, delinquency buckets (current / 1-30 / 31-60 / 61-90 / 90+)
+and charge-off flags, built as a point-in-time loan tape that can be
+rebuilt for any past `as_of` date (backfill-safe, historical accuracy).
+It includes cent-exact amortization and straight-line
+revenue-recognition schedules, reconciliation of tape balances back to
+source-system balances advance by advance, data-quality audits
+(duplicates, non-positive amounts, orphan and over-repayments), and
+SQL warehouse models (`dim_merchant`, `fact_advance`,
+`fact_repayment`, portfolio mart by delinquency bucket) whose mart
+totals are tested against the Python tape. Money is integer cents
+internally so schedules and tapes tie to the cent. Synthetic data
+only; local SQLite, ANSI-style aggregation that ports to BigQuery.
+Tests: `tests/test_financial_reporting.py` (12 tests; 100 passed in
+the full suite).

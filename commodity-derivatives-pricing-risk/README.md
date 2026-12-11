@@ -62,3 +62,17 @@ python -m pytest -q
 
 `run_commodities.py` writes a human-readable
 `commodities_report.txt` in the project root.
+9. **Daily PnL explain & timeseries QC** (`commodities/pnl.py`):
+   validates market-data marks before they are trusted (duplicate
+   keys, non-positive futures/vol, out-of-order dates, stale repeats),
+   then explains one day's PnL by risk factor -- delta, gamma, vega,
+   theta from prior-day Greeks -- against the full-reprice actual.
+   The unexplained residual is reported, not hidden; `daily_pnl_series`
+   runs the explain over consecutive marks and flags residual breaks
+   above a threshold for support triage. Example (synthetic book,
+   WTI 78.0 -> 79.5, vol +1pt): actual PnL 192.77, explained 192.67
+   (delta 184.35, gamma 1.89, vega 7.67, theta -1.24), residual 0.10.
+   9 tests in `tests/test_pnl.py`; 49 tests pass in total. Honest
+   limits: Taylor attribution, so large moves leave real residuals
+   (that is the point of the break flag); no trade/position lifecycle,
+   no real market data, no production PnL claim.

@@ -9,6 +9,8 @@ a single-stock KPI inflection module for the PM team's workflow — monitor comp
 alternative-data proxy, flag inflections, forecast the next quarter, and backtest the long/short signal.
 Updated Dec 2, 2026 for the same role in Miami (REQ8831): a signal-quality assessment that scores the
 KPI signal against next-quarter returns, so a PM team can judge whether the signal is worth trusting.
+Updated Dec 11, 2026 for Balyasny Applied AI Engineer / Data Scientist (REQ8844, Austin): an ingestion,
+scorecard and reliability-monitoring layer (below).
 
 All documents are **synthetic, seeded, fictional** research notes written for this demo.
 No real company data, no T. Rowe Price affiliation, no live LLM call: the answer
@@ -83,6 +85,24 @@ passages say, so groundedness can be measured exactly.
   0.577 over 26 scored pairs; mean next-quarter return +0.95% for positive-scored names
   vs +0.18% for negative-scored names. Positive but modest — the signal leans the right
   way on this small seeded panel without claiming a tradable edge.
+
+## Ingestion, scorecard and monitoring (new, Dec 11, 2026 — REQ8844)
+
+- `research_assistant/pipeline.py` — the production-workflow layer around the RAG core:
+  - `ingest_records` — validates structured/unstructured source records (required
+    fields, parseable dates, minimum text) and de-duplicates on a SHA-256 content
+    fingerprint, so a re-sent source cannot double-weight retrieval.
+  - `corpus_scorecard` — dashboard-ready coverage by company/type, stale-document
+    list, and a coverage-bias flag when one company dominates the corpus.
+  - `reliability_monitor` — alerts on latency breaches, groundedness below floor,
+    and guardrail failures across deployed-app runs.
+  - `reproducibility_check` — runs a pipeline twice and digests the output;
+    identical results prove determinism. `holdout_gap` flags overfitting when
+    holdout score lags train beyond tolerance.
+- `tests/test_pipeline.py` — 7 tests (41 total): accept/reject/dedupe paths,
+  scorecard staleness and bias, seeded-corpus ingestion, monitor alerts,
+  reproducibility and overfit flags. Honest limit: in-memory records and
+  rule-based checks, not a deployed ingestion service or live monitoring stack.
 
 ## How to run
 

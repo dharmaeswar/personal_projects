@@ -138,6 +138,29 @@ other engineers. The new layer is `mcp_core/readiness.py`:
   ready; every attempt is recorded in history. Rollback is always
   allowed, so a bad rollout is reversible without passing gates.
 
+## Deterministic agent-harness controls (Dec 11, 2026)
+
+Updated for a **Senior Software Engineer** role building AI agents for
+cyber defense over MCP (full-stack platform, agent harness, evaluation
+frameworks, platform/access controls). Where predictable enforcement
+matters, controls are deterministic code, not model judgment. The new
+layer is `mcp_core/controls.py`:
+
+- **Rate limiting** — per-caller, per-tool sliding-window limit; excess
+  calls are rejected with a typed error and a retry-after hint.
+- **Call deduplication and caching** — an identical call (same caller,
+  tool, canonical arguments) inside its TTL replays the cached result
+  instead of re-executing, so agent retries stay fast and cost-aware.
+  Failed calls are never cached, so a retry really re-runs.
+- **Input guard** — prompt-injection phrasing, secret-shaped strings, and
+  oversized payloads in tool arguments are blocked before any handler
+  runs.
+- **Guarded executor + audit trail** — guard → rate limit → dedupe →
+  execute, in that fixed order, with every decision (executed, replayed,
+  blocked, throttled, failed) appended to an audit log for sensitive
+  operations. The clock is injectable, so behavior is deterministic
+  under test.
+
 ## Run it
 
 ```bash
@@ -166,7 +189,9 @@ mcp_core/
                 typed errors, idempotency, per-tool observability
   readiness.py  Senior Cortex Tools: readiness gates, error budget,
                 staged rollout (dev → staging → canary → prod), rollback
+  controls.py   deterministic controls: rate limits, call dedupe/cache,
+                input guard, guarded executor with audit trail
   cli.py        demo CLI
-tests/          108 tests across the protocol, registry, authz, server, partner,
-                Cortex Tools, and readiness surfaces
+tests/          122 tests across the protocol, registry, authz, server, partner,
+                Cortex Tools, readiness, and deterministic-controls surfaces
 ```

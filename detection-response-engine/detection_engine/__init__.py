@@ -10,4 +10,4 @@ here revokes a real credential or isolates a real host.
 """
 from __future__ import annotations
 
-__all__ = ["telemetry", "normalize", "rules", "respond", "investigate", "pipeline", "emulation"]
+__all__ = ["telemetry", "normalize", "rules", "respond", "investigate", "pipeline", "emulation", "cloud_segmentation"]

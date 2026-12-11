@@ -47,7 +47,7 @@ project for a Security Software Engineer, Detection & Response role
 
 ```bash
 pip install -r requirements.txt   # pytest only; everything else is stdlib
-python -m pytest -q               # 20 tests
+python -m pytest -q               # 27 tests
 python run_detection.py           # writes detection_report.json + detection_results.db
 ```
 
@@ -60,6 +60,25 @@ python run_detection.py           # writes detection_report.json + detection_res
   medium R-004 findings get no auto-response by design.
 - Emulation: all 4 scenarios pass; every rule fires at least once on the
   full dataset.
+
+## Cloud segmentation module (added Dec 11, 2026)
+
+`detection_engine/cloud_segmentation.py` models multi-cloud network
+telemetry for a cloud-security / microsegmentation role: synthetic
+flow records from AWS/Azure/GCP-style exports (12 flows) are evaluated
+against a least-privilege segmentation policy (internet->web:443/80,
+web->app:8080, app->data:5432). Rules: SEG-001 internet reaching a
+sensitive port (SSH/RDP/PostgreSQL/MySQL/Redis/MongoDB) is critical;
+SEG-002 any flow outside the policy, high when it skips a tier
+(web->data), medium otherwise; SEG-003 egress over a byte limit;
+SEG-004 flows with no attributing rule id (visibility gap). Findings
+are deterministic and deduped by rule+flow, ranked critical-first,
+each with a remediation recommendation; recommendations are deduped.
+Real run on the sample set: 12 flows (AWS 5, Azure 4, GCP 3),
+8 findings (2 critical, 2 high, 4 medium), 5 clean flows.
+7 new tests in `tests/test_cloud_segmentation.py`; 27 tests pass total.
+Honest limit: Python stdlib on synthetic flows — no Go, no cloud API,
+no real telemetry, no Kubernetes deployment of this module.
 
 ## Honest limits
 

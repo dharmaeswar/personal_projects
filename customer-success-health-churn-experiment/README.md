@@ -201,3 +201,35 @@ python -m pytest tests/ -q    # 55 tests, all passing
 ```
 
 Python 3.10+ standard library only; pytest is the only dev dependency.
+
+## Behavior-change analytics (added Dec 11, 2026)
+
+Built for the CVS Health Data Scientist, Analytics & Behavior Change
+posting (R1126578). `customer_success/behavior_change.py` evaluates a
+member behavior-change program end to end on a seeded synthetic panel
+of 6,000 members (no real CVS, pharmacy, patient or member data; the
+nudge effect is planted so estimates can be checked against the truth):
+
+- **Randomized reminder nudge** — completion of a healthy action
+  (refill adherence / preventive screening) rises 7.1 points,
+  53.6% treated vs 46.5% control, p < 0.001, 95% CI [4.6, 9.6] points;
+  SRM check on the split passes (p = 0.053).
+- **Segment lifts** — low digital-engagement members gain most
+  (+10.4 points, p < 0.001) vs high-engagement (+5.4 points), so the
+  recommendation targets low-engagement members first; members with
+  2+ chronic conditions gain +7.5 points.
+- **Guardrail** — message opt-out does not move (1.24% vs 1.13%,
+  p = 0.70), so the ship call clears both the effect and guardrail bars.
+- **Targeting model** — logistic regression from scratch on control
+  members only (no treatment leakage) ranks who completes unaided:
+  held-out AUC 0.652; the lowest-propensity quintile completes at
+  25.6% vs 46.5% overall, which is the nudge target list.
+- `behavior_change_report()` returns the whole readout (effect,
+  segments, guardrail, propensity, SHIP/HOLD recommendation) as a dict.
+
+```bash
+python -m customer_success.behavior_change   # full readout as JSON
+python -m pytest tests/test_behavior_change.py -q   # 7 tests
+```
+
+Full suite after this update: 62 tests passing.

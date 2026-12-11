@@ -150,3 +150,15 @@ checked, 4 anomalies (2 held: terminated employee paid, missing bank
 account), 2 clean.
 All data is synthetic and local; nothing here claims
 production use, a real ERP/Databricks connection, or a real model call.
+
+## Finance Innovation & Transformation layer (added Dec 11, 2026 for the eBay AI Engineer - AI & Automation role, R0075757)
+
+`fintech_agents/finance_automation.py` — the Finance transformation shape:
+rank Finance automation opportunities by value/effort/risk/data-readiness,
+run controlled automation workflows (extract -> validate -> agent decision
+-> human gate for high-impact actions -> publish; invalid records are
+quarantined, never processed), produce decision-support variance
+explanations grounded only in computed numbers, and monitor deployed
+workflows for success/gate-rate drift from baseline. Deterministic,
+offline, synthetic data only; a live LLM plugs into the same interfaces.
+Tests: `tests/test_finance_automation.py`.

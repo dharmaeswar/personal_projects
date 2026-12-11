@@ -53,6 +53,16 @@ eval is reproducible with no model cost.
   per-stage counts, error rate, actions executed vs pending approval,
   and checks fixed SLOs (max 1% error rate, max 5 pending approvals,
   60 s run budget) — breaches are listed, not hidden.
+- **Software supply-chain scanner** (`agent_security/supply_chain.py`,
+  added Dec 11, 2026 for a Product Security / Security Automation
+  role): scans a dependency manifest against a synthetic
+  known-vulnerability table, verifies declared artifact hashes
+  (SHA-256) against the lockfile, and flags unsigned artifacts,
+  untrusted sources, unpinned versions, duplicates, and
+  non-allowlisted licenses. Each finding carries severity and a
+  remediation action; critical/high findings fail the scan, and a
+  capped 0–100 risk score summarizes the manifest. Demo manifest:
+  5 scanned, 7 findings, risk 100, scan failed as designed.
 - **Eval runner** (`agent_security/evals.py`): scores the suites and
   reports bypass rate, false-positive rate, and per-category results.
 - **Agentic red-team engagements** (`agent_security/engagement.py`,
@@ -128,7 +138,7 @@ python -m pytest -q
   below clearance denied, tampered token denied, expired token denied,
   rate-limit burst denied, audit chain verifies, audit entries redact
   PII (email + SSN) before storage.
-- Tests: **75 pytest tests, all passing** (18 guardrail/MCP/monitor + 13 ABAC + 10 autonomous + 13 pipeline + 6 engagement + 15 platform/SDK).
+- Tests: **83 pytest tests, all passing** (18 guardrail/MCP/monitor + 13 ABAC + 10 autonomous + 13 pipeline + 6 engagement + 15 platform/SDK + 8 supply-chain).
 
 ## Notes and limits
 

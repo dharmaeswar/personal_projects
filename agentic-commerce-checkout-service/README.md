@@ -49,11 +49,20 @@ payments, no real card numbers. Standard library only, plus pytest.
   transaction evidence needed for disputes and reporting. Tampering is
   detected by `verify_chain()`.
 
+- **Catalog, cart, and order status** (`agentic_checkout/catalog.py`,
+  added Dec 11, 2026 for the Chewy Software Engineer II, Agentic Commerce
+  role R31754): token search over a synthetic pet-supply catalog with
+  category/price/stock filters, server-side cart totals in integer cents
+  (callers never name their own price), cart-to-order handoff that
+  consumes the cart, and a PLACED -> SHIPPED -> DELIVERED order-status
+  state machine. This is the discovery/cart/order layer an agent or
+  partner channel uses before the checkout flow above.
+
 ## How to run
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q        # 31 tests
+python -m pytest -q        # 37 tests
 python run_demo.py         # one agent purchase end to end
 ```
 

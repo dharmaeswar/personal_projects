@@ -36,7 +36,7 @@ release is promoted:
   `?limit=&offset=`, plus `/trades/<id>`.
 
 ```bash
-PYTHONPATH=. pytest -q          # 70 tests: API suite + volume + contract + qaops + ai_testing + install kit + BDD
+PYTHONPATH=. pytest -q          # 78 tests: API suite + volume + contract + qaops + ai_testing + install kit + BDD + synthetic
 python3 run_gate.py             # health checks + suite + JSON gate report, exit 0 on PASS
 ```
 
@@ -70,4 +70,22 @@ passing them, and renders `junit_xml()` plus a `summarize()` gate dict a
 pipeline step can enforce. Browser steps plug in as ordinary callables, so
 a real WebDriver/Playwright step definition replaces a stub without
 changing feature files or reporting. Covered by `tests/test_bdd.py`
-(13 tests); full suite is 70 tests.
+(13 tests); full suite is 78 tests.
+
+## Synthetic test data & self-service provisioning (`qaops/synthetic.py`)
+
+Updated Dec 11, 2026 for the Visa SW Engineer role (REF089459W, Platform
+Engineering / Resolve Online): integration and regression suites across
+interconnected systems need realistic, safe test data on demand.
+
+- `generate(seed, n_accounts, txns_per_account, dispute_rate)` — deterministic
+  synthetic accounts, transactions, and dispute cases; same seed, same set,
+  so a failing regression run reproduces exactly. Holder/merchant values are
+  synthetic references, never real names, card numbers, or emails.
+- `validate(dataset)` — unique ids, referential integrity (case -> transaction
+  -> account), currency/amount/status rules, and a scan rejecting
+  card-number- or email-shaped values; violations are plain-language strings.
+- `provision(seed, ...)` — generate + validate + a manifest (seed, id prefix
+  for teardown, counts, SHA-256 of the canonical dataset) a self-service test
+  environment can load and verify. Disputes are only raised on cleared
+  transactions. 8 tests in `tests/test_synthetic.py`; full suite 78 tests.

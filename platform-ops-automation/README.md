@@ -456,3 +456,24 @@ PYTHONPATH=. python -m pytest -q   # 370 tests
   controller, or on-call rotation experience is claimed. The module
   models the platform patterns in Python, matching the verified skill
   set (Kubernetes, Terraform, Helm charts in `helm/`, EKS, CI/CD).
+
+## Live-event EKS traffic readiness (added Dec 11, 2026, for Comcast/FreeWheel — Site Reliability Engineer - Infrastructure, Req R449910)
+
+- `ops/eks_traffic_readiness.py` — the pre-event go/no-go checks an SRE
+  runs before a high-profile live streaming/advertising event on
+  Amazon EKS: pods needed from forecast request rate with 30%
+  headroom, HPA ceiling and pre-scale floor, node-group pod capacity,
+  ALB healthy-target ratio (90% minimum), Route 53 health-check and
+  failover-record wiring, security-group guardrails (no admin port
+  open to 0.0.0.0/0), and IAM least-privilege (no wildcard actions,
+  no unscoped `*` resource). Demo:
+  `python3 -m ops.eks_traffic_readiness` — one service GO (52 pods
+  needed for 20,000 rps), one NO-GO with 6 listed blockers.
+  13 tests in `tests/test_eks_traffic_readiness.py`; full suite
+  420 passed.
+- Honest limits: synthetic specs only — no AWS account, EKS cluster,
+  load balancer, Route 53 zone or Terraform/Ansible run is contacted,
+  and no production SRE, Go, Ansible or on-call rotation experience
+  is claimed. The module models the readiness patterns in Python,
+  matching the verified skill set (Python, AWS, EKS, Kubernetes,
+  Terraform, Jenkins).

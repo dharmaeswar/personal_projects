@@ -15,6 +15,39 @@ files, the "S3 / Glue / Step Functions / EventBridge" pieces are
 local stand-ins that name the AWS service they mirror, and the README
 says so wherever the mapping is made. Standard library only.
 
+## Intuit update (Dec 10, 2026) — Software Engineer 2, Data Platform (Data Capabilities, Mountain View / San Diego)
+
+Updated for **Intuit — Software Engineer 2, Data Platform**: the Data
+Capabilities team builds real-time data web services on Kubernetes,
+Kafka, DynamoDB, S3 and Spring Boot, giving a unified customer view
+across Intuit products with strong testing, CI/CD, performance and
+reliability practices. The new `data_platform/realtime_service.py`
+module is that service surface at local scale, and
+`run_realtime_demo.py` runs it end to end:
+
+- **`PartitionedLog`** — Kafka-style partitioned append-only log:
+  keyed routing (same customer, same partition, in order),
+  per-partition offsets, consumer groups with committed offsets and
+  lag, and idempotent-producer de-duplication by event id.
+- **`KeyValueStore`** — DynamoDB-style partition/sort-key store with
+  conditional writes (optimistic-locking versions), TTL expiry and
+  partition queries.
+- **`ObjectStore`** — S3-style bucket/key store with prefix listing
+  and versioning, used as the raw-event archive.
+- **`UnifiedCustomerView`** — product events (tax / accounting /
+  credit) stream in through the log, a consumer materializes one
+  profile per customer, raw events archive to the object store, and
+  reads are served with freshness-SLA checks, p50/p95 read-latency
+  monitoring, consumer-lag reporting and alerts for on-call triage.
+
+Honest limits: no real Kafka, DynamoDB, S3, Kubernetes or Spring Boot
+service is run here — those pieces are local stand-ins that name the
+service they mirror, as with the rest of this project. Kafka event
+pipelines and Spring Boot were built at AMDOCS; Kubernetes, EKS,
+Terraform and AWS (S3, EC2, Lambda) are verified skills. This update
+does not claim production DynamoDB or EMR operation. 14 new tests in
+`tests/test_realtime_service.py` (86 passing in the full suite).
+
 ## American Express update (Dec 8, 2026) — Senior Data Engineer, AI & Intelligent Payment Platforms (Req 26013159, Phoenix AZ / Palo Alto CA)
 
 Updated for **American Express — Senior Data Engineer, AI & Intelligent

@@ -51,6 +51,15 @@ the JSON REST API a React front end consumes, but no React code is in this repo.
 - **FHIR mapping** (`service/FhirMapper.java`) — each stored reading maps to a FHIR R4
   Observation (LOINC-coded, `Device/{id}` subject, `valueQuantity`), served as a
   Bundle at `GET /api/v1/devices/{id}/readings/fhir`.
+- **GraphQL-style portal queries** (`service/PortalGraphQlService.java`,
+  `controller/GraphQlController.java`) — `POST /api/v1/graphql` accepts a
+  field-selection query such as
+  `{ device(id: "PUMP-01") { name readingCount metrics { metric count latestValue } } }`
+  and returns only the requested fields in the GraphQL `data`/`errors`
+  envelope. Unknown fields are rejected with an error entry, never silently
+  ignored. This is a deliberately small subset of GraphQL (one query root,
+  scalar selection, one nested `metrics` selection; no variables, fragments
+  or mutations) built without a GraphQL library — not a full GraphQL server.
 - **Operations** — Spring Actuator health/info, no stack traces in error bodies
   (`controller/GlobalExceptionHandler.java`), validation errors as 400 with per-field
   detail.
@@ -77,7 +86,7 @@ curl localhost:8080/api/v1/pipeline/metrics
 
 ## Tests
 
-29 tests, all passing (`mvn test`):
+35 tests, all passing (`mvn test`):
 
 - `Hl7ParserTest` (7) — valid ORU parsing, unknown-code skip, missing MSH, wrong
   message type, non-numeric OBX value, empty message, message with no observations.
@@ -87,6 +96,9 @@ curl localhost:8080/api/v1/pipeline/metrics
   consumer-group offsets, lag accounting, poison record to the dead-letter queue.
 - `TelemetryPipelineTest` (6) — store + counts, idempotent replay, same key on
   another device, unknown metric and out-of-range rejections, batch per-item outcomes.
+- `PortalGraphQlServiceTest` (6) — field selection returns only requested fields,
+  nested metrics summary, sorted device list, unknown field rejected, unknown
+  device returns null data with an error, malformed queries rejected.
 - `TelemetryApiTest` (10, MockMvc) — register/get/duplicate device, telemetry 404,
   ingest + idempotent replay + read-back, 422 on invalid reading, batch counts, HL7
   ingest + FHIR read-back, bad HL7 422, blank device id 400, metrics endpoint.
@@ -108,3 +120,18 @@ This service is that shape at portfolio scale: Spring Boot REST services, event-
 microservices with Kafka semantics, high-volume data pipelines with validation,
 deduplication and dead-letter handling, HL7/FHIR EHR integration, AWS deployment
 thinking, and unit + integration tests with code review in mind.
+
+## Abbott Software Engineer II update (Dec 11, 2026)
+
+Extended for the **Abbott — Software Engineer II (31165025-2, Madison, WI,
+Cancer Diagnostics / Digital Engineering and Integrations)** role, whose JD
+asks for RESTful and GraphQL APIs and event-driven integrations in Java /
+Spring Boot with Kafka, full-stack services on AWS, automated unit and
+integration tests, containers and infrastructure as code with GitLab CI/CD.
+The GraphQL-style portal query endpoint above was added for this role: the
+team owns customer-facing portals for patients, providers and payers, and
+field selection is how a portal asks for exactly the device summary it
+renders. Angular/TypeScript/RxJS front-end work is **not** claimed — no
+front-end code is in this repo; the REST and GraphQL-style APIs are the
+backend a portal front end consumes. Synthetic data only; no Abbott system,
+patient data or production AWS/Kafka service is involved.

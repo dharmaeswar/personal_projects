@@ -29,6 +29,7 @@ decide whether the model is safe to run at all.
 | `recsys/ranking.py` | Logistic-regression ranker on embedding + behavioural features, Platt-scaled calibration |
 | `recsys/evaluate.py` | Recall@10/50, precision@10, NDCG@10, hit rate; champion (popularity) vs. challenger (two-tower) |
 | `recsys/experiment.py` | A/B simulation, CUPED variance reduction, Welch t-test, CIs, guardrails, sequential-monitoring note |
+| `recsys/list_eval.py` | Rubric evaluation of LLM-generated list content: relevance vs. candidate set, saved-item coverage, duplication, safety hard-fail, hallucinated-item detection, and stability across repeated non-deterministic samples (mean + worst-case) |
 | `recsys/validation.py` | Schema + data-quality gates with quarantine reasons, PSI drift, offline/online consistency |
 | `run_demo.py` | End-to-end run that prints all of the above |
 
@@ -69,3 +70,14 @@ Requires only `numpy`, `pandas`, `scipy`, and `pytest` (for tests).
 | Model validation, drift, and data-quality checks | `recsys/validation.py` — PSI, schema/quality gates, quarantine, consistency check |
 | Leakage-free feature engineering on event logs | `recsys/data.py` — time-based splits, history features from past events only |
 | Reproducible, tested code | `tests/` — pytest suite covering data, retrieval, ranking, metrics, experiment stats, validation |
+
+## Update — Dec 11, 2026 (Amazon Lists Applied Scientist I, 10626301)
+
+Added `recsys/list_eval.py` + `tests/test_list_eval.py`: an offline rubric
+harness for LLM-generated list content — relevance against the customer's
+candidate set, coverage of saved items, duplication penalty, a safety
+hard-fail, hallucinated-item detection, and stability / worst-case scoring
+across repeated samples of the same prompt (non-deterministic output
+evaluation). Honest scope: synthetic inputs, a deterministic rubric — not a
+trained LLM judge, not a production safety classifier, and no real Amazon
+data or system.

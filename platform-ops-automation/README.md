@@ -409,3 +409,26 @@ PYTHONPATH=. python -m pytest -q   # 370 tests
   or real deployment is contacted, and no production cloud-platform
   experience is claimed. The module models the patterns the role
   describes in Python, matching the verified skill set.
+
+## Service-platform paved-road onboarding (added Dec 11, 2026, for Nike — Software Engineer II, Service Platform, R-98475)
+
+- `ops/service_platform_onboarding.py` — the self-serve onboarding gate
+  of an internal developer platform that deploys stateless web
+  services, functions (HTTP/SQS/SNS triggers) and scheduled jobs: a
+  team submits a service spec and the platform validates team-owned
+  namespace RBAC (cluster-admin and unknown roles blocked), ingress
+  host/visibility and certificate expiry (under 14 days blocked, under
+  30 warned), pinned image tags, GitOps manifest path, deploy regions
+  (single-region warned), metrics/traces/logs observability wiring,
+  `vault://`-only secret references, replicas, health path and a named
+  on-call owner, returning errors, warnings and a 0-100 readiness
+  score; `onboard` batches specs into ready/blocked with a ready
+  ratio. Demo: `python3 -m ops.service_platform_onboarding` — one
+  READY service (score 100), one BLOCKED (score 11, 11 errors).
+  12 tests in `tests/test_service_platform_onboarding.py`; full suite
+  392 passed.
+- Honest limits: synthetic specs only — no Kubernetes cluster, AWS
+  account, ArgoCD, Crossplane, Istio or cert-manager is contacted, and
+  no production operator/CRD, Go, or on-call rotation experience is
+  claimed. The module models the paved-road patterns in Python,
+  matching the verified skill set.

@@ -242,3 +242,24 @@ or balance data or claims any affiliation with JPMorganChase.
 python -m client_analytics.wealth_analytics
 python -m pytest tests/test_wealth_analytics.py -q  # 12 tests; full suite 71 passed
 ```
+
+## Peer benchmarking module (added Dec 11, 2026)
+
+`client_analytics/peer_benchmarking.py`, added for a Visa Consulting &
+Analytics Benchmarking Analyst role: 24 seeded synthetic peer institutions
+across consumer credit, debit, credit union, small business and commercial
+card segments, each with revenue per account, portfolio profitability,
+growth, engagement, credit loss and operating-expense ratio. Incoming peer
+rows are validated for completeness and consistency (bad rows queued as
+exceptions, never dropped silently); a client is benchmarked per metric
+against the peer median and top-quartile threshold with percentile rank and
+signed gap-to-median / gap-to-top-quartile (lower-is-better handled for
+credit loss and opex); a profitability gap is decomposed into revenue,
+credit and opex drivers plus residual, summing exactly to the total; and
+findings are emitted as executive-ready plain-language summary lines,
+largest opportunities first. All data is synthetic; no real institution,
+client or Visa data is used.
+
+```bash
+python -m pytest tests/test_peer_benchmarking.py -q  # 6 tests; full suite 77 passed
+```

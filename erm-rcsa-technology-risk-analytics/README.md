@@ -76,3 +76,15 @@ duties breaks, median/MAD amount outliers — each flag carries its
 reason), and a continuous-monitoring summary (coverage, exception rate,
 flags by test, flagged value) for dashboard reporting. Covered by
 `tests/test_audit_analytics.py`.
+
+## BCO Metrics, Analytics & Monitoring (added Dec 11, 2026)
+
+`erm_rcsa/bco_metrics.py` adds the Business Control Office metrics workflow
+for the SMBC Associate, BCO Metrics/Analytics & Monitoring role (1455978200):
+KRI inventory governance (onboard / modify / retire / annual refresh, stale
+and duplicate-name rationalization candidates), monthly KRI reporting with
+completeness and accuracy reviews, breach/warning monitoring in both
+directions and a review-and-challenge queue, deterministic AI-style insights
+(z-score anomaly and trend over KRI history, no LLM), and Tableau / Power
+BI-ready dashboard rows joining status to insight text. Covered by
+`tests/test_bco_metrics.py` (6 tests).

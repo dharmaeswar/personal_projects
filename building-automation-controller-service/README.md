@@ -102,3 +102,27 @@ hash-chained append-only audit trail so edits to history are
 detectable, and per-room trending summaries for reporting. 8 new
 tests in `tests/test_ems.py`; suite now 35 tests. Synthetic data;
 not a validated GxP system and no 21 CFR Part 11 claim.
+
+## Home-energy layer (added Dec 2026)
+
+`bas_controller/home_energy.py` turns hourly smart-home energy data
+(thermostat, EV charger, water heater, rooftop solar, home battery)
+plus utility time-of-use rates and grid-cleanliness scores into the
+core of a home-energy feature: validated hourly readings with device
+breakdowns, net grid import after solar self-consumption, daily cost
+and peak-share summaries, a visualization-ready hourly chart series
+(use, solar, price, period, clean score), a same-hour-mean next-day
+usage forecast over past days, a cheapest-and-cleanest contiguous
+window search for flexible loads (score = price - clean weight x
+clean score, windows may wrap past midnight), and a plain-language
+automation plan (charge the EV in the best window with saving vs
+peak, discharge the battery across peak hours charged first from
+solar surplus, pre-cool instead of peak thermostat load), each step
+carrying its reason and numbers. `run_home_energy_demo.py` runs it
+end to end on a seeded day (25.2 kWh used, 18.0 kWh solar, 16.6 kWh
+net import costing $4.82, 56% of import in peak hours; shifting a
+21 kWh EV charge to the 00:00 window saves $5.46 vs peak price).
+11 new tests in `tests/test_home_energy.py`; suite now 46 tests.
+Synthetic data only; illustrative rates, not a real utility tariff,
+and no Swift/iOS, HomeKit, or Matter claim -- this is the Python
+data/automation core such a feature would sit on.

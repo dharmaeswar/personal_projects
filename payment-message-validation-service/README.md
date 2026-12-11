@@ -10,6 +10,10 @@ role, Req R0038745, Oaks PA (Nov 27, 2026). Updated Dec 10, 2026 for
 the Ramp Software Engineer, International role (Ashby be75224c): a
 cross-border rail-routing layer (`paymsg/rails.py`) on top of the
 validator — the JD's local/international payments infrastructure shape.
+Updated Dec 11, 2026 for the Block Software Engineer, Bank Rails role
+(Greenhouse 5509033008, Seattle): a bank-rails origination ledger
+(`paymsg/bank_rails.py`) — the send-once, reconciled, accounted-for
+money movement behind ACH origination/receiving and account linking.
 
 All data is synthetic. This is a generic validator for the *shape* of
 payment messages. It is **not** a SWIFT network client, claims no SWIFT
@@ -46,10 +50,23 @@ IBM MQ are gaps in the author's record and are not claimed here.
    No rail, bank, or stablecoin network is contacted; rules are
    simplified shapes, not a compliance source.
 
+6. **Originate** — `paymsg.bank_rails.OriginationLedger` submits
+   ACH-shaped credit/debit transfers under idempotency keys (replay
+   returns the original receipt; key reuse with a different payload
+   conflicts), drives PENDING -> SENT -> SETTLED with bank returns
+   (R01/R03/...) and one-time reversals as the failure paths, groups
+   transfers into a fixed-width batch file with entry count,
+   debit/credit control totals and a routing hash total, reconciles
+   the bank acknowledgement back to the batch (missing / unexpected /
+   amount-mismatch breaks), and verifies linked accounts by two
+   micro-deposit amounts within an attempt limit. Amounts are integer
+   cents; the batch shape is simplified, not Nacha-compliant, and no
+   bank or payment network is contacted.
+
 ## How to run
 
 ```bash
-python3 -m pytest -q        # 38 tests
+python3 -m pytest -q        # 52 tests
 python3 run_demo.py         # validate the samples and print the report
 ```
 
@@ -78,3 +95,5 @@ only the standard library.
   would be containerised and scheduled (never applied to a real account)
 - `tests/test_paymsg.py` — 20 tests
 - `tests/test_rails.py` — 18 tests
+- `paymsg/bank_rails.py` — idempotent origination ledger, batch control totals, ack reconciliation, account-link verification
+- `tests/test_bank_rails.py` — 14 tests

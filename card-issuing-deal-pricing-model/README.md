@@ -22,6 +22,31 @@ real company. It is not a Marqeta system and claims no affiliation.
 | `deal_pricing/report.py` | **Deck support files** — Excel-ready CSVs (monthly economics, 6-month forecast) and a plain-text stakeholder summary |
 | `run_deal_model.py` | End-to-end demo: 3 customers, 6 months of actuals, forecast, a deal in negotiation, variance commentary, reconciliation, reports |
 
+## Interchange compliance monitoring (added Dec 12, 2026)
+
+Updated for the Visa **Pricing Analyst, Global Interchange Compliance**
+role (REF091502W, Foster City CA): the monitoring work of confirming
+interchange is assessed and processed correctly.
+`deal_pricing/interchange_compliance.py` adds, on synthetic seeded data
+with invented example rates (not any network's real schedule):
+
+- **Assessment checks** — recompute expected interchange per transaction
+  from a schedule (bps + per-item fee, by program/category); flag
+  assessments off schedule beyond both a dollar and a bps tolerance,
+  with a root-cause code (rate-table mismatch, over/under-assessment,
+  downgrade/missing fee). Unmapped program/category pairs raise instead
+  of passing silently.
+- **Driver monitoring** — per client/program volume, assessed vs
+  expected, effective rate in bps and exception rate, with
+  effective-rate drift flagged against a baseline month.
+- **SQL KPIs** — the batch loads into SQLite (integer cents, exact sums)
+  and aggregates by client/program/month with SQL `GROUP BY`, reconciled
+  to the Python totals to the cent.
+- **Remediation queue** — exceptions grouped by client and cause, ranked
+  by dollar impact, with net rebalance direction (credit/debit client);
+  plus median/MAD amount-outlier triage and a plain-text monitoring
+  report for stakeholders.
+
 ## How it differs from the other projects in this repo
 
 - `pricing-risk-analytics-library` prices derivatives for a trading book
@@ -57,7 +82,7 @@ real company. It is not a Marqeta system and claims no affiliation.
 
 ```bash
 pip install -r requirements.txt   # pytest only
-python3 -m pytest tests/ -q       # 12 tests
+python3 -m pytest tests/ -q       # 26 tests (12 deal pricing + 14 interchange compliance)
 python3 run_deal_model.py         # demo + reports/ (CSV, JSON, summary)
 ```
 

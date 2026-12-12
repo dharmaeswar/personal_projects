@@ -60,6 +60,22 @@ claim about any real company's systems.
   and then logged as failed rather than retried forever; delivery is
   idempotent per (signal, plan, window), so re-running the same
   scheduled window delivers nothing twice.
+- **Provider-data ETL** (`care_coord/provider_etl.py`, added Dec 2026
+  for a Centene Application Development Engineer II application) —
+  the application-development / data-engineering side of the service:
+  ingests provider directory feeds (normalize, validate, upsert or
+  quarantine with named reasons, duplicate-NPI detection), applies
+  credentialing feeds for known providers only, records Medicaid
+  provider registrations idempotently, and publishes a clean
+  active-provider directory export with per-row SHA-256 hashes and a
+  payload checksum for downstream transmissions. Every feed run is
+  idempotent by `feed_run_id`, every run is written to the audit
+  trail, and `quality_report()` exposes totals, program and
+  credential mix, and the quarantine issue breakdown. Exposed over
+  the API as `POST /provider-feeds`, `GET /provider-directory` and
+  `GET /provider-quality`. All provider data is synthetic
+  (`PRV-####` ids, seeded 10-digit NPIs); no real provider or PHI
+  data, and no claim about any real payer's systems.
 - **Container + CI/CD** (`Dockerfile`, `.github/workflows/ci.yml`, added
   Nov 2026) — a `python:3.12-slim` image that smoke-runs the demo at
   build time and serves the API, and a GitHub Actions workflow that
@@ -69,6 +85,26 @@ claim about any real company's systems.
 - **CLI demo** (`run_demo.py`) — runs three synthetic patients through
   the full workflow and prints the outcome, then demos agent assist on
   a stalled fourth plan (one suggestion approved, one rejected).
+
+## Forward-deployed implementation toolkit (Dec 2026)
+
+Extended for a Tennr Associate Forward Deployed Engineer application:
+`care_coord/implementation.py` models the customer-implementation work
+around referral paperwork (all synthetic data):
+
+- **Referral packet completeness** — checks a packet against
+  per-specialty required documents (referral order, ECG/imaging,
+  insurance card, prior authorization), names what is missing and who
+  owns supplying it, and scores readiness before the packet is sent.
+- **Workflow discovery** — ranks a customer's manual steps as automation
+  candidates by weekly hours weighted by rework, and flags high-rework
+  steps to improve *before* automating instead of replicating them.
+- **Implementation spec** — renders the living architecture /
+  implementation spec (systems, API endpoints, data flows, ranked
+  candidates, phased rollout checklist, open questions) an FDE keeps
+  current from discovery to go-live.
+
+10 new tests in `tests/test_implementation.py`; 102 tests pass in total.
 
 ## How it differs from the other projects in this repo
 
@@ -86,7 +122,7 @@ claim about any real company's systems.
 ```bash
 python3 run_demo.py                 # run the demo workflow, print a summary
 python3 run_demo.py --serve         # demo, then serve the API on :8000
-python3 -m pytest tests/ -q         # 65 tests
+python3 -m pytest tests/ -q         # 102 tests
 docker build -t care-coordination-workflow-service .   # container build
 ```
 
@@ -113,12 +149,12 @@ care_coord/
 run_demo.py    CLI demo over synthetic de-identified data
 Dockerfile     python:3.12-slim image; demo smoke-runs at build time
 .github/workflows/ci.yml   CI: tests -> demo smoke check -> docker build
-tests/         65 pytest tests (service, events, API, agent assist, signals)
+tests/         102 pytest tests (service, events, API, agent assist, signals, implementation)
 ```
 
 ## Tests
 
-65 pytest tests cover: plan/referral/task state machines (valid and
+102 pytest tests cover: plan/referral/task state machines (valid and
 invalid transitions), plan completion blocked by open work, idempotent
 writes with the same request key, outbox retries and dead-lettering after
 3 attempts, duplicate-delivery skipping, backoff growth, the full

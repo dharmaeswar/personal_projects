@@ -923,3 +923,18 @@ contract and observability patterns of a sensor-data lakehouse; the
 resume does NOT claim production Spark, Ray, Flink, ROS 2, MCAP, or
 Prometheus/Grafana experience — those gaps stay flagged in the
 application package notes.
+
+## Added Dec 12, 2026 — behavioral-event platform patterns
+
+Added for a Data Engineer - Platform role (schema modeling, orchestration,
+abstractions, workload efficiency, reliability/observability).
+`lakehouse/behavioral_platform.py` (stdlib only, synthetic data) models:
+data contracts for consented behavioral events (purchases, store visits,
+ad impressions) with a privacy gate — no consent, no downstream use, bad
+rows quarantined with reasons; schema-evolution compatibility checks
+(backward/forward/full); one-job-per-partition planning with idempotent
+partition keys; push/pull/batch/streaming pattern selection; dependency
+graph ordering with cycle detection and lineage; and wall-clock/storage
+cost estimation for partition sizing. No Spark cluster, Airflow service
+or Delta runtime is involved. 12 tests in
+`tests/test_behavioral_platform.py`.

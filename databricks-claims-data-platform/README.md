@@ -271,6 +271,21 @@ and the audit trail. Run it with `python run_ai_assist.py` — the demo
 triages a seeded failed run (stale extract + failed PublishGold task)
 and writes `ai_assist_report.json`.
 
+## Revenue-cycle analytics (added Dec 12, 2026, for a Labcorp RCM Data Analyst I role)
+
+`claims_platform/rcm.py` adds the revenue-cycle layer over seeded synthetic
+laboratory claims (36 claims, three payers; no PHI, no real payer data):
+claim-level validation (duplicates, missing payer, paid over billed, denied
+without a reason, impossible date order), lifecycle summary from submission
+through post-adjudication, a payer scorecard (denial rate, collection rate,
+average days to adjudicate, top denial reason), weekly open-inventory aging
+buckets, expected-versus-paid reimbursement variance flags, and a small
+ANSI X12 835-style remittance segment summary (CLP/CAS parsing only — not a
+full X12 translator, and no SOX or payer-policy claim is made). Run it with
+`python run_rcm.py`; on the seeded data it reports 18 open claims
+($3,910 billed) and 4 underpaid paid claims. **10 new tests**
+(`tests/test_rcm.py`) cover every function.
+
 ## How to run
 
 ```bash

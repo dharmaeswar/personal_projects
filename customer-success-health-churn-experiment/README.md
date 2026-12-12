@@ -233,3 +233,28 @@ python -m pytest tests/test_behavior_change.py -q   # 7 tests
 ```
 
 Full suite after this update: 62 tests passing.
+
+## Added for American Express Senior Analyst–Data Science, GSDS (Dec 11, 2026)
+
+Servicing + conversational-AI analytics (`customer_success/servicing_ai.py`),
+all synthetic and seeded; no real cardmember data and no real LLM calls
+(the assistant is a deterministic keyword intent-classifier stand-in):
+
+- 6,003 synthetic servicing contacts across 6 intents (dispute, payment,
+  rewards, credit limit, fraud alert, travel notice); quality gate rejects
+  2 duplicate ids and 1 missing-field row, leaving 6,000 clean contacts.
+- Intent classifier evaluated per intent (accuracy 1.00 on the seeded
+  templates — a stand-in check, not a production NLP claim).
+- Assistant vs human A/B readout: resolution 79.5% vs 72.5% (+7.0 points,
+  z = 6.32, p < 0.001, Wilson intervals reported), repeat-contact rate
+  13.2% vs 15.3%, mean CSAT 4.06 vs 3.98, handle time 4.21 vs 7.52 min.
+- Per-intent lifts with a guardrail: rewards/payment/travel gain most;
+  fraud-alert and dispute contacts route to a human unless the assistant
+  lift clears 5 points.
+
+```bash
+python -m customer_success.servicing_ai        # full readout as JSON
+python -m pytest tests/test_servicing_ai.py -q # 4 tests
+```
+
+Full suite after this update: 66 tests passing.

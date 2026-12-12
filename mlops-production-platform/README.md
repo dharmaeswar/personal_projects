@@ -202,3 +202,13 @@ cluster, MLflow server, or LLM behind them, and the project claims no
 production traffic, real deployments, or anything about any real
 company's systems. The project demonstrates MLOps platform work for
 this role; it is NOT claimed as job experience on the resume.
+
+## Update — Dec 12, 2026 (Twilio Machine Learning Engineer L2, GH 8476922)
+
+Added `mlops/evals.py`: an offline + online evaluation gate for ML/LLM
+workloads. Offline eval scores a versioned case set (SHA-256 dataset
+fingerprint ties the result to an exact dataset version); online eval
+summarises error rate, p95 latency and mean cost per request; the
+promotion gate promotes only when accuracy, error rate, p95 latency and
+cost all pass, naming every failing reason. 6 new tests in
+`tests/test_evals.py`; full suite 113 passing.

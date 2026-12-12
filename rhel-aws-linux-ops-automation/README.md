@@ -107,3 +107,24 @@ connectivity or client-delivery experience is claimed:
   problems, completed/next stages, blockers, and progress percent.
 
 Covered by `tests/test_implementation.py` (12 tests; 88 in the full suite).
+
+## Mixed Linux/Windows fleet + rotating shifts (`rhel_ops/mixed_fleet.py`)
+
+Added Dec 12, 2026 for the SIG Associate Linux/Windows Engineer,
+Platform Services application (req 15710, Bala Cynwyd PA). Models the
+operations logic of a platform-services rotation over synthetic data
+only — it does not administer real Linux/Windows servers, run
+PowerShell/Bash on real hosts, or touch real trading infrastructure,
+and no production Windows administration depth is claimed:
+
+- **Mixed fleet registry** — Linux and Windows hosts with roles;
+  duplicate hostnames and unknown OS values are rejected; per-OS counts.
+- **Health triage** — CPU/memory/disk threshold breaches (warning, then
+  critical 10 points past threshold) and down services (always
+  critical), returned severity-ordered with the host OS named.
+- **Rotating shifts** — daily rotation through Production Lead
+  (7:00-16:00), core (9:00-18:00) and Late Support (11:00-20:00) with
+  exactly one lead and one late engineer per day, shift-coverage lookup
+  by hour, and plain-text handover notes listing open triage items.
+
+Covered by `tests/test_mixed_fleet.py` (12 tests; 100 in the full suite).

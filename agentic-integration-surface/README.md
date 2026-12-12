@@ -91,3 +91,16 @@ python -m integration_surface.cli transform orders customers --strategy embed
 python -m integration_surface.cli dry-run orders
 python -m integration_surface.cli suggest "map the orders table" --seed 7
 ```
+
+## Update Dec 12, 2026 — Enterprise SaaS sync (Cloudflare Systems Engineer, Enterprise Integrations, Greenhouse 8472062)
+
+`integration_surface/saas_sync.py` adds the enterprise-integrations shape:
+CRM/ERP records mapped into a Common Data Model (CDM), delivered through
+batch sync and pub/sub-style single events, HMAC-SHA256 signed payloads
+(webhook/service security), idempotency-key deduplication, exponential-
+backoff retries with a dead-letter queue, explicit partial-success batch
+counts, and Prometheus-style text metrics (`saas_sync_*_total`) for
+Grafana/Prometheus observability. All data synthetic; the target is an
+in-memory store, no network calls. 10 new tests in `tests/test_saas_sync.py`
+(CDM mapping/rejection, signature tamper, dedup, retry/backoff, DLQ,
+partial success, metrics render). Full suite: 49 passed.

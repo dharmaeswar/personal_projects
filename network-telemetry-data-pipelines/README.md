@@ -63,3 +63,32 @@ python -m pytest tests/ -q
 and idempotency keys, successful runs, transient-retry recovery,
 reverse-order rollback, retry exhaustion, rejection, dry-run,
 idempotent replay, and the observability summary.
+
+## SIM/eSIM lifecycle + cloud migration + agentic ops (Dec 12, 2026)
+
+Added for the AT&T Sr Specialist Wireless Cloud Engineer role
+(R-130984, Bothell WA): modernization and cloud migration of wireless
+platforms managing SIM/eSIM lifecycles, migration testing/validation/
+troubleshooting, and automation / agentic AI for platform reliability.
+Demo logic only — synthetic profiles and cloud targets; no real
+carrier, SIM/eSIM, subscriber, or AWS/Azure/GCP account is touched.
+
+- `telemetry/sim_lifecycle.py` — SIM/eSIM profile registry with
+  validated ICCID (19–20 digits, 89 prefix) and IMSI (15 digits),
+  duplicate rejection, and a lifecycle state machine
+  (manufactured → provisioned → active ⇄ suspended → retired;
+  illegal jumps and exits from retired are rejected with history kept).
+- Cloud-migration validation: a plan must name a target cloud
+  (aws/azure/gcp), a positive wave size, and pre-cutover checks
+  (data reconciliation, lifecycle smoke test, rollback plan) before
+  any wave runs; oversized waves are rejected whole, and retired,
+  unknown, or already-migrated profiles are reported with reasons,
+  never silently skipped.
+- Agentic ops triage: a deterministic rule engine over health signals
+  (provisioning error rate, stuck-suspended profiles, activation
+  latency p95, migration reconciliation mismatches) proposes actions
+  ordered by severity with the triggering evidence attached. Actions
+  are proposed, never auto-executed — a human approves first, the
+  same propose/approve split an LLM agent with tools would use.
+
+13 new tests (`tests/test_sim_lifecycle.py`); full suite 29 passing.

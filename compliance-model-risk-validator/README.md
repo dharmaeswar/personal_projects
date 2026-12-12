@@ -100,3 +100,18 @@ investment models. This one validates **compliance** models: AML alert triage wi
 SAR conversion, threshold-vs-review-burden pricing, fair-lending disparate-impact
 checks, and a compliance-model inventory — the work of a Compliance Model Risk
 team, not a fraud or credit-risk team.
+- **Finding register** (`findings.py`, new Dec 2026): every limitation or
+  control weakness from validation becomes a tracked finding with severity,
+  owner, remediation recommendation and a severity-based due date
+  (critical 30d / high 60d / medium 90d / low 180d). Overdue findings
+  escalate to management or executive level, and a finding cannot close
+  without recorded closure evidence.
+
+- **Markets model risk** (`markets_model_risk.py`, Dec 2026): VaR-style
+  exception back-testing with the Kupiec proportion-of-failures test,
+  benchmarking a primary model against an alternative specification,
+  one-factor input stress-testing to extreme boundaries with
+  monotonicity/explosive-response flags, an ongoing monitoring plan with
+  warn/breach thresholds and owner escalation, and a post-implementation
+  review gate for trading algorithms (code review, strategy change log,
+  independent testing, conduct attestation). 10 tests; 68 pass in total.

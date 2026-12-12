@@ -263,3 +263,25 @@ client or Visa data is used.
 ```bash
 python -m pytest tests/test_peer_benchmarking.py -q  # 6 tests; full suite 77 passed
 ```
+
+## Payments consulting module (added Dec 12, 2026)
+
+`client_analytics/payments_consulting.py`, added for a Visa Consulting and
+Analytics Analyst role (REF091334W): detailed client-data analysis for a
+payments consulting team over 18 seeded synthetic segment-months
+(consumer credit, debit, small business; Jan-Jun 2026). Incoming rows are
+validated for completeness and consistency (bad rows queued as exceptions,
+never dropped silently); each segment is summarised by volume share,
+second-half vs first-half growth, spend per account, transactions per
+account, average ticket and digital share (debit drives 46.6% of volume;
+small business grows fastest at 6.6%); a segment's volume change is
+disaggregated into active-accounts, frequency and ticket drivers whose log
+contributions sum exactly to the total; and findings are emitted as a
+ranked plain-language storyline plus a client-ready presentation outline
+(executive summary, growth themes, segment deep dive, recommendations),
+each slide carrying one key message and its supporting metric. All data is
+synthetic; no real client, issuer or Visa data is used.
+
+```bash
+python -m pytest tests/test_payments_consulting.py -q  # 8 tests; full suite 85 passed
+```

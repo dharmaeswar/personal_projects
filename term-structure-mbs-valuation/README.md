@@ -82,3 +82,8 @@ spread.
 - With Hull-White volatility set to zero, Monte Carlo pricing collapses to
   static curve pricing; the test suite uses that identity, plus the OAS
   round-trip, as its main correctness checks.
+
+- **Best-execution loan allocation** (`loan_allocation.py`) — allocates loans
+  to investor bids by best eligible price (FICO/LTV/DSCR eligibility,
+  investor capacity), reports execution gain vs first-bid baseline.
+  6 tests; full suite 63 passed.

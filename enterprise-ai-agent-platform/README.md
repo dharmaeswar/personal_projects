@@ -226,3 +226,15 @@ dead-lettered). `tests/test_interaction_pipeline.py` adds 7 tests
 - TypeScript / Node.js / React (the posting's core stack) are not used:
   this project is Python, matching Dharma's verified Python record. The
   full-stack surface is represented by the HTTP API, not a React UI.
+
+## Update Dec 12, 2026 — Compass Group / Bon Appetit Enterprise AI Solutions Engineer (Req 1597097)
+
+New module `agent_platform/food_service_ai.py` for the posting's named
+systems, as deterministic offline stand-ins (synthetic data, no GCP/LLM
+calls): labor forecasting (seasonal-naive + trend blend with backtest MAPE,
+covers → labor hours), allergen identification via retrieval over recipe
+documents with citations and refusal without evidence (never asserts a dish
+is allergen-free from absence of evidence), DLP/PII scrubbing (email, phone,
+SSN, card) before ingestion, prompt-threat screening (Model Armor-shaped),
+and an IAM least-privilege check flagging over-broad service-account roles.
+7 new tests in `tests/test_food_service_ai.py`; 124 tests pass total.

@@ -269,3 +269,24 @@ python3 -m pytest -q           # test suite
 - Drift is checked with PSI on each feature; a feature with PSI above
   0.25 is flagged, and the service exposes it so an operator can decide
   whether to roll back or retrain.
+
+## Ad ML pipeline (added Dec 12, 2026)
+
+- **End-to-end ad ML pipeline** (`ml_platform/ad_ml_pipeline.py`) — added
+  Dec 12, 2026 for the Comcast/FreeWheel Machine Learning Engineer 2
+  application (R448729): the model as one part of a larger system.
+  Ingestion validates synthetic premium-video ad impressions and
+  quarantines bad rows with reasons (unknown device, bad hour,
+  non-binary label, duplicates) instead of crashing; feature computation
+  (device, prime-time, cyclical hour, publisher quality, Bayesian-smoothed
+  historical CTR) is shared verbatim between training and serving;
+  logistic-regression training reports accuracy, AUC and log-loss on a
+  held-out split plus the train-vs-validation AUC gap as an overfitting
+  check; the serving wrapper scores impressions with per-request latency
+  tracking and profiles p50/p95 latency and throughput, returning error
+  payloads instead of raising; monitoring computes PSI drift on feature
+  distributions with an alert threshold. Logging and metrics are emitted
+  at every stage. On the default seeded run (4,000 impressions):
+  validation AUC 0.756, AUC gap -0.008, 500 served requests with
+  0 errors, no drift alert. 16 tests in `tests/test_ad_ml_pipeline.py`;
+  full suite 187 passing.

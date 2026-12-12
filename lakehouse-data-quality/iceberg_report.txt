@@ -1,0 +1,8 @@
+Iceberg-style open table format demo (synthetic, seed 42)
+appended 300 rows in 2 commits; snapshots 1001 -> 2002
+time travel to 1001: 200 rows
+scan plan region=us-west amount>450: 10 files scanned, 39 pruned by partition, 9 pruned by column bounds
+schema evolution: added channel (new field id), history not rewritten
+optimistic concurrency: stale commit rejected (based on snapshot 1001, but main is at 2002; rebase and retry)
+governance: expired 1 snapshots, 0 orphan files
+catalog: [{'name': 'analytics.orders', 'location': '/tmp/tmpb2lvb00z/orders', 'owner': 'data-platform', 'retention-days': 90, 'current-snapshot-id': 2002, 'snapshots': 1}]

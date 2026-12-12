@@ -938,3 +938,36 @@ graph ordering with cycle detection and lineage; and wall-clock/storage
 cost estimation for partition sizing. No Spark cluster, Airflow service
 or Delta runtime is involved. 12 tests in
 `tests/test_behavioral_platform.py`.
+
+## Added Dec 12, 2026 — Iceberg-style open table format (Snowflake SDE)
+
+Added for **Snowflake — Software Development Engineer, Bellevue WA
+(telecommuting permitted), Ashby 50618cb1**, whose JD asks for
+distributed systems, data pipelines, SQL, algorithms/data structures,
+database internals or data governance, and open data lakes / open
+table formats such as Apache Iceberg.
+
+`lakehouse/iceberg.py` (stdlib only, synthetic seeded data) models the
+Iceberg table-format semantics locally: versioned `metadata.json`
+(format-version, schemas with stable field IDs, partition specs,
+snapshot log, `main` ref) swapped atomically per commit; schema
+evolution by field ID (add column allocates a new ID, rename keeps the
+ID, history never rewritten); hidden partitioning (identity and `day`
+transforms derived at write time); manifests whose data files carry
+partition values plus per-column lower/upper bounds, so scan planning
+prunes by partition first and by bounds second; immutable snapshots
+with time travel, partition overwrite, and copy-on-write deletes;
+optimistic-concurrency commits that reject a stale base snapshot; and
+governance — snapshot expiry with orphan-file reporting, rollback to
+an ancestor snapshot, and a catalog registry with owner/retention
+metadata. `run_iceberg.py` runs the end-to-end demo and writes
+`iceberg_report.txt`.
+
+Honest limits: this is a model, not Apache Iceberg — no Iceberg
+library, catalog service, object store, or query engine is involved,
+and data files are JSON lines standing in for Parquet. The resume does
+NOT claim production Iceberg or Snowflake experience; that depth gap
+stays flagged in the application package notes.
+
+Tests: **309 passed** (`python -m pytest -q`) — 293 earlier tests plus
+16 new tests in `tests/test_iceberg.py`.

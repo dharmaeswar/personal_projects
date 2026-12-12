@@ -203,3 +203,38 @@ states the precision honestly instead of hiding it.
   project demonstrates the experimental method (random assignment,
   baseline adjustment, bootstrap CIs, permutation tests, diff-in-diff,
   ablations), not a finding about any real product change.
+
+## Updated Dec 12, 2026 — agency renewal-risk model (Applied Systems Data Scientist, req 2026-7996)
+
+New module `genai_pipeline/renewal_model.py` plus
+`tests/test_renewal_model.py` (8 tests). End-to-end predictive modeling
+for an insurance agency book, on 2,400 synthetic seeded policies across
+24 monthly scoring snapshots:
+
+- **Leakage guards** — features are as-of the scoring date; post-outcome
+  fields (`renewed`, `post_renewal_premium`,
+  `days_to_renewal_decision`) are refused by name, and the train/test
+  split is by time (months 0–17 train, 18–23 test), never random.
+- **Class imbalance** — non-renewals are ~13% of the book; training is
+  class-weighted and the decision threshold is chosen for a recall
+  floor (flagging likely lapses for agent outreach), not left at 0.5.
+- **Evaluation** — ROC-AUC, PR-AUC, precision/recall at the chosen
+  threshold, and calibration by predicted quintile. Class weighting
+  deliberately shifts raw probabilities, which the calibration table
+  shows honestly instead of hiding.
+- **Forecasting** — monthly renewal volume by linear-trend +
+  seasonal-naive blend, scored by MAPE on held-out months.
+
+Real run (`python -m genai_pipeline.renewal_model`): renewal rate
+0.872, ROC-AUC 0.793, PR-AUC 0.955, threshold 0.40 giving precision
+0.928 / recall 0.828 on the 600-policy holdout; top drivers tenure
+(+0.655), premium change (−0.349), coverage gap (−0.341); 3-month
+renewal forecast MAPE 0.056 on held-out months. Tests: 40 passed
+(was 32 before the update).
+
+Honest limits: standard-library logistic regression (gradient descent)
+stands in for scikit-learn / XGBoost / LightGBM behind the same
+feature and evaluation contract; no MLflow/Vertex AI registry, no
+hosted LLM, and no production deployment is claimed. The RAG/LLM
+evaluation side of the role maps to `agentic.py` above (groundedness
+and citation-coverage harness, deterministic stand-in generator).

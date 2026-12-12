@@ -205,3 +205,19 @@ PYTHONPATH=. python run_demo.py
   out-of-sample-only forecasts, parallel == serial folds, metric sanity,
   perfect-forecast IC = 1, costs reduce return, registry versioning/serving,
   empty-registry and too-little-data errors. Full suite: 102 passed.
+
+## HFT / ML alpha research (new, Dec 2026 — Optiver Quantitative Researcher, HFT/ML)
+
+- `sys_signal_research/hft_alpha.py`: synthetic tick-level alpha research —
+  latent-alpha tick simulator for futures/equities-style data, point-in-time
+  microstructure features (order-book imbalance, trade-flow imbalance,
+  microprice deviation, spread, realised volatility, lag return; verified
+  no look-ahead), expanding-window walk-forward ridge prediction of the
+  next tick return, information coefficient, latency-decay of the edge
+  (0/1/2/5/10 ticks late), and a cost-aware long/short backtest paying
+  half-spread plus per-trade costs. NumPy only; all data synthetic and
+  seeded — no live HFT, real market data, or production claim.
+- `tests/test_hft_alpha.py` — 10 tests: seeded reproducibility, no-look-ahead
+  features, next-tick label, out-of-sample-only forecasts, positive IC,
+  latency decay, costs reduce return, perfect-forecast IC, input guards,
+  report shape.

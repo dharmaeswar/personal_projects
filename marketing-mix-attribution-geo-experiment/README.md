@@ -164,3 +164,20 @@ python -m pytest -q      # 40 tests
 - The CUPED interval is wider than the DiD interval here because the
   pre-period DMA means are noisy predictors; both are reported so the
   uncertainty is visible instead of hidden.
+
+9. **Paid-marketing ROAS measurement pipeline**
+   (`mmm_geo/roas_measurement.py`, added Dec 12, 2026 for Uber's Software
+   Engineer II, Paid Marketing posting, req 305740) — the production
+   measurement half: seeded daily spend/revenue rows by line of business
+   and channel (14 days x 3 x 3) pass a data-quality gate (schema, ranges,
+   duplicate keys, zero-spend revenue), aggregate into ROAS per line of
+   business and channel, and apply self-serve incrementality scalars per
+   channel (incremental ROAS = ROAS x scalar, scalars validated to
+   [0, 1]). Includes a backfill plan (missing date partitions), spend/
+   revenue reconciliation back to raw rows, a governed metric registry
+   (semantic layer: roas / incremental_roas / spend defined once by name,
+   ungoverned metric queries refused), and a release gate that blocks a
+   measurement change moving any ROAS more than 5%. It mirrors the shape
+   of a PySpark batch job (partition by date, dedupe on key, aggregate,
+   reconcile) in plain Python; no Spark cluster or real marketing data
+   is claimed. 13 tests in `tests/test_roas_measurement.py` (67 total).

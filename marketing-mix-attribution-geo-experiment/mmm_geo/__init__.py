@@ -8,4 +8,4 @@ All data is synthetic (seeded); nothing here claims production marketing data.
 """
 
 __all__ = ["data_gen", "mmm", "attribution", "geo_experiment",
-           "budget_pacing", "report"]
+           "budget_pacing", "report", "roas_measurement"]

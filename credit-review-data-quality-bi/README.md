@@ -99,3 +99,23 @@ and Python disagree. `dashboard_specs` defines matching Power BI pages
 and Tableau worksheets over the same governed measures. Synthetic data
 only; nothing drives a real SQL Server, Power BI or Tableau service.
 Tests: `tests/test_private_credit.py` (35 total, all passing).
+
+## Business-development analytics layer (added Dec 12, 2026, Millennium REQ-32241)
+
+`credit_review_bi/bd_analytics.py` extends the project for a Data Analyst,
+Business Development role (Millennium, req REQ-32241, New York). Over a
+seeded synthetic BD pipeline (124 rows from CRM/ATS/referral/market-data
+sources; 4 planted defects — duplicate id, negative AUM, invalid stage,
+missing owner — quarantined with named reasons, leaving 120 valid rows),
+it profiles data fitness by source (90.32%–100%), maintains a 5-metric
+definition registry (business definition, source system, owner, refresh,
+acceptance criteria), computes an OKR/KPI scorecard against targets
+(partnered teams 9 vs 15, conversion 8.41% vs 15%, analyst pipeline 722
+vs 600, data fitness 96.77% vs 99%), reconciles SQL (joins, window
+functions) against Python totals with zero mismatches, and validates
+3 user stories with acceptance criteria and UAT status (2 passed,
+1 pending). `run_bd_analytics.py` writes `bd_scorecard.txt`/`.csv` and
+exits non-zero on reconciliation or story-validation failure. Synthetic
+data only; no real firm, portfolio-manager or candidate data, and no
+affiliation with Millennium is claimed. Tests: `tests/test_bd_analytics.py`
+(44 total, all passing).

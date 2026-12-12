@@ -477,3 +477,21 @@ PYTHONPATH=. python -m pytest -q   # 370 tests
   is claimed. The module models the readiness patterns in Python,
   matching the verified skill set (Python, AWS, EKS, Kubernetes,
   Terraform, Jenkins).
+
+## Cloud-native reconciler (added Dec 12, 2026, for Box — Software Engineer III, Cloud-Native Platform (Kubernetes), Greenhouse 8477213)
+
+- `ops/cloud_native_reconciler.py` — pure-Python model of platform
+  control-loop reasoning over synthetic dicts: desired-vs-observed
+  reconciliation (ordered scale / roll-image / update-config actions,
+  converged only when ready replicas meet desired, exponential
+  backoff 5s doubling capped at 300s), hybrid-HA zone placement
+  checks (>=2 zones, no zone over 60% of replicas, a replica survives
+  losing the largest zone), and first-check triage lists for synthetic
+  symptoms (CrashLoopBackOff, ImagePullBackOff, unschedulable,
+  DNS failure, PVC pending). Demo:
+  `python3 -m ops.cloud_native_reconciler`. 13 tests in
+  `tests/test_cloud_native_reconciler.py`.
+- Honest limits: synthetic specs only — no Kubernetes cluster,
+  operator/controller, admission webhook, ArgoCD, Istio/Linkerd,
+  Calico, Prometheus or cloud account is contacted, and no production
+  platform operations or on-call experience is claimed.

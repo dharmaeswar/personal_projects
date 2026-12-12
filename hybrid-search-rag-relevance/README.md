@@ -150,3 +150,28 @@ sum to the total, and the total matches the local BM25 score, verified
 by test. 10 tests in `tests/test_elasticsearch.py`.
 
 Python standard library only at runtime; pytest for tests.
+
+## Cadence AI Engineer update (Dec 12, 2026)
+
+Updated for the **Cadence Design Systems — AI Engineer (R57457, San Jose)**
+role on the Virtuoso place-and-route infrastructure team, which uses
+advanced math, graph theory and machine learning on the routing problem.
+New module `hybrid_search/eda_routing.py` is a small deterministic
+prototype of ML-assisted routing on a synthetic grid graph (all data
+synthetic and seeded; no EDA tool, analog/VLSI design data, or Cadence
+system is used or claimed):
+
+- `Grid` — 16x12 routing grid, per-cell capacity 2, a placed-macro
+  obstacle block; usage and overflow accounting.
+- `astar_route` — A* shortest path with a per-cell congestion cost, so a
+  route trades wirelength against predicted overflow.
+- `CongestionModel` — logistic regression trained from scratch (gradient
+  descent) on cell features (usage ratio, neighbour usage, obstacle
+  proximity, remaining net demand) to predict overflow probability;
+  0.817 training accuracy on synthetic mid-routing snapshots.
+- `route_nets` / `compare_routing` — sequential routing of 40 synthetic
+  nets, shortest-path only vs ML congestion-priced (weight 4.0):
+  total overflow drops 164 -> 125 for wirelength 385 -> 393, all 40 nets
+  routed in both runs. Run `python3 -m hybrid_search.eda_routing`.
+
+11 new tests in `tests/test_eda_routing.py`; 73 tests pass in total.

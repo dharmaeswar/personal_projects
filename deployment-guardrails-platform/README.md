@@ -338,3 +338,21 @@ pass/block verdict, with drift passable only under a recorded waiver.
 Covered by 10 tests in `tests/test_drift_secure_delivery.py`; the full
 suite is 180 tests. Synthetic and local only — no cloud account, Git
 host, or secrets manager is contacted.
+
+## Agent-change guardrails, sandboxes & consent gate (added Dec 12, 2026)
+
+For a platform role where AI coding agents write most of the code and
+review/testing/deployment become the bottleneck
+(`deployment_guardrails/agent_guardrails.py`, 17 tests; 197 total):
+
+- **Merge guardrails for agent changes** — `evaluate_change` checks
+  diff-size budget, protected paths (Terraform/infra/auth/child-data/
+  CI workflows need a named human approver), tests shipping with
+  source changes, secret-shaped strings in the diff, green CI, and
+  no agent self-approval; every failure is listed at once.
+- **Sandbox pool** — short-lived isolated sessions so engineers and
+  agents run many worktrees in parallel, with per-owner quota, TTL
+  expiry and deterministic reaping.
+- **Consent gate** — deny-by-default access to child session data:
+  allowed only when a parent consent record covers the purpose,
+  revocation blocks later access, and every decision is audited.

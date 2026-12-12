@@ -128,3 +128,11 @@ vs $5m ADV; 60-day backtest 34 trades, total 5.96%, Sharpe 3.85, max
 drawdown 1.56%, hit rate 63.9%, final equity $1,059,618.61 on $1m start;
 stressed costs 1x 5.96%, 2x 4.35%, 4x 1.21%. 83 pytest tests pass
 (67 earlier + 16 new).
+
+Extended Dec 12, 2026 for Nasdaq ETF Solutions Data Engineer
+(R0027520, Philadelphia, posted Dec 7, 2026): `holdings_pipeline.py`
+adds an ETF holdings data pipeline — ingest validation (malformed /
+missing-key / out-of-range rejection), last-wins deduplication per
+fund/ticker/date, per-fund weight-sum completeness checks, and
+top-holdings extraction for quantitative research. 5 new tests;
+88 tests pass in the full suite. Synthetic data only.

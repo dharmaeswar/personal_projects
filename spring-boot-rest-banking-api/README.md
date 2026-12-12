@@ -563,3 +563,25 @@ and Generative AI. The `legal/` module implements that shape locally:
 Covered by `LegalContractServiceTest` (12 tests) and
 `LegalContractControllerTest` (6 tests, MockMvc). Synthetic demo code only;
 no Visa affiliation and no real legal data or system is used.
+
+## Enterprise service-request guard (Morgan Stanley JR037440, Dec 12, 2026)
+
+Added for the Morgan Stanley Associate, Software Engineer role (JR037440,
+Alpharetta GA), whose JD names Java, Java EE, Spring Boot, SOAP/REST
+WebServices, and Kerberos / OAuth2 / SiteMinder / SPNEGO security. The
+`enterprise/` package models the request-shape checks such a service runs
+before business logic: `POST /api/enterprise/access-check` requires an
+`X-Principal` header in Kerberos-style `user@REALM` form, an OAuth2-style
+`Authorization: Bearer` token carrying an expiry and scopes, and an
+`X-Correlation-Id` UUID. Missing/malformed/expired credentials return 401; a
+valid token without the required scope returns 403. Every decision is
+appended to an audit log (`GET /api/enterprise/access-events`) keyed by
+correlation id, and the token itself is never stored.
+
+Honest scope: this is not a Kerberos, SPNEGO, SiteMinder or OAuth2
+implementation — no ticket validation, no token signature check, no identity
+provider, no SOAP endpoint, no Angular front end, no DB2/Hibernate
+persistence (storage stays in-memory). The demo token format is
+`Bearer demo.<expiryEpochSeconds>.<scope,scope>` so expiry and scope logic
+are unit-testable without secrets. All data is synthetic; there is no Morgan
+Stanley affiliation.

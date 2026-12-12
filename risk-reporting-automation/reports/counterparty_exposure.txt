@@ -1,0 +1,56 @@
+Daily Counterparty Credit Exposure Report (synthetic)
+Trades received: 242  Validation issues: 4  Clean trades: 240
+Total exposure (net MTM less margin, floored): $65,963,474
+Exposure by credit_group:
+  Group-06: $15,988,426
+  Group-04: $10,702,289
+  Group-07: $10,099,487
+  Group-02: $9,493,109
+  Group-03: $6,799,605
+  Group-01: $5,040,659
+  Group-05: $3,569,296
+  Group-08: $117,148
+Exposure by sector:
+  Corporate: $13,822,968
+  Sovereign: $13,160,581
+  Bank: $11,255,989
+  Hedge Fund: $9,317,424
+  Broker-Dealer: $8,791,278
+  Insurance: $5,461,781
+Exposure by product:
+  Equity Derivative: $16,789,846
+  Interest Rate Swap: $12,412,542
+  Bond Forward: $11,781,158
+  FX Forward: $8,288,047
+  Repo: $6,856,188
+  Credit Default Swap: $5,682,240
+Internal ratings:
+  CP-01 (Bank): 6-Substandard
+  CP-02 (Broker-Dealer): 5-Weak
+  CP-03 (Insurance): 6-Substandard
+  CP-04 (Hedge Fund): 6-Substandard
+  CP-05 (Corporate): 1-Strong
+  CP-06 (Sovereign): 4-Watch
+  CP-07 (Bank): 3-Adequate
+  CP-08 (Broker-Dealer): 4-Watch
+  CP-09 (Insurance): 3-Adequate
+  CP-10 (Hedge Fund): 6-Substandard
+  CP-11 (Corporate): 4-Watch
+  CP-12 (Sovereign): 3-Adequate
+  CP-13 (Bank): 3-Adequate
+  CP-14 (Broker-Dealer): 5-Weak
+  CP-15 (Insurance): 4-Watch
+  CP-16 (Hedge Fund): 6-Substandard
+  CP-17 (Corporate): 4-Watch
+  CP-18 (Sovereign): 3-Adequate
+  CP-19 (Bank): 5-Weak
+  CP-20 (Broker-Dealer): 6-Substandard
+  CP-21 (Insurance): 5-Weak
+  CP-22 (Hedge Fund): 5-Weak
+  CP-23 (Corporate): 2-Good
+  CP-24 (Sovereign): 4-Watch
+Validation issues:
+  T0001: duplicate trade_id
+  T9999: unknown counterparty
+  T9999: missing credit group
+  T9999: non-positive notional

@@ -271,3 +271,19 @@ tests/           72 pytest tests (49 existing + 16 CRR + 7 regulatory)
   and illustrative; they are not regulatory calculations or real book data.
   It does not use Alteryx, UiPath, or Tableau, and it claims no
   people-leadership experience.
+
+## Counterparty credit-risk exposure (added Dec 2026)
+
+`risk_reporting/counterparty.py` maps synthetic transactions from multiple
+front-office-style source systems to credit groups, counterparties, products
+and sectors; aggregates net exposure (MTM less margin posted, floored at
+zero) by each dimension; runs data-validation checks (duplicate trade IDs,
+unknown counterparties, missing credit groups, non-positive notionals) with
+planted defects; assigns internal risk ratings (1-Strong to 6-Substandard)
+from leverage, liquidity and external rating; and renders a daily exposure
+report plus Excel-ready CSV via `run_counterparty_report.py`.
+
+```bash
+python run_counterparty_report.py   # writes reports/counterparty_exposure.txt/.csv
+python -m pytest tests/test_counterparty.py -q
+```

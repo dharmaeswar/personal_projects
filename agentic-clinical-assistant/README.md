@@ -15,7 +15,7 @@ Senior Software Development Engineer – Microservices application
 (R1022682, AI & Automation / Prior Auth Ops): deterministic, policy-cited
 approve / deny / pend-for-review decisions over seeded coverage policies,
 with a human review queue, domain events and an audit trail, exposed as
-`POST /prior-auth/decide` and `GET /prior-auth/queue`. It answers
+`POST /prior-auth/decide` and `GET /prior-auth/queue`. A multi-omics ETL module (`clinical_agent/multiomics_pipeline.py`) was added Dec 12, 2026 for an AbbVie Associate Data Scientist II (Bioinformatics, R00155093) application: genomics/transcriptomics/proteomics ingest into one schema with QC quarantine, lineage/metadata records and a dashboard-ready summary. It answers
 care-team questions by retrieving guidance from a knowledge base, calling
 tools over patient context, drafting summaries, and escalating urgent cases —
 with a clinician in the loop for anything that leaves the system.
@@ -167,3 +167,29 @@ python -m pytest tests/ -q
 - `clinical_agent/model_deploy.py` — database-to-deployment pipeline: SQL feature extract, scikit-learn models (regression, Random Forest, SVM, Naive Bayes), time-series forecast, deployment gate, model card, Tableau/Fabric monitoring spec
 - `run_model_deploy.py` — demo CLI for the deployment pipeline
 - `tests/` — pytest suite
+
+
+## Multi-omics ETL pipeline (AbbVie Bioinformatics, R00155093, Dec 12, 2026)
+
+The posting asks for Python bioinformatics/multi-omics platform work:
+database schemas and ETLs that make multi-omics data available to R&D
+scientists, reproducible workflows, data quality/lineage/metadata, and
+visualization apps (Streamlit/R Shiny). `clinical_agent/multiomics_pipeline.py`
+is that shape over seeded synthetic data:
+
+- **Ingest + schema** — genomics, transcriptomics and proteomics tables
+  (12 synthetic samples x 6 features each, 216 rows) standardized to one
+  long-format schema: sample_id, modality, feature, value, unit.
+- **Data quality** — four named rules (unknown modality, missing key,
+  bad value, duplicate key); failing rows are quarantined with the rule
+  that caught them, never silently dropped or loaded.
+- **Lineage & metadata** — every run emits a deterministic record
+  (source, row/sample counts, modalities, schema, SHA-256 of the valid
+  batch) so a result can be reproduced and audited.
+- **Visualization-ready summary** — per-modality/feature means (18 rows)
+  as plain dicts a Streamlit or R Shiny app renders directly; no app
+  framework is bundled in this demo.
+- **Honest limits:** all values are synthetic and seeded; this is a
+  demo-scale ETL design, not a production bioinformatics platform and
+  not bioinformatics employment experience. Tests:
+  `tests/test_multiomics_pipeline.py` (7 tests).

@@ -541,3 +541,12 @@ surfacing predictive lifecycle insights from telemetry streams.
   parsing, health scoring, lifecycle/upgrade actions, fleet summary,
   and live HTTP round trips. Full suite: 162 tests passing
   (Dec 10, 2026).
+
+## Network device inventory (Dec 12, 2026, Cisco SWE I 2023935)
+
+`payments_api/network_devices.py`: register network devices
+(router/switch/access point/firewall) with validated management IPs
+(duplicates rejected), record heartbeat health samples
+(online/degraded/offline + CPU percent), and summarize fleet health
+by status and site with an online rate. Thread-safe in-memory store.
+13 new tests in `tests/test_network_devices.py`; full suite 175 passing.

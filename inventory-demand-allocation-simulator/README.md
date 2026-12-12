@@ -1,5 +1,17 @@
 # Inventory–Demand Allocation Simulator
 
+Updated Dec 12, 2026 for the Target — Sr Applied Data Scientist, Enterprise
+Forecasting Engine role (Req R0000481491, Brooklyn Park MN hybrid/flex):
+an enterprise forecasting layer was added
+(`inventory_ds/enterprise_forecasting.py`, `run_enterprise_forecasting.py`) —
+daily retail SKU demand with weekly/yearly seasonality, promotions, pricing
+and holidays as demand drivers; leakage-safe lag/rolling features;
+seasonal-naive, ridge and gradient-boosting models plus Croston/SBA for
+intermittent SKUs (82.7% zero-demand days in the seeded demo); rolling-origin
+backtests scoring WAPE, bias and MAE (gradient boosting WAPE 0.198 vs
+seasonal-naive 0.395 on 9,600 SKU-days); and a multi-level aggregation
+coherence check (category = sum of SKUs). Earlier modules are unchanged.
+
 Originally built for a logistics-algorithms data-science role; updated Nov 25, 2026
 for the Johnson & Johnson — Sr Scientist, Data Science role (Req R-111095), whose
 Innovative Medicine Supply Chain DS/AI team works on operations research, machine

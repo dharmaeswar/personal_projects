@@ -112,3 +112,10 @@ investment-grade corporates, 4 agency MBS, 4 municipals):
   strategic weights cap cash at 60%, equities ~11%, govt bonds ~16–20%,
   credit ~9–14%; drift vs first rebalance inside the 5% tolerance.
   Synthetic seeded data only — not a real allocation recommendation.
+
+## Portfolio data reconciliation
+`fi_risk/reconciliation.py` reconciles internal vs external portfolio positions:
+missing-security, quantity, price and stale-price breaks, completeness reporting
+against expected security lists, and asset-class market-value/weight summaries
+for recurring portfolio reporting. 7 tests in `tests/test_reconciliation.py`;
+65 tests pass in the full suite.

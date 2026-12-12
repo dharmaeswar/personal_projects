@@ -971,3 +971,13 @@ stays flagged in the application package notes.
 
 Tests: **309 passed** (`python -m pytest -q`) — 293 earlier tests plus
 16 new tests in `tests/test_iceberg.py`.
+
+
+## Added Dec 12, 2026 — CPG retail lakehouse patterns (OLIPOP Data Engineer)
+
+Synthetic ERP/retail/3PL-style feeds modelled locally with pandas (no Azure,
+Databricks, Delta Lake, Unity Catalog or NetSuite runtime): CDC merge with
+insert/update/delete and latest-wins, SCD Type 2 store master, gold weekly
+sell-through by region/SKU reconciled to silver, quality checks (negative
+units, duplicate grain, null keys, reconciliation) and role-based table
+access grants. Run: `python -m pytest tests/test_retail_cpg.py -q` (6 tests).

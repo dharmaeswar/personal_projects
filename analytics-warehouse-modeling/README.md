@@ -1,5 +1,24 @@
 # Analytics Warehouse Modelling — Dimensional Model for Service Usage Data
 
+## Update Dec 12, 2026 — operations reporting layer
+
+Added `src/operations_reporting.py` for a cruise-operations Data
+Engineer role (ETL/ELT + BI reporting, SQL/Python/Snowflake):
+synthetic sailing extracts (ship, itinerary, capacity, guests,
+onboard revenue) are contract-validated, bad rows quarantined with
+reasons (over-capacity guests, negative revenue, bad dates, missing
+fields, duplicate extracts), clean rows load idempotently into
+`mart_sailing_operations` (one row per sailing, occupancy % and
+revenue-per-guest), and reporting queries aggregate occupancy and
+revenue by itinerary with source-to-mart reconciliation. Demo:
+120 clean sailings loaded, 5 quarantined, reconciliation PASS.
+`SNOWFLAKE_MERGE_SQL` is the production-shaped Snowflake MERGE for
+the same load, checked structurally by tests; the runnable pipeline
+uses SQLite as a Snowflake stand-in. All data is synthetic; no real
+cruise/guest/company data, and no BI-tool (e.g. MicroStrategy)
+connection is claimed. 6 new tests
+(`tests/test_operations_reporting.py`); 106 tests pass in total.
+
 ## Problem statement
 
 Usage data for cloud-style services arrives as raw JSON feeds (service

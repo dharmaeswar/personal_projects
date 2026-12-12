@@ -14,6 +14,10 @@ Updated Dec 11, 2026 for the Block Software Engineer, Bank Rails role
 (Greenhouse 5509033008, Seattle): a bank-rails origination ledger
 (`paymsg/bank_rails.py`) — the send-once, reconciled, accounted-for
 money movement behind ACH origination/receiving and account linking.
+Updated Dec 12, 2026 for the Visa Sr. SW Engineer (Full Stack) role
+(REF089040W, Austin TX): a developer-platform control layer
+(`paymsg/devplatform.py`) — the secure API and agentic-AI guardrails
+shape behind exposing payment validation to developer clients.
 
 All data is synthetic. This is a generic validator for the *shape* of
 payment messages. It is **not** a SWIFT network client, claims no SWIFT
@@ -66,7 +70,7 @@ IBM MQ are gaps in the author's record and are not claimed here.
 ## How to run
 
 ```bash
-python3 -m pytest -q        # 52 tests
+python3 -m pytest -q        # 64 tests
 python3 run_demo.py         # validate the samples and print the report
 ```
 
@@ -97,3 +101,11 @@ only the standard library.
 - `tests/test_rails.py` — 18 tests
 - `paymsg/bank_rails.py` — idempotent origination ledger, batch control totals, ack reconciliation, account-link verification
 - `tests/test_bank_rails.py` — 14 tests
+- `paymsg/devplatform.py` — developer-platform controls: API keys stored
+  only as SHA-256 digests with scopes, expiry and revocation; per-key
+  sliding-window rate limiting; an agent tool-call guard (allowlist,
+  required scopes, payload caps, prompt-injection and secret-shape
+  blocks); a gateway composing auth -> rate limit -> guard -> handler
+  with an audit entry per decision; and a labelled-case evaluation
+  harness reporting guard pass/fail counts
+- `tests/test_devplatform.py` — 12 tests

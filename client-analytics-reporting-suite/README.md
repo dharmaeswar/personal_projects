@@ -285,3 +285,29 @@ synthetic; no real client, issuer or Visa data is used.
 ```bash
 python -m pytest tests/test_payments_consulting.py -q  # 8 tests; full suite 85 passed
 ```
+
+## Strategy & analytics module (added Dec 12, 2026)
+
+`client_analytics/strategy_analytics.py`, added for a Cigna Group
+Strategy & Analytics Advisor, C&CE - Evernorth role (req 26015004):
+customer-experience / service-operations strategy analytics over 48
+seeded synthetic segment-months (digital self-service, phone support,
+provider services, pharmacy support; 12 months). Incoming rows are
+validated (bad rows queued as exceptions, never dropped silently);
+each segment is summarised by interaction share, H2-vs-H1 growth,
+first-contact resolution, satisfaction and total service cost
+(digital grows fastest, +20.3% H2 vs H1, at 47.2% of interactions;
+phone support has the lowest first-contact rate, 68.9%, and the
+largest cost); a segment's cost change is disaggregated into volume
+and unit-cost log drivers summing exactly to the total; a
+digital-shift business case reports NPV and payback under
+downside/base/upside savings scenarios (base NPV $2,193,804, payback
+1.4 years on the seeded inputs); Python totals are reconciled in
+SQLite SQL (max gap $0.00); and findings are emitted as a ranked
+plain-language storyline. All data is synthetic; no real member,
+client, health-plan or Cigna/Evernorth data is used.
+
+```bash
+python -m client_analytics.strategy_analytics
+python -m pytest tests/test_strategy_analytics.py -q  # 10 tests; full suite 95 passed
+```

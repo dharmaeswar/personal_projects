@@ -1,5 +1,23 @@
 # Analytics Warehouse Modelling — Dimensional Model for Service Usage Data
 
+## Update Dec 13, 2026 — cloud-spend + bookings forecasting
+
+Added `src/cloud_spend_forecast.py` for an Analytics Engineer role
+(first analytics hire; forecast R&D infrastructure / GCP cloud spend,
+analyse where spend goes, inform cloud-commitment purchases, and
+build finance foundations tracking bookings, revenue and billings):
+spend and bookings rows are contract-validated with bad rows
+quarantined with reasons, monthly spend totals feed a least-squares
+trend forecast with a ±1.96σ residual band plus compound-growth
+scenarios, spend-by-service shares show where money goes,
+`commitment_analysis` prices commitment coverage, waste, on-demand
+overflow and discount savings, and `bookings_metrics` reconciles
+bookings vs billings vs recognised revenue (deferred revenue,
+collection ratio, monthly table). Money is integer cents so totals
+tie exactly. All data is synthetic; no GCP/cloud API calls and no
+production use are claimed. 11 new tests
+(`tests/test_cloud_spend_forecast.py`); 117 tests pass in total.
+
 ## Update Dec 12, 2026 — operations reporting layer
 
 Added `src/operations_reporting.py` for a cruise-operations Data

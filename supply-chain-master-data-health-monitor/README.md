@@ -85,3 +85,13 @@ run_health.py    CLI entry point
 tests/
   test_master_data.py   30 tests: rules, KPIs, root cause, reports
 ```
+
+## Update Dec 12, 2026 — costing master-data checks
+
+Added `master_data/costing.py` for a Data Analyst II master-data/costing
+role: synthetic product cost records are validated for duplicate SKUs,
+missing/non-positive costs, negative margin (cost above list price),
+stale costing (older than 180 days), and currency mismatch; exceptions
+carry a recommended fix and group into a steward escalation queue, with
+a spreadsheet-style average-margin summary over clean records.
+7 new tests (`tests/test_costing.py`); 37 tests pass in total.

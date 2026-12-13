@@ -102,3 +102,23 @@ pip install -r requirements.txt
 python -m pytest tests/ -q   # 22 passed
 python run_demo.py            # base case, scenarios, sensitivity, workbook
 ```
+
+## ABS research analytics (`sf_cashflow/abs_research.py`, added Dec 13, 2026)
+
+Added for Bank of America — Analyst/Associate, ABS Research Associate
+(Job ID 26044974, Securitized Products Research). A synthetic remittance
+snapshot across auto, credit card, consumer loan, student loan, equipment
+and esoteric ABS with: annualized net loss (CDR x severity), excess spread,
+30+/60+/90+ delinquency pipeline and late-stage share, credit-enhancement
+coverage and breakeven CDR multiple, secondary-spread relative value
+(spread bp per 1% net loss, cheap/fair/rich vs cross-sector median),
+sector macro stress (CDR multipliers + severity add-ons, surveillance flag
+below 1.5x stressed CE coverage), and a publication-style summary (spread
+movers, relative-value ranking, stress flags, new issuance). Sample output:
+esoteric widest mover (+14bp to 210bp), equipment cheapest on spread per
+unit loss, macro-stress flags on credit card / consumer loan / student
+loan, $17.1bn trailing-month synthetic issuance. Flags are research
+screens, not rating actions. All data synthetic.
+
+**Tests:** 34 passed, 0 failed (`python -m pytest tests/ -q`) — the 22
+above plus 12 ABS-research tests.

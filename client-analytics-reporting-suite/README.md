@@ -311,3 +311,11 @@ client, health-plan or Cigna/Evernorth data is used.
 python -m client_analytics.strategy_analytics
 python -m pytest tests/test_strategy_analytics.py -q  # 10 tests; full suite 95 passed
 ```
+
+## Update Dec 12, 2026 — City National Bank of Florida Financial Analyst (2026-6547)
+Added `client_analytics/fpa.py`: synthetic monthly bank financials by line of
+business, budget-vs-actual variance report with adverse follow-up flags,
+line profitability/margin/revenue-concentration, least-squares profit
+forecast for budgeting support, efficiency/net-margin ratios, and
+Excel-ready CSV export. 8 new tests in `tests/test_fpa.py` (103 suite total).
+All data synthetic; no real bank figures.

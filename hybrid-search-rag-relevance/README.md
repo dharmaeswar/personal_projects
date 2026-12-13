@@ -175,3 +175,20 @@ system is used or claimed):
   routed in both runs. Run `python3 -m hybrid_search.eda_routing`.
 
 11 new tests in `tests/test_eda_routing.py`; 73 tests pass in total.
+
+## Finastra Associate AI Engineer update (Dec 12, 2026)
+
+Updated for the **Finastra — Associate AI Engineer (REQ1226_0038595, Atlanta)**
+role building LLM chatbots, RAG, and text-to-SQL tools for financial
+services, with junior product responsibilities. New module
+`hybrid_search/text_to_sql.py` maps natural-language banking questions to
+parameterized, read-only SELECTs over an allowlisted synthetic schema
+(accounts/transactions/loans), validates generated SQL (single SELECT, no
+DML/DDL, allowlisted tables, mandatory LIMIT) before running it on in-memory
+SQLite, refuses unsupported questions instead of guessing, scores prompt
+variants on a seeded question set, and aggregates usage/feedback events
+into answer-rate and helpful-rate product metrics. Deterministic intent
+templates stand in for the LLM. **No LLM, Azure OpenAI, AWS Bedrock,
+LangChain/LangGraph, or vector database (Pinecone/ChromaDB/FAISS) is called,
+and no production conversational-AI experience is claimed.** 10 new tests
+in `tests/test_text_to_sql.py`; 83 passed in total.

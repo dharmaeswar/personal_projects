@@ -290,3 +290,15 @@ python3 -m pytest -q           # test suite
   validation AUC 0.756, AUC gap -0.008, 500 served requests with
   0 errors, no drift alert. 16 tests in `tests/test_ad_ml_pipeline.py`;
   full suite 187 passing.
+
+- **Platform product analytics** (`ml_platform/product_analytics.py`,
+  `run_product_analytics_demo.py`) — added Dec 12, 2026 for the Visa
+  Product Analyst, AI/ML Platform role (REF091151W): seeded synthetic
+  practitioner-workflow telemetry across seven lifecycle stages (data
+  access to monitoring). Ranks workflow friction by median stage minutes
+  and repeat-failure rate, baselines time-to-first-run / promotion lead
+  time / deployment success / support load before a release and measures
+  after (demo: first run 320.6 -> 270.9 median minutes, 15.5% faster),
+  gates release readiness on access, reproducibility, governance, evals
+  and documented limitations, and scores backlog priorities by friction
+  saved per unit effort. All data synthetic.

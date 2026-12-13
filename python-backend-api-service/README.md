@@ -550,3 +550,14 @@ surfacing predictive lifecycle insights from telemetry streams.
 (online/degraded/offline + CPU percent), and summarize fleet health
 by status and site with an online rate. Thread-safe in-memory store.
 13 new tests in `tests/test_network_devices.py`; full suite 175 passing.
+
+## Core-banking conversion / install planning (Jack Henry Install Programmer Analyst 17694, Dec 12, 2026)
+
+`payments_api/core_conversion.py` (synthetic; no vendor core system claimed):
+validates source-to-target customer/account field mapping (product codes
+CHECKING->DDA, SAVINGS->SAV, CD->COD, LOAN->LN), reconciles source vs
+target balance totals, names every break (duplicate, unmapped product,
+missing/extra account, customer/product/balance mismatch), and gates
+cutover on an install checklist (mapping sign-off, mock conversion,
+balance reconciliation, interface testing, rollback plan). Open breaks
+block cutover. 6 tests in `tests/test_core_conversion.py`, all passing.

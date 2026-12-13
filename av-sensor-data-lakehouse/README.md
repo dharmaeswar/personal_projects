@@ -96,3 +96,17 @@ tags, and greedy set-cover selection of a compact eval set. Tests in
 `tests/test_semantics.py`. Honest scope: synthetic descriptors only; no
 perception model, computer vision, C++, onboard system, or real driving
 data is claimed.
+
+## Edge capture extension (GM — Software Engineer, AV Data Collection)
+
+Added Dec 12, 2026 for the GM application (JR-202625246, Sunnyvale CA).
+`lakehouse/edge_capture.py` models the vehicle-side collection decisions:
+trigger-based scenario selection (keep frames around hard-brake /
+near-miss / disengagement events, drop routine driving), privacy-zone
+redaction, size-bounded packages sealed with SHA-256 manifest checksums,
+and a bandwidth-budgeted offload queue with retry and loss accounting.
+8 new tests in `tests/test_edge_capture.py` (44 total pass).
+
+**Honest scope:** plain Python model of collection logic on synthetic
+frames. No embedded Linux, QNX, RTOS, IPC, or vehicle-bus code, and no
+real driving data — embedded/QNX experience is a gap, not claimed here.

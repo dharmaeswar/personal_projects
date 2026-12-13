@@ -128,3 +128,21 @@ and no production Windows administration depth is claimed:
   by hour, and plain-text handover notes listing open triage items.
 
 Covered by `tests/test_mixed_fleet.py` (12 tests; 100 in the full suite).
+
+## HPC batch queue (`rhel_ops/hpc_queue.py`)
+
+Added Dec 12, 2026 for the NXP Entry Level HPC/Linux DevOps Engineer
+application (Austin TX). Models HPC queueing decisions over synthetic
+data only — no real Slurm/LSF scheduler, cluster, or job is contacted,
+and no production HPC scheduler administration is claimed:
+
+- **Fair-share ordering** — pending jobs ranked by priority plus aging,
+  minus each user's recent usage share.
+- **Resource fit + backfill** — jobs start only where free CPUs/memory
+  fit; smaller jobs backfill when a higher-ranked job cannot be placed.
+- **Guardrails** — walltime limits, oversized-job and duplicate
+  rejection, node draining for maintenance.
+- **Queue health** — utilization, pending/running/rejected counts and
+  longest wait for operator reporting.
+
+Covered by `tests/test_hpc_queue.py` (11 tests; 111 in the full suite).

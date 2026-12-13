@@ -258,3 +258,30 @@ python -m pytest tests/test_servicing_ai.py -q # 4 tests
 ```
 
 Full suite after this update: 66 tests passing.
+
+## Added for Farmers Senior Associate Decision Scientist (Dec 12, 2026)
+
+Direct & Strategic Partnerships decision science
+(`customer_success/decision_science.py`), all synthetic and seeded; no real
+Farmers data:
+
+- 96 partner-months (4 channels x 24 months) with funnel, premium, spend,
+  digital-share and prior-claims fields; quality checks confirm complete,
+  valid lead -> quote -> bind funnels.
+- EDA and multivariate driver model: OLS bind-rate model with quote rate,
+  digital share, prior-claims rate and spend per lead (R-squared 0.877,
+  MAE 0.015), plus correlation analysis.
+- Partner segmentation by premium per lead and cost per bind: Agent Assist
+  leads at $342.30 premium/lead; Strategic B is flagged Fix at $138.97.
+- Seasonal time-series bind forecast (next 3 months: 2,156 / 2,225 / 2,243)
+  with 6-month holdout MAE reported, and bind-rate drift monitoring
+  (recent vs baseline drift +0.46 points, no alert).
+- Plain-language recommendation naming where to grow and where to fix
+  quote-to-bind quality before adding spend.
+
+```bash
+python -m customer_success.decision_science       # full readout as JSON
+python -m pytest tests/test_decision_science.py -q # 8 tests
+```
+
+Full suite after this update: 74 tests passing.

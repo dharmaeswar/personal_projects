@@ -128,3 +128,15 @@ target loss ratio, Excel-ready CSV export, and a generated VBA
 refresh macro for the pricing sheet. 8 new tests in
 `tests/test_actuarial_toolkit.py` (standard library only). Synthetic
 data; no actuarial exam or credential claim.
+
+## Strategy & operations scenario model (`insurance_loss_cost/strategy_ops.py`)
+
+Added for strategy/operations rotational work: frame a pricing, growth
+or operations question, build the model from scratch, and rank the
+recommendations. `evaluate` turns quotes, bind rate, premium, loss and
+expense ratios and acquisition cost into policies, earned premium,
+combined ratio and underwriting profit; `rank` orders scenarios against
+a baseline and refuses to recommend any with combined ratio at or above
+1.0; `sensitivity` runs one-way sensitivities; `funnel_bottleneck`
+names the weakest funnel step. Run `python run_strategy_ops.py`.
+Synthetic inputs only; 7 tests in `tests/test_strategy_ops.py`.

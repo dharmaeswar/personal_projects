@@ -150,12 +150,38 @@ names that it lacked.
   all passing; `python scripts/ci_gate.py` reports CI GATE: PASS (3/3
   gates).
 
+## Added for the Experian Software Engineer II role (Dec 13, 2026)
+
+Experian is a consumer-data and technology company; this project
+already resolved fragmented identifiers into identities with validated
+ingest. The addition is the consumer-facing half such a platform
+needs: what happens when a consumer says a record about them is wrong.
+
+- **Consumer dispute workflow** (`identity_service/consumer_disputes.py`)
+  — open a dispute against a specific field (account, balance, status,
+  address, name, inquiry) with a fixed reason-code list (`not_mine`,
+  `wrong_balance`, `wrong_status`, `duplicate_record`,
+  `outdated_information`, `identity_mismatch`); unknown fields or
+  reason codes fail loudly with the exact reason. Submission is
+  idempotent on a caller-supplied key, so a retried request never opens
+  a second dispute. Status moves through a small state machine
+  (open -> investigating -> resolved / rejected) with illegal moves
+  rejected, every transition appends an audit event, consumer
+  references are masked in all output, and a 30-day investigation
+  window drives overdue flags plus a by-status / by-reason summary
+  report. Honest scope: a synthetic, standard-library Python model of
+  a dispute component — no real consumer or bureau data, no Experian
+  affiliation, and the window is a modelling choice, not legal advice.
+- Tests: 8 new pytest tests (due date + masking, idempotent retry,
+  loud validation, full lifecycle, illegal transitions, overdue rules,
+  summary counts, unknown dispute). Full suite: 69 tests, all passing.
+
 ## Run it
 
 ```bash
 python run_demo.py            # synthetic cross-device scenario
 python -m identity_service.api  # API on http://127.0.0.1:8080
-pytest                        # full test suite (61 tests, all passing)
+pytest                        # full test suite (69 tests, all passing)
 cd frontend && npm install && npm test   # 4 frontend tests, all passing
 npm run dev                   # Vite dev server on :5173, proxies API to :8080
 npm run build                 # production build into frontend/dist/

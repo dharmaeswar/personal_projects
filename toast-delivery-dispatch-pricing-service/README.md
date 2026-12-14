@@ -22,6 +22,17 @@ Scientist** application (Greenhouse 8430275, Sunnyvale, CA) — the same
 dispatching problem, solved for a whole batch of orders at once instead of
 one order at a time.
 
+**Updated Dec 13, 2026** with a pre-production order-bundling simulation
+(`delivery/bundling_sim.py`) as the role project for the **Shipt — Data
+Scientist-1 (R4371, San Francisco hybrid)** application: seeded Monte Carlo
+over synthetic historical order distributions comparing bundling policies
+(hold time, max bundle size) on Cost Per Package (CPP), Deliveries Per Hour
+(DPH), door-to-door time and SLA breach rate, with an SLA ceiling that can
+veto the cheapest policy. 30 replications: no-bundle CPP $11.52 / DPH 2.79
+vs hold-15min/bundle-4 CPP $5.64 / DPH 4.58 at 1.2% SLA breach (60-min SLA);
+hold-10/bundle-3 CPP $6.47, DPH 4.16, 0.6% breach. Synthetic only — no real
+Shipt data, H3/geospatial, OR solver, RL or causal method is claimed.
+
 **All data is synthetic and seeded.** No real restaurant, driver, guest, or
 payment data is used, and nothing here is a claim about any real Toast
 system or a production service.
@@ -45,6 +56,7 @@ refunds, where correctness is not negotiable.
 | `delivery/tracking.py` | **Real-time backbone** — strict status state machine (CREATED → QUOTED → ASSIGNED → PICKED_UP → EN_ROUTE → DELIVERED, CANCELLED only before pickup); every change publishes an event to an in-memory broker modelling enterprise messaging |
 | `delivery/refunds.py` | **Money movement** — cancel before pickup refunds fee + food in full; after pickup refunds half the fee + full food; delivered orders refund only a named item issue; idempotency keys so a retried refund never pays twice |
 | `delivery/service.py` | **Orchestration + persistence split** — orders live in a relational-style record (PostgreSQL model: exact money in integer cents); history lives in the ordered event log (DynamoDB model) |
+| `delivery/bundling_sim.py` | **Bundling simulation** — seeded Monte Carlo of hold-time / max-bundle policies on synthetic order arrivals; CPP, DPH, door time, SLA breach; policy ranking with an SLA-ceiling veto |
 | `delivery/server.py` | **REST API** — create order, quote, assign driver, advance status, refund, fetch order + event log; JSON errors (400 bad input, 404 unknown order, 409 no driver) |
 
 ## How to run
@@ -52,7 +64,7 @@ refunds, where correctness is not negotiable.
 ```bash
 python3 run_demo.py
 python3 -m delivery.server        # API on http://127.0.0.1:8080
-python3 -m pytest -q              # 37 tests
+python3 -m pytest -q              # 61 tests
 ```
 
 ## Demo run (seeded, reproducible)
@@ -71,7 +83,7 @@ python3 -m pytest -q              # 37 tests
 
 ## Tests
 
-`python3 -m pytest -q` — **51 tests pass**: pricing (6, incl. surge tiers
+`python3 -m pytest -q` — **61 tests pass**: pricing (6, incl. surge tiers
 and the $35 free-delivery boundary), dispatch (6, incl. load beating
 distance and offline/full-driver exclusion), service flow + refunds (9,
 incl. half-fee after pickup and idempotent refunds), live HTTP API (3),
@@ -79,7 +91,9 @@ batch assignment (13, incl. Hungarian vs brute force, rectangular and
 forbidden-pair cases, negative costs, simulated annealing reaching the
 optimum, determinism for a seed, and auto solver selection), real-time
 matching (14, incl. latency-budget truncation, ML-score and idle-time
-effects, batch load updates, bottleneck zones, and policy comparison).
+effects, batch load updates, bottleneck zones, and policy comparison),
+bundling simulation (10, incl. seeded reproducibility, CPP/DPH trade-off,
+hold-time monotonicity, Monte Carlo percentiles, and the SLA veto).
 
 ## Honest limits
 

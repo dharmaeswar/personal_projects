@@ -191,3 +191,7 @@
 #   Spark job would use, and the PySpark equivalents are named in the
 #   module docstrings.
 # - Demonstrated on tens of synthetic rows, not at production scale.
+
+## Seller payout risk (Dec 14, 2026 — Walmart Marketplace Payments style)
+- `marketintel/seller_payout_risk.py` scores 600 synthetic sellers from tenure, refunds, disputes, payout size, and account changes; release/review decisions, AUC, calibration bins, payout at risk.
+- `run_seller_payout_demo.py` prints the report. `tests/test_seller_payout_risk.py` has 7 tests.

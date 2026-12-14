@@ -81,3 +81,11 @@ python -m pytest tests/ -q                  # 23 tests
 ```
 
 Standard library only. No network, no real data.
+
+**Update Dec 14, 2026 — Biogen Data Analyst, Decision Intelligence
+(744000045179669):** added `investment_analysis/clinical_portfolio.py` —
+staged clinical-program Monte Carlo eNPV (phase costs, success
+probabilities, launch timing, peak sales), scenario percentiles, and a
+budget-constrained portfolio optimizer ranking programs by eNPV per
+remaining cost. Synthetic seeded data only; no Biogen data or affiliation.
+46 tests pass.

@@ -138,3 +138,16 @@ data only — no web framework (no Angular/React/Node/C# claim), keyword
 retrieval not a vector database, trace records are local dicts (not
 LangFuse/MLflow), and no LLM or cloud account is called. Covered by
 11 new tests in `tests/test_applied_ai_product.py`.
+
+## Restaurant AI pilot update (Dec 14, 2026 — Little Caesars Applied AI Engineer I, R9639)
+
+`enterprise_ai_deployment/restaurant_ai_pilot.py` models an entry-level
+applied-AI pilot end to end on synthetic store orders: row validation with
+quarantine reasons, per-store feature rows (mean units, prep time, delivery
+share), a transparent recent-trend demand forecast, a REST-style dispatch
+(`/health`, `/features`, `/forecast`), and a pilot release gate covering
+data quality, forecast error, latency, privacy findings, monitoring, and
+rollback readiness. Honest scope: local deterministic Python only — no real
+Little Caesars data or system, no Databricks/Azure/MLflow workspace, and no
+production model deployment is claimed. Covered by 10 tests in
+`tests/test_restaurant_ai_pilot.py`.

@@ -120,3 +120,21 @@ enrollment guidance, claim status explainer) for demos and tests:
 synthetic data only — no real insurer system, no member or claim data,
 no model calls, and no Unum or Colonial Life affiliation. Covered by
 8 new tests in `tests/test_product_delivery.py`.
+
+## Applied AI product update (Dec 14, 2026 — Deloitte Applied AI Engineer I, req 367407)
+
+`enterprise_ai_deployment/applied_ai_product.py` models the full-stack
+applied-AI product shape that role builds: an API route dispatcher
+(`GET /api/health`, `POST /api/questions`, `GET /api/cost`,
+`GET /api/traces`), a RAG-shaped answer path over the seeded document
+store that cites retrieved docs or refuses without evidence, a
+token/inference/cloud `CostLedger` with a hard budget gate (the team
+owns its inference, token and cloud cost), LangFuse/MLflow-shaped
+local trace/run records with mean groundedness, and an SSDLC release
+gate (unit tests, code review, security scan, eval suite, cost
+budget, observability traces, rollback plan) that names every blocker
+before shipping. Honest scope: local and deterministic, synthetic
+data only — no web framework (no Angular/React/Node/C# claim), keyword
+retrieval not a vector database, trace records are local dicts (not
+LangFuse/MLflow), and no LLM or cloud account is called. Covered by
+11 new tests in `tests/test_applied_ai_product.py`.

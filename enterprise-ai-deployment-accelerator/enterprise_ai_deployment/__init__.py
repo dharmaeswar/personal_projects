@@ -22,6 +22,8 @@ from .readiness import ReadinessGate, ReadinessReport, evaluate_readiness
 from .scoping import (PilotScope, build_prd, check_pilot_readiness,
                       define_mvp, quantify_value)
 from .playbook import generate_playbook
+from .applied_ai_product import (SSDLC_GATES, AppliedAIProduct,
+                                 CostLedger, TraceLog, seeded_product)
 from .product_delivery import (DEFINITION_OF_DONE, AIFeature,
                                missing_done_items, promote,
                                promotion_decision, seeded_benefits_backlog,

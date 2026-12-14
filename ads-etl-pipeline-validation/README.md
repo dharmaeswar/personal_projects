@@ -497,3 +497,14 @@ saga commit, reverse compensation and compensation failure. Full suite:
   compensate-on-failure logic, not a production schema registry,
   distributed idempotency store, rate-limiting service, or distributed
   transaction. There is no HTTP server and no Go, Scala, or Thrift.
+
+## Buyer-cloud audience segment warehouse (added Dec 14, 2026)
+
+`ads_etl/buyer_segments.py` models a buyer-side data platform job:
+synthetic ad events land raw, are deduplicated and validated into a
+modeled fact table (bad rows quarantined with reasons, late events kept
+and flagged), and roll up by audience segment with real SQL joins
+against a segment dimension. Segment spend reconciles to the fact
+table. Run `python3 run_buyer_segments.py`; 5 tests in
+`tests/test_buyer_segments.py` (243 tests pass across the full suite).
+SQLite stands in for the warehouse; no broker or cloud service is called.

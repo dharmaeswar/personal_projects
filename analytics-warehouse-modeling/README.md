@@ -1,5 +1,15 @@
 # Analytics Warehouse Modelling — Dimensional Model for Service Usage Data
 
+## Update Dec 14, 2026 — forecast accuracy + finance dashboard
+
+Extended `src/cloud_spend_forecast.py` for the Parallel Web Systems
+Analytics Engineer package: `forecast_accuracy` scores a past cloud-spend
+forecast against actuals (per-month variance, MAPE, signed bias;
+unscored months listed, never zero-filled) and `finance_dashboard`
+joins validated monthly cloud spend to bookings, billings and recognised
+revenue in one dashboard-ready table with spend as a share of revenue.
+4 new tests; 121 tests pass in total. Synthetic data only; no GCP calls.
+
 ## Update Dec 13, 2026 — cloud-spend + bookings forecasting
 
 Added `src/cloud_spend_forecast.py` for an Analytics Engineer role

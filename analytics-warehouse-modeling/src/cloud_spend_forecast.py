@@ -193,3 +193,66 @@ def forecast_report(spend_rows, booking_rows, horizon=3):
                         + [{"row": r, "reason": why}
                            for r, why in bookings_bad]),
     }
+
+
+def forecast_accuracy(forecast_by_month, actual_by_month):
+    """Score a past spend forecast against actuals (Dec 14, 2026).
+
+    Both inputs are {month: cents}. Only months present in both are
+    scored; months missing on either side are listed, never treated
+    as zero. Returns per-month variance plus MAPE and signed bias
+    (positive bias = forecast ran high), so a finance partner can
+    see whether the model systematically over- or under-shoots.
+    """
+    months = sorted(set(forecast_by_month) & set(actual_by_month))
+    if not months:
+        raise ValueError("no overlapping months to score")
+    rows = []
+    for m in months:
+        f, a = forecast_by_month[m], actual_by_month[m]
+        rows.append({"month": m, "forecast_cents": f, "actual_cents": a,
+                     "variance_cents": a - f,
+                     "variance_pct": round(100.0 * (a - f) / f, 2) if f else None})
+    scored = [r for r in rows if r["actual_cents"]]
+    mape = (round(100.0 * sum(abs(r["forecast_cents"] - r["actual_cents"])
+                              / r["actual_cents"] for r in scored)
+                  / len(scored), 2) if scored else None)
+    bias = (round(100.0 * sum(r["forecast_cents"] - r["actual_cents"]
+                              for r in scored)
+                  / sum(r["actual_cents"] for r in scored), 2)
+            if scored else None)
+    return {"monthly": rows, "mape_pct": mape, "bias_pct": bias,
+            "unscored_forecast_months": sorted(
+                set(forecast_by_month) - set(actual_by_month)),
+            "unscored_actual_months": sorted(
+                set(actual_by_month) - set(forecast_by_month))}
+
+
+def finance_dashboard(spend_rows, booking_rows):
+    """Dashboard-ready monthly table (Dec 14, 2026).
+
+    One row per month joining validated cloud spend to bookings,
+    billings and recognised revenue, with spend as a share of
+    revenue — the compute-investment view a finance partner reads.
+    Months present on only one side still appear, with the missing
+    side as 0 and spend_share_of_revenue_pct None when revenue is 0.
+    Quarantined rows are excluded and counted.
+    """
+    spend, spend_bad = validate_rows(spend_rows, SPEND_FIELDS)
+    bookings, bookings_bad = validate_rows(booking_rows, BOOKING_FIELDS)
+    spend_m = dict(monthly_totals(spend, "cost_cents"))
+    book_m = {r["month"]: r for r in bookings_metrics(bookings)["monthly"]}
+    out = []
+    for m in sorted(set(spend_m) | set(book_m)):
+        s = spend_m.get(m, 0)
+        b = book_m.get(m, {"bookings_cents": 0, "billings_cents": 0,
+                           "revenue_cents": 0})
+        out.append({"month": m, "spend_cents": s,
+                    "bookings_cents": b["bookings_cents"],
+                    "billings_cents": b["billings_cents"],
+                    "revenue_cents": b["revenue_cents"],
+                    "spend_share_of_revenue_pct": (
+                        round(100.0 * s / b["revenue_cents"], 2)
+                        if b["revenue_cents"] else None)})
+    return {"monthly": out,
+            "quarantined_count": len(spend_bad) + len(bookings_bad)}

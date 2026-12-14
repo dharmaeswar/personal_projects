@@ -120,3 +120,46 @@ def test_forecast_report_end_to_end_excludes_quarantined():
     assert report["bookings"]["revenue_cents"] == 1400_00
     assert len(report["quarantined"]) == 1
     assert "bad month" in report["quarantined"][0]["reason"]
+
+
+def test_forecast_accuracy_mape_bias_and_unscored():
+    from src.cloud_spend_forecast import forecast_accuracy
+    out = forecast_accuracy(
+        {"2026-10": 110_00, "2026-11": 190_00, "2026-12": 210_00},
+        {"2026-10": 100_00, "2026-11": 190_00, "2026-09": 150_00})
+    assert [r["month"] for r in out["monthly"]] == ["2026-10", "2026-11"]
+    assert out["monthly"][0]["variance_cents"] == -10_00
+    assert out["monthly"][0]["variance_pct"] == pytest.approx(-9.09)
+    assert out["mape_pct"] == pytest.approx(5.0)  # (10% + 0%) / 2
+    assert out["bias_pct"] == pytest.approx(100 * 10_00 / 290_00, abs=0.01)
+    assert out["unscored_forecast_months"] == ["2026-12"]
+    assert out["unscored_actual_months"] == ["2026-09"]
+
+
+def test_forecast_accuracy_needs_overlap():
+    from src.cloud_spend_forecast import forecast_accuracy
+    with pytest.raises(ValueError):
+        forecast_accuracy({"2026-12": 1}, {"2026-11": 1})
+
+
+def test_finance_dashboard_joins_spend_and_bookings():
+    from src.cloud_spend_forecast import finance_dashboard
+    out = finance_dashboard(SPEND, BOOKINGS)
+    rows = {r["month"]: r for r in out["monthly"]}
+    assert sorted(rows) == ["2026-09", "2026-10", "2026-11"]
+    assert rows["2026-09"]["spend_cents"] == 150_00
+    assert rows["2026-09"]["revenue_cents"] == 0
+    assert rows["2026-09"]["spend_share_of_revenue_pct"] is None
+    assert rows["2026-11"]["spend_cents"] == 190_00
+    assert rows["2026-11"]["bookings_cents"] == 800_00
+    assert rows["2026-11"]["spend_share_of_revenue_pct"] == pytest.approx(
+        100 * 190_00 / 800_00)
+    assert out["quarantined_count"] == 0
+
+
+def test_finance_dashboard_counts_quarantined():
+    from src.cloud_spend_forecast import finance_dashboard
+    bad = SPEND + [{"month": "bad", "service": "compute", "cost_cents": 5}]
+    out = finance_dashboard(bad, BOOKINGS)
+    assert out["quarantined_count"] == 1
+    assert sum(r["spend_cents"] for r in out["monthly"]) == 510_00

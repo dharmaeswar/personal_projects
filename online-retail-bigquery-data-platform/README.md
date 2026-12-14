@@ -226,3 +226,40 @@ forecasting / anomaly detection, CI/CD, REST). Added
   library only, mirrors the scikit-learn fit/predict pattern; no GCP,
   Vertex AI, TensorFlow or PyTorch run is claimed, and front-end
   (Node.js/React/D3) and Gensim are gaps, not claimed.
+
+## Also used for: Home Depot — Associate Data Scientist, Pro Intelligence, Req200350, Dec 14, 2026
+
+Updated Dec 14, 2026 for the Home Depot Associate Data Scientist –
+Pro Intelligence role (Req200350, Atlanta GA, remote/virtual; advanced
+SQL, Python, Tableau/BI dashboards, forecasting and predictive models
+for the Pro sales business). Added
+`retail_platform/pro_intelligence.py` +
+`tests/test_pro_intelligence.py` (12 new tests; full suite 59 passed):
+
+- **Pro sales data + validation** — seeded synthetic data for 240 Pro
+  customers, 24 sales reps and 3,198 valid orders over 12 months, with
+  3 planted defects (duplicate order id, negative amount, orphan
+  customer) quarantined with named reasons, never silently dropped.
+- **Advanced SQL KPIs** — SQLite stands in for BigQuery-style SQL
+  locally: monthly sales/orders/active customers/average ticket with
+  `LAG()` month-over-month growth, sales by customer segment, and a
+  ranked rep scorecard. Python and SQL sales totals reconcile exactly
+  ($8,746,121.92 synthetic).
+- **Tableau/BI dashboard spec** — a governed dashboard-ready spec
+  (calculated fields for Sales Growth %, Avg Ticket and Sales per
+  Customer; monthly trend, segment, rep scorecard and category-mix
+  sheets; month/segment/channel/category filters) plus CSV-ready KPI
+  rows. Honest limit: this does not drive Tableau or Tableau Server.
+- **Forecasting + classification** — OLS monthly-sales trend forecast
+  scored on a 3-month holdout (MAE 84,003 vs naive 91,392, beats
+  naive), and a from-scratch logistic-regression repeat-buyer
+  classifier using only months 1–9 features (no label leakage;
+  holdout AUC 0.633 on 60 customers).
+- **Prescriptive action queue** — each rep's customers ranked by
+  expected value (repeat probability × average order value) under a
+  per-rep capacity cap, so the model ends in a workable next step.
+
+Run it: `python -m retail_platform.pro_intelligence` and
+`python -m pytest tests/test_pro_intelligence.py -q` (12 tests).
+All data is synthetic; no real Home Depot or Pro customer data is used,
+and no production deployment is claimed.

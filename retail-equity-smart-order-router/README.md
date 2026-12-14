@@ -80,3 +80,17 @@ python run_demo.py
 - Java/C++ are pluses in the JD, not requirements: Java is verified in
   the author's history (Spring Boot at AMDOCS) and is on the resume;
   C++ is not verified and is flagged as a gap in the application notes.
+
+## Update Dec 13, 2026 — systematic equity screening
+
+Added `router/systematic.py` for Franklin Templeton Systematic Equity
+Analyst Req 869864: a quantitative value screen with a fundamental
+exclusion overlay on synthetic seeded securities. It excludes names on
+low operating-earnings purity, weak balance sheet (leverage, interest
+coverage), high business risk, or non-positive operating earnings
+yield; ranks survivors by a value/quality composite; builds capped
+portfolio weights; and reports sector attribution and rebalance trades
+(including full exit of excluded names). 6 new tests in
+`tests/test_systematic.py`; 38 tests pass in total
+(`PYTHONPATH=. pytest tests -q`). Synthetic data only — no real
+securities, portfolios, or investment advice.

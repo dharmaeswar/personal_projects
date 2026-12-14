@@ -236,3 +236,15 @@ any Salesforce system, and no real employee or financial data is involved.
 Dharma has not worked on Salesforce's internal ES & Finance Platform —
 that stays a gap in the application package's NOTES.md, and the resume
 does not claim it.
+
+## Benefits enrollment update (Dec 14, 2026 — Unum Software Engineer I, req 836885)
+
+`bizhub/benefits_enrollment.py` models application development, API
+integration, and automation for a benefits-enrollment workflow in Python +
+SQLite SQL: validated enrollment records (plan, integer-cent premium),
+idempotent submission, a guarded DRAFT -> SUBMITTED -> APPROVED -> ENROLLED
+workflow with illegal moves rejected as 409, SQL GROUP BY reporting, an
+append-only audit trail, and a REST-style dispatch. Honest scope: synthetic
+local data only — this module is Python/SQL evidence for the application
+shape; it does not claim C#/.NET, AWS, Unum, or Colonial Life experience.
+Covered by 10 tests in `tests/test_benefits_enrollment.py`.

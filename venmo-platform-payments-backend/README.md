@@ -151,3 +151,10 @@ that day, 1 refunded, request funnel 1/1 converted, no review flags.
   `GET .../{id}/checkout-eligibility`, `POST /v1/discovery/search`.
 - 10 merchant tests (`tests/test_merchants.py`); full suite 77
   tests passing (Dec 11, 2026).
+
+Updated Dec 14, 2026 for PayPal Backend Engineer, Fraud Protection
+(R0139331): merchant fraud-protection rules engine
+(`venmo/fraud_protection.py`) — configurable rules/filters, ML-score
+thresholds, real-time evaluate decision, rule simulation (changed /
+fraud caught / false blocks before enabling), Kafka-shaped decision
+events and dashboard counts. 7 new tests; full suite 84 passing.

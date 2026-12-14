@@ -3,8 +3,9 @@
 End-to-end statistical tooling for running trustworthy A/B tests at scale:
 experiment design (power / sample size), CUPED variance reduction, group
 sequential monitoring, causal-inference estimators (difference-in-differences,
-uplift), multi-armed bandits (epsilon-greedy, Thompson sampling) and
-Bayesian decision rules — all on seeded synthetic data.
+uplift), multi-armed bandits (epsilon-greedy, Thompson sampling),
+Bayesian decision rules, and business-KPI definition, instrumentation
+and monitoring — all on seeded synthetic data.
 
 Nothing here touches real users or real experiment data. Ground-truth
 parameters are written into the generator so every estimate can be checked
@@ -38,6 +39,23 @@ from exp_platform.commercial import (
     generate_commercial_panel,
     geo_holdout_estimate,
 )
+from exp_platform.kpi import (
+    compute_kpi,
+    default_insurance_kpis,
+    define_kpi,
+    generate_kpi_events,
+    kpi_monitoring_report,
+    monitor_kpis,
+    validate_instrumentation,
+)
+from exp_platform.seo_analytics import (
+    decompose_click_change,
+    forecast_baseline,
+    generate_seo_panel,
+    seo_analytics_report,
+    seo_did_estimate,
+    seo_metrics,
+)
 from exp_platform.model_measurement import (
     auc_score,
     brier_score,
@@ -68,6 +86,13 @@ __all__ = [
     "bayesian_ab_test",
     "uplift_t_learner",
     "experiment_report",
+    "compute_kpi",
+    "default_insurance_kpis",
+    "define_kpi",
+    "generate_kpi_events",
+    "kpi_monitoring_report",
+    "monitor_kpis",
+    "validate_instrumentation",
     "CHANNELS",
     "channel_attribution",
     "commercial_measurement_report",
@@ -81,6 +106,12 @@ __all__ = [
     "guardrail_check",
     "log_loss",
     "model_measurement_report",
+    "decompose_click_change",
+    "forecast_baseline",
+    "generate_seo_panel",
+    "seo_analytics_report",
+    "seo_did_estimate",
+    "seo_metrics",
     "offline_model_comparison",
     "validate_logging",
 ]

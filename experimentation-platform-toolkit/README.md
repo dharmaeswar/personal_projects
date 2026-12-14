@@ -61,6 +61,16 @@ real experimentation-platform experience at Robinhood.
    baseline on the same arms so the regret saving is measured, not
    asserted.
 
+9. **Business-KPI definition, instrumentation and monitoring**
+   (`exp_platform/kpi.py`, added Dec 2026) — the metrics half of an
+   applied-research role: define a KPI once (name, formula, owner,
+   guardrail flag, alert thresholds), validate the event stream it is
+   computed from (missing/null counts per required field), and monitor
+   its daily value against its thresholds. `kpi_monitoring_report`
+   runs it on a seeded synthetic insurance quote funnel (quote
+   started → completed → bound → claim): quote completion rate,
+   bind rate, premium per bound policy, and claim rate as a guardrail.
+
 ## Results (seeded run — `python run_demo.py`)
 
 - Synthetic A/B test: 20,000 users per variant, baseline 10%, true lift
@@ -96,13 +106,21 @@ real experimentation-platform experience at Robinhood.
   best-arm share 33.7%); epsilon-greedy earns 624 (regret 26, best-arm
   share 82.8%); Thompson sampling earns 605 (regret 45, best-arm share
   77.5%). Both adaptive policies beat the fixed split on regret.
+- Business KPIs (28,000 seeded quote-funnel events, 28 days):
+  quote completion 63.1% overall (control 61.5%, treatment 64.7% —
+  recovers the +3pp true lift), bind rate 22.0%, premium per bound
+  policy $1,448, claim rate 6.0%. Instrumentation is 100% valid (no
+  missing/null fields). The claim-rate guardrail (alert above 9%)
+  fires on 3 days (max daily 10.1%) — the monitor catches noisy
+  guardrail days instead of hiding them; the other three KPIs stay
+  inside their thresholds.
 
 ## How to run
 
 ```bash
 pip install -r requirements.txt
 python run_demo.py        # prints the full workflow on seeded data
-python -m pytest -q       # 47 tests
+python -m pytest -q       # 56 tests
 ```
 
 ## Layout
@@ -118,9 +136,31 @@ python -m pytest -q       # 47 tests
   comparison, metric definitions, logging validation, guardrail checks
 - `exp_platform/bandits.py` — epsilon-greedy and Thompson sampling
   bandits, seeded regret simulation
+- `exp_platform/kpi.py` — KPI definitions, instrumentation validation,
+  daily monitoring and breach alerts on a synthetic quote funnel
+- `exp_platform/seo_analytics.py` — SEO success metrics, click-change
+  decomposition, DiD readout net of an algorithm-update shock, forecast
 - `tests/test_design.py`, `tests/test_platform.py`,
   `tests/test_commercial.py`, `tests/test_model_measurement.py`,
-  `tests/test_bandits.py` — 47 tests
+  `tests/test_bandits.py`, `tests/test_kpi.py`,
+  `tests/test_seo_analytics.py`
+
+
+9. **SEO analytics** (`exp_platform/seo_analytics.py`, added Dec 14, 2026
+   for the eBay SEO Data Scientist role R0076343) — success metrics
+   (impressions, clicks, CTR, impression-weighted position,
+   click-to-order rate) on a seeded synthetic daily page-group panel;
+   an exact decomposition of any click change into impressions vs CTR
+   effects for root-cause work; and a difference-in-differences readout
+   on log daily clicks for a page-template change, where a planted
+   search-engine algorithm update cuts impressions for treated AND
+   control groups a week after launch — the confounder a naive
+   before/after read would blame on the launch. A trend + day-of-week
+   forecast baseline reports actual-vs-expected next to the causal
+   estimate. Planted truth: +12% relative CTR on treated groups, -8%
+   shared impression shock; the DiD recovers the lift net of the shock.
+   All data synthetic; no real eBay or search-engine data, and no claim
+   of production SEO experience.
 
 ## Honest limits
 

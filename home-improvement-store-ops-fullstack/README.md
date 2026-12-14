@@ -22,6 +22,25 @@ checkout panel code-split with React.lazy. Tests use Vitest + React
 Testing Library (Jest-style APIs); no Cypress end-to-end suite and no
 TypeScript conversion are claimed — the frontend is JavaScript/JSX.
 
+**December 14, 2026 update — Home Depot Software Engineer II, Tiny Homes
+Platform Engineering (Req200274, Remote):** a Tiny Homes configurator.
+Backend: `tinyhomes/TinyHomeQuoteService.java` (pure Java service —
+3 synthetic models, 5 options, cent-exact BigDecimal pricing, foundation
+rules such as deck-requires-permanent, duplicate/unknown rejection,
+$4.50/mile delivery estimate with a $750 floor, and plain-language
+warnings) exposed by `controller/TinyHomeController.java` at
+`GET /api/tiny-homes/models` and `POST /api/tiny-homes/quote`, with
+8 JUnit tests in `TinyHomeQuoteServiceTest.java`. Frontend:
+`frontend/src/lib/tinyHomes.js` mirrors the same validation/pricing rules
+in pure JavaScript (integer cents) for the React UI, with 6 Vitest tests
+in `tinyHomes.test.js` asserting the same totals as the backend
+(e.g. Loft 320 + deck + loft stairs, 200 miles = $90,075.75).
+Frontend suite: 30 tests passing Dec 14, 2026. Backend JUnit suite could
+not be run in this environment on Dec 14, 2026 (no JDK/Maven installed);
+run `backend/run_tests.sh` where JDK 17 + Maven are available.
+No Golang is used or claimed; the object-oriented backend is Java.
+Synthetic data only; no Home Depot affiliation or real pricing.
+
 **Demo project. Synthetic data only.** No Lowe's affiliation, no real
 store, product, order, or customer data, and no production system. All
 SKUs, prices, and stock levels are invented seed data.

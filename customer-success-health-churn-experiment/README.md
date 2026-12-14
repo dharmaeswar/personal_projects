@@ -285,3 +285,26 @@ python -m pytest tests/test_decision_science.py -q # 8 tests
 ```
 
 Full suite after this update: 74 tests passing.
+
+## Added for DoorDash Senior Associate, Sales Analytics (Dec 14, 2026)
+
+Sales Analytics / Strategy & Operations layer
+(`customer_success/sales_analytics.py`), synthetic and seeded; no real
+merchant or DoorDash data:
+
+- SMB merchant acquisition funnel (4,000 accounts, 4 segments):
+  contact -> meeting -> signed -> product adoption rates and value by
+  segment (restaurant sign rate 58.3%, adoption 67.5%).
+- Opportunity sizing: incremental accounts, gain, cost, net and ROI of
+  a sales initiative, ranked by segment net value.
+- Sales-test readout: two-proportion z-test with lift in points,
+  p-value and a ship / no-ship call (demo: +5.5 points, p = 0.0093).
+- OKR tracking (pct of target, on-track / at-risk) and a SQL-style
+  GROUP BY rollup reconciled against the funnel totals.
+
+```bash
+python -m customer_success.sales_analytics        # full readout as JSON
+python -m pytest tests/test_sales_analytics.py -q # 8 tests
+```
+
+Full suite after this update: 82 tests passing.

@@ -95,3 +95,28 @@ run_demo.py        end-to-end demo
 This project is the full prototype-to-production loop for one
 enterprise customer deployment, which is what the OpenAI Applied AI
 Engineer, Mid-Market Enterprise role asks for.
+
+## Applied AI product delivery update (Dec 14, 2026 — Unum Software Engineer II, AI Products, req 836695)
+
+`enterprise_ai_deployment/product_delivery.py` models how an Applied AI
+team moves a successful concept from prototype to production: each AI
+feature carries a stakeholder, a Fibonacci story-point estimate, a
+stage (idea, prototype, pilot, production, retired), prototype
+evidence (pass rate), open impediments, and a shared definition of
+done — business requirements confirmed, UX design reviewed, unit tests
+passing, automated regression passing, code review approved, CI
+pipeline green, documentation updated, performance criteria met, and
+support handover ready. `promotion_decision()` names every blocker;
+`promote()` moves a feature to production only when pilot/prototype
+evidence clears the 0.80 pass-rate bar, the full definition of done is
+satisfied, and no impediment is open. `sprint_report()` gives the
+ALM-style summary an Agile team reviews: total estimate points, counts
+by stage, features ready for production, blocked features with their
+blockers, and open impediments. `seeded_benefits_backlog()` is a
+synthetic employee-benefits backlog (benefits question assistant,
+enrollment guidance, claim status explainer) for demos and tests:
+4 features, 29 estimate points, 1 ready for production, 2 blocked,
+1 open impediment. Honest scope: a delivery-discipline model with
+synthetic data only — no real insurer system, no member or claim data,
+no model calls, and no Unum or Colonial Life affiliation. Covered by
+8 new tests in `tests/test_product_delivery.py`.

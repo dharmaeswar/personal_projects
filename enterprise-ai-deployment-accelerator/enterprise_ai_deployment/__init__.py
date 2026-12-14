@@ -22,6 +22,10 @@ from .readiness import ReadinessGate, ReadinessReport, evaluate_readiness
 from .scoping import (PilotScope, build_prd, check_pilot_readiness,
                       define_mvp, quantify_value)
 from .playbook import generate_playbook
+from .product_delivery import (DEFINITION_OF_DONE, AIFeature,
+                               missing_done_items, promote,
+                               promotion_decision, seeded_benefits_backlog,
+                               sprint_report)
 
 __all__ = [
     "UseCase", "rank_use_cases", "score_use_case",
@@ -34,4 +38,6 @@ __all__ = [
     "PilotScope", "build_prd", "check_pilot_readiness", "define_mvp",
     "quantify_value",
     "generate_playbook",
+    "DEFINITION_OF_DONE", "AIFeature", "missing_done_items", "promote",
+    "promotion_decision", "seeded_benefits_backlog", "sprint_report",
 ]

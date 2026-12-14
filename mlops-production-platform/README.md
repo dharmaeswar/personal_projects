@@ -212,3 +212,22 @@ summarises error rate, p95 latency and mean cost per request; the
 promotion gate promotes only when accuracy, error rate, p95 latency and
 cost all pass, naming every failing reason. 6 new tests in
 `tests/test_evals.py`; full suite 113 passing.
+
+## Update — Dec 14, 2026 (New York Life Senior Associate, MLOps Engineer, Req 95514)
+
+Added `mlops/onboarding.py`: configuration-driven model onboarding for a
+managed inference platform (Amazon SageMaker in that posting), modelled
+locally with no AWS calls. One declarative `OnboardingSpec` carries the
+runtime, artifact URI, input/output field schema, batch schedule or
+real-time instance type, AUC readiness floor, null-rate data-quality
+ceiling and named owner; `validate_spec` and `readiness_verdict` name
+every problem instead of failing silently, and `check_batch` gates an
+inference batch on missing fields, types, ranges and null rate before
+scoring. `r_to_python_parity` proves a modernized Python workflow
+reproduces the R workflow it replaces (row-aligned scores, tolerance,
+mismatch rate; NaN never counts as agreement) before cutover. 11 new
+tests in `tests/test_onboarding.py`; full suite 124 passing. The demo
+now ends with an onboarding-readiness verdict and an R-to-Python parity
+check. Honest limit unchanged: this validates SageMaker-style specs
+in-process; it is not a live SageMaker deployment and claims no
+production SageMaker experience.

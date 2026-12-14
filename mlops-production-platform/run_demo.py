@@ -29,6 +29,8 @@ from mlops.finetune import FineTuneConfig, FineTuneRun
 from mlops.infra import (validate_k8s_deployment, validate_k8s_service,
                          validate_terraform)
 from mlops.monitoring import Monitor
+from mlops.onboarding import (FieldSpec, OnboardingSpec, r_to_python_parity,
+                              readiness_verdict)
 from mlops.registry import ModelRegistry
 from mlops.serving import ServingService
 from mlops.tracking import ExperimentTracker, dataset_fingerprint
@@ -227,6 +229,28 @@ def main() -> None:
     gate = security_gate({"trivy": {"critical": 0, "high": 2, "medium": 4}})
     print(f"security gate: passed={gate['passed']} "
           f"(critical={gate['critical']}, high={gate['high']})")
+
+    # Config-driven onboarding (New York Life Req 95514): one declarative
+    # spec carries runtime, inputs/outputs, batch schedule and readiness
+    # floors; the R-to-Python parity check proves the ported workflow
+    # reproduces the R scores before cutover. Modelled locally, no AWS.
+    spec = OnboardingSpec(
+        model_name="direct-mail-propensity", version="1.2.0",
+        runtime="python3.12",
+        artifact_uri="s3://models/direct-mail-propensity/1.2.0/model.tar.gz",
+        inputs=[FieldSpec("age", "int", min_value=18, max_value=110),
+                FieldSpec("income", "float", required=False)],
+        outputs=[FieldSpec("score", "float", min_value=0.0, max_value=1.0)],
+        inference_mode="batch", schedule="cron(0 6 ? * MON-FRI *)",
+        min_auc=0.75, owner="mlops-team")
+    verdict = readiness_verdict(
+        spec, {"auc": 0.81},
+        [{"age": 45, "income": 82000.0}, {"age": 67, "income": 54000.0}])
+    print(f"onboarding readiness: ready={verdict['ready']} "
+          f"mode={verdict['mode']} problems={verdict['problems']}")
+    parity = r_to_python_parity([0.12, 0.87, 0.45], [0.12, 0.87, 0.45])
+    print(f"R-to-Python parity: passed={parity['passed']} "
+          f"max_abs_diff={parity['max_abs_diff']}")
 
 
 if __name__ == "__main__":

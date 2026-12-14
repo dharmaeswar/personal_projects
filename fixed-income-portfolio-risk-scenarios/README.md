@@ -27,7 +27,7 @@ scenario loss), breach/watch flagging and a deep-dive summary for risk
 meetings — for the RQA duties of independent constructive challenge of
 portfolio risk taking, day-to-day risk management and regular risk
 meetings with deep dives on risk and performance.
-Updated Dec 10, 2026 for New York Life (NYLIM) Quantitative Research
+Updated Dec 14, 2026 for Western Alliance Senior ALM Analyst R14246: added synthetic ALM module (`fi_risk/alm.py`) — balance-sheet/NII forecast by line of business, FTP contribution, and -100 to +200bp rate scenarios with reconciliation checks. Updated Dec 10, 2026 for New York Life (NYLIM) Quantitative Research
 Analyst, Senior Associate (Req 95486): added a strategic/tactical
 asset-allocation module (`fi_risk/allocation.py`) — seeded multi-asset
 returns, shrinkage covariance, capped inverse-vol strategic weights,
@@ -71,7 +71,7 @@ losses into a capital number.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests/   # 58 tests
+python -m pytest -q tests/   # 71 tests
 python run_risk.py            # text report on the seeded $90.6mm book
 python run_risk.py --json     # JSON report
 python run_risk.py --out risk_report.txt

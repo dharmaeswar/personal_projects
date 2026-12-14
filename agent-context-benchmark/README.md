@@ -57,7 +57,7 @@ well past the +0.05 bar and precision improved too. Full numbers in
 ```bash
 pip install -r requirements.txt
 python run_benchmark.py            # full pipeline, writes the reports
-python -m pytest tests/ -q         # 13 tests
+python -m pytest tests/ -q         # 21 tests
 ```
 
 ## Honesty limits
@@ -73,3 +73,17 @@ python -m pytest tests/ -q         # 13 tests
   about any real agent or product.
 - The McNemar p=0.0588 on 20 test tasks is suggestive, not decisive —
   which is why the report shows the bootstrap CI alongside it.
+
+## Agent routing extension (Dec 13, 2026 — Equinix AI/ML Engineer JR-164771)
+
+`context_bench/routing.py` adds the routing layer a production LLM agent
+needs before retrieval: each request is routed to RAG search, a SQL tool,
+an MCP-style action tool, or a direct answer, using weighted keyword
+signals with a confidence score and a low-confidence fallback to grounded
+RAG retrieval instead of guessing. Tool routes emit MCP-style
+`{tool, arguments}` calls. `evaluate_routing` reports accuracy and
+per-route precision/recall on labelled cases (demo set: 8/8 correct).
+This is a deterministic offline stand-in for a learned/embedding router —
+no LLM, embedding model, PyTorch model, or cloud service is called, and
+no production LLM experience is claimed. Tests: 21 total
+(`python -m pytest tests/ -q`), including 8 new routing tests.

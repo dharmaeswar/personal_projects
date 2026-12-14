@@ -308,3 +308,27 @@ python -m pytest tests/test_sales_analytics.py -q # 8 tests
 ```
 
 Full suite after this update: 82 tests passing.
+
+## Added for JPMorganChase Quant Analytics (Dec 14, 2026)
+
+Quant analytics layer (`customer_success/quant_analytics.py`), synthetic
+and seeded; no real customer or bank data:
+
+- 6,000 synthetic customers in 4 segments with transaction, balance and
+  digital-share fields; ETL quality gate rejects duplicate/negative/
+  out-of-range rows with a reason.
+- Segment KPI framework: engagement, revenue per customer, transactions
+  and digital share (affluent engagement 59.6%, $502.93/customer).
+- Propensity scoring with decile calibration (engagement 39.5% in the
+  lowest decile rising to 58.3% in the highest).
+- Campaign readouts that agree: A/B lift +5.65 points (z = 4.375,
+  p < 0.001, ship) and matched-pair lift +5.63 points on 3,038 pairs,
+  against a planted +6-point effect.
+- SQL-style GROUP BY rollup reconciled to the customer count.
+
+```bash
+python -m customer_success.quant_analytics     # full readout as JSON
+python -m pytest tests/test_quant_analytics.py -q # 8 tests
+```
+
+Full suite after this update: 90 tests passing.

@@ -54,6 +54,18 @@ speaks the vendor API behind the same interface. Python standard library only
   is reproducible offline; a model-backed diagnosis plugs into the same
   interface.
 
+- **ITSM agent runtime** (`support_automation/agent_runtime.py`) — added
+  Dec 14, 2026 for the Serval Software Engineer role (AI-native ITSM):
+  an agent layer over the ticket platform with a fixed orchestration
+  plan (classify -> retrieve -> propose -> gate -> execute), KB
+  retrieval with citations and a grounding gate that escalates instead
+  of answering unsupported requests, approval gates on state-changing
+  tools (password reset, access grant, software install; a missing
+  approval is a denial), an append-only step trail per run, and a
+  labeled evaluation harness scoring intent, grounding, and escalation
+  accuracy. Deterministic stand-ins, no real LLM call; a live model
+  plugs into the same step interfaces.
+
 ## Run it
 
 ```bash

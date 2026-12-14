@@ -119,3 +119,22 @@ modeling:
 Still not claimed: Cucumber/Selenium, Zephyr, Splunk/New Relic, SAP Financial /
 HANA, DataStage, Cypress and Evinced are JD tools this project does not
 implement; they are flagged as gaps in the application notes.
+
+## Benefits enrollment module (Dec 13, 2026 — Unum Software Engineer I, req 836662)
+
+Added for a benefits-enrollment platform role (Columbia, SC). The
+`enrollment/` package models that surface in this service's Java/Spring Boot
+stack (the JD's C#/.NET stack is not claimed): an employee elects a
+disability, life, accident, or critical-illness plan at an employee-only,
+employee+spouse, or family tier during a Nov 1-30, 2026 open-enrollment
+window. `EnrollmentService` prices the monthly premium from a seeded
+synthetic plan catalog (tier multipliers 1.0x/1.8x/2.6x), splits the employer
+contribution (e.g. family disability: 10,920c gross, 5,460c employer, 5,460c
+employee), rejects elections outside the window, for unknown plans, or with a
+non-future effective date, replays idempotency keys instead of
+double-electing, and allows cancel only before the effective date. Every
+transition writes an append-only event; member references stay masked.
+Endpoints: `POST /api/enrollments`, `GET /api/enrollments/{id}`,
+`POST /api/enrollments/{id}/cancel`, `GET /api/enrollment-plans`.
+Covered by 5 service tests and 4 MockMvc controller tests. All data is
+synthetic; nothing here describes a real Unum or Colonial Life system.

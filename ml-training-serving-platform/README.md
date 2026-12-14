@@ -302,3 +302,15 @@ python3 -m pytest -q           # test suite
   gates release readiness on access, reproducibility, governance, evals
   and documented limitations, and scores backlog priorities by friction
   saved per unit effort. All data synthetic.
+
+## Job-matching text model (Dec 13, 2026)
+
+`ml_platform/job_matching.py` adds a marketplace matching model on synthetic
+seeded job/resume text pairs: dataset preparation, TF-IDF features (job,
+resume, cosine overlap), pure-Python logistic-regression training, AUC /
+precision / recall evaluation, F1 threshold tuning, candidate ranking at
+inference, and score-drift monitoring with PSI. Held-out run: AUC 0.983,
+precision 0.943, recall 0.926, accuracy 0.93, score PSI 0.019. No
+Torch/TensorFlow/Hugging Face/XGBoost is used or claimed; the math is
+implemented directly. Tests: `tests/test_job_matching.py` (8 tests; 203 in
+the full suite).

@@ -130,3 +130,16 @@ expectations.
 ## Requirements
 
 Python 3.12, numpy; pytest for the test suite. No other dependencies.
+
+## Exotic equity derivatives (added Dec 2026)
+
+`xva_benchmark/exotics.py` prices path-dependent equity exotics by seeded
+antithetic GBM Monte Carlo: arithmetic Asian options, knock-out barrier
+options (up-and-out / down-and-out) and an autocallable note with coupon,
+autocall level and downside barrier. Bump-and-revalue Greeks (delta, gamma,
+vega) reuse common random numbers so bumps are not drowned in simulation
+noise. A simplified FRTB-SA-style aggregation combines weighted
+sensitivities with intra- and inter-bucket correlations (illustrative, not
+a regulatory implementation). Benchmarks: a single-fixing Asian and an
+unreachable-barrier option both collapse to the Black-Scholes vanilla
+price, and the tests check the Monte Carlo engine against that closed form.

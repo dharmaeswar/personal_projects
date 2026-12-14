@@ -72,6 +72,15 @@ about any real institution.
   median time to resolution ~8.9 hours per queue; 14-day forecast
   1,302 cases with holdout MAPE 18–25% by queue. Run:
   `python3 -m fraud_ops.regulatory_ops`.
+- **Insurance fraud intelligence** (`fraud_ops/insurance_intelligence.py`,
+  new Dec 13, 2026): 4,000 seeded synthetic insurance identity cases
+  labelled fraud / legitimate / ambiguous (363 ambiguous, 9.1% — edge
+  cases stay visible instead of forcing a label); an ambiguous-case
+  review queue ranked by premium at risk; emerging-pattern detection
+  (synthetic identity share 9.7% -> 24.5%, +14.75pp after day 40);
+  premium exposure and loss-avoided math; signal-separation feature-gap
+  ranking for Product/Data Science; and per-channel fraud narratives.
+  Run: `python3 -m fraud_ops.insurance_intelligence`.
 - **Validation and quality rigor** (`fraud_ops/validation.py`): duplicate
   case ids, missing key fields, positive amounts, SLA matching the queue
   target, non-negative resolution times, valid outcomes and eras. A run
@@ -82,7 +91,7 @@ about any real institution.
 ```bash
 pip install -r requirements.txt   # pytest only; the code itself is stdlib
 python3 run_ops_analytics.py      # writes ops_report.json and ops_report.txt
-python3 -m pytest tests -q        # 49 tests
+python3 -m pytest tests -q        # 59 tests
 ```
 
 ## Measured results (seeded data, 2,268 cases over 90 days)

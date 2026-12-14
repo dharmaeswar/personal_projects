@@ -165,3 +165,34 @@ datacenter, network or security data. No PowerShell or Windows
 administration is claimed — those remain gaps on the author's record.
 
 Test suite: 64 tests (`PYTHONPATH=. pytest tests/ -q`).
+
+## Update — Application Support Engineer, multi-tier RCA (Dec 14, 2026)
+
+Extended for an **Application Support Engineer** style role (multi-tier
+applications and APIs, observability tooling, CI/CD and DevOps,
+AI-assisted log/telemetry root-cause analysis): one module was added:
+
+- **Multi-tier application-support RCA**
+  (`observability/app_support_rca.py`) — seeded synthetic logs for a
+  web / API / database application where the database tier fails first
+  (connection-pool exhaustion at minute 100), the API tier times out
+  from minute 103 and the web tier returns upstream 503s from minute
+  105, so the loudest tier is not the root cause. Records correlate by
+  trace id across tiers; per-tier error rates compare the incident
+  window against a 60-minute baseline; candidate causes are ranked by
+  first-failure order, error-rate lift and downstream tiers degraded,
+  each with its measured evidence attached. A deterministic AI-style
+  RCA draft states a suspected tier, a confidence level from the score
+  margin, and recommended checks — and cannot become an incident-ticket
+  draft until a named human reviewer approves it. A healthy window
+  yields a low-confidence draft rather than an invented cause.
+
+Honest scope: plain Python over synthetic logs. This is not Dynatrace,
+Splunk, Grafana, Azure Application Insights or ServiceNow, calls no
+vendor API, and claims no production application-support, on-call or
+healthcare experience — those remain stated gaps on the author's
+record. The ticket draft mirrors common ITSM field shapes only and is
+never filed anywhere.
+
+Test suite: 71 tests (`PYTHONPATH=. pytest tests/ -q`), including 7
+new tests in `tests/test_app_support_rca.py`.

@@ -16,6 +16,12 @@ Small Python toolkit for independent model validation work:
   Greeks (delta, gamma, vega, theta, rho), and book-level validation of
   observed marks against model prices with breach and parity flags.
 
+- **Risk-model validation** (`risk_models.py`) — historical and parametric
+  (normal) VaR / expected-shortfall benchmarks, Kupiec proportion-of-failures
+  back-testing of VaR exceedances, stress sensitivity under loss scaling,
+  production-vs-benchmark divergence checks, and a lifecycle review summary
+  combining back-test, benchmark and stress results.
+
 ## Run the tests
 
 ```bash

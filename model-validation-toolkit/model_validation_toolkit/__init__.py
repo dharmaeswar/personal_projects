@@ -9,6 +9,14 @@ from .options import (
     validate_option_book,
 )
 from .outcomes import backtest_summary
+from .risk_models import (
+    benchmark_comparison,
+    historical_var_es,
+    kupiec_backtest,
+    parametric_var_es,
+    risk_model_review,
+    stress_sensitivity,
+)
 from .sensitivity import sensitivity_table
 from .drift import mean_drift_bps, population_stability_index
 from .ratings import (
@@ -50,4 +58,10 @@ __all__ = [
     "implied_volatility",
     "put_call_parity_gap",
     "validate_option_book",
+    "benchmark_comparison",
+    "historical_var_es",
+    "kupiec_backtest",
+    "parametric_var_es",
+    "risk_model_review",
+    "stress_sensitivity",
 ]

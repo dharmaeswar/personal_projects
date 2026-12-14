@@ -60,7 +60,7 @@ reconciliation mismatches: 0
 - Lab means (per study, 80 results per code): ST-101 HGB 14.2000,
   ALT 30.8966, CREAT 0.9675; ST-102 HGB 13.9270, ALT 31.5712,
   CREAT 0.9574; ST-103 HGB 13.9349, ALT 32.6116, CREAT 0.9488.
-- **37 pytest tests pass** (store, validation, API against a live
+- **42 pytest tests pass** (store, validation, API against a live
   server, reconciliation, infra config).
 
 ## Run it
@@ -82,3 +82,15 @@ python -m pytest -q                   # 37 tests
   a portfolio demo, not a production system. No authentication,
   no real PHI handling, no production hardening.
 - All study names, subject ids, dates and lab values are invented.
+
+## Statistical-programming TLF layer (added Dec 13, 2026 — IQVIA MedTech fit)
+
+`clinical_service/tlf.py` turns the seeded EDC-like lab rows into an
+analysis dataset (720 rows; baseline at visit 1, change-from-baseline,
+analysis flag), then produces Tables (36 study/parameter/visit cells,
+n=16 each), Listings, figure-ready mean-change series, and define-like
+variable metadata. Every table cell is independently recomputed in SQL
+(double-programming style) — 0 mismatches. Variable names are
+ADaM-inspired only; this is **not** CDISC SDTM/ADaM production work, no
+SAS/R programs are included, and all data is synthetic. Tests: 42 pass
+(37 before + 5 TLF).

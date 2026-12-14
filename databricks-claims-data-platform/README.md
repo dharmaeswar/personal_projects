@@ -318,3 +318,15 @@ gold/monthly, gold/model_scores) and a human-readable `validation_report.txt` in
 root. `terraform plan` in `infra/` reviews the Azure resources (nothing is
 applied; the Synapse SQL password is passed via `TF_VAR_synapse_sql_password`,
 never committed).
+
+## Metadata-driven ingestion framework (Dec 13, 2026)
+
+Added for a Databricks data-engineer role built on a metadata-driven
+ingestion framework. `claims_platform/metadata_ingestion.py` onboards a
+dataset by config (primary key, schema, partition column, quality rules,
+governance tags) and runs: schema-evolution check (additive columns
+accepted, dropped columns rejected), incremental load by watermark,
+data-quality gate with quarantine, merge/upsert by primary key (Delta
+MERGE semantics mirrored locally), and lineage/tagging metadata output.
+Synthetic data only; no Databricks, Azure, or Fivetran service is called.
+Tests: `tests/test_metadata_ingestion.py` (6 tests).

@@ -104,3 +104,11 @@ Grafana/Prometheus observability. All data synthetic; the target is an
 in-memory store, no network calls. 10 new tests in `tests/test_saas_sync.py`
 (CDM mapping/rejection, signature tamper, dedup, retry/backoff, DLQ,
 partial success, metrics render). Full suite: 49 passed.
+
+## Partner integrations update (Dec 15, 2026)
+For MongoDB SWE 2, Atlas Growth Partner Integrations (GH8383896):
+`integration_surface/partner.py` models self-service OAuth app
+registration (https redirect URIs, scope allowlist), delegated-access
+grants with scope ceilings and expiry, per-app rate limiting, revocation,
+and an audit trail for partner/AI-client activity. Synthetic in-memory
+data only. Full suite: 55 passed.

@@ -176,3 +176,11 @@ PYTHONPATH=. python -m pytest -q
   fraud-signal analytics (writes `driver_fraud_signals_report.txt`
   and `driver_fraud_signals_bi_summary.csv`)
 - `tests/` — pytest test suite
+- `fraud_validation/senior_ds.py` — senior-DS model governance
+  (Dec 15, 2026, for a Sr Data Scientist role): model cards with owner
+  and training window, promotion gates (data quality, AUC >= 0.70,
+  calibration error <= 0.05, drift PSI <= 0.10), champion/challenger
+  promotion only on a real AUC gain (>= 0.005) with all gates green,
+  and a plain-language review packet for stakeholders / junior
+  scientists. Sample: challenger AUC 0.781 vs champion 0.764
+  (+0.017), promoted. 7 new tests. Synthetic data only.

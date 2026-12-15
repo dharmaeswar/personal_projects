@@ -181,3 +181,21 @@ python -m pytest -q      # 40 tests
    of a PySpark batch job (partition by date, dedupe on key, aggregate,
    reconcile) in plain Python; no Spark cluster or real marketing data
    is claimed. 13 tests in `tests/test_roas_measurement.py` (67 total).
+
+10. **Behavioral marketing analytics & customer insights**
+    (`mmm_geo/behavioral_insights.py`, added Dec 15, 2026 for Thermo Fisher
+    Scientific's Data Scientist III, Behavioral Marketing Analytics &
+    Customer Insights posting, R-01359096) — ETL quality gate over 6,000
+    seeded synthetic lab-customer behavior records (schema/range/duplicate
+    checks, bad rows quarantined with reasons), behavioral segment table
+    with Wilson intervals (quote-ready converts 37.1%, n=1,491, vs dormant
+    1.8%, n=1,173), a scikit-learn logistic conversion-propensity model
+    (held-out AUC 0.746, top-decile lift 2.1x, calibration by score band),
+    a randomized personalized-content experiment (8,000 customers, planted
+    +4pp lift recovered at +4.6pp, p<0.001, SHIP), partition-style weekly
+    channel aggregates reconciled to source (dashboard-ready tables for
+    Power BI/Tableau), and plain-language stakeholder lines built only
+    from computed results. Aggregation mirrors the shape of a
+    Spark/Databricks batch job in pandas; no cluster run or real
+    life-sciences marketing data is claimed. 7 tests in
+    `tests/test_behavioral_insights.py` (74 total in suite).

@@ -231,3 +231,18 @@ now ends with an onboarding-readiness verdict and an R-to-Python parity
 check. Honest limit unchanged: this validates SageMaker-style specs
 in-process; it is not a live SageMaker deployment and claims no
 production SageMaker experience.
+
+## Update — Dec 15, 2026 (Reddit Machine Learning Platform Engineer, GH 8486997)
+
+Added `mlops/prediction_logging.py`: an in-process model of ML Data
+Platform / ML Indexing work. `SignalRegistry` governs signals before use
+(owner, purpose, PII flag with a 30-day retention ceiling, duplicate
+rejection); `PredictionLog` appends predictions only for registered
+signals, rejects duplicate request ids and out-of-range scores, accepts
+batch logs, and joins delayed labels into training rows;
+`InvertedIndex` indexes documents by token and returns top-k candidates
+by token overlap for low-latency retrieval, with re-indexing replacing
+old postings. 8 new tests in `tests/test_prediction_logging.py`; full
+suite 132 passing. Honest limit: synthetic data only, modelled locally —
+no Spark, Iceberg, Kubernetes control plane or live Reddit system runs,
+and no production ML-platform experience is claimed from this project.

@@ -192,3 +192,31 @@ templates stand in for the LLM. **No LLM, Azure OpenAI, AWS Bedrock,
 LangChain/LangGraph, or vector database (Pinecone/ChromaDB/FAISS) is called,
 and no production conversational-AI experience is claimed.** 10 new tests
 in `tests/test_text_to_sql.py`; 83 passed in total.
+
+## AI/ML tools update (Dec 15, 2026)
+
+Updated for an entry-level **Software Engineer (AI/ML tools)** role
+(Python/C++/Java AI/ML tooling; LLM/RAG, PyTorch, Docker/Kubernetes,
+Spark/Databricks preferred). New module `hybrid_search/ai_ml_tools.py`
+adds the developer-tooling layer around the RAG pipeline, deterministic
+and standard-library only:
+
+- `plan_batch_job` — Spark/Databricks-style partitioned batch planning:
+  125,000 records at 10,000 per partition over 4 workers = 13 partitions,
+  4 waves, 5,000 records in the last partition; `skew_report` flags a
+  hot partition when max/mean exceeds 2.0.
+- `ToolSpec` / `validate_tool_spec` — registry validation for an AI/ML
+  tool (name shape, explicit non-`latest` image tag, CPU/memory floors,
+  replica bounds), naming every problem at once.
+- `deployment_manifest` — renders a Kubernetes Deployment shape (plain
+  dict) with resource requests/limits and readiness/liveness probes;
+  refuses an invalid spec instead of emitting a broken manifest.
+- `promotion_gate` — a candidate version replaces production only when
+  accuracy does not regress and p95 latency stays within 110% of
+  production; blockers are named.
+
+**Honest scope:** no Spark cluster, Databricks workspace, Docker runtime,
+Kubernetes cluster, LLM, or PyTorch is called, and no production
+experience with them is claimed here; the shapes mirror those systems so
+the logic maps onto the real stack. All data is synthetic and seeded.
+9 new tests in `tests/test_ai_ml_tools.py`; 92 passed in total.

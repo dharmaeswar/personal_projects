@@ -91,3 +91,10 @@ remaining cost. Synthetic seeded data only; no Biogen data or affiliation.
 46 tests pass.
 
 **Update Dec 15, 2026 — MetLife MIM Analyst, Alternatives/Private Equity (21745):** added `investment_analysis/private_equity.py` — synthetic fund monitoring: commitments, paid-in, unfunded, DPI/TVPI/RVPI, fund IRR, NAV by strategy, below-cost watchlist, and commitment pacing gap to a target NAV. Sample book: $200mm committed, $160mm paid in, TVPI 1.13x. All data synthetic; no real fund or MetLife data.
+
+**Update Dec 15, 2026 — Stripe Finance & Strategy Analyst, Crypto (8477964):**
+added `investment_analysis/crypto_revenue_forecast.py`: driver-based stablecoin
+revenue forecast (volume x take rate x active share), downside/base/upside
+scenarios ($38.0mm / $45.1mm / $56.9mm synthetic annual), variance vs actuals,
+and one-way sensitivity (take rate is the biggest driver). 6 new tests; full
+suite 58 passed. Synthetic data only.

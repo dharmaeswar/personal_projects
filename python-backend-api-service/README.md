@@ -10,6 +10,16 @@ Built for the Affirm — Software Engineer II, Backend application
 Software Engineer I, Backend role (Greenhouse 8222697003, refund
 experience team): a refund module (`payments_api/refunds.py`) on top of
 the loan service — the JD team's customer-facing refund shape.
+Updated Dec 15, 2026 for the Robinhood — Software Engineer II, Backend
+role (Greenhouse 8477890, Brokerage / Incentives / Identity teams): a
+brokerage backend module (`payments_api/brokerage.py`) — a Kafka-shaped
+partitioned event log (key partitioning, consumer offsets, lag,
+at-least-once delivery), an identity gate (KYC status, fraud-score
+threshold, sanctions hit), and an incentives rewards engine issuing
+deposit-match rewards with per-account caps and exactly-once issuance
+per event key under redelivery. Synthetic data only; the event log is
+in-memory and is not a Kafka client. 10 brokerage tests
+(`tests/test_brokerage.py`); full suite 191 tests passing.
 
 ## What it does
 

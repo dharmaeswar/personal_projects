@@ -319,3 +319,19 @@ line profitability/margin/revenue-concentration, least-squares profit
 forecast for budgeting support, efficiency/net-margin ratios, and
 Excel-ready CSV export. 8 new tests in `tests/test_fpa.py` (103 suite total).
 All data synthetic; no real bank figures.
+
+## Client reporting module (added Dec 15, 2026)
+`client_analytics/client_reporting.py`, added for a Franklin Templeton
+Client Reporting Analyst role (869984): synthetic account-month
+portfolio reporting — row validation with an exception queue (bad rows
+never silently dropped), portfolio vs benchmark return and excess
+return by account-month, asset-class contribution that reconciles to
+the portfolio return, Excel-ready CSV rows, and plain-language
+commentary lines for client reports/presentations. All data synthetic;
+no real client, fund or Franklin Templeton data; does not use
+Snowflake, FactSet or Aladdin.
+
+```bash
+python -m client_analytics.client_reporting
+python -m pytest tests/test_client_reporting.py -q  # 7 tests; full suite 110 passed
+```

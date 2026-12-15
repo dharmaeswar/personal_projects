@@ -196,3 +196,16 @@ never filed anywhere.
 
 Test suite: 71 tests (`PYTHONPATH=. pytest tests/ -q`), including 7
 new tests in `tests/test_app_support_rca.py`.
+
+## Business systems support update (Dec 14, 2026 — UHG Associate Business Systems Analyst, 104609320672)
+
+`observability/business_systems_support.py` models enterprise non-clinical
+business-application support: translating a business requirement into a
+technical specification with acceptance checks, L2/L3 ticket triage across
+incident/problem/change/service-request kinds with SLA-breach priority,
+UAT/release-readiness gating with named blockers, access-change approval
+with segregation of duties and an audit record, recurring-root-cause
+automation opportunities, and a support report. Honest scope: synthetic
+local data only — no real UHG/Optum system, healthcare data, vendor tool,
+or production support ownership is claimed. Covered by 10 tests in
+`tests/test_business_systems_support.py`; full suite 81 passed.

@@ -90,3 +90,13 @@ python run_demo.py
   and the K8s manifests are generated YAML data.
 - The TypeScript example is a fixture showing the authoring model; the
   runtime executes the equivalent restricted step-plan.
+
+## Managed identity module (Dec 15, 2026)
+
+`actions_runtime/managed_identity.py` models enterprise managed users and
+app installations: provisioning, role-based authorization with
+cross-enterprise denial, scoped app permissions (admin scope needs an
+approval flow), deprovisioning that revokes every authorization,
+installation suspension, and an audit log of allow/deny decisions.
+8 new tests in `tests/test_managed_identity.py`; full suite 33 passed.
+Synthetic and local only.

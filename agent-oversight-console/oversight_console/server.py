@@ -8,6 +8,7 @@ Standard-library only (http.server).  Endpoints:
   GET /api/metrics         usage readout
   GET /api/review/<id>     sampled-oversight summary for one task
   GET /api/diagnostics     stall aggregation across all tasks
+  GET /api/sovereign       sovereign AI platform admin dashboard payload
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
-from . import diagnostics, metrics, oversight
+from . import diagnostics, metrics, oversight, sovereign_ai
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -76,6 +77,10 @@ def make_handler(store):
                     self._send_json({"error": "task not found"}, status=404)
                 else:
                     self._send_json(oversight.review_summary(task))
+                return
+            if path == "/api/sovereign":
+                principal = sovereign_ai.Principal("dev-1", "developer", "restricted", "us-east")
+                self._send_json(sovereign_ai.seeded_platform().dashboard_payload(principal))
                 return
             if path == "/api/diagnostics":
                 self._send_json(diagnostics.aggregate_stalls(store.all()))

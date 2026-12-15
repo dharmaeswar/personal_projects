@@ -18,6 +18,17 @@ tasks and ship fixes that measurably improve its success rate.
 users, no production traffic. Nothing here is a claim about any real
 company's systems.
 
+Updated Dec 15, 2026 for **Palantir — Full Stack Software Engineer,
+Sovereign AI Platform (Lever 8ed92b23, New York)**: new module
+`oversight_console/sovereign_ai.py` is the platform-admin core behind
+the Sovereign AI UI — a model/agent registry (version, modality,
+data residency, classification), deny-by-default access policy
+(role + clearance + residency checked before invocation), multimodal
+asset records (image/audio/map/video/satellite with retention),
+invocation monitoring with error-rate and p95-latency alerts, an
+audit trail, and a JSON dashboard payload served at `GET
+/api/sovereign`. Synthetic seeded data only; no real models.
+
 ## What it does
 
 - **Agent runtime** (`oversight_console/runtime.py`) — runs long-horizon
@@ -51,6 +62,19 @@ company's systems.
   cards, task progress, the stall breakdown, and the sampled-review readout.
 - **Task store** (`oversight_console/store.py`) — JSON-backed store for
   completed tasks.
+
+- **Quantitative risk assessment** (`oversight_console/risk_assessment.py`,
+  new Dec 9, 2026 for the OpenAI Quantitative Intelligence Analyst,
+  Agentic Risks role) — turns the console's agent traces into the numbers
+  an intelligence analyst needs: severity-weighted risk scores per risk
+  type (misalignment, adversarial misuse, multi-agent systems), trend
+  slopes and baseline z-scores with emerging-risk flags, log-linear
+  growth estimates with 3-month projections, precision/recall/coverage
+  evaluation of a detection method, and a threat-model builder that
+  turns a safety question into a testable hypothesis with a falsifier.
+  `run_risk_assessment.py` runs it over 12 months of seeded synthetic
+  case counts (multi-agent failures drift up x2.2 from month 9) and
+  writes `risk_assessment_report.json` / `.txt`.
 
 ## Run it
 
@@ -94,3 +118,18 @@ reviewed, **83.3% of review work saved**, estimated error rate 95% CI
 - The sampled-review interval is wide on a 6-step task (1 step reviewed);
   the README reports the interval instead of hiding it.
 - No real LLM API is called; no external services or credentials are used.
+
+## Reasoning transparency audit (Dec 10, 2026 — Cisco AI Safety & Reasoning Engineer 2029567)
+
+`oversight_console/reasoning_transparency.py` checks whether a model's
+stated confidence matches a probe read from its internal signal. A small
+logistic probe is trained by gradient descent on synthetic latent
+activation vectors, then held-out cases are audited for stated-vs-internal
+divergence across adversarial categories — sycophancy, deception,
+misalignment, coordination risk — plus benign controls. The report gives
+precision, recall, false-positive rate, per-category flag rates, and the
+probe's memory/FLOP budget for running alongside inference, with stated
+limitations. All activations are synthetic and seeded; no real transformer,
+real activations, RLHF/RLAIF training, or mechanistic-interpretability
+result is claimed. Run `python3 run_reasoning_transparency.py`; 10 new
+tests, 58 tests pass in total.

@@ -17,6 +17,16 @@ from .quality import BatchCheck, check_batch, freshness_minutes
 from .incidents import Incident, triage, match_runbook, needs_escalation
 from .automation import remediate, alert_digest
 from .component_job import JobResult, run_component_job, scan_for_secrets, triage_alert
+from .aws_platform_ops import (
+    MetricSample,
+    ResourceUsage,
+    check_infrastructure_plan,
+    error_budget,
+    least_privilege_scope,
+    redact_for_ai,
+    rightsizing_recommendations,
+    trend_alert,
+)
 
 __all__ = [
     "PipelineRun",
@@ -35,4 +45,12 @@ __all__ = [
     "run_component_job",
     "scan_for_secrets",
     "triage_alert",
+    "MetricSample",
+    "ResourceUsage",
+    "check_infrastructure_plan",
+    "error_budget",
+    "least_privilege_scope",
+    "redact_for_ai",
+    "rightsizing_recommendations",
+    "trend_alert",
 ]

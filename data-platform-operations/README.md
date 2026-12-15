@@ -118,3 +118,32 @@ library only, synthetic data, no Visa system touched):
   repeating basic failures and unknown kinds escalate.
 
 Tests: `tests/test_component_job.py` (12 tests; full suite 38 pass).
+
+## Rocket update (Dec 15, 2026) — Systems Engineer (R-083686, Remote-Michigan)
+
+Updated for **Rocket Companies — Systems Engineer, Data Platform
+infrastructure**: AWS warehouse/lake support, automation and
+observability, secure self-service guardrails, cost rightsizing and
+lifecycle policies, least privilege, and safe AI-assisted operations.
+
+New module `data_platform_operations/aws_platform_ops.py` (standard
+library only, synthetic data, no AWS account or API touched):
+
+- `trend_alert` — fires only on a sustained metric breach (default 3
+  consecutive samples over threshold); a single spike is watched, not
+  paged; empty history reports unknown, never healthy.
+- `error_budget` — SLO error-budget burn (healthy / at_risk /
+  exhausted) so change risk freezes when the budget is spent.
+- `rightsizing_recommendations` — idle stop/delete, downsize, and
+  lake lifecycle-to-archive findings with stated savings assumptions
+  (downsize recovers half, archive tier 70%), sorted by saving.
+- `check_infrastructure_plan` — policy-as-code guardrails over a
+  Terraform-style plan: encryption required, no public exposure,
+  required ownership tags, no wildcard IAM actions.
+- `least_privilege_scope` — default-deny IAM scoping with prefix
+  grants; a bare `*` request is always denied.
+- `redact_for_ai` — redacts emails, AWS access keys, and card numbers
+  before text reaches an AI copilot/chatops, reporting pattern kinds
+  only for auditability.
+
+Tests: `tests/test_aws_platform_ops.py` (12 tests; full suite 50 pass).

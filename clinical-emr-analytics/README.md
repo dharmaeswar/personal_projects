@@ -81,3 +81,12 @@ the full lifecycle with artifacts.
   readmission rate — the data has no admission/discharge linkage.
 - Root causes are candidate explanations from the defect pattern,
   not findings confirmed with a source-system owner.
+
+## Lab insights module (Dec 15, 2026)
+
+`emr_analytics/lab_insights.py` adds an associate data-science workflow over
+synthetic lab results: validity cleaning with quarantine reasons, abnormal
+flags against reference ranges, a two-proportion z-test comparing abnormal
+rates between sites, a from-scratch logistic predictive score (standardized
+value + age), and dashboard-ready aggregates by test and site. Covered by
+`tests/test_lab_insights.py` (10 tests).

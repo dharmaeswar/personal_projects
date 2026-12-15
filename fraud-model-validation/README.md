@@ -156,6 +156,15 @@ PYTHONPATH=. python -m pytest -q
   report and auditable cleaning, Wilson-interval segment reporting,
   two-proportion z-test, feature engineering, time-split logistic risk
   model, one-call stakeholder report
+- `fraud_validation/stakeholder_ds.py` — stakeholder DS reporting and
+  process optimization (Dec 15, 2026, for a payments Data Scientist role):
+  one-pass quality gate, auditable clean, weekly trend with anomaly-week
+  flags, channel segment rates with Wilson intervals, pay-later vs wallet
+  two-proportion z-test, process metrics (clean rate, rows removed by
+  reason) showing where to fix the pipeline at source, and plain-language
+  stakeholder summary lines. Seeded run: 29,934 clean of 30,007 raw rows
+  (99.76% clean rate, 73 removed: 7 duplicates, 66 invalid); pay-later
+  1.01% vs wallet 0.65% fraud (p = 0.037); no anomalous week. 8 new tests.
 - `fraud_validation/driver_fraud_signals.py` — delivery-driver
   fraud-signal analytics: seeded driver-activity generator,
   data-quality profiling / cleansing / validation, fraud rate by

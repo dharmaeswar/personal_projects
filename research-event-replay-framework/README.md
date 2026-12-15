@@ -68,3 +68,16 @@ and trading optimizations across equities, FX, bonds and futures.
 - **C++ core:** compiled and exercised by `tests/test_cpp.py` (skipped
   automatically when no C++ compiler is present); bad rows make the
   program exit non-zero instead of being silently skipped.
+
+**Update, Dec 15, 2026 (Amplitude — Software Engineer II, Session Replay
+application):** added `replay/session_replay.py` — a synthetic session-replay
+event model: snapshot + incremental capture events (mutation/mouse/scroll/
+input/navigation/console/network), privacy masking of sensitive inputs,
+ingest quarantine for unplayable streams, deterministic player state
+reconstruction at any timestamp (seek), semantic timeline moments (rage
+click, dead click, error, network 5xx, long pause), capture fidelity /
+playability measurement, session-list filters and keyword search,
+deterministic evidence summaries, and stable collection share tokens.
+9 new tests (`tests/test_session_replay.py`); full suite 56 passed.
+Honest scope: backend event-processing model in Python on synthetic data —
+no React/TypeScript, rrweb, or real browser capture is claimed.

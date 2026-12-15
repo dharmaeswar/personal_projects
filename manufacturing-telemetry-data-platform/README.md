@@ -105,3 +105,18 @@ Honest limits: this update does **not** claim C#/.NET experience (the posting's
 named stack; this project is Python), semiconductor-fab or real MES experience,
 or any Intel affiliation. The MES, SPC, and support layers model those
 workflows over synthetic local data so every behaviour is testable offline.
+
+## Plant event-fabric extension (Ford — Real-Time Data and Streaming, req 73967)
+
+Added Dec 15, 2026. `telemetry_platform/fabric.py` models a
+NATS/JetStream-style plant fabric in memory: subject hierarchy with
+`*`/`>` wildcards, append-only stream with retention, durable consumers
+with ack/redelivery and lag, publisher authorization with audit trail,
+payload data contracts, request/reply latest-equipment-state queries,
+freshness/lag metrics, and an edge store-and-forward buffer that
+replays in order after a plant network drop (drops counted, never
+silent). 9 new tests in `tests/test_fabric.py`; full suite 27 passed.
+
+Honest scope: synthetic in-memory model only — no real NATS/JetStream
+server, PLC, OPC UA, or plant system is called, and no production
+NATS, industrial-protocol, or on-call experience is claimed.

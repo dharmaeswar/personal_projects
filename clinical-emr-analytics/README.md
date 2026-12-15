@@ -90,3 +90,13 @@ flags against reference ranges, a two-proportion z-test comparing abnormal
 rates between sites, a from-scratch logistic predictive score (standardized
 value + age), and dashboard-ready aggregates by test and site. Covered by
 `tests/test_lab_insights.py` (10 tests).
+
+## LIMS/LIS workflow module (Dec 15, 2026)
+
+`emr_analytics/lims_workflow.py` models the software side of a laboratory
+information system over synthetic genetic-test accessions: a strict state
+machine (received -> in_lab -> resulted -> reviewed -> released, quarantine
+from any pre-release state), result validation (call, coverage >= 30x,
+variant allele fraction rules), an audit trail per accession, JSON REST
+release payloads, and a board summary. Inconclusive results cannot be
+released. Covered by `tests/test_lims_workflow.py` (10 tests; 51 total).

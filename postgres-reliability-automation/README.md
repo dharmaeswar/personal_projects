@@ -30,3 +30,22 @@ production system.
 python run_checks.py
 python -m pytest tests/ -q
 ```
+
+## Update (Dec 15, 2026) — migrations and index advice
+
+Added for a CPE-style internal-platform role (PostgreSQL schema,
+migrations, indexing, backup ownership):
+
+- `dbre/migrations.py` — versioned schema-migration planner over
+  synthetic migration records: validates ascending/unique versions,
+  sequence gaps, irreversibility (missing `down_sql`) and destructive
+  steps (`DROP`/`TRUNCATE` blocked until explicitly allowed); plans
+  pending migrations from an applied-version set with an optional
+  target cap; builds newest-first rollback plans that fail loudly on
+  irreversible steps. Also an index advisor: from synthetic query
+  stats (seq scans, row estimate, distinct values) it recommends
+  `CREATE INDEX CONCURRENTLY` DDL only for hot, large, selective
+  columns and explains every skip; plus pgvector HNSW index DDL
+  generation (cosine/L2/inner-product) for embedding columns.
+  Generated DDL is text for review — nothing is executed.
+- `tests/test_migrations.py` — 11 tests; full suite now 21 passed.

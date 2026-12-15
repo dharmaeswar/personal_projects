@@ -65,6 +65,20 @@ systems.
   rebalances tuples onto the new shard and checks keep passing
   afterwards. Demo: 30 seeded tuples, 4 checks, 1 cache hit, 4 logged
   decisions, rebalance moves 10 tuples.
+- **Product permissions service** (`iam_platform/permissions.py`,
+  Procore UIAM Permissions update, Dec 15, 2026) — permission
+  templates (named resource/action grant bundles), idempotent
+  assignment and bulk assignment with per-user partial-failure
+  reporting, revoke that rebuilds effective grants from remaining
+  templates so no stale grant survives, and a default-deny
+  authorization check backed by SQLite with a composite index on the
+  (user, project, resource, action) hot path — `explain_check`
+  exposes the query plan so a missing index is visible. Every check
+  emits a structured log line, a trace span, and allow/deny counters.
+  Also stale feature-flag detection (old + idle) and flaky-test
+  detection that excludes consistently failing tests. Demo: bulk
+  assign of 4 inputs yields 2 assigned, 1 already-assigned, 1 failed;
+  3 checks give 1 allow / 2 deny on an indexed plan.
 
 ## How it differs from the sibling projects in this repo
 
@@ -93,10 +107,11 @@ logged decisions, rebalance moves 10 tuples to the new shard).
 
 ## Tests
 
-67 pytest tests pass: org vending and drift (8), policy evaluation and
+94 pytest tests pass: org vending and drift (8), policy evaluation and
 least-privilege scoring (12), JIT lifecycle (10), federation and SCIM
 (9), Terraform generation (3), EKS access entries and IRSA (6), audit
-log and reports (3), distributed authorization decisions (16).
+log and reports (3), distributed authorization decisions (16), OAuth
+(12), product permissions service (15).
 
 ## Honest limits
 
@@ -104,8 +119,10 @@ Single-process, in-memory model: no real AWS account, IdP, or cluster
 is contacted; the Terraform is validated by tests that parse the
 generated text, not by applying it; the demo org, accounts, grants,
 and audit events are hand-written synthetic data, not observed access
-history. Written in Python; the posting also names Go, which Dharma
-does not claim. The distributed-decision module is a single-process
+history. Written in Python; the postings also name Go and Ruby on
+Rails, which Dharma does not claim. The permissions module uses
+SQLite locally in place of a production relational database and
+models, but is not, a production authorization service. The distributed-decision module is a single-process
 model of sharding, caching, and partitioned logging with deterministic
 simulated latencies — not a production authz service at trillion-decision
 scale. No dedicated platform-access team role is in the job

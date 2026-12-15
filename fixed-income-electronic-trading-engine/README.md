@@ -170,3 +170,14 @@ python run_credit_research_demo.py
   data. No live LLM is called: the retrieval module is a
   deterministic TF-IDF stand-in for an LLM/agent workflow, and the
   author has no production LLM/agent deployment on record.
+
+## Corporate-bond TCA update (Dec 15, 2026, Two Sigma Credit QR/Trader 14449)
+
+Added `fi_trading/corporate_bond_tca.py`: implementation shortfall vs
+arrival mid (signed, positive = worse), TCA grouped by venue, channel
+(voice/electronic) and rating, a 0–100 liquidity score from issue size,
+age and quoted spread, and cheapest-first venue ranking. Seeded demo:
+6 synthetic trades, mean shortfall 11.92 bps; electronic 10.59 bps vs
+voice 14.56 bps; BB trades 23.59 bps vs AA 3.00 bps. 8 new tests;
+94 tests pass in the full suite. Synthetic data only — no live bond
+trading, voice workflow, or counterparty experience is claimed.

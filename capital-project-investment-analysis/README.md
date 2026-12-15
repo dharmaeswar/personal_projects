@@ -89,3 +89,5 @@ probabilities, launch timing, peak sales), scenario percentiles, and a
 budget-constrained portfolio optimizer ranking programs by eNPV per
 remaining cost. Synthetic seeded data only; no Biogen data or affiliation.
 46 tests pass.
+
+**Update Dec 15, 2026 — MetLife MIM Analyst, Alternatives/Private Equity (21745):** added `investment_analysis/private_equity.py` — synthetic fund monitoring: commitments, paid-in, unfunded, DPI/TVPI/RVPI, fund IRR, NAV by strategy, below-cost watchlist, and commitment pacing gap to a target NAV. Sample book: $200mm committed, $160mm paid in, TVPI 1.13x. All data synthetic; no real fund or MetLife data.

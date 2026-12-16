@@ -181,3 +181,14 @@ age and quoted spread, and cheapest-first venue ranking. Seeded demo:
 voice 14.56 bps; BB trades 23.59 bps vs AA 3.00 bps. 8 new tests;
 94 tests pass in the full suite. Synthetic data only — no live bond
 trading, voice workflow, or counterparty experience is claimed.
+
+## Trading-application service monitoring update (Dec 16, 2026, Gelber GH4733502006)
+
+Added `fi_trading/service_monitor.py`: heartbeat sequence tracking across
+disparate trading services (gap, duplicate and out-of-order detection),
+stale-service flags, latency p50/p95 with threshold alerts, and
+deduplicated alert records for support visibility. Seeded demo: pricing
+shows 1 missed heartbeat plus a 320ms latency alert, orders shows 1
+duplicate, risk is stale at 8s. 9 new tests; 103 tests pass in the full
+suite. Synthetic data only — no live trading system, inter-process
+messaging product, or C# experience is claimed; C# remains a gap.

@@ -78,3 +78,25 @@ no real CVS/Aetna or CMS data, no production-tooling claim.
 python3 run_demo.py
 python -m pytest -q
 ```
+
+
+## Value-based payment model analytics (added Dec 16, 2026)
+
+`stars/payment_models.py` adds the payment-model evaluation shape of
+work, built for the **UnitedHealth Group / Optum Serve (Lewin) — Health
+Data Analytics Research Consultant (104680273280)** application:
+synthetic claims + eligibility (400 members, 12 months, seeded),
+loaded into an in-memory SQLite warehouse stand-in and queried with
+standard aggregate SQL (the same shape as SAS Proc SQL; no SAS runs
+here). It computes PMPM financial/trend series by program, risk-adjusted
+PMPM, a difference-in-differences econometric estimate of a seeded
+payment-model effect (Medicaid treated, -27.63 PMPM, -9.64% of treated
+pre-period PMPM on seeded data), ROI analysis, quality/utilization
+metrics with explicit denominators, a stated-assumption payment
+simulation, and written specification documentation of every step.
+
+**Honest note:** all members, claims, and dollars are synthetic. No
+real Medicare/Medicaid/CMS/UHG/Optum/Lewin data, no real Medicare
+payment methodology, and no healthcare-employment claim. Run:
+`python run_payment_demo.py`; tests: `tests/test_payment_models.py`
+(12 tests; 44 total in the project).

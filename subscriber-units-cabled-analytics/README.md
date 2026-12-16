@@ -66,3 +66,31 @@ python run_uc.py
 (7 missing billing days, 2 Salesforce mismatches of −118, 1 deployment
 mismatch of +210), so any change to the seed or the tolerance breaks a
 test instead of silently changing the story.
+
+## Campaign, churn and dashboard semantics (added Dec 16, 2026, for Verizon Data Science Consultant, Req R-1102758)
+
+`uc_analytics/campaign_churn.py` adds the marketing-analytics layer
+of that role over synthetic data only — no real Verizon, Fios or
+subscriber data, and no production Looker/Qlik/LookML/BigQuery/
+Vertex AI experience is claimed:
+
+- **A/B campaign ROI** — two-proportion z-test on conversion,
+  lift in percentage points, incremental conversions, Cost of
+  Retention (spend per incremental conversion, `None` when there
+  are none), ROI, and a scale / stop / keep-testing call.
+- **Churn-risk segments** — transparent rule over tenure, usage
+  trend and support contacts, banded high/medium/low with monthly
+  revenue at risk and a retention play per segment, ordered by
+  revenue at risk.
+- **LookML-style semantic model** — governed dimensions and
+  measures (conversion rate, churn rate, cost of retention) in one
+  dict, so every dashboard computes them the same way; it is a
+  validated spec, not a real Looker/Qlik deployment.
+- **Dashboard-spec validation** — executive dashboard tiles must
+  reference known dimensions/measures and visualizations; unknown
+  fields are listed, never silently dropped.
+- **Executive summary** — plain-words readout of lift, COR, ROI
+  and the largest revenue-at-risk segment for marketing/finance
+  partners.
+
+Covered by `tests/test_campaign_churn.py` (7 tests).

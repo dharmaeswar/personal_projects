@@ -1,5 +1,20 @@
 # Analytics Warehouse Modelling — Dimensional Model for Service Usage Data
 
+## Update Dec 16, 2026 — data audit, quality gates, Parquet partition plan
+
+Added `src/data_audit.py` for a Data Engineer (Hybrid) analytics role
+(dimensional/relational models, data-quality root cause, data audits,
+PII handling, data-lake Parquet partitioning, CI/CD data products):
+fact-grain audit (one row per event, duplicate root cause), orphan
+dimension-key audit grouped by dimension with late-reference-feed root
+cause, measure-sanity audit by service, PII/restricted/public column
+classification with a masking plan, a publish gate that blocks raw
+PII exposure to analytics/BI consumers, and a Parquet partition plan
+(partition by usage_date/region, files sized near 128 MB, pruning
+predicate stated). Plan/model only: no Parquet written, no
+Spark/Databricks run, no Power BI/Tableau/Business Objects connection
+claimed. 8 new tests (`tests/test_data_audit.py`); 129 tests pass.
+
 ## Update Dec 14, 2026 — forecast accuracy + finance dashboard
 
 Extended `src/cloud_spend_forecast.py` for the Parallel Web Systems

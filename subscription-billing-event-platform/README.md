@@ -46,3 +46,15 @@ Demo output: 2 partners onboarded, 3 subscriptions provisioned,
 under 1 ms, 3 usage events accepted, 1 duplicate replay ignored,
 daily bill 2027-01-15 for sub-001 of 2300 minor units (v1). All data
 is synthetic and local; nothing here claims production use.
+
+## Accounts/identity + async ingestion update (Dec 16, 2026)
+
+Updated for a backend-leaning full-stack role spanning billing/metering
+and accounts/identity (`subscription_billing/accounts.py`): team accounts
+with member roles (owner/admin/developer/viewer, last-owner protection),
+hashed API tokens with scopes (`usage:write`, `billing:read`, ...;
+secrets never stored, revocation supported), and an async queue-backed
+usage ingestor (asyncio workers, dedup-id idempotency so redelivery never
+double-counts, bounded queue with `QueueFull` backpressure) draining into
+the metering collector. 7 new tests (`tests/test_accounts.py`); full suite
+41 tests passing. Synthetic and local only.

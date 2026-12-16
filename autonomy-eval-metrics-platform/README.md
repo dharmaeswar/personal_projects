@@ -93,3 +93,17 @@ print(p.ci_check("model-2026.11", {"intervention_rate": comparison}))
 - Single-process, single-node: no distributed execution, no real replay or closed-loop simulation — the evaluation data is seeded lists, not vehicle or simulator output.
 - Statistics are Wilson intervals for rates and normal-approximation intervals for means; no Bayesian or bootstrap analysis, and no domain-expert review step.
 - Demonstrated on seeded synthetic scenarios, not at production scale.
+
+## Behavior-validation release evidence (added Dec 16, 2026)
+
+For behavior validation of a driving release, `eval_platform/behavior_validation.py`
+turns scenario-catalog results and accumulated exposure into a go/no-go
+recommendation: ODD-cell coverage against a target, per-scenario pass
+criteria judged on the Wilson upper bound of the failure rate (not the
+point rate, so 0 failures in 50 runs does not pass a 1% criterion),
+a Poisson-style upper bound on the safety-event rate per unit exposure,
+and the zero-event exposure still needed to bound a rare-event rate
+(rule of three, ~3/target at 95%). Inputs are caller-supplied synthetic
+counts — no real vehicle, fleet, closed-course, or simulator data, and
+no ISO 21448 / UL 4600 safety-case claim. Tests:
+`tests/test_behavior_validation.py` (9 tests; 55 total passing).

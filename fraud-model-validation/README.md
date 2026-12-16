@@ -100,6 +100,16 @@ institution.
   region and night band) for Tableau / Power BI. Seeded run: 15,000
   drivers, 1.19% fraud; impossible travel 3.60% fraud vs 1.17%
   plausible, shared device 4.12% vs 1.01% own device.
+- **Identity-integrity analytics** (new, Dec 2026): seeded synthetic
+  marketplace accounts (20,000; 1.33% bad actors) with duplicate-identity
+  and account-takeover signals — shared device/payment accounts, login
+  velocity, impossible travel, new-device + payout-change — feeding a
+  transparent additive risk score. Threshold trade-offs report fraud
+  capture vs genuine-user friction; the picked threshold maximises
+  capture subject to a 1% friction budget (seeded run: threshold 0.5,
+  10.6% capture at 0.85% genuine friction). Includes a pooled
+  two-proportion z-test readout for a step-up verification experiment.
+  All data synthetic; no real platform claim.
 
 ## How to run
 

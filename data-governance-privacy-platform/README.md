@@ -438,3 +438,11 @@ semantic-layer integration is claimed.
   and not a claim of hands-on experience operating either framework in
   a job. Risk scores come from the use-case facts in code, not from a
   live model inventory.
+
+## Web-analytics tagging validation (added Dec 2026)
+`governance/tagging.py` models a synthetic tag plan (expected events per
+page, required properties, consent-category gating, conversion-pixel
+duplicate checks) and validates captured synthetic events against it,
+reporting missing, unplanned, consent, property and duplicate-conversion
+defects plus a KPI pass rate. No Adobe, Ensighten, OneTrust or other
+vendor SDK is used; all data is synthetic.

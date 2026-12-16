@@ -1,5 +1,22 @@
 # PySpark Pipeline Validation
 
+## Update Dec 16, 2026 — multi-source migration into AWS + DQ audit
+
+Added `spark_pipeline/source_migration.py` for a Data Engineer role
+(Databricks/Spark pipelines; migrate/integrate SQL Server, PostgreSQL,
+Redshift, DB2 and MySQL into AWS with PySpark/SQL; schema/data-model
+design; data-quality root cause, validation frameworks, automated audits):
+per-dialect type maps to lakehouse target types, an entity schema model
+(columns, keys, relationships) that renders target warehouse DDL, ELT batch
+loads with whole-row quarantine on cast failure, watermark-based
+replication of changed rows, and an automated audit (row counts, null and
+duplicate primary keys, cast failures grouped by root cause, source vs
+target amount reconciliation). Synthetic extracts only, standard library
+only: no database server, AWS account, Databricks/Spark cluster or Erwin
+tool is used or claimed; each step names the production step it mirrors.
+9 new tests (`tests/test_source_migration.py`); 103 tests pass in total.
+Run: `python -m spark_pipeline.source_migration`.
+
 A portfolio project for a PySpark Developer role. It builds a batch data
 pipeline the way a Spark job would — raw ingest, window-function dedup,
 Spark-SQL-style transforms, data-quality checks with quarantine, partitioned

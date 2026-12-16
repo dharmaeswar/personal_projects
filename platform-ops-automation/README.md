@@ -1,5 +1,19 @@
 # Platform Ops Automation
 
+## Update Dec 16, 2026 — Python/AWS automation workflow (Fannie Mae JR3076)
+
+Added `ops/aws_automation_workflow.py`: an SQS-like queue (visibility
+timeout, redrive to a dead-letter queue, idempotent send), a Step
+Functions-like workflow with retries and catch-to-notify, SNS-like
+notifications, CloudWatch-like metric alarms, and agentic tool-calling
+guardrails (allowlist, argument check, approval gate for destructive
+tools). Synthetic and standard-library only: no real AWS account, Lambda,
+ECS, Step Functions, SQS, SNS or CloudWatch service is called or claimed;
+each component names the production service whose logic it mirrors.
+13 new tests (`tests/test_aws_automation_workflow.py`).
+Run: `python -m ops.aws_automation_workflow`.
+
+
 A portfolio project for a Senior DevOps Engineer role: a containerized
 Python web service plus the ops automation around it — Docker, Kubernetes
 manifests, CI pipelines, log analysis, load testing, an incident

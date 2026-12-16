@@ -1,5 +1,19 @@
 # FDE Deployment Value Scoping & Pilot Delivery Toolkit
 
+## Update Dec 16, 2026 — Foundry-style operational solution (Fannie Mae JR2961)
+
+Added `fde_scoping/foundry_solution.py`: ontology object types with
+required fields and links, ingest of structured records with data-quality
+quarantine (bad rows kept with reasons, never silently dropped),
+transparent risk/compliance business rules scoring investigations, an
+operational workflow queue (OPEN -> IN_REVIEW -> RESOLVED/ESCALATED with
+illegal moves rejected), and reporting aggregates. Synthetic and
+standard-library only: no Palantir Foundry platform, customer system or
+real data is used or claimed; it models the solution logic an FDE builds.
+8 new tests (`tests/test_foundry_solution.py`).
+Run: `python -m fde_scoping.foundry_solution`.
+
+
 A portfolio project for a **Deployment Strategist (Forward Deployed
 Engineering)** role — the Databricks FDE team style. It builds the toolkit
 the JD asks the strategist to own: scope the business value of a customer

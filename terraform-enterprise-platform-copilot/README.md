@@ -179,3 +179,28 @@ call while denying an unregistered `delete_everything` tool.
 - Cost figures are fixed per-module estimates, not live cloud pricing.
 - State and the audit log live in memory for one process run.
 - Demonstrated on seven modules and seven policies, not at enterprise scale.
+
+## AWS container resilience (added Dec 16, 2026, for Fannie Mae Senior Cloud Engineer (AWS), Req JR3060)
+
+`platform_copilot/cloud_resilience.py` models the engineering logic
+of that role over plain data structures — no AWS/ECS/EKS/Lambda/SNS
+API is called and no production AWS administration is claimed:
+
+- **ECS/Fargate service validation** — valid Fargate cpu/memory
+  sizing, at least 2 Availability Zones, desired count >= 2,
+  minimum-healthy floor, deployment circuit breaker with rollback,
+  health check, log group, encryption at rest, and a least-privilege
+  task-role policy with no wildcard actions/resources.
+- **Capacity right-sizing** — from CPU/memory utilization KPI
+  samples, recommends a task count that lands the binding resource
+  at a 65% target utilization, never below the 2-task HA floor.
+- **Failover planning** — on AZ loss, redistributes tasks evenly
+  across surviving AZs, checks the minimum-healthy floor, and
+  lists the recovery steps; an unknown AZ is rejected.
+- **KPI report** — request volume, error rate vs error budget,
+  worst p95 latency.
+- **SOP rendering** — drafts the standard-operating-procedure stub
+  (failover, capacity review, validation verdict) from the same
+  spec the validators check, so docs cannot drift from config.
+
+Covered by `tests/test_cloud_resilience.py` (11 tests).

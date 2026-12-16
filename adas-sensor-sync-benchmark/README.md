@@ -59,3 +59,19 @@ Aligned-timeline coverage: 99.0–100.0% per sensor
 ## Tests
 
 19 tests, all passing (`python3 -m pytest -q` → `19 passed`): frame counts and rates, offset/drift recovery, correction cutting sync error, alignment coverage and signal tracking, benchmark counts, improvement factor, and report contents.
+
+## Update Dec 16, 2026 — AI safety validation layer
+
+For the Applied Intuition Systems Engineer, AI Safety Validation
+application, `sensor_sync/safety_monitor.py` adds the safety-argument
+view over corrected residuals: slice-based failure rates by sensor
+and operating condition (out-of-distribution slices an aggregate
+metric hides), Wilson score upper bounds on each slice's failure
+probability (a small clean slice is not proven safe), a threshold
+runtime monitor scored by measured detection and false-alarm rates
+against labelled faults, and a release gate that blocks a candidate
+whose slice bound exceeds the stated limit or regresses against the
+baseline slice, with one plain-language reason per failing slice.
+Synthetic residuals only; no real vehicle, perception, planning or
+driving-model data, and no ISO/PAS 8800 / SOTIF claim. 6 new tests;
+25 tests pass in total.

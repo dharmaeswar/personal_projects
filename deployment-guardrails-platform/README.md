@@ -356,3 +356,21 @@ review/testing/deployment become the bottleneck
 - **Consent gate** — deny-by-default access to child session data:
   allowed only when a parent consent record covers the purpose,
   revocation blocks later access, and every decision is audited.
+
+## Cloud operations checks (added Dec 16, 2026)
+
+`deployment_guardrails/cloud_ops.py` models cloud-operations guardrails
+for an IaC/cloud-ops role: `validate_iac_template` checks pinned
+provider/module versions, remote-state locking, plan approval before
+apply, no default public exposure, encryption at rest, required tags
+(owner/environment/cost_center) and at least 2 replicas in prod;
+`patch_compliance` flags instances past a 30-day patch window;
+`capacity_check` classifies peak utilization (warn 70%, critical 85%)
+with a next action; `monitoring_coverage` requires CPU, memory,
+error-rate, p95-latency and disk signals plus an alert owner and
+runbook; `incident_triage` routes impact signals to P1-P4 severity and
+response targets; `change_risk` scores planned changes (prod,
+networking/IAM, missing rollback) and gates approval. Covered by 14
+tests in `tests/test_cloud_ops.py`; the full suite is 211 tests.
+Synthetic and local only — no AWS/Azure/GCP account or monitoring
+vendor is contacted, and no cloud certification is claimed.

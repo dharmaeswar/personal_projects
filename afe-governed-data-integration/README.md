@@ -105,3 +105,21 @@ there is no real Kafka / Flink streaming and no Azure Data Factory
 orchestration — the pipeline is a local, deterministic stand-in for those
 systems. Not implemented: real Airflow/Databricks jobs, streaming
 ingestion, or a production feature store.
+
+## Updated for Northwestern Mutual — Software Engineer III, JR-46518 (Dec 2026)
+
+`afe_data/batch_integration.py` adds the enterprise SQL batch pattern the
+Institutional Investments role asks for: a staging table, validation with
+quarantine (bad rows kept with a reason, never silently dropped), one
+set-based stored-procedure-style MERGE upsert into the position table
+(stale batches cannot overwrite newer rows), a complex CTE +
+window-function reconciliation query (largest position per account, each
+account's share of total market value), a covering index verified with
+EXPLAIN QUERY PLAN (index search, no table scan), idempotent batch
+re-runs, a batch-run audit row, and a CI/CD quality gate that fails
+promotion when too much of a batch quarantines. 10 new tests in
+`tests/test_batch_integration.py` (63 total, all passing). Run it with
+`python -m afe_data.batch_integration`. Honest limits: SQLite stands in
+for Microsoft SQL Server — the MERGE/index/plan patterns are named as
+their T-SQL equivalents; no SQL Server, Markit EDM, Snowflake, dbt,
+React or Streamlit system is called or claimed. Synthetic data only.

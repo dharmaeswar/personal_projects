@@ -1,5 +1,9 @@
 # Analytics Warehouse Modelling — Dimensional Model for Service Usage Data
 
+## Update Dec 16, 2026 — fulfillment semantic layer
+
+Added `src/fulfillment_semantic.py`: synthetic center-day fulfillment mart (orders, units shipped, on-time rate, cost per order), bad-row quarantine, metric definitions with grain, and agent-answer evaluation against trusted mart values. No dbt/Snowflake/LLM vendor or real Chewy data claimed. 3 new tests; 132 tests pass.
+
 ## Update Dec 16, 2026 — data audit, quality gates, Parquet partition plan
 
 Added `src/data_audit.py` for a Data Engineer (Hybrid) analytics role

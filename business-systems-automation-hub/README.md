@@ -1,5 +1,16 @@
 # Business Systems Automation Hub
 
+## Update for Marathon Petroleum — Business Systems Analyst 00025608 (Dec 16, 2026)
+
+Finance / Middle Office BSA layer (`bizhub/finance_middle_office.py`, 5 tests in
+`tests/test_finance_middle_office.py`): requirements traceability with UAT
+test-case coverage and gap flags, cost-benefit/ROI/payback analysis for system
+enhancements, incident/change/problem workflow across SDLC stages with guarded
+transitions and audit history, and business-process cycle-time measurement
+against target. All data synthetic/local; no Marathon system, ETRM product, or
+real finance data is involved or claimed.
+
+
 ## Update for Oracle — Application Software Engineer 1, Req 351466 (Dec 11, 2026)
 
 The Oracle posting is an entry-level application software role (Java /

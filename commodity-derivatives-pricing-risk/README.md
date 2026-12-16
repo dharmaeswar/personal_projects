@@ -1,5 +1,14 @@
 # Commodity Derivatives Pricing & Risk
 
+## Update for Marathon Petroleum — Fundamental Trading Analyst 00025651 (Dec 16, 2026)
+
+Fundamentals layer (`commodities/fundamentals.py`, 4 tests in
+`tests/test_fundamentals.py`): supply-demand balance and stock draw, inventory
+days-of-cover signals, flow/arbitrage netbacks, vessel/fleet utilization,
+synthetic renewables margin arithmetic, and plain-language market-update lines.
+All inputs synthetic/caller-supplied; no real clean-products, renewables,
+vessel, or Marathon data is used or claimed.
+
 Pricing and risk analytics for commodity derivatives, built for a
 front-office Commodities Quant role (Citi Markets Quantitative
 Analytics style): futures curves, Black-76 options on futures,

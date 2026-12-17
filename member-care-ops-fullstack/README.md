@@ -107,3 +107,15 @@ never applied to a live cluster. The seed members are invented. The
 posting also asks for GCP multi-cloud depth and production Kubernetes
 scaling; this project models both (BigQuery-mapped queries, manifests
 with replicas/probes/limits) but does not claim a production deployment.
+
+## Agent servicing investigations (Dec 17, 2026 update)
+
+`care_ops/servicing.py` adds the internal servicing-tool pattern:
+guided investigation playbooks for missing deposits, card declines,
+disputed charges, account lockouts and fee questions. Each playbook
+lists the evidence an agent must collect before acting, the guided
+actions offered once evidence is complete, and an escalation age.
+Actions are recorded idempotently by event id in an audit trail, so a
+retried agent click never double-applies. Deterministic and
+explainable — no model call, synthetic cases only. 7 new tests;
+backend suite now 26 passing.

@@ -196,6 +196,11 @@ claim Ansible, Cloudflare, or Prometheus/Grafana production experience.
   not itself an LLM, contacts no model or cloud service, and claims
   no production EngOps/Azure experience. Synthetic data only.
   Tests: `python -m pytest tests/test_engops_triage.py -q`.
+- `ops/engops_release_gate.py` — deterministic release gate (Dec 17,
+  2026): blocks when error rate exceeds 1%, validation failed,
+  rollback is not ready, or customer impact is unknown. Unknown
+  evidence blocks, never passes. Synthetic data only.
+  Tests: `python -m pytest tests/test_engops_release_gate.py -q`.
 - `ops/agent_platform.py` — multi-tenant agent platform service component
   (added Dec 7, 2026, for an Oracle Senior Platform Software Engineer
   application, Generative AI Agent Platform Service): versioned service

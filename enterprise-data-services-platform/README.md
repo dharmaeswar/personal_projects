@@ -112,3 +112,18 @@ decisioning features (transaction velocity, average/max amount, ecommerce
 share) for downstream decisioning/AI consumers. Local Python only — no real
 bank, cloud, Kafka, Hadoop, or warehouse system is called or claimed.
 Tests: `tests/test_credit_card_data_services.py` (10 tests).
+
+## Update Dec 17, 2026 — Wealth enterprise data-integration API
+
+Added `enterprise_data_services/wealth_integration.py` for a Wealth
+Engineering / Enterprise Data Integration software-engineer role (modern
+APIs and data products, Python/PySpark, AI/LLM patterns): source
+account/holding records are contract-validated with bad rows quarantined,
+deduplicated PySpark-style (latest ingest wins per account), aggregated
+into a governed advisor data product (balances by advisor and product),
+and served through a versioned, scope-checked, audited API
+(`get_advisor_summary`, `get_account`) that returns governed fields only.
+An extractive LLM-style summary helper answers only from retrieved records
+with citations and refuses when evidence is missing. Synthetic data only;
+no network, model API, Node/Next.js, or real client data is used or claimed.
+14 new tests (`tests/test_wealth_integration.py`); 24 tests pass in total.

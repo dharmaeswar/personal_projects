@@ -123,3 +123,10 @@ run_service.py    serves the API + dashboard
   what transfers to the real product.
 - No live cloud, CI/CD, or monitoring is claimed — the code is structured
   so those layers can be added without changing the core logic.
+
+Updated Dec 17, 2026 for Cisco Software Engineer 2026302 (Supply Chain
+Fast Fulfillment IT): added `ai_ops/fast_fulfillment.py` — RAG retrieval
+over seeded fulfillment runbooks with citations and abstention, an
+MCP-style tool registry with role/scope checks (viewer read-only,
+operator write drafts for human approval), and an order SLA-risk scorer.
+12 new tests; 66 tests pass in total. Synthetic data only.

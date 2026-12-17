@@ -1,5 +1,18 @@
 # Enterprise AI Agent Platform
 
+Updated Dec 17, 2026 for **Verizon — Forward Deployed AI Engineer
+(R-1104959, Basking Ridge NJ)**: new module
+`agent_platform/forward_deployed.py` models the forward-deployed loop —
+discovery triage deciding AI vs simple automation vs process change with
+monthly-hours ranking, a retrieval pipeline (search, team/access
+filtering, re-ranking, TTL caching), an agent workflow with audit logging,
+approval steps, human review for low-confidence/high-impact cases and a
+safe fallback when no evidence is retrieved, and an evaluation monitor
+tracking quality, p95 latency, cost and wrong-answer rate with alerts.
+14 new tests (`tests/test_forward_deployed.py`, all passing). Synthetic
+and offline: no live LLM, Domino, Airflow, Kubernetes or Verizon system
+is called or claimed. Run: `python -m agent_platform.forward_deployed`.
+
 Role project for **BlackRock — Applied AI Engineer, Software Engineering,
 Associate (Req R267006)**: a next-generation enterprise AI agent platform
 that lets teams create, test, deploy and operate intelligent agents at

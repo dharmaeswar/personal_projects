@@ -177,6 +177,28 @@ Customer Analytics and Applied AI team does on customer and dealer data:
     0/1 flag per theme plus mean comment sentiment per customer, keyed to
     drop straight into the propensity models' training table.
 
+## Added for the OpenArt Data Scientist (B2B) role (Dec 17, 2026)
+
+B2B growth measurement on 3,000 seeded synthetic accounts (planted
+conversion/retention signals; not real OpenArt data):
+
+15. **PQL scoring** (`customer_success/b2b_growth.py`) — logistic model on
+    active seats, usage per seat, team invites and firmographic fit.
+    Held-out AUC 0.740, log-loss 0.559 (750 accounts); 5-bin calibration
+    tracks observed conversion (top bin predicted 0.641 vs observed
+    0.637). The top-300 prioritized outreach list captures 19.5% of
+    conversions vs 10% for a random 300.
+16. **MQL scoring** — content engagements, firmographic fit and intent
+    score. Held-out AUC 0.720, log-loss 0.553, with the same calibration
+    check.
+17. **Account/cohort LTV** — discounted 36-month expected revenue from
+    monthly revenue and monthly retention, averaged by signup cohort
+    (12 cohorts). Mean LTV $2,116; implied CAC cap at 3:1 LTV:CAC is
+    $705 — the sales-tiering/pricing input, computed not asserted.
+    `b2b_growth_report()` returns PQL, MQL, calibration, prioritized
+    list, cohort LTV and CAC cap in one dict.
+
+
 ## Results (seeded run — `python run_analysis.py`)
 
 - 2,400 synthetic SMB customers; median time-to-value 11 days; adoption 68.5%.
@@ -197,7 +219,7 @@ Customer Analytics and Applied AI team does on customer and dealer data:
 ```bash
 python run_analysis.py        # full end-to-end run, prints every result above
 python run_text_demo.py       # feedback text analysis: sentiment by band, theme vs churn
-python -m pytest tests/ -q    # 55 tests, all passing
+python -m pytest tests/ -q    # 97 tests, all passing
 ```
 
 Python 3.10+ standard library only; pytest is the only dev dependency.

@@ -95,3 +95,15 @@ stale costing (older than 180 days), and currency mismatch; exceptions
 carry a recommended fix and group into a steward escalation queue, with
 a spreadsheet-style average-margin summary over clean records.
 7 new tests (`tests/test_costing.py`); 37 tests pass in total.
+
+## Update Dec 17, 2026 — sourcing-core checks
+
+Added `master_data/sourcing_core.py` for the Home Depot Software Engineer
+II, Supply Chain Sourcing Core (Remote) role (Req201428): plain-SQL
+sourcing-core queries over the seeded item/supplier tables — active items
+with no usable supplier (8 of 12 active items; sourcing coverage 33.3% on
+the defect-seeded data), single-source concentration risk, lead-time
+outliers (missing, non-positive, or over 60 days), and a per-supplier
+scorecard (active item count, average lead time) plus a one-dict health
+summary for a dashboard/alert job. 8 new tests
+(`tests/test_sourcing_core.py`); 45 tests pass in total.

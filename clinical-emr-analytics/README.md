@@ -100,3 +100,6 @@ from any pre-release state), result validation (call, coverage >= 30x,
 variant allele fraction rules), an audit trail per accession, JSON REST
 release payloads, and a board summary. Inconclusive results cannot be
 released. Covered by `tests/test_lims_workflow.py` (10 tests; 51 total).
+
+## Clinical survival module (Dec 17, 2026)
+`emr_analytics/survival.py` adds Kaplan-Meier estimation with censoring, median survival, two-group log-rank testing, and grouped summaries over synthetic time-to-event data. Covered by `tests/test_survival.py`.

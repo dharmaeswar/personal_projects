@@ -136,3 +136,16 @@ a `FAIL` gate — that is the pipeline working as designed, not a bug.
 - `tests/` — pytest suites for the checks and the end-to-end pipeline
 - `quality_report.json`, `quality_report.txt` — report from the last run
 - `catalog_quality_report.json`, `catalog_quality_report.txt` — catalog report from the last run
+
+## Update for the Ford — AI Evaluation and Data Quality Engineer role (Dec 17, 2026)
+
+New `eval_quality/agent_eval.py` scores agent runs on a versioned
+evaluation set across task completion, evidence support, accuracy
+(including escalate / request-approval behaviour), completeness and
+safety; checks the evidence an agent relied on for stale data,
+duplicates, weak provenance, missing context and inconsistent labels;
+compares dimension means against a baseline for regressions; and applies
+a governance release gate that blocks on safety or evidence shortfalls,
+uncovered cases, mixed eval-set versions, or regressions. Synthetic and
+offline — no live LLM, plant system, or production data is claimed.
+10 new tests; 62 tests pass in total.

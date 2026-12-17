@@ -1,0 +1,17 @@
+Purview-style labeling + DLP demo (synthetic data)
+
+DOC-1 Public announcement: label=Public sits=none
+DOC-2 Roadmap draft: label=General sits=none
+DOC-3 Vendor contacts: label=Confidential sits=email,phone
+DOC-4 Payment export: label=Highly Confidential sits=credit-card
+DOC-5 HR record: label=Highly Confidential sits=ssn
+DOC-6 Deploy notes: label=Highly Confidential sits=credential
+
+DLP share-external on Highly Confidential: block (dlp:highly-confidential-egress)
+DLP export on Highly Confidential: block (dlp:highly-confidential-egress)
+DLP share-external on Confidential: warn (dlp:confidential-external-warn)
+DLP print on Confidential: audit (dlp:sensitive-print-audit)
+DLP share-external on Public: allow (dlp:default-allow)
+DLP share-internal on Highly Confidential: allow (dlp:default-allow)
+
+Label counts: {'Public': 1, 'General': 1, 'Confidential': 1, 'Highly Confidential': 3}

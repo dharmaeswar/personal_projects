@@ -446,3 +446,28 @@ duplicate checks) and validates captured synthetic events against it,
 reporting missing, unplanned, consent, property and duplicate-conversion
 defects plus a KPI pass rate. No Adobe, Ensighten, OneTrust or other
 vendor SDK is used; all data is synthetic.
+
+## Purview-style sensitivity labeling + DLP policy (added Dec 2026)
+
+Built for Microsoft's **Software Engineer, Security (Purview)** role
+(Redmond, IC2): the discover → classify → label → protect loop at the
+heart of Microsoft Purview, on synthetic documents only.
+
+| Piece | What it does |
+|---|---|
+| `governance/purview.py` — `LabelStore.scan` | **Sensitive-data discovery + auto-labeling** — finds sensitive information types (credit card with Luhn check, SSN with area validity, credentials by prefix, email, phone; internal-only markings) and auto-applies a Purview-style sensitivity label: Public / General / Confidential / Highly Confidential. Evidence is masked, never raw; a scan only moves a label up |
+| `governance/purview.py` — `set_label` | **Downgrade protection** — lowering a label requires a justification string and is written to the audit log, mirroring Purview's downgrade-justification control |
+| `governance/purview.py` — `check_share` | **DLP policy check** — Highly Confidential external share/export is blocked; Confidential external share warns until justified; sensitive print is audited; every decision names the rule that fired and is audit-logged |
+| `run_purview.py` | End-to-end demo over 6 synthetic documents; writes `purview_report.txt` and `purview_report.json` |
+
+## Purview demo results (real run)
+
+6 synthetic documents scanned and auto-labeled: **1 Public, 1 General,
+1 Confidential, 3 Highly Confidential** (credit card, SSN, credential
+found). 6 DLP checks: external share and export of Highly Confidential
+**blocked**, Confidential external share **warned**, Confidential print
+**audited**, Public external share and Highly Confidential internal
+share **allowed**.
+
+**Tests:** **265 passed** (`PYTHONPATH=. python -m pytest -q`) — 248
+prior tests plus 17 new Purview labeling/DLP tests.

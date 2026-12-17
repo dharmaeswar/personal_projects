@@ -1,0 +1,87 @@
+{
+  "documents": [
+    {
+      "id": "DOC-1",
+      "label": "Public",
+      "sits": []
+    },
+    {
+      "id": "DOC-2",
+      "label": "General",
+      "sits": []
+    },
+    {
+      "id": "DOC-3",
+      "label": "Confidential",
+      "sits": [
+        "email",
+        "phone"
+      ]
+    },
+    {
+      "id": "DOC-4",
+      "label": "Highly Confidential",
+      "sits": [
+        "credit-card"
+      ]
+    },
+    {
+      "id": "DOC-5",
+      "label": "Highly Confidential",
+      "sits": [
+        "ssn"
+      ]
+    },
+    {
+      "id": "DOC-6",
+      "label": "Highly Confidential",
+      "sits": [
+        "credential"
+      ]
+    }
+  ],
+  "dlp": [
+    {
+      "operation": "share-external",
+      "label": "Highly Confidential",
+      "action": "block",
+      "rule": "dlp:highly-confidential-egress"
+    },
+    {
+      "operation": "export",
+      "label": "Highly Confidential",
+      "action": "block",
+      "rule": "dlp:highly-confidential-egress"
+    },
+    {
+      "operation": "share-external",
+      "label": "Confidential",
+      "action": "warn",
+      "rule": "dlp:confidential-external-warn"
+    },
+    {
+      "operation": "print",
+      "label": "Confidential",
+      "action": "audit",
+      "rule": "dlp:sensitive-print-audit"
+    },
+    {
+      "operation": "share-external",
+      "label": "Public",
+      "action": "allow",
+      "rule": "dlp:default-allow"
+    },
+    {
+      "operation": "share-internal",
+      "label": "Highly Confidential",
+      "action": "allow",
+      "rule": "dlp:default-allow"
+    }
+  ],
+  "label_counts": {
+    "Public": 1,
+    "General": 1,
+    "Confidential": 1,
+    "Highly Confidential": 3
+  }
+}

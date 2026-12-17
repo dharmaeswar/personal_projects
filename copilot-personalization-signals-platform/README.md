@@ -147,3 +147,18 @@ the existing signals pipeline:
 
 Tests: 64 passed (47 pre-existing + 17 new in
 `tests/test_events_manager.py`), pytest 9.2.0, run Dec 9, 2026.
+
+## Ranking, experiments and LLM evaluation update (Dec 17, 2026 — Kraken/Payward AI Infrastructure, Intelligence & Personalisation)
+
+- **Feed ranking** (`signals/ranking.py`) — scores market/news/insight
+  cards by quality × recency decay (12h half-life) × topic affinity,
+  with a per-category diversity cap and plain-language reasons.
+- **Experiments** — stable hash assignment to control/treatment arms
+  (weighted), plus A/B summary with CTR, lift and two-proportion z.
+- **LLM insight evaluation** — offline judge scores (groundedness,
+  relevance, pass at ≥0.7 both) tied to online click outcomes:
+  CTR split by pass/fail, so judge quality is checked against real
+  user outcomes, not judge scores alone.
+
+Tests: 71 passed (64 pre-existing + 7 new in `tests/test_ranking.py`),
+run Dec 17, 2026. Synthetic data only; no real Kraken/Payward data.

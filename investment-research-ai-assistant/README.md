@@ -121,3 +121,7 @@ python run_kpi_demo.py
   with measured recall, not a production search system.
 - Guardrails are rule-based checks, not a compliance review; they demonstrate the
   control pattern, not legal sign-off.
+
+## Multi-asset portfolio / manager analysis (Dec 17, 2026, MSK Analyst Investment Strategy 104055)
+- `research_assistant/portfolio.py` — synthetic 18-manager, 6-asset-class panel (global equities, fixed income, hedge funds, private equity, venture capital, real assets): annualized return/volatility, excess return, tracking error, information ratio, asset exposures, return contribution ranking, and due-diligence flags.
+- `tests/test_portfolio.py` — 8 tests for panel, exposures, stats, contribution, flags, report, determinism.

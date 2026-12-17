@@ -107,3 +107,18 @@ and the zero-event exposure still needed to bound a rare-event rate
 counts — no real vehicle, fleet, closed-course, or simulator data, and
 no ISO 21448 / UL 4600 safety-case claim. Tests:
 `tests/test_behavior_validation.py` (9 tests; 55 total passing).
+
+## Classification & anomaly-event evaluation (added Dec 17, 2026)
+
+For data-science evaluation of detectors/classifiers,
+`eval_platform/classification.py` scores binary predictions with
+precision, recall, F1 and specificity at any threshold, builds the
+precision-recall curve and average precision, picks the F1-best
+threshold under a precision floor, breaks metrics down per slice
+(e.g. road type), and scores anomaly detections at event level:
+a detection within a tolerance window of a true event counts as a
+match, unmatched detections are false alarms and unmatched truths
+are misses, giving event precision/recall/F1. Plain Python,
+caller-supplied synthetic inputs only — no real vehicle, sensor, or
+fleet data. Tests: `tests/test_classification.py` (9 tests; 64 total
+passing).

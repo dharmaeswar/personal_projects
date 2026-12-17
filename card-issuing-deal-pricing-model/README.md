@@ -82,7 +82,7 @@ with invented example rates (not any network's real schedule):
 
 ```bash
 pip install -r requirements.txt   # pytest only
-python3 -m pytest tests/ -q       # 26 tests (12 deal pricing + 14 interchange compliance)
+python3 -m pytest tests/ -q       # 33 tests
 python3 run_deal_model.py         # demo + reports/ (CSV, JSON, summary)
 ```
 
@@ -96,3 +96,9 @@ python3 run_deal_model.py         # demo + reports/ (CSV, JSON, summary)
   forecast is a documented driver-based method, not a fitted model.
 - Interchange / network / bank-partner bps in the demo are illustrative
   round numbers, not Marqeta's real pricing.
+
+## Client deal pricing strategy (Dec 17, 2026)
+`deal_pricing/deal_strategy.py`: acceptance-agreement incentive tiers by
+committed volume, multi-year business case (revenue vs incentive, NPV at
+8%), approval routing by total incentive (analyst/director/VP/executive),
+approve/renegotiate recommendation. 7 new tests; 33 total pass.

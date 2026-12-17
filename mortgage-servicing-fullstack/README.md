@@ -30,6 +30,12 @@ accounts that earn points for completed field activities, redeem them for
 rewards, and track a tier (Bronze / Silver / Gold) from lifetime points.
 See "Field Rewards" below.
 
+**December 2026 update — UnitedHealth Group / Optum Software Engineer
+(Java Fullstack) - Remote (posting 101279950880):** the app now also
+covers AI-style support-ticket triage — a deterministic keyword NLP
+classifier behind a Spring Boot REST API that redacts sensitive patterns
+before storage. See "Support-ticket triage" below.
+
 All data is synthetic demo data. There is no ICE affiliation, no real borrower
 data, and no production system behind this service.
 
@@ -366,3 +372,21 @@ commands the project already runs locally.
 See `docs/ai-assisted-workflow.md` for how AI tools were used to build this
 project: structured prompts, review of every suggestion, and tests proving
 each change before it was kept.
+
+## Support-ticket triage (December 2026 update)
+
+Added for the UnitedHealth Group / Optum Software Engineer (Java
+Fullstack) role: `POST /api/support/tickets` classifies a synthetic
+member/support message into BILLING, PAYMENT, ACCOUNT_ACCESS, TECHNICAL,
+or OTHER with a priority (LOW/MEDIUM/HIGH/URGENT), a confidence score, and
+the matched terms — the API contract an AI/ML or NLP pipeline would serve.
+The classifier is deterministic keyword scoring, **not** a trained model,
+and no Azure, FHIR, or other external call is made. SSN-like, card-like,
+email, and phone patterns are redacted before storage, and logs carry only
+category and priority, never message text. Tickets move
+OPEN -> IN_PROGRESS -> RESOLVED (or CANCELLED); illegal moves return 409,
+validation failures 400, unknown ids 404. `GET /api/support/tickets`
+filters by status; `GET /api/support/tickets/summary` counts by category,
+priority, and status. The existing React (Vite) frontend, Dockerfiles, and
+Kubernetes manifests cover the full-stack and deployment side. Tests:
+`SupportTicketServiceTest` (5) and `SupportTicketControllerTest` (1).

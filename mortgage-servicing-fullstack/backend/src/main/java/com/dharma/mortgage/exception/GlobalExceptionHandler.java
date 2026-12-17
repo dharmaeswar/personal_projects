@@ -13,6 +13,8 @@ import com.dharma.mortgage.service.SettlementNotFoundException;
 import com.dharma.mortgage.service.LoanNotFoundException;
 import com.dharma.mortgage.service.RewardAccountNotFoundException;
 import com.dharma.mortgage.service.SecurityEventNotFoundException;
+import com.dharma.mortgage.service.InvalidTicketStateException;
+import com.dharma.mortgage.service.SupportTicketNotFoundException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -105,6 +107,22 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> invalidPayment(InvalidPaymentException ex) {
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
                 .body(new ErrorResponse(422, "Invalid payment", List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(SupportTicketNotFoundException.class)
+    public ResponseEntity<ErrorResponse> supportTicketNotFound(
+            SupportTicketNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ErrorResponse(404, "Support ticket not found",
+                        List.of(ex.getMessage())));
+    }
+
+    @ExceptionHandler(InvalidTicketStateException.class)
+    public ResponseEntity<ErrorResponse> invalidTicketState(
+            InvalidTicketStateException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(409, "Invalid ticket state",
+                        List.of(ex.getMessage())));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

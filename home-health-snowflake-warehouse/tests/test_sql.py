@@ -22,11 +22,12 @@ def test_all_sql_files_exist():
         "01_create_tables.sql",
         "02_load_visits.sql",
         "03_reconcile.sql",
+        "04_s3_copy_patterns.sql",
     }
 
 
 def test_no_sqlite_syntax_in_snowflake_scripts():
-    for name in ("01_create_tables.sql", "02_load_visits.sql", "03_reconcile.sql"):
+    for name in ("01_create_tables.sql", "02_load_visits.sql", "03_reconcile.sql", "04_s3_copy_patterns.sql"):
         text = read(name)
         for bad in FORBIDDEN:
             assert bad not in text, f"{name} contains SQLite-ism {bad!r}"
@@ -54,3 +55,10 @@ def test_reconcile_script_has_three_checks():
     assert "source_vs_loaded_quarantined" in rec
     assert "fact_to_non_current_patient" in rec
     assert "duplicate_visit_ids" in rec
+
+
+def test_s3_copy_pattern_is_idempotent_and_cost_aware():
+    sql = read("04_s3_copy_patterns.sql")
+    assert "COPY INTO WH.STG_VISITS" in sql
+    assert "FORCE" not in sql.split("COPY INTO")[1].split(";")[0]
+    assert "AUTO_SUSPEND = 60" in sql

@@ -54,6 +54,13 @@ validated pipeline:
   Snowflake SQL and are checked structurally by the test suite; the runnable
   pipeline mirrors their logic on SQLite so the behaviour is testable
   without a Snowflake account.
+- **S3 -> Snowflake patterns** (`homehealth/s3_patterns.py`,
+  `homehealth/sql/04_s3_copy_patterns.sql`, added Dec 17, 2026) —
+  Hive-partitioned S3 keys, an idempotent load manifest (retry/backfill
+  never double-loads; same key with new content is a conflict), a
+  data-contract check before load, and clustering / warehouse-sizing
+  advisors that stay cost-conservative (auto-suspend, workload
+  isolation, clustering only when query filters justify it).
 - **CI/CD** (`azure-pipelines.yml`) — the Azure DevOps pipeline definition
   (test → lint → package) the team would run on every push.
 

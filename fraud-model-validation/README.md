@@ -194,3 +194,8 @@ PYTHONPATH=. python -m pytest -q
   and a plain-language review packet for stakeholders / junior
   scientists. Sample: challenger AUC 0.781 vs champion 0.764
   (+0.017), promoted. 7 new tests. Synthetic data only.
+- `fraud_validation/ds_quality_scorecard.py` — senior-DS data-quality
+  scorecard (Dec 17, 2026, for a Sr Data Scientist role): completeness,
+  uniqueness, validity and freshness checks scored against a 99% gate,
+  failures turned into a stakeholder action list, plain-language
+  summary lines. 4 new tests. Synthetic data only.

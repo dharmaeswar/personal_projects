@@ -125,3 +125,11 @@ python run_kpi_demo.py
 ## Multi-asset portfolio / manager analysis (Dec 17, 2026, MSK Analyst Investment Strategy 104055)
 - `research_assistant/portfolio.py` — synthetic 18-manager, 6-asset-class panel (global equities, fixed income, hedge funds, private equity, venture capital, real assets): annualized return/volatility, excess return, tracking error, information ratio, asset exposures, return contribution ranking, and due-diligence flags.
 - `tests/test_portfolio.py` — 8 tests for panel, exposures, stats, contribution, flags, report, determinism.
+
+## Alternative-data validation (Dec 17, 2026 — Cadian Capital Investment Data Analyst)
+- `research_assistant/altdata.py` — source/clean/validate synthetic app-download and
+  web-traffic proxies for a long/short research process: duplicate removal, missing-value
+  counts, week-over-week z-score anomaly flags (planted spike and level shift), a per-name
+  momentum dashboard, and a deterministic agentic workflow that triages flags for PM
+  deep-dives and never auto-trades. All data synthetic/seeded.
+- `tests/test_altdata.py` — 6 tests. Full suite: 55 tests pass.

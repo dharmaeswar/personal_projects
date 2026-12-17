@@ -58,3 +58,9 @@ usage ingestor (asyncio workers, dedup-id idempotency so redelivery never
 double-counts, bounded queue with `QueueFull` backpressure) draining into
 the metering collector. 7 new tests (`tests/test_accounts.py`); full suite
 41 tests passing. Synthetic and local only.
+
+## CSP spend-visibility update (Dec 17, 2026)
+`subscription_billing/spend.py`: allocates cloud-provider cost lines to
+teams by usage weight (largest-remainder, totals reconcile exactly),
+computes margin vs billed revenue, flags budget overruns. 3 new tests;
+full suite 44 passing. Synthetic and local only.

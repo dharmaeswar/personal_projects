@@ -11,12 +11,12 @@
     "batch_id": "batch-2026-11-13",
     "events_received": 27,
     "events_valid": 25,
-    "facts_inserted": 24,
-    "skipped_duplicates": 0,
+    "facts_inserted": 0,
+    "skipped_duplicates": 24,
     "quarantined": 3,
-    "max_usage_date": "2026-11-12"
+    "max_usage_date": null
   },
-  "rows_loaded": 24,
+  "rows_loaded": 0,
   "rows_quarantined": 3,
   "quarantined": [
     {
@@ -121,10 +121,10 @@
     }
   ],
   "all_reconciliation_passed": true,
-  "audit_log_rows": 5,
+  "audit_log_rows": 15,
   "lineage": {
     "batch_id": "batch-2026-11-13",
-    "generated_at_utc": "2026-12-04T16:08:34.014135+00:00",
+    "generated_at_utc": "2026-12-08T21:47:43.120730+00:00",
     "table_row_counts": {
       "dim_date": 12,
       "dim_service": 5,
@@ -134,7 +134,7 @@
       "mart_service_adoption": 22,
       "mart_cost_by_tier": 6,
       "mart_data_quality": 5,
-      "audit_log": 5
+      "audit_log": 15
     },
     "watermark": {
       "last_batch_id": "batch-2026-11-13",

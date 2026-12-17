@@ -1,4 +1,8 @@
-# Analytics Warehouse Modelling — Dimensional Model for Service Usage Data
+# Analytics Warehouse Modelling
+
+## Update Dec 17, 2026 — ELT transform
+Synthetic staging-to-mart transform, duplicate/invalid quarantine, reconciliation. No Snowflake/dbt/Airflow claimed. 3 new tests.
+
 
 ## Update Dec 16, 2026 — fulfillment semantic layer
 

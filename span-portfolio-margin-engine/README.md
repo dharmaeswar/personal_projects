@@ -185,3 +185,28 @@ spread credits as fixed rates rather than calibrated correlations. It
 demonstrates the margin-engine shape — scenario grid, worst-loss
 aggregation, cross-checking against an independent implementation, VaR
 and stress overlays — not a production clearing calculation.
+
+## Prime client risk view (new, Dec 2026 — Goldman Sachs GBM Prime Risk Strats Analyst, role 191146)
+
+The prime desk's daily client-risk monitoring, added on top of the margin
+engine for the Prime Risk Strats Analyst role. `margin/prime.py` (stdlib
+only) plus the `run_prime.py` driver, which writes
+`output/prime_report.json`:
+
+- **Delta-adjusted exposures** — gross and net notional by commodity
+  group; options enter through a bumped-revaluation delta, futures at
+  full notional.
+- **Concentration** — Herfindahl index over gross group shares and the
+  largest single-group share, flagged when it breaches a 60% limit.
+- **Leverage and margin call** — gross exposure over client equity, and
+  `max(0, required margin - equity)` as the call due.
+- **P&L attribution** — a price/vol move split into price effect, vol
+  effect and a residual term that reconciles exactly to the
+  full-revaluation P&L.
+
+Demo run (synthetic book, $250k client equity, $183,876.14 required
+margin): gross exposure $2,409,904.50, top group WTI at 41.4% (HHI
+0.345, no breach), leverage 9.64x, no margin call, $66,123.86 excess
+equity; a -5% price / +25% vol move attributes -$42,082.47 to price,
++$5,006.74 to vol and -$1,463.65 residual, total -$38,539.38.
+Covered by `tests/test_prime.py` (7 tests; 38 in the full suite).

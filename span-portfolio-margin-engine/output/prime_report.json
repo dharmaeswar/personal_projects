@@ -1,0 +1,34 @@
+{
+  "exposures": {
+    "WTI": {
+      "gross": 997644.706472892,
+      "net": 997644.706472892
+    },
+    "BRENT": {
+      "gross": 772259.7949103523,
+      "net": -772259.7949103523
+    },
+    "NATGAS": {
+      "gross": 640000.0,
+      "net": 640000.0
+    }
+  },
+  "concentration": {
+    "hhi": 0.34459440539917063,
+    "top_group": "WTI",
+    "top_share": 0.41397686335714173,
+    "breach": false,
+    "total_gross": 2409904.501383244
+  },
+  "leverage": {
+    "leverage": 9.639618005532975,
+    "margin_call": 0.0,
+    "excess_equity": 66123.85999999999
+  },
+  "pnl_attribution": {
+    "price_effect": -42082.47312432666,
+    "vol_effect": 5006.742950658577,
+    "residual": -1463.647166567339,
+    "total_pnl": -38539.37734023542
+  }
+}

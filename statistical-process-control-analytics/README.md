@@ -61,3 +61,11 @@ deliberate +4 micron shift in the last 5 subgroups; the report shows
 the X-bar chart going out of control and Western Electric rules firing,
 while Cp stays high and Cpk drops — the signature of a stable-capable
 process that has shifted off centre.
+
+## Supplier Quality analytics (added Dec 17, 2026, Boston Scientific Data Scientist III 638884)
+
+`spc/supplier_quality.py` scores suppliers for Supplier Quality BI:
+defect PPM, lot reject rate, on-time rate, overdue CAPA aging and a
+transparent 0-100 risk score with tier and recommended action.
+`dashboard_rows()` emits flat Power BI-ready rows, riskiest first.
+5 new tests; 26 total passing. Synthetic data only.

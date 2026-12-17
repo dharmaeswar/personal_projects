@@ -20,6 +20,18 @@ deposit-match rewards with per-account caps and exactly-once issuance
 per event key under redelivery. Synthetic data only; the event log is
 in-memory and is not a Kafka client. 10 brokerage tests
 (`tests/test_brokerage.py`); full suite 191 tests passing.
+Updated Dec 17, 2026 for the Gauntlet — Software Engineer (Early
+Career) role (Lever 2e8b0930-3890-444d-8bce-ff30228f9565): a
+strategy-vault accounting module (`payments_api/vaults.py`) — deposits
+and withdrawals priced at NAV per share with idempotency keys,
+management/performance fee accrual against a high-water mark,
+target-allocation rebalance plans with drift tolerance, and a
+reconciliation pipeline comparing the internal ledger against an
+external position feed (matched / missing / extra / value-mismatch
+breaks). Synthetic data only; the external feed is an in-memory list,
+not a blockchain client — no chain, protocol, or smart-contract calls
+and no onchain/DeFi claim. 11 vault tests (`tests/test_vaults.py`);
+full suite 202 tests passing.
 
 ## What it does
 

@@ -16,6 +16,12 @@ Small Python toolkit for independent model validation work:
   Greeks (delta, gamma, vega, theta, rho), and book-level validation of
   observed marks against model prices with breach and parity flags.
 
+- **Equity valuation lifecycle validation** (`equity_valuation.py`) — production
+  equity-option marks benchmarked against independent Black-Scholes prices,
+  model limitations quantified as a reserve, spot/vol gap sensitivity, and a
+  lifecycle review verdict (approve / approve with restrictions / escalate)
+  with mitigating actions for the validation report.
+
 - **Risk-model validation** (`risk_models.py`) — historical and parametric
   (normal) VaR / expected-shortfall benchmarks, Kupiec proportion-of-failures
   back-testing of VaR exceedances, stress sensitivity under loss scaling,

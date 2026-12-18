@@ -8,6 +8,11 @@ from .options import (
     put_call_parity_gap,
     validate_option_book,
 )
+from .equity_valuation import (
+    benchmark_equity_book,
+    gap_sensitivity,
+    lifecycle_review,
+)
 from .outcomes import backtest_summary
 from .risk_models import (
     benchmark_comparison,
@@ -64,4 +69,7 @@ __all__ = [
     "parametric_var_es",
     "risk_model_review",
     "stress_sensitivity",
+    "benchmark_equity_book",
+    "gap_sensitivity",
+    "lifecycle_review",
 ]

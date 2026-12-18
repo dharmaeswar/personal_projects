@@ -585,3 +585,13 @@ persistence (storage stays in-memory). The demo token format is
 `Bearer demo.<expiryEpochSeconds>.<scope,scope>` so expiry and scope logic
 are unit-testable without secrets. All data is synthetic; there is no Morgan
 Stanley affiliation.
+
+## Daily banking report (Charles Schwab Jr. Java Developer 2026-135574, Dec 18, 2026)
+
+Added for the Schwab Banking Technology role: `GET /api/reports/daily-banking`
+returns a de-identified aggregate report across accounts — account and transaction
+counts, total ledger balance, funds held by open authorizations, available balance,
+and the same balance totals grouped by account type. Owner names, account ids, and
+transaction memos are never included. Money remains `BigDecimal` at scale 2.
+Covered by 4 new JUnit tests in `DailyBankingReportServiceTest`. All data remains
+synthetic; no Schwab affiliation or production banking system is claimed.

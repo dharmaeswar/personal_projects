@@ -195,3 +195,6 @@
 ## Seller payout risk (Dec 14, 2026 — Walmart Marketplace Payments style)
 - `marketintel/seller_payout_risk.py` scores 600 synthetic sellers from tenure, refunds, disputes, payout size, and account changes; release/review decisions, AUC, calibration bins, payout at risk.
 - `run_seller_payout_demo.py` prints the report. `tests/test_seller_payout_risk.py` has 7 tests.
+
+## Plan competitive intelligence (Dec 2026)
+`marketintel/plan_competitive_intelligence.py` standardizes synthetic external plan filings and internal membership, quarantines duplicate/invalid rows, and emits reusable comparison rows: premium vs market median, member share, deductible, affordability flag, with share reconciliation. Tests: `tests/test_plan_competitive_intelligence.py`.

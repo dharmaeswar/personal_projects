@@ -1,5 +1,22 @@
 # Agent Engine Runtime
 
+**Update for the OpenArt — Software Engineer, GTM** role (Dec 18, 2026,
+Ashby 868b2cb4): a generative-model arena module
+(`agent_engine/arena.py`) for the Arena surface and model evaluation the
+JD names — seeded image/video model profiles, pairwise battles within a
+modality scored on quality, prompt adherence, latency and failure, Elo
+ratings with win/failure rates and mean latency per model,
+reliability-adjusted best-model-per-category picks, and a
+trend-to-prototype score ranking emerging capabilities by demand growth
+and quality gap over build cost (the GTM signal for what to prototype
+next). Deterministic and offline: no image/video model is called and all
+profiles are synthetic. Seeded demo (20 round-robin rounds, 3
+categories): vid-beta tops video at Elo 1639.8 (65.0% win rate, 60
+battles), img-beta tops image at Elo 1549.4 (56.7%, 120 battles);
+character-consistency ranks first to prototype (score 0.7217). 8 new
+tests (`tests/test_arena.py`); full suite 128 passed. Run:
+`python -m agent_engine.arena`.
+
 The core of an agent development platform, built for the **MongoDB —
 Software Engineer 3, Atlas Agent Engine** role (REQ 4273615111): an agent
 runtime with concurrent execution, session memory, a retrieval layer,
@@ -55,6 +72,23 @@ routes — FastAPI itself is not a dependency — and the NextJS
 frontend is specified by route; the DDL is a config artifact with
 no GCP call, and no real LLM is called.
 
+**Update for the UnitedHealth Group / Optum — Sr. AI/ML Engineer,
+Remote** role (Dec 9, 2026, Req 2391601): a model-serving / MLOps
+module (`agent_engine/model_serving.py`) for the areas this JD names —
+a versioned model registry with a metric promotion gate (staging →
+production → archived, one production version per model), a
+training-to-deploy pipeline (seeded synthetic member-risk dataset,
+pure-Python logistic regression in scikit-learn fit/predict shape,
+held-out accuracy/precision/recall/F1/AUC), a CI/CD pipeline for ML
+(lint → test → build → deploy, where a failed stage blocks every
+later stage), generated Docker and Kubernetes Deployment/Service
+manifests with a readiness probe and resource requests/limits, and
+production monitoring (p95 latency, PSI drift vs. the training
+baseline, error-rate threshold) with rollback to the previous
+production version. All data is synthetic and seeded; no real UHG,
+Optum, member, or clinical data is used, and nothing here touches a
+real cloud account, cluster, or model host.
+
 All data is synthetic and seeded. No network calls, no model calls, no
 credentials. Standard library only, plus pytest for tests.
 
@@ -80,6 +114,13 @@ credentials. Standard library only, plus pytest for tests.
 - **Developer CLI + SDK** (`agent_engine/cli.py`, `agent_engine/sdk.py`):
   `Engine` wires the pieces together; the CLI lists tools/agents, runs an
   agent, recalls history, and searches the knowledge index.
+- **Model serving / MLOps** (`agent_engine/model_serving.py`): a versioned
+  model registry with a metric promotion gate, a training-to-deploy
+  pipeline over a seeded member-risk dataset with held-out evaluation,
+  a CI/CD pipeline for ML where a failed stage blocks deployment,
+  generated Docker and Kubernetes manifests, and production monitoring
+  (p95 latency, PSI drift, error rate) with rollback to the previous
+  production version.
 - **Execution environments** (`agent_engine/executors.py`): one `Executor`
   interface; `LocalExecutor` runs in-process, `HeadlessExecutor` runs in
   a worker thread and skips interactive steps (a headless run has nobody

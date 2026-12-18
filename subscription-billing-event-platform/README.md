@@ -64,3 +64,19 @@ the metering collector. 7 new tests (`tests/test_accounts.py`); full suite
 teams by usage weight (largest-remainder, totals reconcile exactly),
 computes margin vs billed revenue, flags budget overruns. 3 new tests;
 full suite 44 passing. Synthetic and local only.
+
+## Creator monetization earnings update (Dec 18, 2026)
+
+Updated for the Twitch — Software Engineer I, Creator Monetization role
+(Greenhouse 8986120002 / TW9355, San Francisco CA or Seattle WA): a
+creator-earnings module (`subscription_billing/creator_earnings.py`) in
+the shape of that team's systems. Monetization events (subscriptions,
+ads, bits-style tipping, extensions) split between creator and platform
+by program tier (affiliate / partner / plus) in integer minor units with
+Decimal half-up rounding — shares always sum to the gross. Events and
+payouts are idempotent on their ids, refunds/chargebacks claw back the
+creator share exactly once, payouts respect a $50 threshold and a
+15-day hold, program eligibility/promotion is gated on followers and
+streamed hours, and revenue analytics aggregate earnings by source and
+month. 12 new tests (`tests/test_creator_earnings.py`). Synthetic and
+local only — not a Twitch/Amazon client, no real money moves.

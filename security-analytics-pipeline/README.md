@@ -14,6 +14,29 @@ examples of the kind of control a security-analytics pipeline would
 measure; they are not an audit opinion, and no expertise in any
 security framework or security tooling is claimed.
 
+
+## Update Dec 18, 2026 — resource/application discovery inventory
+
+Added `security_analytics/discovery.py` for a Data Engineer I role on a
+security-tools foundation team (resource and application discovery data
+for security reviews, threat modeling/detection, access control and
+incident response; data governance, schema design, confidential-data
+handling, high-quality datasets, end-to-end pipelines): 24 synthetic
+discovery sightings from three sources (cloud, code, access inventory)
+normalize into one governed inventory of 18 resources/applications —
+duplicate sightings of the same resource collapse to one row with every
+sighting kept for lineage — while 3 records failing governance rules
+(missing owner, unknown classification, malformed id) are quarantined
+with a reason instead of dropped. SQL datasets for security customers:
+owner coverage (18/18), confidential prod resources (10), stale
+resources not seen in 30+ days (4), orphaned resources whose owner team
+is inactive (2), and an access-review extract (2). Standard library
+only; SQLite stands in for the warehouse — no AWS service (EMR, Glue,
+Athena, Redshift, S3, SNS, SQS, Airflow) is used or claimed, and each
+step names the production step it mirrors. 4 new tests
+(`tests/test_discovery.py`); 24 tests pass in total.
+Run: `python -m security_analytics.discovery`.
+
 ## What it does
 
 - **Ingest** — synthetic security telemetry is staged raw, exactly as
@@ -105,7 +128,7 @@ security_analytics/
   evidence.py    evidence record per control, pass/fail vs threshold
   report.py      renders validation_report.txt
 run_pipeline.py  runner
-tests/           20 pytest tests
+tests/           24 pytest tests
 ```
 
 ## Honest limits

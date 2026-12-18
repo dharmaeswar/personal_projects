@@ -390,3 +390,13 @@ filters by status; `GET /api/support/tickets/summary` counts by category,
 priority, and status. The existing React (Vite) frontend, Dockerfiles, and
 Kubernetes manifests cover the full-stack and deployment side. Tests:
 `SupportTicketServiceTest` (5) and `SupportTicketControllerTest` (1).
+
+## Property listings (December 2026 update)
+
+Added for the Rocket/Xome Builder (Software Development Engineer) role
+(R-085429): `PropertyListingService` models a real-estate marketplace —
+listings move LISTED -> UNDER_OFFER -> SOLD, search filters by city and
+max asking price (sorted by price), offers track the best offer (never
+decreasing) and flag offers below 80% of asking as low. Synthetic demo
+data only; no real listings, buyers, .NET/C#, MongoDB, or Azure claim.
+Tests: `PropertyListingServiceTest` (5).

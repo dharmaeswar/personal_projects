@@ -199,3 +199,11 @@ python -m pytest -q      # 40 tests
     Spark/Databricks batch job in pandas; no cluster run or real
     life-sciences marketing data is claimed. 7 tests in
     `tests/test_behavioral_insights.py` (74 total in suite).
+
+11. **Independent marketing-model validation** (`mmm_geo/validation.py`,
+    added Dec 18, 2026 for U.S. Bank Quantitative Model Validation Analyst -
+    Marketing, req 2026-0038595) — MRM-style effective challenge on synthetic
+    data: input-data quality gate (missing columns, nulls, negatives),
+    benchmark/back-test outcomes (bias, MAPE vs benchmark, 10% hit rate),
+    sensitivity sign checks, and a PASS / CONDITIONAL / FAIL verdict with
+    plain findings. 6 tests in `tests/test_validation.py` (80 total).

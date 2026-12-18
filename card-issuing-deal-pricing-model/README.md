@@ -102,3 +102,16 @@ python3 run_deal_model.py         # demo + reports/ (CSV, JSON, summary)
 committed volume, multi-year business case (revenue vs incentive, NPV at
 8%), approval routing by total incentive (analyst/director/VP/executive),
 approve/renegotiate recommendation. 7 new tests; 33 total pass.
+
+## Interchange governance and deal strategy (Dec 18, 2026)
+Updated for the Visa **Pricing Analyst, Global Interchange Governance
+and Deal Strategy** role (REF091495W, Foster City CA).
+`deal_pricing/governance.py` adds, on synthetic seeded data: initiative
+scoring (opportunity, trade-offs, alignment vs risk), forecast impact
+of an interchange delta in bps with a volume-growth scenario,
+stakeholder impact across partner teams (Pricing, Sales, Product,
+Finance, Legal, Government Engagement, Rules, Risk, Client Services)
+with a governance-review flag, and a governance cadence over
+risk/compliance actions (owner team, due date, overdue ranking,
+per-region counts) plus a plain-text decision pack. 8 new tests;
+41 total pass.

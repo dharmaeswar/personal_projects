@@ -119,3 +119,16 @@ Actions are recorded idempotently by event id in an audit trail, so a
 retried agent click never double-applies. Deterministic and
 explainable — no model call, synthetic cases only. 7 new tests;
 backend suite now 26 passing.
+
+## MCP/A2A agent gateway (Dec 18, 2026 update)
+
+`care_ops/agent_gateway.py` adds the agent-tooling surface for an Elevance
+Health Software Engineer application (JR213466): an MCP-style tool registry
+(member lookup, guidance search, claim status) with schema validation, an
+A2A-style agent card and intent-based task routing, TF-IDF RAG retrieval over
+synthetic member guidance (benefits, prior auth, claims, pharmacy, appeals),
+and API-gateway controls — per-client rate limiting, TTL response caching,
+and call metrics. Deterministic and offline; no live AWS AgentCore, Apigee,
+LangGraph, or model API is called or claimed. 9 new tests
+(`tests/test_agent_gateway.py`); full backend suite 35 passed.
+Run: `python -m care_ops.agent_gateway`.

@@ -1,5 +1,20 @@
 # Advertising ETL Pipeline Validation
 
+## Update Dec 19, 2026 — core advertising datasets (DEPO-style)
+
+Added `ads_etl/core_datasets.py` for a Data Engineer I role building
+core advertising datasets for product, sales and finance analytics:
+a dimensional model (`dim_campaign` + `fact_daily_campaign_metrics` at
+campaign-day grain, date-partitioned), data-quality gates for
+completeness, grain uniqueness and metric anomalies (robust z-score
+per campaign), a documented schema/metadata catalog for both tables,
+and legacy-vs-modern output-parity validation before a warehouse
+cutover. Synthetic seeded events, standard library only: no AWS
+Glue/EMR job, Apache Iceberg table, Redshift cluster or real DSP data
+is used or claimed — each step names the production step it mirrors.
+7 new tests (`tests/test_core_datasets.py`); 250 tests pass in total.
+Run: `python run_core_datasets.py`.
+
 A portfolio project for a Data Engineer role in advertising technology
 (AdTech). It builds a small
 bronze → silver → gold pipeline over synthetic ad impression / click /

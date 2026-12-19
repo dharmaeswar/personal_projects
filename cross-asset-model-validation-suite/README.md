@@ -213,3 +213,11 @@ margin number.
 ## License
 
 MIT
+
+## Equity derivatives desk controls (Dec 19, 2026)
+`model_validation_suite/equity_derivatives/controls.py` adds synthetic
+front-office controls: up-and-out barrier and autocallable structured-note
+payoffs, bounded Black-Scholes delta checks, trade lifecycle transition
+validation (DRAFT to SETTLED), and a release gate returning every blocker
+(tests, parity tolerance, limit breaches, owner approval). Covered by
+`tests/test_equity_derivatives.py`. Synthetic only; no real desk or trade.

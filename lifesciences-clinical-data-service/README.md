@@ -94,3 +94,13 @@ variable metadata. Every table cell is independently recomputed in SQL
 ADaM-inspired only; this is **not** CDISC SDTM/ADaM production work, no
 SAS/R programs are included, and all data is synthetic. Tests: 42 pass
 (37 before + 5 TLF).
+
+
+## Device telemetry pipeline (added Dec 19, 2026 — J&J Biosense Webster fit)
+
+`clinical_service/device_pipeline.py` converts synthetic device telemetry
+into analysis-ready records: required-field, signal-range and duplicate
+device/timestamp checks quarantine bad rows with named reasons; clean rows
+carry a SHA-256 record hash; per-device count/mean summaries reconcile
+input = clean + quarantined. All data is synthetic; this is not clinical
+device production work and includes no R Shiny, Redshift, Snowflake or Glue.

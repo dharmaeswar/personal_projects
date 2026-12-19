@@ -411,3 +411,11 @@ system; no real SAP HANA, ABAP, or Business Data Cloud service is used here — 
 project demonstrates the ingestion, masking, governance and cost patterns those
 systems need, and the resume does NOT claim SAP ABAP, SAP HANA, Go, or Spark-cluster
 experience.
+
+## Banking CDC + DataOps gate (U.S. Bank Data Engineer, Dec 19, 2026)
+`spark_pipeline/dataops_cdc.py`: change-data-capture landing for a bank
+data product — idempotent upserts by account key, stale/out-of-order
+events skipped by source sequence, deletes, schema-contract quarantine,
+micro-batch streaming, data-quality gate and PROMOTE/HOLD verdict for
+analytics/AI consumers. Synthetic stdlib only; no Spark cluster, Kafka,
+Snowflake, Azure or bank system claimed. 8 new tests; full suite 111 passed.

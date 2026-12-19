@@ -110,3 +110,7 @@ fractional GPUs, no preemption, no autoscaling. Cold-start times are
 estimates from configured sizes and rates, not measured pulls. Prices
 are illustrative rates, not Cloudflare pricing. The migration router
 models routing decisions; it does not move real traffic.
+
+## Clockwork DevOps update (Dec 19, 2026)
+
+- **Fabric health** (`inference_platform/fabric_health.py`) — synthetic GPU-link samples classified for congestion, error rate, and latency; pacing rate that backs off as utilization rises; fabric summary/alerts; reroute candidates preferring idle healthy links. 8 new tests. Synthetic data only; no real Clockwork fabric or cluster claimed.

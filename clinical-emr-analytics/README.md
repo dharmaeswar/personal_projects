@@ -103,3 +103,19 @@ released. Covered by `tests/test_lims_workflow.py` (10 tests; 51 total).
 
 ## Clinical survival module (Dec 17, 2026)
 `emr_analytics/survival.py` adds Kaplan-Meier estimation with censoring, median survival, two-group log-rank testing, and grouped summaries over synthetic time-to-event data. Covered by `tests/test_survival.py`.
+
+## Oncology extraction validation module (Dec 19, 2026)
+
+`emr_analytics/oncology_extraction_validation.py` was added for a Flatiron
+Health Applied AI Data Scientist application: apply an AI system to
+unstructured medical notes, then validate the AI-generated research
+dataset for fitness-for-use. Over 9 synthetic oncology notes with gold
+labels it extracts diagnosis, stage, biomarker, treatment and progression
+(deterministic rule-based stand-in for an internal/off-the-shelf LLM; no
+LLM or real patient data), handles negated progression and not-started
+treatment, and reports per-concept precision/recall/F1 (overall precision
+1.0, recall 0.886, F1 0.939 — one note's synonyms are missed on purpose),
+subgroup recall slices as a bias/health-equity check (site_a 1.0 vs
+site_b 0.778), a de-identification scan for identifier-shaped strings,
+and a plain-words fitness verdict. Covered by
+`tests/test_oncology_extraction_validation.py` (8 tests; 66 total).

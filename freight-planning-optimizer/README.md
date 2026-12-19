@@ -68,3 +68,30 @@ total cost $10,127.50, average utilization 0.29, service score 1.00.
   AI/LLM-assisted planner would attach.
 - No cloud service is called; the API and event log run in memory, so the
   demo runs anywhere.
+
+## Task-graph planner (Multiply Labs — Software Engineer, Planning)
+
+Added Dec 19, 2026 for the Multiply Labs Software Engineer, Planning
+application (Lever 09a94738-a6cc-443a-82c3-b878d0e1d198). The posting's
+planner schedules robot moves and process steps inside strict timing
+windows, validates plans for timing errors and collisions, and
+replans after errors. This module models that shape with synthetic
+tasks only — no robot, simulator, PDDL, OR-Tools CP-SAT, or real
+manufacturing process is used or claimed:
+
+- **Planning model** (`freight_optimizer/task_graph_planner.py`) — a
+  process becomes a task DAG: duration, shared resource, predecessors,
+  earliest start, and a strict latest-finish timing window per task.
+  Cycles, duplicate ids, and unknown predecessors are rejected by name.
+- **Heuristic graph search** — greedy list scheduling guided by
+  critical-path length (longest remaining chain first), one task per
+  resource at a time; a task that cannot meet its timing window is
+  placed and reported infeasible in plain words, never hidden.
+- **Validator** — an independent check of precedence, resource
+  collisions, timing windows, and real durations, returning plain-
+  language violations; an empty list means the plan passes this model.
+- **Replanning** — completed work is frozen at its observed times, a
+  delayed step pushes its finish out, the rest is rescheduled around
+  it, and the tasks whose start moved are listed for review.
+
+Tests: `tests/test_task_graph_planner.py` (12 tests; full suite 28).

@@ -263,3 +263,6 @@ Run it: `python -m retail_platform.pro_intelligence` and
 `python -m pytest tests/test_pro_intelligence.py -q` (12 tests).
 All data is synthetic; no real Home Depot or Pro customer data is used,
 and no production deployment is claimed.
+
+## Added Dec 19, 2026 — Layered Raw/Refined/Data Product pipeline (Wawa Associate Data Engineer JR123072)
+`retail_platform/layered_pipeline.py`: synthetic store sales move Raw -> Refined -> Data Product with data-quality rules (duplicate/missing store/nonpositive quantity/negative amount), quarantine with reasons, PII customer hashing, store-level revenue mart, alerts and PROMOTE/HOLD triage. Tests: `tests/test_layered_pipeline.py` (6 tests). Synthetic only; no real Wawa data/system claimed.

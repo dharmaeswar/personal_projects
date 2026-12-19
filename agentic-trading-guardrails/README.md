@@ -111,3 +111,30 @@ Metrics for the demo run: 7 calls, 2 executed, 1 denied, 2 held,
   big trade can still go through with a human in the loop.
 - **Every decision is audited.** The audit trail is the evidence that
   the guardrails actually ran — including the denials and replays.
+
+## December 2026 update — Citi Forward Deployed AI Engineer, Mortgage, Officer
+
+Added for the Citi Forward Deployed AI Engineer, Mortgage, Officer role
+(New York, NY; published Dec 10, 2026), whose team works with Spread /
+Credit & Mortgage trading desks to run experiments integrating agentic
+AI into trading processes and promotes AI solutions to production on an
+agentic runtime with strong risk & control guardrails, stability,
+maintainability and observability. New module
+`trading_guardrails/desk_experiments.py`:
+
+- **Desk experiment registry** — each experiment (desk, agent,
+  hypothesis) follows a strict lifecycle DRAFT -> RUNNING ->
+  PROMOTED / REJECTED, with a KILLED kill-switch state; out-of-order
+  transitions and runs on decided/killed experiments are rejected.
+- **Run recording + observability** — every run logs the guardrail
+  outcome (ALLOWED / HELD / DENIED), latency and notional; the summary
+  reports run counts, held+denied rate, exact nearest-rank p50/p95
+  latency and total notional.
+- **Production promotion gate** — promotion requires at least 20 runs,
+  held+denied rate at or below 25%, p95 latency at or below 2,000ms,
+  and explicit risk sign-off; the gate returns every failing reason so
+  a desk sees exactly what blocks promotion.
+
+9 new tests (`tests/test_desk_experiments.py`); full suite 56 passed.
+Synthetic data only; no LLM or model API is called — run outcomes are
+supplied by the caller, as they would be by the guardrail audit trail.

@@ -85,3 +85,24 @@ Amoxicillin 250mg 210 / $2,625.00, Atorvastatin 20mg 120 / $756.00.
   are flagged as gaps in the application notes. The Python/SQL/Shell ETL in this project
   is the transferable equivalent, not a claim of Informatica or Perl experience.
 - No real 340B, patient, or pharmacy data; no SQL Server instance is required or contacted.
+
+## Governed pharmacy data products (added Dec 19, 2026 — UnitedHealth Group, Data Engineer, Minnetonka MN, board ID 104785212768)
+
+M&R Finance-style governed products over synthetic pharmacy claims, prior
+authorization, enrollment and formulary feeds (`claims_etl/governed_products.py`,
+tests in `tests/test_governed_products.py`, 6 tests; full suite 29 passed):
+
+- **Governed join** — claim → member enrolled on fill date → formulary tier;
+  unenrolled, off-formulary and prior-auth-not-approved claims are quarantined
+  with reasons, never silently dropped.
+- **Finance product** — paid amount by plan/tier/month, PHI-free; PHI fields
+  are hash-masked before any product or log output.
+- **SAS modernization check** — legacy SAS-style aggregation rules
+  re-implemented in Python and proven row-for-row equal to the modern product
+  on synthetic data (equivalence oracle, not a SAS run).
+- **DQ, reconciliation, audit** — enrollment validation (duplicates, date
+  windows, missing plan), source = joined + quarantined reconciliation, and
+  lineage records with content checksums.
+- **Snowflake-shaped DDL** — CREATE TABLE + MERGE load for the finance product
+  is held as SQL and validated structurally by tests; it has NOT been executed
+  against any Snowflake or Azure account, and no cloud run is claimed.

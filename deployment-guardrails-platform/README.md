@@ -374,3 +374,36 @@ networking/IAM, missing rollback) and gates approval. Covered by 14
 tests in `tests/test_cloud_ops.py`; the full suite is 211 tests.
 Synthetic and local only — no AWS/Azure/GCP account or monitoring
 vendor is contacted, and no cloud certification is claimed.
+
+## Release governance: GitHub Actions, strategies & parity (added Dec 19, 2026)
+
+`deployment_guardrails/release_governance.py` models the release
+lifecycle guardrails for a Cloud/DevOps software-engineer role
+(Java services on cloud, GitHub Actions CI/CD, Terraform,
+blue/green-canary-rolling releases, AI agents in incident triage):
+
+- **Workflow policy** — `validate_workflow` requires actions pinned
+  to full commit SHAs, declared least-privilege permissions (no
+  `write-all`, write scopes only in deploy jobs), required status
+  checks (build, test, security-scan), environment protection with
+  required reviewers, and OIDC federation instead of long-lived
+  cloud secrets.
+- **Deployment strategies** — `validate_strategy` checks blue/green
+  (smoke tests on green, keep blue 30+ minutes), canary (start at
+  5% or less, strictly increasing stages to 100%, 10+ minute bake),
+  and rolling (max_unavailable 25% or less, 3+ replicas); every
+  strategy needs an automated health gate and auto-rollback.
+- **Environment parity** — `environment_parity` flags drift between
+  lower environments and production on image tag, replicas, CPU,
+  memory, config version, and feature flags.
+- **Readiness gate** — `deployment_readiness` returns GO/NO_GO with
+  every blocker listed: change ticket, rollback plan, open P1s,
+  error budget, runbook, dashboards.
+- **AI-agent triage guardrail** — read-only investigation allowed,
+  production changes need a named human approver, destructive
+  actions denied outright for agents.
+
+Covered by 13 tests in `tests/test_release_governance.py`; the full
+suite is 224 tests. Synthetic and local only — no GitHub, Azure,
+AWS, or GCP account is contacted, and no production GitHub
+Enterprise governance experience is claimed.

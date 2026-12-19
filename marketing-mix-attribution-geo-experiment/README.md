@@ -207,3 +207,29 @@ python -m pytest -q      # 40 tests
     benchmark/back-test outcomes (bias, MAPE vs benchmark, 10% hit rate),
     sensitivity sign checks, and a PASS / CONDITIONAL / FAIL verdict with
     plain findings. 6 tests in `tests/test_validation.py` (80 total).
+
+12. **CRM creative-optimization bandit & offline evaluation**
+    (`mmm_geo/crm_creative_bandit.py`, added Dec 19, 2026 for Uber's Sr
+    Applied Scientist, Marketing Applied Science posting, req 306174) —
+    content-user matching, timing and personalization as a decisioning
+    problem: four synthetic user segments each respond best to a different
+    creative variant (planted segment x creative conversion matrix), and a
+    per-segment Thompson-sampling (Beta-Bernoulli) bandit learns which
+    creative to send to whom over 20,000 seeded sends. It converts at
+    9.80% vs 7.05% for uniform-random creative and 8.25% for one
+    global-best creative sent to everyone, with cumulative oracle regret
+    173 vs 720 (uniform); it recovers the planted winner for 3 of 4
+    segments (high-value is the close call: personalized content 9% true
+    vs social proof 10%). Logged uniform-policy decisions carry
+    propensities, so the oracle policy is also scored offline before any
+    online test: IPS 0.103 and SNIPS 0.106 vs the true oracle value
+    0.108, effective sample size 4,854 of 20,000. A planted send-time
+    effect (best slot vs random slot) is worth +36.8% relative conversion.
+    A deterministic guardrail gate screens LLM-style generated copy before
+    it can become a bandit arm — personalisation token required, banned
+    pressure phrases rejected, and any percentage claim must match an
+    approved offer, so an invented "50% off" is refused; it is rules, not
+    an LLM judge. All data synthetic and seeded; no real Uber, CRM or user
+    data, no production bandit/RL system, and no marketing-optimization
+    experience at scale is claimed. 9 tests in
+    `tests/test_crm_creative_bandit.py` (89 total in suite).

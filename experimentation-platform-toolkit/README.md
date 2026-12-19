@@ -184,3 +184,15 @@ python -m pytest -q       # 56 tests
   were independent, and the guardrail check is a plain two-proportion
   z-test with no multiplicity correction across guardrails.
 - No real user data, no live experiment, no Robinhood affiliation.
+
+10. **A/B/N product-analytics readout** (`exp_platform/multiarm.py`, added
+    Dec 19, 2026 for the Xometry Data Science Analyst II, Product Analytics
+    role 5330345007) — multi-arm vs control analysis with Bonferroni
+    correction across treatment arms, lift + 95% CI + relative lift per arm,
+    guardrail-metric breaches that block a ship call, per-segment readouts
+    (new vs returning buyers), and an explicit ship / iterate / stop
+    recommendation per arm. Seeded synthetic buyer-quote demo (8,000 per arm
+    pooled): treatment_b lift +2.86pp, 95% CI [1.47, 4.25]pp, p=0.00005,
+    ship; treatment_a +0.16pp, iterate. Synthetic data only — no real
+    Xometry or marketplace data, and no claim of production experimentation
+    at Xometry. Tests: `tests/test_multiarm.py` (7 tests).

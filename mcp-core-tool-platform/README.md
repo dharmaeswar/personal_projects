@@ -1,5 +1,18 @@
 # MCP Core Tool Platform
 
+**Update Dec 19, 2026 for Thomson Reuters — Software Engineer I, CoCounsel
+Application Experience (req100198 / JREQ206320):** new module
+`mcp_core/app_experience.py` models the guardrails an agentic product
+experience needs — agent task delegation with a tool allow-list, step
+budget and human approval gates for write tools, claim/citation
+validation with safe fallback instead of unsupported answers, plus
+frontend experience checks a React/TypeScript surface can run in CI
+(accessibility labels, WCAG contrast ratio, bundle/p95 performance
+budget). 11 new tests (`tests/test_app_experience.py`); full suite
+133 passed. Deterministic and offline: no live LLM, MCP server, or
+Thomson Reuters system is called or claimed; all data is synthetic.
+Run: `python -m mcp_core.app_experience`.
+
 A working implementation of the **Model Context Protocol (MCP) core** — the
 protocol layer that lets AI agents discover and call tools, read resources,
 and use prompts through one typed, versioned, access-controlled interface.

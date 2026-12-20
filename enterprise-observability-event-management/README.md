@@ -209,3 +209,34 @@ automation opportunities, and a support report. Honest scope: synthetic
 local data only — no real UHG/Optum system, healthcare data, vendor tool,
 or production support ownership is claimed. Covered by 10 tests in
 `tests/test_business_systems_support.py`; full suite 81 passed.
+
+## Update — Tier 2 AI-agent automated incident triage (Dec 20, 2026)
+
+Extended for a **Software Engineer (application support)** style role
+(identity and health-platform application support, monitoring platforms,
+on-call coverage, war rooms, AI agents/tools for automated triage): one
+module was added:
+
+- **Tier 2 agent triage** (`observability/tier2_agent_triage.py`) —
+  synthetic monitoring signals (generic metrics/logs/traces field
+  shapes) are fingerprint-deduped across sources, classified SEV1–SEV4
+  from users affected and error volume with first-response SLAs, routed
+  to identity-support vs health-platform-support queues, matched to a
+  runbook catalogue by error signature, and assembled into an agent
+  plan: correlate → classify → route → runbook → war-room decision →
+  on-call check (Mon–Sun 09:00–21:00 CT window; outside coverage the
+  plan queues for the next covered window) → drafted incident note.
+  State-changing steps (MFA failover, pool resize, war room) stay
+  blocked until a named human approves the plan; unknown signatures
+  escalate to Tier 3 instead of guessing. `triage_metrics` summarizes
+  incidents, war rooms and gated steps for a support-ops report.
+
+Honest scope: plain Python over synthetic signals. This is not Datadog,
+Kibana or Splunk, calls no vendor API, and claims no production use of
+those tools, no OHID/GovID/Mahix or other real healthcare-platform
+experience, and no real on-call or war-room duty — those remain stated
+gaps on the author's record. The agent is a deterministic rule-based
+stand-in behind human approval gates.
+
+Test suite: 89 tests (`PYTHONPATH=. pytest tests/ -q`), including 8
+new tests in `tests/test_tier2_agent_triage.py`.

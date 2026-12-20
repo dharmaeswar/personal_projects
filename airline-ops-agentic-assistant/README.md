@@ -88,3 +88,12 @@ python -m airlineops.cli recover --flight DL1042 --passenger PAX-1001
 - Guardrail rules are stated demo policy, not a real airline's policy.
 - The copilot assists a human agent; it never messages a passenger on its
   own, and low-confidence or frustrated-complaint cases go to a human.
+
+## Reservations & Care analytics (added Dec 19, 2026)
+For Delta Associate Data Scientist Ref 35329: `airlineops/reservations.py`
+parses JSON customer-interaction records, engineers features (NLP topic,
+wait, transfers, repeat contact, negative sentiment), scores escalation
+risk with a transparent logistic model, evaluates precision/recall/F1, and
+monitors production drift with Population Stability Index plus a
+recalibration flag at PSI >= 0.2. Synthetic data only.
+Test results: 46 pytest tests passing (38 prior + 8 reservations).

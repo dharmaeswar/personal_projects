@@ -595,3 +595,12 @@ and the same balance totals grouped by account type. Owner names, account ids, a
 transaction memos are never included. Money remains `BigDecimal` at scale 2.
 Covered by 4 new JUnit tests in `DailyBankingReportServiceTest`. All data remains
 synthetic; no Schwab affiliation or production banking system is claimed.
+
+## Insurance bundle quotes (GEICO GIA Platform, Dec 20, 2026)
+
+Added a synthetic partner-bundle module (`gia/`, `POST /api/gia/bundles`) that
+normalizes carrier/product quotes into one bundle, rejects duplicate
+carrier-product pairs, non-positive premiums and non-QUOTED statuses, totals
+accepted monthly premiums with `BigDecimal`, replays idempotency keys, and
+exposes status metrics. All data is synthetic; no GEICO system, carrier feed,
+policy data, Azure deployment or production on-call is claimed.

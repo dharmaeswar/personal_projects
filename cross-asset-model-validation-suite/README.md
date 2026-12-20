@@ -221,3 +221,11 @@ payoffs, bounded Black-Scholes delta checks, trade lifecycle transition
 validation (DRAFT to SETTLED), and a release gate returning every blocker
 (tests, parity tolerance, limit breaches, owner approval). Covered by
 `tests/test_equity_derivatives.py`. Synthetic only; no real desk or trade.
+
+## VaR time-series quality (Dec 20, 2026)
+`model_validation_suite/market_risk/timeseries.py` adds market-data
+time-series quality for VaR: robust MAD outlier detection, variance-break
+flags, short-gap missing-data imputation, A-D series grading, Average
+Daily Trading Volume, and historical-simulation VaR from cleaned returns
+with an audit report. Covered by `tests/test_var_timeseries.py`
+(111 tests total). Synthetic data only.

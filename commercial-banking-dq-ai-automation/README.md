@@ -89,3 +89,21 @@ sql/dq_checks.sql       the 11 checks as standalone SQL
 run_pipeline.py         end-to-end demo
 tests/                  35 pytest tests
 ```
+
+## AI enablement for banking engineers (added Dec 20, 2026)
+
+Update for **M&T Bank — Senior Software Engineer, AI Enablement
+(R92109, Buffalo NY hybrid)**: new module `cb_dq_ai/ai_enablement.py`
+models the guardrail layer a bank puts around AI coding assistants for
+its engineers — a versioned registry of approved prompt templates
+(unapproved versions cannot render), deterministic scans of assistant
+suggestions for hardcoded secrets, PII-like numbers, string-built SQL
+and other unsafe patterns, an APPROVE / NEEDS_REVIEW / BLOCK verdict
+with a human-approval gate for balance/payment/ledger domains and a
+tests-required rule, per-team adoption and block-rate metrics, and a
+hash-chained audit log of enablement decisions. 13 new tests
+(`tests/test_ai_enablement.py`); full suite 48 passed. Synthetic and
+offline: no live LLM, assistant, or M&T system is called or claimed,
+and the module is language-agnostic — it reviews suggestion text and
+claims no particular application-stack expertise.
+Run: `python -m cb_dq_ai.ai_enablement`.

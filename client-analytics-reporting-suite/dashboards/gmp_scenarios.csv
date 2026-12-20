@@ -1,0 +1,4 @@
+scenario,demand_pct,deviation_delta_pp,cycle_days_delta,added_cost,projected_batches,projected_units,deviation_rate_pct,avg_cycle_days,total_cost,recommendation
+downside,-10.0,1.5,3.0,0.0,324,514917,29.0,32.88,59781863.7,Protect right-first-time first: fewer batches with a higher deviation rate raises cost per good unit.
+base,0.0,0.0,0.0,0.0,360,572130,27.5,29.88,66424293.0,Hold current staffing; revisit when demand moves >5%.
+upside,15.0,-1.0,-2.0,250000.0,414,657950,26.5,27.88,76637995.0,"Fund the added cost only if demand holds: quality and cycle time improve, but spend rises before volume does."

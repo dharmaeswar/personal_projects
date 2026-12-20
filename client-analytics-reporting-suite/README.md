@@ -335,3 +335,22 @@ Snowflake, FactSet or Aladdin.
 python -m client_analytics.client_reporting
 python -m pytest tests/test_client_reporting.py -q  # 7 tests; full suite 110 passed
 ```
+
+## GMP / business-operations BI scenarios (added Dec 20, 2026)
+`client_analytics/gmp_bi.py`, added for a Regeneron Business Intelligence
+Analyst role (r53490, Troy NY): synthetic GMP batch operations (360 valid
+batches, Jul-Dec 2026, 3 lines) with validation/quarantine of 4 planted
+faults, dashboard-ready KPIs by line and month (right-first-time 72.5%,
+deviation rate 27.5%, avg cycle 29.88 days, cost/unit $116.10), a diagnosis
+naming the weakest line (LINE-B, 70.0% RFT vs LINE-C 76.67%), and explicit
+downside/base/upside scenario models whose assumptions (demand, deviation,
+cycle time, added cost) are stated in code with trade-offs and a plain
+recommendation per scenario. Exports `dashboards/gmp_kpi_by_line.csv`,
+`gmp_scenarios.csv`, `gmp_exceptions.csv`, `gmp_summary.txt` -- the data
+product Power BI/Tableau would consume; this module does not drive either
+tool. All data synthetic; no real Regeneron/GMP data and no pharma-domain
+experience claimed.
+
+```bash
+python -m pytest tests/test_gmp_bi.py -q  # 6 tests; full suite 116 passed
+```

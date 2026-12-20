@@ -1,0 +1,5 @@
+batch_id,check
+BAT-999901,non_positive_units
+BAT-999902,missing_cycle_days
+BAT-000001,duplicate_batch_id
+BAT-999904,unknown_line

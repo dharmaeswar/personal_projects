@@ -1,0 +1,4 @@
+line,batches,units,right_first_time_pct,deviation_rate_pct,avg_cycle_days,cost_per_unit
+LINE-A,120,194130,70.83,29.17,29.89,115.1
+LINE-B,120,183330,70.0,30.0,29.74,116.3
+LINE-C,120,194670,76.67,23.33,29.99,116.9

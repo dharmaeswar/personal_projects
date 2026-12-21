@@ -1,5 +1,19 @@
 # Business Systems Automation Hub
 
+## Update for Built Technologies — Software Engineer I, Internal Tooling 4761399005 (Dec 21, 2026)
+
+Internal implementation-ops layer (`bizhub/implementation_ops.py`, 10 tests in
+`tests/test_implementation_ops.py`; full suite 142 passed): guarded onboarding
+workflow automation (INTAKE -> CONFIGURE -> INTEGRATE -> TRAIN -> LIVE, with
+block/resume and no stage skipping), time-to-value and at-risk metrics against
+per-customer target days, adoption measurement (active tool users, automated
+tasks, manual hours saved), idempotent API-integration sync with retry and
+dead-letter handling instead of silent drops, and an allow-listed agent-tool
+gate where read tools run freely and write tools need human approval.
+Run: `python -m bizhub.implementation_ops`. All data synthetic/local; no Built
+system, lender, borrower, or construction-finance data is involved or claimed,
+and no TypeScript/Next.js/React code is claimed — this layer is Python.
+
 ## Update for Marathon Petroleum — Business Systems Analyst 00025608 (Dec 16, 2026)
 
 Finance / Middle Office BSA layer (`bizhub/finance_middle_office.py`, 5 tests in

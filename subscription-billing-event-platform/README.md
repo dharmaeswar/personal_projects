@@ -80,3 +80,16 @@ creator share exactly once, payouts respect a $50 threshold and a
 streamed hours, and revenue analytics aggregate earnings by source and
 month. 12 new tests (`tests/test_creator_earnings.py`). Synthetic and
 local only — not a Twitch/Amazon client, no real money moves.
+
+## Ecommerce & subscription infrastructure update (Dec 21, 2026)
+
+Updated for the eBay — Ecommerce & Subscription Infrastructure Engineer
+(Software Engineer II, L23, R0077849, Longmont CO) role: a relational
+(SQLite) ecommerce module (`subscription_billing/ecommerce.py`) with
+products/orders/order-items/subscriptions tables, server-side pricing,
+atomic stock reservation, idempotent order creation, a REST-shaped
+dispatcher (`POST/GET /v1/products`, `POST /v1/orders`,
+`POST /v1/subscriptions`), and HMAC-signed idempotent webhooks for
+subscription renewal/cancellation (replays ignored, bad signatures
+rejected). 5 new tests (`tests/test_ecommerce.py`). Synthetic and local
+only — not a Shopify/eBay client, no real payments move.

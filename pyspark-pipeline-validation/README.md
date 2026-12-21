@@ -1,5 +1,24 @@
 # PySpark Pipeline Validation
 
+## Update Dec 21, 2026 — finance-transformation multi-source ETL
+
+Added `spark_pipeline/finance_transformation.py` for a Tax Technology /
+Finance Transformation Data Engineer (Analyst) role (data models and
+pipelines integrating flat files, APIs and databases; ETL/ELT; data
+quality, lineage and governance; trusted data for AI use cases):
+flat-file, API-shaped and database-shaped synthetic finance records mapped
+onto one canonical model with restricted identifiers (e.g. tax_id) dropped
+before publish, DQ validation with quarantine reasons (duplicate, unknown
+entity, invalid period, missing amount, unsupported currency), gold
+aggregates by entity/account/period/currency reconciled back to clean
+rows, per-row lineage, and a trusted AI-ready dataset with hashed entity
+(no embeddings or vector database built or claimed). Standard library
+only, synthetic data only: no Airflow/Luigi, Collibra, Informatica,
+Snowflake, NoSQL store, cloud account or tax system is used or claimed.
+9 new tests (`tests/test_finance_transformation.py`); 120 tests pass in
+total. Run: `python -m spark_pipeline.finance_transformation`
+(raw=9 clean=4 quarantined=5 gold_rows=4 reconciled=True).
+
 ## Update Dec 16, 2026 — multi-source migration into AWS + DQ audit
 
 Added `spark_pipeline/source_migration.py` for a Data Engineer role

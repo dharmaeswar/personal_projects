@@ -91,6 +91,14 @@ systems.
   **human-engineer** access platform: AWS Organizations, IAM Identity
   Center, SAML/OIDC federation, and Terraform-managed IAM.
 
+- **Identity migration register** (`iam_platform/identity_migration.py`,
+  BNSF Cybersecurity Engineer I/II Identity update, Dec 21, 2026) —
+  legacy junction inventory, Entra-style app registration, gateway
+  config generation for apps that cannot change yet (strips inbound
+  identity headers), validation/failover/backup-restore test recording
+  gating cutover, and phishing-resistant MFA (passkey/YubiKey)
+  enrollment that must exist before legacy tokens retire.
+
 ## Run it
 
 ```bash
@@ -107,11 +115,11 @@ logged decisions, rebalance moves 10 tuples to the new shard).
 
 ## Tests
 
-94 pytest tests pass: org vending and drift (8), policy evaluation and
+103 pytest tests pass: org vending and drift (8), policy evaluation and
 least-privilege scoring (12), JIT lifecycle (10), federation and SCIM
 (9), Terraform generation (3), EKS access entries and IRSA (6), audit
 log and reports (3), distributed authorization decisions (16), OAuth
-(12), product permissions service (15).
+(12), product permissions service (15), identity migration register (9).
 
 ## Honest limits
 

@@ -104,3 +104,13 @@ device/timestamp checks quarantine bad rows with named reasons; clean rows
 carry a SHA-256 record hash; per-device count/mean summaries reconcile
 input = clean + quarantined. All data is synthetic; this is not clinical
 device production work and includes no R Shiny, Redshift, Snowflake or Glue.
+
+## Study operations layer (added Dec 21, 2026 — AbbVie fit)
+
+`clinical_service/study_operations.py` tracks synthetic study startup /
+conduct / close-out milestones (per-phase done, late and on-time rates),
+validates CDASH/SDTM-inspired interface specifications (domain/variable
+naming, types, labels, duplicates — naming only, not CDISC production
+work), and emits operational decision-support flags for open milestones
+and phases below 80% on-time. All data synthetic; no GCP/SOP production
+experience claimed. Tests: 50 pass (45 before + 5 study operations).

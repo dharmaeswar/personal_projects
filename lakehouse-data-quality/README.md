@@ -981,3 +981,10 @@ insert/update/delete and latest-wins, SCD Type 2 store master, gold weekly
 sell-through by region/SKU reconciled to silver, quality checks (negative
 units, duplicate grain, null keys, reconciliation) and role-based table
 access grants. Run: `python -m pytest tests/test_retail_cpg.py -q` (6 tests).
+
+## Added Dec 21, 2026 — retail store sales pipeline
+`lakehouse/retail_store.py`: synthetic store sales bronze→silver validation
+(duplicate, missing store, quantity/price, total mismatch quarantine),
+gold daily store revenue, silver↔gold reconciliation, and a governed
+gold-only query view (natural-language analytics pattern, no Genie/Unity
+Catalog runtime claimed). Tests: `tests/test_retail_store.py`.

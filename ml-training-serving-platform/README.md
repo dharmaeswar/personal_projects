@@ -195,6 +195,31 @@ seeded random generator so every run is reproducible.
   claim, and a stream/batch reconcile that matches (5 events, mean
   107.0 on both sides).
 
+- **ML platform experience layer** (`ml_platform/platform_experience.py`)
+  — added Dec 21, 2026 for the Snap Software Engineer, ML
+  Infrastructure, Level 4, ML Platform Experience role (R0047736):
+  the developer-experience layer an ML platform team owns. A
+  **lineage graph** tracks datasets, feature views, training runs,
+  model versions, endpoints, and agents as a DAG (cycles rejected at
+  insert): `ancestors` answers what produced a model, `impact`
+  answers what a dataset change touches, and a stable fingerprint
+  hashes the graph shape. **Feature data-quality gates**
+  (`check_feature_batch`) check schema, null rate (NaN counts),
+  point-in-time correctness (a feature timestamped after its label
+  is leakage and fails the batch), and freshness before a training
+  or serving job may consume the data. A **pipeline DAG** runner
+  executes steps in dependency order with bounded retries and
+  per-step idempotency keys, so a restarted pipeline resumes instead
+  of repeating finished work. The **promotion gate**
+  (`evaluate_promotion`) promotes a candidate only when its lineage
+  is complete (dataset + feature view + training run upstream),
+  every data-quality gate passed, and its metric beats production
+  by a floor — every refusal names the failed check in plain words.
+  Demo: `python3 run_platform_experience_demo.py` — lineage walk,
+  four passing gates on 1,000 synthetic rows, pipeline run, and an
+  approved promotion (metric 0.812 vs production 0.790). 12 tests in
+  `tests/test_platform_experience.py`.
+
 ## Layout
 
 ```
@@ -207,6 +232,7 @@ ml-training-serving-platform/
   run_runtime_services_demo.py  # AI Runtime Services demo: console -> release -> guarded serve -> reconcile
   run_payroll_demo.py       # payroll demo: featurize -> train -> evaluate -> flag exceptions
   run_error_analysis_demo.py  # error-analysis demo: breakdown -> worst segments -> strategies -> distribution
+  run_platform_experience_demo.py  # platform demo: lineage -> DQ gates -> pipeline -> promotion
   ml_platform/
     __init__.py
     data.py                 # synthetic dataset generation
@@ -225,6 +251,7 @@ ml-training-serving-platform/
     runtime_services.py     # runtime console, release manager, serving-path guardrails, real-time + batch
     payroll_features.py     # payroll pay-period featurization, exception model, review flagging
     error_analysis.py       # per-segment error breakdown, worst segments, fix strategies, text histograms
+    platform_experience.py  # lineage DAG, feature DQ gates, pipeline DAG, promotion gate
   tests/
     test_data.py
     test_training.py
@@ -243,6 +270,7 @@ ml-training-serving-platform/
     test_runtime_services.py  # console, releases, guardrails, stream/batch reconcile
     test_payroll_features.py  # payroll featurization, exception-model training/eval, flagging
     test_error_analysis.py    # error breakdown, worst segments, strategies, distribution summary
+    test_platform_experience.py  # lineage, DQ gates, pipeline DAG, promotion gate
 ```
 
 ## Run it
@@ -254,6 +282,7 @@ python3 run_market_data_demo.py  # market-data demo: ingest -> featurize -> trai
 python3 run_runtime_services_demo.py  # AI Runtime Services demo: console -> release -> guarded serve -> reconcile
 python3 run_payroll_demo.py    # payroll demo: featurize -> train -> evaluate -> flag exceptions
 python3 run_error_analysis_demo.py  # error analysis: breakdown -> worst segments -> strategies -> distribution
+python3 run_platform_experience_demo.py  # platform: lineage -> DQ gates -> pipeline -> promotion
 python3 -m pytest -q           # test suite
 ```
 

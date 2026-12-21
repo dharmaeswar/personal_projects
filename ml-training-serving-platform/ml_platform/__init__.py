@@ -1,4 +1,4 @@
-"""ML Training & Serving Platform — versioned registry, training, serving, agentic runtime, market-data pipeline."""
+"""ML Training & Serving Platform — versioned registry, training, serving, agentic runtime, market-data pipeline, platform experience layer."""
 
 from .agent_runtime import (
     AgentRuntime,
@@ -28,7 +28,22 @@ from .market_data_pipeline import (
     train_market_model,
 )
 
+from .platform_experience import (
+    GateResult,
+    LineageError,
+    LineageGraph,
+    PipelineDAG,
+    check_feature_batch,
+    evaluate_promotion,
+)
+
 __all__ = [
+    "GateResult",
+    "LineageError",
+    "LineageGraph",
+    "PipelineDAG",
+    "check_feature_batch",
+    "evaluate_promotion",
     "AgentRuntime",
     "ToolRegistry",
     "build_platform_tools",

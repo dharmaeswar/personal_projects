@@ -1,5 +1,25 @@
 # PySpark Pipeline Validation
 
+## Update Dec 22, 2026 — commercial platform batch + near-real-time merge
+
+Added `spark_pipeline/commercial_platform.py` for a Data Engineer role
+modernizing a commercial business data platform (scalable pipelines,
+integration and reporting; batch and near real-time processing; data
+quality and automation; reliable, secure production operations):
+legacy batch extracts and event-shaped updates mapped onto one
+canonical model, CDC-style merge (newest `updated_at` wins, stale
+versions rejected), watermark-based idempotent replay, DQ validation
+with quarantine reasons (unknown region, invalid period, missing
+amount), restricted identifiers hashed before publish, and gold
+aggregates by account/region/period reconciled back to clean rows.
+Standard library only, synthetic data only: no GCP account, BigQuery,
+Composer, Dataflow, Dataproc, Pub/Sub, Cloud Storage/SQL, GKE, Kafka,
+MongoDB or Spark cluster is used or claimed; each step names the
+production step it mirrors. 9 new tests
+(`tests/test_commercial_platform.py`); 129 tests pass in total.
+Run: `python -m spark_pipeline.commercial_platform`
+(raw=8 clean=3 quarantined=3 gold_rows=2 reconciled=True).
+
 ## Update Dec 21, 2026 — finance-transformation multi-source ETL
 
 Added `spark_pipeline/finance_transformation.py` for a Tax Technology /

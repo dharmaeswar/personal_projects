@@ -6,7 +6,9 @@ Quantitative Analyst — Risk Modeler role: it covers the full workflow in
 that job description — staging, ECL calculation, back-testing,
 benchmarking, monitoring and SR 11-7-style documentation. A wholesale
 rating-model validation module was added later for bank model-validation
-roles covering internal rating systems (Citi Model Validator, AVP).
+roles covering internal rating systems (Citi Model Validator, AVP), and a
+credit rating methodology scorecard module for a Moody's Analytics &
+Modeling Analyst role (MQA/MMDG rating methodologies).
 
 ## What it does
 
@@ -41,6 +43,21 @@ roles covering internal rating systems (Citi Model Validator, AVP).
   model is benchmarked against the primary DSCR+LTV model on the same
   realised defaults.
 
+- **Rating methodology scorecard** (`scorecard.py`, added for the Moody's
+  Analytics & Modeling Analyst role) — a transparent, replicable
+  scorecard: structured financial factors (leverage, interest coverage,
+  liquidity) plus fundamental/qualitative factors (profitability, scale,
+  governance, industry position), each a 0-100 sub-score with a fixed
+  weight, combine into one score that maps through fixed bands to a
+  rating grade (Aaa-Ca) with an illustrative calibrated PD. Validation
+  covers per-grade calibration (predicted PD vs observed default rate,
+  binomial z-test, p-value, GREEN/AMBER/RED traffic lights),
+  discriminatory power (AUC and Gini/accuracy ratio on the raw score),
+  grade-distribution stability (PSI vs a baseline period), and a
+  documentation/replicability summary dict pinning down every weight,
+  band, PD, threshold and limitation. The default simulation stresses
+  the B/Caa grades, so calibration has a real finding to report.
+
 ## Files
 
 - `ecl_model.py` — staging, ECL, back-test, benchmark, monitoring.
@@ -48,6 +65,8 @@ roles covering internal rating systems (Citi Model Validator, AVP).
   realised-loss simulation.
 - `rating_model.py` — wholesale obligor portfolio, master scale, rating
   validation (discrimination, calibration, migration, PSI, concentration).
+- `scorecard.py` — rating methodology scorecard: weighted factors,
+  score-to-grade mapping, calibration, AUC/Gini, PSI, documentation dict.
 - `multifamily.py` — multifamily mortgage loans: DSCR/LTV PD model,
   LGD, lifetime ECL, risk grades, one-factor Monte Carlo simulation,
   economic capital, PD-model benchmarking.
@@ -55,6 +74,7 @@ roles covering internal rating systems (Citi Model Validator, AVP).
 - `tests/test_ecl.py` — 36 pytest tests.
 - `tests/test_rating.py` — 15 pytest tests.
 - `tests/test_multifamily.py` — 15 pytest tests.
+- `tests/test_scorecard.py` — 12 pytest tests.
 
 ## Run
 
@@ -95,6 +115,19 @@ python3 -m pytest tests/ -q
 - PD benchmark: primary (DSCR+LTV) MAE 0.215 beats the DSCR-only
   challenger (MAE 0.232) — LTV adds predictive value. Verdict: PASS.
 
+## Example output (400 synthetic scorecard issuers, seeds 42 / 7)
+
+- Grade counts: Aaa 34, Aa 22, A 28, Baa 67, Ba 87, B 88, Caa 41, Ca 33;
+  31 realised defaults.
+- Discriminatory power: AUC 0.85, Gini/accuracy ratio 0.69 — the score
+  ranks defaulters well below survivors.
+- Grade-distribution PSI vs a prior-period baseline (seed 41): 0.027
+  (stable).
+- Calibration finding, reported as found: **grades B and Caa are RED** —
+  observed default rates 14.8% vs predicted PD 3.5% (z = +5.75) and
+  29.3% vs 9.0% (z = +4.53), both under-predicted; grade Ba is AMBER.
+  Scorecard verdict: **FAIL** on those flags.
+
 ## Honest scope
 
 The portfolios and realised losses/defaults are synthetic and seeded for
@@ -102,4 +135,7 @@ reproducibility — this is a validation-methods demo, not production credit
 data. No IFRS 9 / CECL production experience is claimed: the toolkit shows
 the methods (staging rules, ECL arithmetic, back-test and benchmark design,
 rating calibration and discrimination testing) applied end to end with
-tests.
+tests. The scorecard weights, grade bands and PDs are illustrative values
+invented for this demo — not Moody's or any agency's actual methodology,
+criteria or default studies — and no rating-agency methodology experience
+is claimed.

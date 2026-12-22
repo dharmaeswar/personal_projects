@@ -107,3 +107,6 @@ offline: no live LLM, assistant, or M&T system is called or claimed,
 and the module is language-agnostic — it reviews suggestion text and
 claims no particular application-stack expertise.
 Run: `python -m cb_dq_ai.ai_enablement`.
+
+## Deposits analytics update
+`cb_dq_ai/deposits.py` adds segment balances, net flow, reconciliation, attrition/growth, text-theme extraction and governance checks over synthetic data. 58 tests pass.

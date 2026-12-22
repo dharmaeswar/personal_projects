@@ -147,3 +147,40 @@ library only, synthetic data, no AWS account or API touched):
   only for auditability.
 
 Tests: `tests/test_aws_platform_ops.py` (12 tests; full suite 50 pass).
+
+## Amazon update (Dec 22, 2026) — Systems Development Engineer I, CIAT (10634707)
+
+Updated for **Amazon — SysDE I, CIAT** (Capacity / Infrastructure
+Analytics-style work): analytics over data-center infrastructure
+operations — rack install, decommission and repair activity, capacity
+and logistics rollups by site, and production-control planning with
+versioned plans, overrides and approvals.
+
+New module `data_platform_operations/infra_analytics.py` (pure Python
+standard library, synthetic data only):
+
+- `ingest_events` — rack install/decom/repair event ingestion with
+  validation gates: completeness (missing id/site/rack, unknown event
+  type, non-positive capacity, received-before-occurred), duplicate
+  `event_id` (within a batch and across batches via seen ids, so
+  re-delivery is idempotent), and stale/future timestamps. Bad events
+  are quarantined with reasons, never silently dropped or released.
+- `capacity_rollup` — per-site installs/decoms/repairs, net rack and
+  capacity-unit change, repair share, and utilization against stated
+  site capacity.
+- `logistics_backlog` — planned vs completed installs per site, with
+  remaining work and completion percentage (over-delivery shows
+  negative remaining, not clamped away).
+- `PlanStore` — Production-Control-style versioned plan store: weekly
+  per-site plan entries, every override creates a new draft version
+  (old versions never edited in place), approval publishes the
+  schedule and supersedes the previously approved version, plus an
+  append-only change log (who/what/why) and entry-level version diffs.
+
+**Scope and gaps, stated plainly:** this mirrors the patterns only.
+No real AWS, Redshift, QuickSight, Airflow, CDK or IAM service is
+called and no production experience with them is claimed. Gaps:
+production CDK/IAM, QuickSight dashboards, and Redshift/Airflow at
+Amazon scale.
+
+Tests: `tests/test_infra_analytics.py` (12 tests; full suite 62 pass).

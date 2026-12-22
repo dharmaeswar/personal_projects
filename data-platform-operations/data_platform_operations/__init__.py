@@ -27,6 +27,14 @@ from .aws_platform_ops import (
     rightsizing_recommendations,
     trend_alert,
 )
+from .infra_analytics import (
+    PlanStore,
+    PlanVersion,
+    RackEvent,
+    capacity_rollup,
+    ingest_events,
+    logistics_backlog,
+)
 
 __all__ = [
     "PipelineRun",
@@ -53,4 +61,10 @@ __all__ = [
     "redact_for_ai",
     "rightsizing_recommendations",
     "trend_alert",
+    "PlanStore",
+    "PlanVersion",
+    "RackEvent",
+    "capacity_rollup",
+    "ingest_events",
+    "logistics_backlog",
 ]

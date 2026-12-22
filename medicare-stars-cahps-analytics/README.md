@@ -100,3 +100,10 @@ real Medicare/Medicaid/CMS/UHG/Optum/Lewin data, no real Medicare
 payment methodology, and no healthcare-employment claim. Run:
 `python run_payment_demo.py`; tests: `tests/test_payment_models.py`
 (12 tests; 44 total in the project).
+
+## HEDIS member engagement (added Dec 22, 2026)
+`stars/hedis_engagement.py` models clinical gap closure for 5 HEDIS-style
+measures over 2,000 synthetic members: closure probability from outreach
+history, ranking by expected closures per outreach dollar, measure rates,
+and projected campaign lift. Built for CVS Health Data Scientist – HEDIS
+Member Engagement R1135280. Synthetic only; no real HEDIS/CVS data.

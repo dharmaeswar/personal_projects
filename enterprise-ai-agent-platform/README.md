@@ -1,5 +1,17 @@
 # Enterprise AI Agent Platform
 
+Updated Dec 22, 2026 for **Verizon — Engineer II, AI/ML Engineering
+(R-1105151, Irving TX)**: new module `agent_platform/genai_evals.py`
+adds programmatic GenAI evaluation and governance for agentic/RAG
+systems — groundedness and hallucination scoring from citation
+coverage, task-success, latency (p95) and cost gates before/after
+deployment, guardrail checks (PII patterns, blocked terms), model
+routing under cost/latency budgets, and semantic-cache key
+normalization. 14 new tests (`tests/test_genai_evals.py`, all
+passing). Synthetic and offline: no live LLM, Vertex AI, Bedrock,
+vector database or Verizon system is called or claimed.
+Run: `python -m agent_platform.genai_evals`.
+
 Updated Dec 17, 2026 for **Verizon — Forward Deployed AI Engineer
 (R-1104959, Basking Ridge NJ)**: new module
 `agent_platform/forward_deployed.py` models the forward-deployed loop —

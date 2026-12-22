@@ -246,3 +246,17 @@ old postings. 8 new tests in `tests/test_prediction_logging.py`; full
 suite 132 passing. Honest limit: synthetic data only, modelled locally —
 no Spark, Iceberg, Kubernetes control plane or live Reddit system runs,
 and no production ML-platform experience is claimed from this project.
+## Update — Dec 22, 2026 (T-Mobile Software Engineer, AI/ML Platform Engineering, REQ381762)
+
+Added `mlops/telemetry_triage.py`: AI/ML-style telemetry triage for
+order-platform services, matching the posting's duty to apply AI/ML to
+telemetry and dashboards to expedite troubleshooting. Per-service
+telemetry windows (p95 latency, error rate, pod restarts, order failure
+rate) are z-scored against a rolling baseline, ranked worst-first with
+a likely-cause label and P1–P3 severity, and summarised as a dashboard
+payload with severity counts and a needs-attention list. Invalid
+windows (missing metrics, negative or NaN values) are rejected. 9 new
+tests in `tests/test_telemetry_triage.py`; full suite 141 passing.
+Honest limit: synthetic data only, modelled in-process — no live
+Kubernetes cluster, telemetry pipeline or T-Mobile system runs, and no
+production AI/ML-platform experience is claimed from this project.

@@ -16,7 +16,14 @@ regression in numpy, seeded train/holdout validation (AUC, calibration
 bins), PSI drift monitoring, SQLite SQL segment rollup, and a
 deterministic plain-English stakeholder summary (a template over the
 validated numbers, not an LLM) — for the production Python/SQL and
-build/validate/deploy ML-model duties in that JD. All data is synthetic and seeded;
+build/validate/deploy ML-model duties in that JD. Updated Dec 22, 2026
+for CVS Health Senior Data Scientist, Pricing Optimization (R1134680):
+added scenario and sensitivity analysis (`pbm_pricing/scenarios.py`) —
+a guarantee-fraction × access-weight grid reporting savings, guarantee
+headroom, and binding-constraint counts, infeasible guarantees reported
+as rows with a plain reason instead of raising, and a specialty-mix
+stress test — for the tradeoff, failure-mode, and stakeholder-decision
+duties in that JD. All data is synthetic and seeded;
 nothing here describes a real drug, price, claim, or client guarantee.
 
 ## What it does
@@ -56,6 +63,10 @@ nothing here describes a real drug, price, claim, or client guarantee.
   segment 92 members at 65.2% observed rate; drift PSI 0.023 (no
   alarm) under a shifted-claims later period; segments rolled up in
   SQLite SQL.
+- **Scenarios** (`pbm_pricing/scenarios.py`) — guarantee/access-weight
+  grid with savings, headroom, and binding counts; infeasible rows carry
+  a plain reason; specialty-mix stress (1.5× tier-3/4 claims) checks the
+  guarantee still holds when claim mix shifts.
 - **Reporting** (`pbm_pricing/report.py`) — the full run summary as JSON
   (`pricing_summary.json`: savings, guarantee, binding constraints, per-drug
   prices) and the per-drug price table as CSV (`price_table.csv`).
@@ -87,7 +98,7 @@ claim) raises a plain `ValueError` instead of returning a bad price.
 pip install -r requirements.txt   # numpy, pandas, scipy, pytest
 python run_demo.py                # optimize, check guarantee, forecast, write reports
 python run_demo.py --guarantee-frac 0.97   # re-run with a looser client guarantee
-python -m pytest tests/ -q        # 34 tests
+python -m pytest tests/ -q        # 40 tests
 ```
 
 `run_tests.sh` runs the demo and the test suite in one step. Demo output
@@ -106,7 +117,7 @@ pbm-drug-pricing-optimizer/
 │   ├── forecast.py        # OLS claim-volume trend + 3-month forecast
 │   ├── member_model.py    # member high-cost risk model + validation/drift
 │   └── report.py          # JSON summary + CSV price table writers
-├── tests/                 # 26 pytest tests (data, optimizer, guarantees, forecast, report)
+├── tests/                 # 40 pytest tests (data, optimizer, guarantees, forecast, report, member model, scenarios)
 ├── run_demo.py            # end-to-end demo
 ├── run_tests.sh           # demo + tests
 ├── requirements.txt

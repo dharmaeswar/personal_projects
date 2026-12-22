@@ -5,7 +5,11 @@ of a benchmark index directly instead of holding an index fund, and
 harvests tax losses lot by lot while staying close to the benchmark. Built
 as the role project for the BlackRock — Associate, Quantitative Investment
 Associate, SMA Solutions (Req R267313, Sausalito / San Francisco)
-application: the team's Investment Process Innovation work is scaling
+application, and extended Dec 22, 2026 with investment-oversight
+analytics for the Associate, Investment Oversight and Research – SMA
+Solutions role (Req R267510): tracking error, Brinson attribution,
+exposure drift, anomaly flags and cross-account dispersion in
+`sma/oversight.py`. The team's work is scaling
 automated, quantitative SMA processes — direct indexing, fixed income,
 active equity and multi-asset — with backtesting, sample testing and
 statistical analysis.
@@ -38,6 +42,11 @@ invented.
   harvest scan plus rebalance; reports tracking error, harvested losses,
   tax alpha at a stated 24% marginal tax rate, turnover, and pre-tax /
   after-tax returns.
+- **Oversight** (`sma/oversight.py`) — annualised tracking error,
+  compounded active return, Brinson-Fachler allocation/selection/
+  interaction attribution by segment, active-weight exposure drift,
+  z-score anomaly flags on daily active returns, cross-account
+  dispersion, and a bundled month-end `oversight_report`.
 - **Reports** (`sma/report.py`) — writes `backtest_summary.json`,
   `harvests.csv` and `rebalance_trades.csv` into `reports/`.
 
@@ -67,7 +76,7 @@ invented.
 ## Run it
 
 ```bash
-python -m pytest tests/ -q   # 13 tests
+python -m pytest tests/ -q   # 22 tests
 python run_demo.py            # backtest + reports/ output
 ```
 

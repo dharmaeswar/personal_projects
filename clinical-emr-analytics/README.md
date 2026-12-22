@@ -119,3 +119,11 @@ subgroup recall slices as a bias/health-equity check (site_a 1.0 vs
 site_b 0.778), a de-identification scan for identifier-shaped strings,
 and a plain-words fitness verdict. Covered by
 `tests/test_oncology_extraction_validation.py` (8 tests; 66 total).
+
+## Injury surveillance module (Dec 2026)
+
+`emr_analytics/injury_surveillance.py` adds epidemiology calculations
+for observational injury data: crude and age-standardized incidence
+rates, rate ratios and odds ratios with 95% confidence intervals,
+linear trend, pre/post intervention effect, and report-ready
+surveillance tables. Synthetic demo only; 76 pytest tests pass total.

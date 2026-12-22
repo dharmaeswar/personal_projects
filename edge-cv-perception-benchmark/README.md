@@ -48,7 +48,8 @@ cvbench/
                 loop-closure scoring, pose-graph drift correction
   profile.py    Analytic edge-budget profiler (power / memory / bandwidth)
 run_demo.py     End-to-end demo: depth, flow, odometry, loop closure, profile
-tests/          Pytest suite (19 tests) covering every module
+tests/          Pytest suite (27 tests) covering every module
+  clinical_visual.py  Synthetic clinical visual-analytics QC (below)
 ```
 
 ## Run it
@@ -77,3 +78,25 @@ python run_demo.py
   tiny 320x240 pipeline, not a device claim.
 - Visual odometry uses known stereo correspondences and a small camera
   motion; it is a landmark-based demo, not a production SLAM system.
+
+## Clinical visual-analytics QC (added Dec 22, 2026)
+
+Added for an AbbVie Data Scientist (Computer Vision & Machine Learning)
+application. `cvbench/clinical_visual.py` models the analytics shape of a
+clinical-analytics role on seeded synthetic study images (72 images:
+2 studies x 3 sites x 12; clean, dark, blurry and saturated variants):
+
+- **Image-quality metrics** — mean brightness, contrast, Laplacian
+  sharpness and saturated-pixel fraction per image.
+- **Data-integrity quarantine** — five named QC rules (too dark, too
+  bright, low contrast, blurry, saturated) with explicit thresholds;
+  failing images are flagged before any analysis, never silently used.
+- **ML-style quality score** — a logistic score from the metrics,
+  evaluated against seeded usable/unusable labels with a confusion
+  matrix (accuracy 1.0 on the seeded set; a demo check, not a model claim).
+- **Study/site KPIs** — Tableau-ready rows and CSV export: QC pass rate
+  (0.25 by construction), mean brightness, sharpness and quality score
+  per study/site, plus a two-sample z statistic for mean comparisons.
+
+All images are synthetic NumPy arrays. No real patient, trial, or AbbVie
+data is used, and this is not a clinical or production system.

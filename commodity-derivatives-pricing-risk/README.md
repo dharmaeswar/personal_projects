@@ -85,3 +85,13 @@ python -m pytest -q
    limits: Taylor attribution, so large moves leave real residuals
    (that is the point of the break flag); no trade/position lifecycle,
    no real market data, no production PnL claim.
+
+10. **Front-office analytics** (`commodities/front_office.py`, Balyasny
+    REQ8889 update Dec 22, 2026): golden-section scalar optimization,
+    integer hedge-ratio search, physical gas storage intrinsic value
+    vs a forward curve (buy-cheap/sell-dear schedule with injection/
+    withdrawal costs), nonlinear expiry payoff + breakeven solver for
+    call/put/future/straddle legs, and bump-and-reprice vega.
+    10 tests in `tests/test_front_office.py`; 63 tests pass in total.
+    Synthetic inputs only; no real trading, PM/trader seat, or
+    production claim.

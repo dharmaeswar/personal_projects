@@ -1,3 +1,5 @@
+**Update Dec 22, 2026 — Boomi modern data stack:** added `product_analytics/boomi_stack.py` for a Data Engineer I / Data Warehouse role: Airflow DAG spec (ingest via Rivery/Boomi → dbt build → dbt test → monitor), Snowflake dbt incremental model SQL with cluster keys tuned for performance and cost, pipeline config validation, data-quality root-cause triage, AWS/Terraform-managed infrastructure snippet, and request triage for internal business users across departments. 10 new tests (`tests/test_boomi_stack.py`); full suite 76 passed. Synthetic/offline only — no real Boomi, Snowflake, Rivery or Airflow system contacted.
+
 # Product Analytics ELT Orchestration
 
 A portfolio project for a **Software Engineer II, Data Analytics & Engineering** role (Pinterest-style). It builds the data foundation product and data-science teams need for trusted, self-service analytics: raw product events become partitioned analytics tables, window-function metrics and a generated dataset catalog, all driven by a small DAG orchestrator.

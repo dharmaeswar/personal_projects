@@ -37,7 +37,7 @@ is claimed or needed. All member data is synthetic.
 
 ```bash
 npm install
-npm test        # 24 tests, Node's built-in test runner
+npm test        # 35 tests, Node's built-in test runner
 npm run demo    # exercises the service layer end to end without HTTP
 npm start       # serves the API on PORT (default 8080)
 ```
@@ -64,4 +64,14 @@ npm start       # serves the API on PORT (default 8080)
 - `src/middleware.ts` — request ids, typed HTTP errors, error handler
 - `src/validation.ts` — payload validators that list every problem found
 - `src/config.ts` — environment-based configuration with local defaults
-- `tests/` — 24 tests covering services, events, stores, and validation
+- `tests/` — 35 tests covering services, events, stores, and validation
+
+## Membership experience module (`src/membership.ts`)
+
+Full-stack membership features shaped like a fintech member app backend:
+rewards accrual by category with tier multipliers and monthly caps,
+metrics-driven engagement scoring and retention-risk bands, deterministic
+experiment assignment (experimentation framework shape) with retention-lift
+measurement, a TTL cache for hot member state, and a benefits-summary API
+shape for mobile surfaces. 11 tests in `tests/membership.test.ts`;
+synthetic data only, no live deployment claimed.

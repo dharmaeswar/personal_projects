@@ -209,3 +209,10 @@ active teams, eval pass rate, cost per call), OKR progress against
 targets with on-track flags, and RICE-style backlog prioritisation
 (impact x confidence / effort). Run `python run_platform_analytics.py`.
 All data is synthetic; no real platform, user, or model data.
+
+## AI-enabled analytics (Dec 2026)
+`agentic_stats/aflac_agentic.py`: prompt-engineering specs rendered as
+markdown (Git-based, text-first), data quality / observability checks with
+bad-data triage, trend insights for dashboards, accuracy evaluation of
+AI-generated insights, and intelligent-automation opportunity sizing.
+Synthetic data only; 10 tests in `tests/test_aflac_agentic.py`.

@@ -362,3 +362,14 @@ volume, avg UPB), data-quality validation with named defects, by-state
 breakdowns, month-over-month trend and a stakeholder narrative, with plain
 metric definitions. Synthetic data only; no Power BI/Tableau product or
 real mortgage data claimed. 10 new tests; 126 tests pass.
+
+## Update Dec 23, 2026 — reporting & portfolio analytics
+Added `client_analytics/portfolio_reporting.py` for a Reporting and
+Portfolio Data Analyst role: synthetic operational/financial/performance
+metrics, recurring and ad hoc reporting slices, data validation/QA with
+named defects, least-squares forecasting with forecast-accuracy (bias/MAPE)
+monitoring and methodology refinement, capacity/workload planning and
+financial projections, trend/risk/opportunity flags, and a concise
+executive narrative with actionable recommendations. Dashboard-ready rows
+are the data product Power BI/Tableau/Excel would consume; no such tool,
+healthcare data, or portfolio domain experience is claimed. 10 new tests.

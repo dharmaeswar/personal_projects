@@ -354,3 +354,11 @@ experience claimed.
 ```bash
 python -m pytest tests/test_gmp_bi.py -q  # 6 tests; full suite 116 passed
 ```
+
+## Update Dec 22, 2026 — single-family mortgage BI
+Added `client_analytics/single_family_bi.py` for a Single Family Business
+Intelligence role: synthetic loan KPIs (delinquency rate, origination
+volume, avg UPB), data-quality validation with named defects, by-state
+breakdowns, month-over-month trend and a stakeholder narrative, with plain
+metric definitions. Synthetic data only; no Power BI/Tableau product or
+real mortgage data claimed. 10 new tests; 126 tests pass.

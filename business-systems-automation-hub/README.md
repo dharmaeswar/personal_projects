@@ -273,3 +273,7 @@ append-only audit trail, and a REST-style dispatch. Honest scope: synthetic
 local data only — this module is Python/SQL evidence for the application
 shape; it does not claim C#/.NET, AWS, Unum, or Colonial Life experience.
 Covered by 10 tests in `tests/test_benefits_enrollment.py`.
+
+
+## Business Escrow Services module
+Escrow transaction lifecycle, control checks, observability events, recovery plans, quality gates and flow measures in `bizhub/escrow_services.py` with tests in `tests/test_escrow_services.py` (synthetic data).

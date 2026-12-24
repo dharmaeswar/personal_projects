@@ -127,3 +127,6 @@ for observational injury data: crude and age-standardized incidence
 rates, rate ratios and odds ratios with 95% confidence intervals,
 linear trend, pre/post intervention effect, and report-ready
 surveillance tables. Synthetic demo only; 76 pytest tests pass total.
+
+## Backend/Data update (Dec 24, 2026)
+`emr_analytics/backend_data.py` adds synthetic scalable ingestion batches, ETL transforms, shard routing, replication-lag health, observability/alerting metrics, performance reporting, and sensitive-data masking. 10 new tests; 86 total pass.

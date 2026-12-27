@@ -604,3 +604,13 @@ carrier-product pairs, non-positive premiums and non-QUOTED statuses, totals
 accepted monthly premiums with `BigDecimal`, replays idempotency keys, and
 exposes status metrics. All data is synthetic; no GEICO system, carrier feed,
 policy data, Azure deployment or production on-call is claimed.
+
+## Commerce products / pricing / inventory (Disney SWE 10167221, Dec 27, 2026)
+
+`commerce/CommerceCatalogService` models a scalable commerce web-service slice:
+product catalog lookup, price quotes with tax (BigDecimal, cents), inventory
+reservation/release with idempotency keys so retries never double-decrement,
+rejected-reservation counting, and run-quality metrics for production
+monitoring. 10 unit tests cover quoting, reservation, idempotency, release,
+sold-out filtering, validation, and metrics. Synthetic in-memory data only;
+no MongoDB, GraphQL/Graph DB, Splunk, AppDynamics, OTEL, or Grafana is claimed.

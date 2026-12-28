@@ -1,3 +1,7 @@
+## Update Dec 28, 2026 — payments transaction ETL
+
+Added `src/payments_txn_etl.py`: synthetic transaction extract validation, quarantine with reasons, idempotent daily mart load, source-to-mart reconciliation, approval metrics, install/maintenance runbook. 4 new tests; 139 tests pass. Synthetic only, no real payments data claimed.
+
 # Analytics Warehouse Modelling
 
 ## Update Dec 17, 2026 — ELT transform

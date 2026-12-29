@@ -115,3 +115,10 @@ team, not a fraud or credit-risk team.
   warn/breach thresholds and owner escalation, and a post-implementation
   review gate for trading algorithms (code review, strategy change log,
   independent testing, conduct attestation). 10 tests; 68 pass in total.
+- **ERM risk register** (`erm_register.py`, Dec 2026): enterprise risk
+  register across business units — inherent likelihood x impact,
+  control effectiveness, residual score and materiality flag, metrics
+  history with trend detection, remediation overdue tracking, and
+  reporting consistency checks (missing owner/narrative/evidence) rolled
+  into a committee summary. Synthetic data; no ESG/GHG claim. 5 tests;
+  73 pass in total.

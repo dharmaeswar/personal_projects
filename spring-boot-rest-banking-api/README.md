@@ -614,3 +614,10 @@ rejected-reservation counting, and run-quality metrics for production
 monitoring. 10 unit tests cover quoting, reservation, idempotency, release,
 sold-out filtering, validation, and metrics. Synthetic in-memory data only;
 no MongoDB, GraphQL/Graph DB, Splunk, AppDynamics, OTEL, or Grafana is claimed.
+
+## HR service requests (Northwestern Mutual SWE II JR-46382, Dec 29, 2026)
+
+Synthetic HR engineering module (`hr/HrServiceRequestService`): employee service
+requests with a ServiceNow-style lifecycle NEW -> IN_PROGRESS -> RESOLVED -> CLOSED,
+idempotent intake, SLA breach flags while open, category filtering, and append-only
+audit events. Demo data only; no real employee data.

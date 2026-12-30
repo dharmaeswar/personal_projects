@@ -130,3 +130,6 @@ surveillance tables. Synthetic demo only; 76 pytest tests pass total.
 
 ## Backend/Data update (Dec 24, 2026)
 `emr_analytics/backend_data.py` adds synthetic scalable ingestion batches, ETL transforms, shard routing, replication-lag health, observability/alerting metrics, performance reporting, and sensitive-data masking. 10 new tests; 86 total pass.
+
+## Causal intervention module (Dec 30, 2026)
+`emr_analytics/causal_intervention.py` adds synthetic healthcare intervention analysis for a Cohere Health Data Scientist application: difference-in-differences with Welch-style SE and 95% CI, pre-trend slope check, trend identification, and a plain-words narrative naming parallel-trends/no-confounding limits. Synthetic aggregates only — no real claims/EHR data. Covered by `tests/test_causal_intervention.py` (6 tests).

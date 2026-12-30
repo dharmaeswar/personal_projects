@@ -1,0 +1,34 @@
+MODEL EVALUATION — AML SURVEILLANCE DETECTORS
+Labels: data/evaluation_labels.csv (hand-labelled account-day x rule cells).
+
+PER-RULE PERFORMANCE (defaults)
+rule                  TP  FP  FN  TN  precision     recall         F1        FPR
+STRUCTURING            2   0   0   6      1.000      1.000      1.000      0.000
+VELOCITY               2   0   0   6      1.000      1.000      1.000      0.000
+HIGH_RISK_CORRIDOR     1   0   0   7      1.000      1.000      1.000      0.000
+ROUND_AMOUNT           1   0   0   7      1.000      1.000      1.000      0.000
+OVERALL                6   0   0  26      1.000      1.000      1.000      0.000
+
+THRESHOLD SWEEP — STRUCTURING TOTAL
+parameter               value alerts   TP   FP   FN  precision     recall
+structuring_total      $20000      6    6    0    0      1.000      1.000
+structuring_total      $25000      6    6    0    0      1.000      1.000
+structuring_total      $30000      5    5    0    1      1.000      0.833
+structuring_total      $35000      5    5    0    1      1.000      0.833
+
+THRESHOLD SWEEP — VELOCITY MIN TRANSACTIONS
+parameter               value alerts   TP   FP   FN  precision     recall
+velocity_min_txns           5      6    6    0    0      1.000      1.000
+velocity_min_txns           6      6    6    0    0      1.000      1.000
+velocity_min_txns           7      5    5    0    1      1.000      0.833
+
+ONGOING MONITORING — THIS RUN
+rows in: 34, clean: 31, quarantined: 3 (quarantine rate 0.088)
+alerts: 6  by rule: {HIGH_RISK_CORRIDOR=1, ROUND_AMOUNT=1, STRUCTURING=2, VELOCITY=2}
+alerts by day: {2026-11-20=1, 2026-11-21=2, 2026-11-22=1, 2026-11-23=2}
+
+Note: labelled set is small (8 account-days x 4 rules = 32 cells, 6 expected
+findings) on synthetic seeded data. Loosening a threshold adds no alert here,
+so this sweep shows the cost of tightening (missed true alerts) but cannot
+measure false-positive reduction on this set. Do not read these numbers as
+production performance.

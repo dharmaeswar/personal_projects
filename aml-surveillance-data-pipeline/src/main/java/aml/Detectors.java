@@ -26,6 +26,12 @@ import java.util.Set;
  *
  * These are screening rules that queue work for a human analyst. They do
  * not decide that money laundering happened.
+ *
+ * <p>Thresholds are parameters, not hard-coded magic: {@link Thresholds}
+ * carries the two values a reviewer is allowed to tune (the structuring
+ * total and the velocity minimum count). {@link #runAll(List, int, Thresholds)}
+ * re-runs the detectors at a given setting so {@code ModelEvaluation} can
+ * sweep them and score each setting against hand labels.
  */
 public final class Detectors {
 
@@ -44,12 +50,24 @@ public final class Detectors {
     private Detectors() {
     }
 
+    /** The two detector parameters a reviewer is allowed to tune. */
+    public record Thresholds(BigDecimal structuringTotal, int velocityMinTxns) {
+        public static Thresholds defaults() {
+            return new Thresholds(STRUCTURING_TOTAL, VELOCITY_MIN_TXNS);
+        }
+    }
+
     public static List<Alert> runAll(List<Transaction> txns) {
         return runAll(txns, 1);
     }
 
     /** startSeq keeps alert ids unique when batch and micro-batch runs combine. */
     public static List<Alert> runAll(List<Transaction> txns, int startSeq) {
+        return runAll(txns, startSeq, Thresholds.defaults());
+    }
+
+    /** Same detectors at an explicit threshold setting (used by threshold sweeps). */
+    public static List<Alert> runAll(List<Transaction> txns, int startSeq, Thresholds thresholds) {
         List<Alert> alerts = new ArrayList<>();
         Map<String, List<Transaction>> byAccountDay = new HashMap<>();
         for (Transaction t : txns) {
@@ -61,12 +79,12 @@ public final class Detectors {
             String account = day.get(0).accountId();
             LocalDate date = day.get(0).date();
             Alert a;
-            a = structuring(account, date, day, seq);
+            a = structuring(account, date, day, seq, thresholds);
             if (a != null) {
                 alerts.add(a);
                 seq++;
             }
-            a = velocity(account, date, day, seq);
+            a = velocity(account, date, day, seq, thresholds);
             if (a != null) {
                 alerts.add(a);
                 seq++;
@@ -86,7 +104,8 @@ public final class Detectors {
         return alerts;
     }
 
-    static Alert structuring(String account, LocalDate date, List<Transaction> day, int seq) {
+    static Alert structuring(String account, LocalDate date, List<Transaction> day, int seq,
+                             Thresholds thresholds) {
         List<Transaction> deposits = day.stream().filter(Transaction::isCashDeposit).toList();
         BigDecimal total = deposits.stream()
                 .map(Transaction::amount)
@@ -94,7 +113,7 @@ public final class Detectors {
         boolean underThreshold = deposits.stream()
                 .allMatch(t -> t.amount().compareTo(CTR_THRESHOLD) < 0);
         if (deposits.size() >= STRUCTURING_MIN_DEPOSITS && underThreshold
-                && total.compareTo(STRUCTURING_TOTAL) >= 0) {
+                && total.compareTo(thresholds.structuringTotal()) >= 0) {
             return new Alert("AL-" + seq, account, date, "STRUCTURING", "HIGH", total, deposits.size(),
                     deposits.size() + " cash deposits just under $10,000 totalling $" + total.toPlainString()
                             + " in one day; possible structuring to avoid CTR reporting");
@@ -102,7 +121,8 @@ public final class Detectors {
         return null;
     }
 
-    static Alert velocity(String account, LocalDate date, List<Transaction> day, int seq) {
+    static Alert velocity(String account, LocalDate date, List<Transaction> day, int seq,
+                          Thresholds thresholds) {
         List<LocalTime> times = day.stream().map(Transaction::time).sorted().toList();
         for (int i = 0; i < times.size(); i++) {
             int j = i;
@@ -110,7 +130,7 @@ public final class Detectors {
                     && times.get(j).toSecondOfDay() - times.get(i).toSecondOfDay() < VELOCITY_WINDOW_MINUTES * 60) {
                 j++;
             }
-            if (j - i >= VELOCITY_MIN_TXNS) {
+            if (j - i >= thresholds.velocityMinTxns()) {
                 return new Alert("AL-" + seq, account, date, "VELOCITY", "MEDIUM",
                         BigDecimal.ZERO, j - i,
                         (j - i) + " transactions inside " + VELOCITY_WINDOW_MINUTES

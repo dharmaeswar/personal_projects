@@ -1,0 +1,7 @@
+alert_id,account_id,date,rule,severity,amount,txn_count,detail
+AL-2,ACCT-101,2026-11-20,STRUCTURING,HIGH,38900,4,"4 cash deposits just under $10,000 totalling $38900 in one day; possible structuring to avoid CTR reporting"
+AL-3,ACCT-102,2026-11-21,VELOCITY,MEDIUM,0,8,"8 transactions inside 60 minutes starting 09:02; possible automated or rushed activity"
+AL-4,ACCT-103,2026-11-21,HIGH_RISK_CORRIDOR,HIGH,10300,2,"2 wires to high-risk jurisdiction(s) totalling $10300"
+AL-1,ACCT-104,2026-11-22,ROUND_AMOUNT,MEDIUM,15000,3,"3 payments of exactly $5000 in one day; round amounts can mask the true purpose of a payment"
+AL-5,ACCT-106,2026-11-23,STRUCTURING,HIGH,29400,3,"3 cash deposits just under $10,000 totalling $29400 in one day; possible structuring to avoid CTR reporting"
+AL-6,ACCT-107,2026-11-23,VELOCITY,MEDIUM,0,6,"6 transactions inside 60 minutes starting 10:00; possible automated or rushed activity"

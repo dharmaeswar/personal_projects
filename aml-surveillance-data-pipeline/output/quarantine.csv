@@ -1,0 +1,4 @@
+txn_id,account_id,date,time,type,amount,currency,channel,country,counterparty_country,reason
+T022,ACCT-105,2026-11-22,16:00,PAYMENT,,USD,ONLINE,US,US,"missing amount"
+T023,ACCT-106,2026-11-22,16:30,DEPOSIT,-250,USD,BRANCH,US,US,"non-positive amount: -250"
+T001,ACCT-101,2026-11-20,09:05,DEPOSIT,9800,USD,BRANCH,US,US,"duplicate txn_id: T001"

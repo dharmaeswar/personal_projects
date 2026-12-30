@@ -8,5 +8,8 @@ mkdir -p out
 javac -encoding UTF-8 -d out $(find src/main/java src/test/java -name '*.java')
 echo "--- tests ---"
 java -ea -cp out aml.AmlPipelineTest
+java -ea -cp out aml.ModelEvaluationTest
 echo "--- demo run (batch + micro-batch) ---"
 java -cp out aml.Pipeline
+echo "--- model evaluation (labels + threshold sweeps + monitoring) ---"
+java -cp out aml.ModelEvaluation

@@ -1,3 +1,7 @@
+## Update Dec 30, 2026 — application-log pipeline
+
+Added `src/log_pipeline.py`: synthetic unstructured log-event parsing, quarantine, dedupe, dimensional daily mart, reconciliation. 4 new tests; 143 tests pass. No Google internal tools claimed.
+
 ## Update Dec 28, 2026 — payments transaction ETL
 
 Added `src/payments_txn_etl.py`: synthetic transaction extract validation, quarantine with reasons, idempotent daily mart load, source-to-mart reconciliation, approval metrics, install/maintenance runbook. 4 new tests; 139 tests pass. Synthetic only, no real payments data claimed.

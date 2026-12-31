@@ -621,3 +621,6 @@ Synthetic HR engineering module (`hr/HrServiceRequestService`): employee service
 requests with a ServiceNow-style lifecycle NEW -> IN_PROGRESS -> RESOLVED -> CLOSED,
 idempotent intake, SLA breach flags while open, category filtering, and append-only
 audit events. Demo data only; no real employee data.
+
+## Insurance claims module (Aflac SWE II Java/React, Dec 31, 2026)
+Synthetic insurance claims REST API: `POST /api/claims` (Idempotency-Key supported), `GET /api/claims?memberId=`, `GET /api/claims/{id}`, `POST /api/claims/{id}/advance?status=`. Guarded lifecycle SUBMITTED -> IN_REVIEW -> APPROVED/DENIED -> PAID, invalid transitions rejected, append-only audit events. JUnit tests in `ClaimServiceTest`. All data synthetic; no real policy/member data.

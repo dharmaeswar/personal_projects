@@ -94,3 +94,12 @@ python -m pytest -q
 Future weather is unknown, so the 14-day forecast sets
 severe_weather to False and carries the last observed temperature and
 fuel price — stated in the code, not hidden.
+
+## Budget-planning forecasting (added Dec 31, 2026)
+`demand_forecast/budget.py` — synthetic seeded monthly revenue, expense
+and balance-sheet series (no real firm financials): AR(1)+seasonal
+time-series forecasts, CUSUM structural-break scan (recovers the planted
+break at index 48), Monte Carlo scenario paths (p10/p50/p90, shockable),
+and split-conformal prediction intervals calibrated on rolling-origin
+backtest residuals. Run: `python -m demand_forecast.budget`.
+6 new tests in `tests/test_budget.py`; 40 tests pass in the project.

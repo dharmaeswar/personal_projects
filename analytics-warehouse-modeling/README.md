@@ -1,3 +1,7 @@
+## Update Dec 31, 2026 — batch + event-stream audit
+
+Added `src/batch_stream_audit.py`: synthetic batch duplicate/null-key audit, event-stream duplicate/late-event audit, schema drift, source-to-target reconciliation. 4 new tests; 147 tests pass. Pure Python, no Spark/Scala run claimed.
+
 ## Update Dec 30, 2026 — application-log pipeline
 
 Added `src/log_pipeline.py`: synthetic unstructured log-event parsing, quarantine, dedupe, dimensional daily mart, reconciliation. 4 new tests; 143 tests pass. No Google internal tools claimed.

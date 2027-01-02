@@ -624,3 +624,11 @@ audit events. Demo data only; no real employee data.
 
 ## Insurance claims module (Aflac SWE II Java/React, Dec 31, 2026)
 Synthetic insurance claims REST API: `POST /api/claims` (Idempotency-Key supported), `GET /api/claims?memberId=`, `GET /api/claims/{id}`, `POST /api/claims/{id}/advance?status=`. Guarded lifecycle SUBMITTED -> IN_REVIEW -> APPROVED/DENIED -> PAID, invalid transitions rejected, append-only audit events. JUnit tests in `ClaimServiceTest`. All data synthetic; no real policy/member data.
+
+## Lending task automation (MeridianLink SWE II Java, Jan 2, 2027)
+Synthetic task-automation slice (`lending/LendingTaskAutomationService`): ordered
+lending steps credit check -> compliance screening -> human review -> decision,
+guarded transitions, idempotent start/step completion, bounded retries (3) with
+failure recovery to a review queue, and append-only audit events. JUnit tests in
+`LendingTaskAutomationServiceTest`. All data synthetic; no Temporal, Camunda,
+Conductor, Quartz, AWS Step Functions, visual designer, or real lending data claimed.
